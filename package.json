@@ -1,0 +1,32 @@
+{
+  "name": "forma-apple-uiux-design",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Clean-room Apple-grade UI/UX, WebGL2 Liquid Glass & 60fps Motion Component Library and Preview Studio",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "audit:motion": "node scripts/audit-motion.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.0",
+    "playwright-core": "^1.52.0",
+    "sharp": "^0.34.2",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
