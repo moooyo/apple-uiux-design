@@ -87,6 +87,28 @@ export interface AppSuiteItem {
 
 export type AnyCatalogItem = ComponentItem | AppSuiteItem;
 
+export interface CatalogMeta {
+  slug: string;
+  section: ComponentSection;
+  group: string;
+  titleZh: string;
+  titleEn: string;
+  summaryZh: string;
+  summaryEn: string;
+  tags: string[];
+  isNew?: boolean;
+  dateAdded: string;
+  defaultStageTheme: StageTheme;
+  usesWebGL?: boolean;
+  accentColor?: string;
+  /** Relative Vite glob key such as './apple/apple-comms.ts' */
+  moduleKey: string;
+}
+
 export function isAppSuite(item: AnyCatalogItem): item is AppSuiteItem {
   return item.section === 'app' && 'screens' in item;
+}
+
+export function isAppSuiteMeta(item: CatalogMeta | AnyCatalogItem): boolean {
+  return item.section === 'app';
 }

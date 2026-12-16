@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ALL_CATALOG_ITEMS, getItemBySlug, isAppSuite } from '../catalog';
+import { ALL_CATALOG_ITEMS, isAppSuite, useCatalogItem } from '../catalog';
 import { buildAppScreenHtml, buildStandaloneHtml } from '../engine/sandboxBuilder';
 import type { AppSuiteItem } from '../engine/types';
 
@@ -188,7 +188,7 @@ export const SandboxAuditPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [ready, setReady] = useState(false);
 
-  const item = slug ? getItemBySlug(slug) : undefined;
+  const { item, meta, loading } = useCatalogItem(slug);
 
   useEffect(() => {
     setReady(false);
@@ -201,6 +201,18 @@ export const SandboxAuditPage: React.FC = () => {
     }
     return buildStandaloneHtml(item);
   }, [item]);
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          width: '100vw',
+          height: '100vh',
+          background: meta?.defaultStageTheme === 'dark' ? '#040406' : '#ffffff',
+        }}
+      />
+    );
+  }
 
   if (!item) {
     return (

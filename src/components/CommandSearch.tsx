@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, CornerDownLeft, Layers, Search, Sparkles, X } from 'lucide-react';
-import { ALL_CATALOG_ITEMS, isAppSuite } from '../catalog';
+import { ALL_CATALOG_ITEMS, isAppSuiteMeta, preloadItemBySlug } from '../catalog';
 import { useApp } from '../context/AppContext';
-import type { AnyCatalogItem, ComponentItem } from '../engine/types';
+import type { CatalogMeta } from '../engine/types';
 
 function fuzzySubsequenceScore(query: string, target: string): number {
   if (!query || !target) return 0;
@@ -23,7 +23,7 @@ function fuzzySubsequenceScore(query: string, target: string): number {
   return 10 + bestConsecutive * 4 - Math.min(8, Math.floor((target.length - query.length) / 6));
 }
 
-function scoreCatalogItem(item: AnyCatalogItem, rawQuery: string): number {
+function scoreCatalogItem(item: CatalogMeta, rawQuery: string): number {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return 1;
 
@@ -33,7 +33,7 @@ function scoreCatalogItem(item: AnyCatalogItem, rawQuery: string): number {
   const summaryZh = item.summaryZh.toLowerCase();
   const summaryEn = item.summaryEn.toLowerCase();
   const tags = item.tags.map((t) => t.toLowerCase());
-  const group = isAppSuite(item) ? 'app suite 4-screen' : (item as ComponentItem).group.toLowerCase();
+  const group = isAppSuiteMeta(item) ? 'app suite 4-screen' : item.group.toLowerCase();
 
   let score = 0;
 
@@ -95,7 +95,7 @@ export const CommandSearch: React.FC = () => {
   const results = useMemo(() => {
     const trimmed = query.trim();
     if (!trimmed) {
-      const picks: AnyCatalogItem[] = [];
+      const picks: CatalogMeta[] = [];
       const seen = new Set<string>();
       for (const slug of QUICK_PICK_SLUGS) {
         const found = ALL_CATALOG_ITEMS.find((it) => it.slug === slug);
@@ -147,7 +147,8 @@ export const CommandSearch: React.FC = () => {
     }
   }, [activeIndex, searchOpen]);
 
-  const openItem = (item: AnyCatalogItem) => {
+  const openItem = (item: CatalogMeta) => {
+    preloadItemBySlug(item.slug);
     setSearchOpen(false);
     navigate(`/design/${item.slug}`);
   };
@@ -175,13 +176,13 @@ export const CommandSearch: React.FC = () => {
 
   if (!searchOpen) return null;
 
-  const sectionDotColor = (section: AnyCatalogItem['section']) => {
+  const sectionDotColor = (section: CatalogMeta['section']) => {
     if (section === 'apple') return 'var(--accent-apple)';
     if (section === 'app') return 'var(--accent-green)';
     return 'var(--accent)';
   };
 
-  const sectionLabel = (section: AnyCatalogItem['section']) => {
+  const sectionLabel = (section: CatalogMeta['section']) => {
     if (section === 'apple') return 'Apple UI';
     if (section === 'app') return lang === 'zh' ? 'App 套系' : 'App Suite';
     return lang === 'zh' ? '动效' : 'Motion';
@@ -277,8 +278,8 @@ export const CommandSearch: React.FC = () => {
             <ul className="space-y-0.5">
               {results.map((item, idx) => {
                 const isActive = idx === activeIndex;
-                const suite = isAppSuite(item);
-                const comp = !suite ? (item as ComponentItem) : null;
+                const suite = isAppSuiteMeta(item);
+                const comp = !suite ? item : null;
                 const primaryTitle = lang === 'zh' ? item.titleZh : item.titleEn;
                 const secondaryTitle = lang === 'zh' ? item.titleEn : item.titleZh;
 

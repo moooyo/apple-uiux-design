@@ -17,8 +17,9 @@ import {
   APPLE_COMPONENTS,
   APP_SUITES,
   MOTION_COMPONENTS,
-  getItemBySlug,
+  getMetaBySlug,
   getNewItems,
+  useCatalogItem,
 } from '../catalog';
 import { ComponentCard } from '../components/ComponentCard';
 import { Footer } from '../components/Footer';
@@ -26,7 +27,7 @@ import { Navbar } from '../components/Navbar';
 import { SandboxFrame } from '../components/SandboxFrame';
 import { useApp } from '../context/AppContext';
 import { SCENE_KITS } from '../data/guidesAndKits';
-import type { AnyCatalogItem, ComponentItem, StageTheme } from '../engine/types';
+import type { CatalogMeta, StageTheme } from '../engine/types';
 
 const FEATURED_SLUGS = [
   'apple-glass-dock',
@@ -51,7 +52,7 @@ const WORKBENCH_APPLE_SLUGS = [
 ];
 
 interface HeroMosaicTileProps {
-  item: AnyCatalogItem;
+  item: CatalogMeta;
 }
 
 const HeroMosaicTile: React.FC<HeroMosaicTileProps> = ({ item }) => {
@@ -182,10 +183,10 @@ export const HomePage: React.FC = () => {
   // Mosaic rows (3 staggered rows mixing light & dark tiles)
   const mosaicRows = useMemo(() => {
     const pool = ALL_CATALOG_ITEMS.slice(0, 36);
-    if (pool.length === 0) return [[], [], []] as AnyCatalogItem[][];
+    if (pool.length === 0) return [[], [], []] as CatalogMeta[][];
     const rowSize = 10;
     const makeRow = (offset: number) => {
-      const items: AnyCatalogItem[] = [];
+      const items: CatalogMeta[] = [];
       for (let i = 0; i < rowSize; i++) {
         items.push(pool[(offset + i) % pool.length]);
       }
@@ -196,10 +197,10 @@ export const HomePage: React.FC = () => {
 
   // Featured 5-column flagship showcase
   const featuredItems = useMemo(() => {
-    const picked: AnyCatalogItem[] = [];
+    const picked: CatalogMeta[] = [];
     const seen = new Set<string>();
     for (const slug of FEATURED_SLUGS) {
-      const found = getItemBySlug(slug);
+      const found = getMetaBySlug(slug);
       if (found && !seen.has(found.slug)) {
         picked.push(found);
         seen.add(found.slug);
@@ -216,10 +217,10 @@ export const HomePage: React.FC = () => {
   }, []);
 
   // Workbench selectable tabs per mode
-  const wbItems = useMemo<ComponentItem[]>(() => {
+  const wbItems = useMemo<CatalogMeta[]>(() => {
     const preferred = wbMode === 'apple' ? WORKBENCH_APPLE_SLUGS : WORKBENCH_MOTION_SLUGS;
     const fallbackPool = wbMode === 'apple' ? APPLE_COMPONENTS : MOTION_COMPONENTS;
-    const picked: ComponentItem[] = [];
+    const picked: CatalogMeta[] = [];
     const seen = new Set<string>();
 
     for (const slug of preferred) {
@@ -240,6 +241,7 @@ export const HomePage: React.FC = () => {
   }, [wbMode]);
 
   const activeWbItem = wbItems[Math.min(wbIndex, Math.max(0, wbItems.length - 1))];
+  const { item: activeWbFullItem } = useCatalogItem(activeWbItem?.slug);
   const activeWbTheme: StageTheme =
     wbThemeOverride ?? activeWbItem?.defaultStageTheme ?? 'dark';
 
@@ -765,13 +767,23 @@ export const HomePage: React.FC = () => {
                       activeWbTheme === 'dark' ? 'bg-[#050507]' : 'bg-[#f5f5f7]',
                     ].join(' ')}
                   >
-                    <SandboxFrame
-                      item={activeWbItem}
-                      stageTheme={activeWbTheme}
-                      speed={wbSpeed}
-                      interactive
-                      className="h-full w-full"
-                    />
+                    {activeWbFullItem ? (
+                      <SandboxFrame
+                        item={activeWbFullItem}
+                        stageTheme={activeWbTheme}
+                        speed={wbSpeed}
+                        interactive
+                        className="h-full w-full"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <img
+                          src={`/covers/${activeWbItem.slug}.webp`}
+                          alt={activeWbItem.titleEn}
+                          className="h-full w-full object-cover opacity-80"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

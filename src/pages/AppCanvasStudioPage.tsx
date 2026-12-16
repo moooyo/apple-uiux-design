@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import JSZip from 'jszip';
 import {
   ArrowLeft,
   Check,
@@ -297,6 +296,7 @@ export const AppCanvasStudioPage: React.FC<AppCanvasStudioPageProps> = ({ suite 
     if (zipLoading) return;
     setZipLoading(true);
     try {
+      const { default: JSZip } = await import('jszip');
       const zip = new JSZip();
       const folder = zip.folder(suite.slug) || zip;
       const activeSet =

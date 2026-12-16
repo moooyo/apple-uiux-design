@@ -13,8 +13,28 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+        manualChunks(id) {
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/react-router') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'icons';
+          }
+          if (id.includes('node_modules/jszip')) {
+            return 'jszip';
+          }
+          if (id.includes('/src/catalog/metadata.generated.ts')) {
+            return 'catalog-meta';
+          }
+          if (id.includes('/src/engine/')) {
+            return 'runtime-engine';
+          }
+          return undefined;
         },
       },
     },

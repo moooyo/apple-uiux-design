@@ -30,7 +30,7 @@ import {
 import { ComponentCard } from '../components/ComponentCard';
 import { FormaWordmark } from '../components/Navbar';
 import { useApp } from '../context/AppContext';
-import type { AnyCatalogItem, ComponentSection } from '../engine/types';
+import type { CatalogMeta, ComponentSection } from '../engine/types';
 
 type SectionFilter = 'all' | ComponentSection;
 
@@ -108,8 +108,8 @@ export const LibraryPage: React.FC = () => {
   };
 
   // Filtered item list
-  const filteredItems = useMemo<AnyCatalogItem[]>(() => {
-    let list: AnyCatalogItem[] = ALL_CATALOG_ITEMS;
+  const filteredItems = useMemo<CatalogMeta[]>(() => {
+    let list: CatalogMeta[] = ALL_CATALOG_ITEMS;
 
     if (onlyBookmarks) {
       const bmSet = new Set(bookmarks);
@@ -164,7 +164,7 @@ export const LibraryPage: React.FC = () => {
     return raw
       .map((group) => {
         if (remaining <= 0) {
-          return { ...group, visibleItems: [] as AnyCatalogItem[] };
+          return { ...group, visibleItems: [] as CatalogMeta[] };
         }
         const slice = group.allItems.slice(0, remaining);
         remaining -= slice.length;

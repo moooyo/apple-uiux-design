@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -27,7 +27,7 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { ALL_CATALOG_ITEMS, getItemBySlug, isAppSuite } from '../catalog';
+import { ALL_CATALOG_ITEMS, isAppSuite, preloadItemBySlug, useCatalogItem } from '../catalog';
 import {
   buildAiPromptBundle,
   buildStandaloneHtml,
@@ -35,7 +35,10 @@ import {
 } from '../engine/sandboxBuilder';
 import type { ComponentItem, ParamDefinition, StageTheme } from '../engine/types';
 import { useApp } from '../context/AppContext';
-import { AppCanvasStudioPage } from './AppCanvasStudioPage';
+
+const AppCanvasStudioPage = lazy(() =>
+  import('./AppCanvasStudioPage').then((m) => ({ default: m.AppCanvasStudioPage }))
+);
 
 type InspectorTab = 'prompt' | 'code' | 'notes' | 'spec';
 
@@ -1021,7 +1024,29 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
 export const ComponentStudioPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useApp();
-  const item = slug ? getItemBySlug(slug) : undefined;
+  const { item, meta, loading } = useCatalogItem(slug);
+
+  // Warm adjacent catalog chunks so ArrowLeft / ArrowRight paging feels instant
+  useEffect(() => {
+    if (!slug) return;
+    const idx = ALL_CATALOG_ITEMS.findIndex((c) => c.slug === slug);
+    if (idx < 0) return;
+    const prev = ALL_CATALOG_ITEMS[idx > 0 ? idx - 1 : ALL_CATALOG_ITEMS.length - 1];
+    const next = ALL_CATALOG_ITEMS[idx < ALL_CATALOG_ITEMS.length - 1 ? idx + 1 : 0];
+    if (prev) preloadItemBySlug(prev.slug);
+    if (next) preloadItemBySlug(next.slug);
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center gap-3 bg-[var(--surface)] text-[var(--ink-secondary)]">
+        <div className="h-7 w-7 rounded-full border-2 border-[var(--hairline-strong)] border-t-[var(--accent)] animate-spin" />
+        <div className="text-xs font-medium tracking-[-0.01em]">
+          {meta ? (lang === 'zh' ? meta.titleZh : meta.titleEn) : lang === 'zh' ? '正在加载交互工作台…' : 'Loading Studio…'}
+        </div>
+      </div>
+    );
+  }
 
   if (!item) {
     return (
@@ -1049,7 +1074,17 @@ export const ComponentStudioPage: React.FC = () => {
   }
 
   if (isAppSuite(item)) {
-    return <AppCanvasStudioPage suite={item} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="h-screen w-screen flex items-center justify-center bg-[var(--surface)]">
+            <div className="h-7 w-7 rounded-full border-2 border-[var(--hairline-strong)] border-t-[var(--accent)] animate-spin" />
+          </div>
+        }
+      >
+        <AppCanvasStudioPage suite={item} />
+      </Suspense>
+    );
   }
 
   return <ComponentWorkbench item={item} />;

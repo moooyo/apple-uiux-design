@@ -6,6 +6,8 @@
   "description": "Clean-room Apple-grade UI/UX, WebGL2 Liquid Glass & 60fps Motion Component Library and Preview Studio",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
+    "gen:meta": "node scripts/generate-catalog-meta.mjs",
+    "prebuild": "node scripts/generate-catalog-meta.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",

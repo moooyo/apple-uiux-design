@@ -2,13 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Layers } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import type { AnyCatalogItem } from '../engine/types';
-import { isAppSuite } from '../engine/types';
+import { getCachedItemBySlug, loadItemBySlug, preloadItemBySlug } from '../catalog';
+import type { AnyCatalogItem, CatalogMeta } from '../engine/types';
+import { isAppSuiteMeta } from '../engine/types';
 import { SandboxFrame } from './SandboxFrame';
 
 export interface ComponentCardProps {
-  item: AnyCatalogItem;
+  item: CatalogMeta | AnyCatalogItem;
   className?: string;
+}
+
+function isFullItem(item: CatalogMeta | AnyCatalogItem): item is AnyCatalogItem {
+  return 'html' in item || 'screens' in item;
 }
 
 export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = '' }) => {
@@ -21,18 +26,22 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [liveMounted, setLiveMounted] = useState(false);
+  const [loadedFullItem, setLoadedFullItem] = useState<AnyCatalogItem | undefined>(() =>
+    isFullItem(item) ? item : getCachedItemBySlug(item.slug)
+  );
 
-  const suite = isAppSuite(item);
+  const suite = isAppSuiteMeta(item);
   const bookmarked = isBookmarked(item.slug);
   const isDarkStage = item.defaultStageTheme === 'dark';
 
-  // Reset cover state if item slug changes
+  // Reset cover & lazy item state if slug changes
   useEffect(() => {
     setCoverFailed(false);
     setCoverLoaded(false);
     setIsHovered(false);
     setLiveMounted(false);
-  }, [item.slug]);
+    setLoadedFullItem(isFullItem(item) ? item : getCachedItemBySlug(item.slug));
+  }, [item]);
 
   // IntersectionObserver for graceful live fallback when cover image is missing
   useEffect(() => {
@@ -62,6 +71,7 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
 
   const handlePointerEnter = () => {
     setIsHovered(true);
+    preloadItemBySlug(item.slug);
     if (hoverTimerRef.current !== null) {
       window.clearTimeout(hoverTimerRef.current);
     }
@@ -83,7 +93,22 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
   };
 
   const shouldRenderSandbox = (coverFailed && isVisible) || liveMounted;
-  const showSandboxOpaque = coverFailed || isHovered;
+
+  // Lazily fetch the single catalog chunk only when live preview is actually needed
+  useEffect(() => {
+    if (!shouldRenderSandbox || loadedFullItem) return;
+    let cancelled = false;
+    loadItemBySlug(item.slug).then((loaded) => {
+      if (!cancelled && loaded) {
+        setLoadedFullItem(loaded);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldRenderSandbox, loadedFullItem, item.slug]);
+
+  const showSandboxOpaque = (coverFailed || isHovered) && Boolean(loadedFullItem);
 
   const title = lang === 'zh' ? item.titleZh : item.titleEn;
   const primaryTags = item.tags.slice(0, 2);
@@ -138,7 +163,7 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
           )}
 
           {/* Live 60fps Sandbox (hover crossfade OR visible fallback when cover unavailable) */}
-          {shouldRenderSandbox && (
+          {shouldRenderSandbox && loadedFullItem && (
             <div
               className={[
                 'pointer-events-none absolute inset-0 transition-opacity duration-300',
@@ -146,7 +171,7 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
               ].join(' ')}
             >
               <SandboxFrame
-                item={item}
+                item={loadedFullItem}
                 stageTheme={item.defaultStageTheme}
                 interactive={false}
                 className="w-full h-full"

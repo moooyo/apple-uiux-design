@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import JSZip from 'jszip';
 import { Check, Copy, Download, Package, Sparkles } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ComponentCard } from '../components/ComponentCard';
 import { SCENE_KITS, type SceneKitItem } from '../data/guidesAndKits';
-import { getItemBySlug, isAppSuite } from '../catalog';
+import { getMetaBySlug, isAppSuite, loadItemBySlug } from '../catalog';
 import { buildAppScreenHtml, buildStandaloneHtml } from '../engine/sandboxBuilder';
 import { useApp } from '../context/AppContext';
-import type { AnyCatalogItem } from '../engine/types';
+import type { AnyCatalogItem, CatalogMeta } from '../engine/types';
 
 export const KitsPage: React.FC = () => {
   const { lang } = useApp();
@@ -22,7 +21,7 @@ export const KitsPage: React.FC = () => {
     }, 1800);
   };
 
-  const buildKitPromptText = (kit: SceneKitItem, resolvedItems: AnyCatalogItem[]) => {
+  const buildKitPromptText = (kit: SceneKitItem, resolvedItems: CatalogMeta[]) => {
     const title = lang === 'zh' ? kit.titleZh : kit.titleEn;
     const assembly = lang === 'zh' ? kit.assemblyPromptZh : kit.assemblyPromptEn;
     const list = resolvedItems
@@ -41,7 +40,7 @@ export const KitsPage: React.FC = () => {
     }\n${list}\n`;
   };
 
-  const handleCopyKitPrompt = async (kit: SceneKitItem, resolvedItems: AnyCatalogItem[]) => {
+  const handleCopyKitPrompt = async (kit: SceneKitItem, resolvedItems: CatalogMeta[]) => {
     const text = buildKitPromptText(kit, resolvedItems);
     try {
       await navigator.clipboard.writeText(text);
@@ -56,14 +55,19 @@ export const KitsPage: React.FC = () => {
     flashCopied(`prompt-${kit.id}`);
   };
 
-  const handleDownloadKitZip = async (kit: SceneKitItem, resolvedItems: AnyCatalogItem[]) => {
+  const handleDownloadKitZip = async (kit: SceneKitItem, resolvedItems: CatalogMeta[]) => {
     if (downloadingId) return;
     setDownloadingId(kit.id);
     try {
+      const [{ default: JSZip }, loadedList] = await Promise.all([
+        import('jszip'),
+        Promise.all(resolvedItems.map((m) => loadItemBySlug(m.slug))),
+      ]);
+      const fullItems = loadedList.filter((x): x is AnyCatalogItem => Boolean(x));
       const zip = new JSZip();
       const folder = zip.folder(kit.id) || zip;
 
-      for (const item of resolvedItems) {
+      for (const item of fullItems) {
         if (isAppSuite(item)) {
           const sub = folder.folder(item.slug) || folder;
           for (const screen of item.screens) {
@@ -124,8 +128,8 @@ export const KitsPage: React.FC = () => {
         <div className="space-y-14">
           {SCENE_KITS.map((kit, kitIdx) => {
             const resolvedItems = kit.slugs
-              .map((slug) => getItemBySlug(slug))
-              .filter((x): x is AnyCatalogItem => Boolean(x));
+              .map((slug) => getMetaBySlug(slug))
+              .filter((x): x is CatalogMeta => Boolean(x));
 
             const isPromptCopied = copiedId === `prompt-${kit.id}`;
             const isZipCopied = copiedId === `zip-${kit.id}`;
