@@ -934,8 +934,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-hardware",
     "titleZh": "液态玻璃底部导航栏",
     "titleEn": "iOS 26 Liquid Glass Tab Bar",
-    "summaryZh": "遵循 iOS 26 SwiftUI TabView 与 Tab(role: .search) 规范的悬浮液态玻璃底部导航栏：实时折射底层彩色滚动媒体流，支持按住拖拽放大液滴连续选切、搜索按钮在右侧独立成圆或融回主胶囊、点击展开搜索输入框以及可切换底部迷你播放条。",
-    "summaryEn": "iOS 26 SwiftUI Liquid Glass floating Tab Bar with real-time WebGL2 SDF refraction over scrollable media cards, continuous drag-to-scrub magnifying lens, toggleable detached trailing search orb (Tab role .search), live search bar expansion, and optional bottom MiniPlayer accessory.",
+    "summaryZh": "纯粹独立的 iOS 26 SwiftUI Liquid Glass 底部导航栏控件：支持右侧搜索按钮独立成圆（Tab role .search）或融回 5 栏主胶囊、按住左右拖拽悬浮放大透镜连续选切，以及点击搜索平滑展开全宽搜索输入栏。",
+    "summaryEn": "Pure standalone iOS 26 SwiftUI Liquid Glass Tab Bar control: toggleable detached trailing Search orb (Tab role .search) vs unified 5-tab capsule with Smooth-Min fusion, continuous press-and-drag magnifying lens scrubbing, and fluid search bar expansion.",
     "tags": [
       "液态玻璃",
       "苹果风",
