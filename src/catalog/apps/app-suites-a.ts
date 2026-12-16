@@ -702,18 +702,18 @@ const kelTrack = document.getElementById('kelTrack');
 const kelThumb = document.getElementById('kelThumb');
 
 let isOn = true;
-const briSpring = new FORMA.Spring(0.90, { stiffness: 210, damping: 24 });
-const kelSpring = new FORMA.Spring(0.38, { stiffness: 210, damping: 24 });
+const briSpring = new FORMA.Spring(0.96, { stiffness: 210, damping: 24 });
+const kelSpring = new FORMA.Spring(0.45, { stiffness: 210, damping: 24 });
 const pwrSpring = new FORMA.Spring(1, { stiffness: 180, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3600);
 
 function kelvinToRGB(t) {
   if (t < 0.5) {
     const u = t * 2;
-    return [255, Math.round(FORMA.lerp(182, 224, u)), Math.round(FORMA.lerp(106, 178, u))];
+    return [255, Math.round(FORMA.lerp(186, 228, u)), Math.round(FORMA.lerp(116, 186, u))];
   }
   const u = (t - 0.5) * 2;
-  return [Math.round(FORMA.lerp(255, 220, u)), Math.round(FORMA.lerp(224, 238, u)), Math.round(FORMA.lerp(178, 255, u))];
+  return [Math.round(FORMA.lerp(255, 224, u)), Math.round(FORMA.lerp(228, 240, u)), Math.round(FORMA.lerp(186, 255, u))];
 }
 
 function updateUI() {
@@ -779,8 +779,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (idle.idle && isOn) {
-    briSpring.set(0.86 + Math.sin(elapsed * 0.72) * 0.08);
-    kelSpring.set(0.36 + Math.sin(elapsed * 0.48 + 0.9) * 0.14);
+    briSpring.set(0.94 + Math.sin(elapsed * 0.72) * 0.045);
+    kelSpring.set(0.44 + Math.sin(elapsed * 0.48 + 0.6) * 0.09);
   }
   const bVal = FORMA.clamp(briSpring.step(dt), 0, 1);
   const kVal = FORMA.clamp(kelSpring.step(dt), 0, 1);
@@ -792,127 +792,156 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const [cr, cg, cb] = kelvinToRGB(kVal);
   const dark = FORMA.theme === 'dark';
 
-  // Full-bleed warm alabaster background
+  // Full-bleed warm gallery alabaster background
   ctx.fillStyle = dark ? '#0f0e0c' : '#f6f4ef';
   ctx.fillRect(0, 0, w, h);
 
   const cx = w * 0.5;
-  const domeCy = h * 0.345;
-  const domeR = w * 0.258;
-  const baseTopY = domeCy + domeR * 0.72;
-  const baseW = w * 0.198;
-  const baseH = h * 0.168;
+  const domeCy = h * 0.365;
+  const domeR = w * 0.254;
+  const baseTopY = domeCy + domeR * 0.66;
+  const baseW = w * 0.194;
+  const baseH = h * 0.172;
   const baseBotY = baseTopY + baseH;
 
-  // 1. Broad architectural wall light wash behind the lamp
+  // 1. Broad architectural wall light wash behind & around the lamp
   if (b > 0.01) {
-    const breathe = 1 + Math.sin(elapsed * 1.4) * 0.022;
-    const wash = ctx.createRadialGradient(cx, domeCy - 10, domeR * 0.25, cx, domeCy + 16, w * 0.95 * breathe);
-    const alpha0 = Math.min(0.95, (dark ? 0.36 : 0.62) * b * glowMul);
-    const alpha1 = Math.min(0.65, (dark ? 0.14 : 0.26) * b * glowMul);
+    const breathe = 1 + Math.sin(elapsed * 1.4) * 0.025;
+    const wash = ctx.createRadialGradient(cx, domeCy - 4, domeR * 0.18, cx, domeCy + 14, w * 1.05 * breathe);
+    const alpha0 = Math.min(0.95, (dark ? 0.34 : 0.56) * b * glowMul);
+    const alpha1 = Math.min(0.65, (dark ? 0.13 : 0.24) * b * glowMul);
     wash.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha0.toFixed(3) + ')');
-    wash.addColorStop(0.42, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
-    wash.addColorStop(0.82, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    wash.addColorStop(0.40, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
+    wash.addColorStop(0.84, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, w, h * 0.72);
+    ctx.fillRect(0, 0, w, h * 0.76);
   }
 
-  // 2. Contact shadow under cylinder base
-  const shPen = ctx.createRadialGradient(cx, baseBotY + 3, 2, cx, baseBotY + 3, baseW * 0.95);
-  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.65)' : 'rgba(42,32,20,0.22)');
-  shPen.addColorStop(0.55, dark ? 'rgba(0,0,0,0.25)' : 'rgba(42,32,20,0.08)');
+  // 2. Layered studio contact shadow (broad penumbra + tight dark umbra)
+  const shPen = ctx.createRadialGradient(cx, baseBotY + 5, 2, cx, baseBotY + 5, baseW * 1.15);
+  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,42,28,0.18)');
+  shPen.addColorStop(0.48, dark ? 'rgba(0,0,0,0.28)' : 'rgba(54,42,28,0.075)');
   shPen.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shPen;
   ctx.beginPath();
-  ctx.ellipse(cx, baseBotY + 4, baseW * 0.92, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseBotY + 5, baseW * 1.12, 12.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. Slender brushed-steel stem
-  const stemW = baseW * 0.22;
-  const stemG = ctx.createLinearGradient(cx - stemW / 2, 0, cx + stemW / 2, 0);
-  stemG.addColorStop(0, '#78736c');
-  stemG.addColorStop(0.28, '#e8e4dc');
-  stemG.addColorStop(0.55, '#ada79e');
-  stemG.addColorStop(0.82, '#625d57');
-  stemG.addColorStop(1, '#8d877f');
-  ctx.fillStyle = stemG;
-  ctx.fillRect(cx - stemW / 2, domeCy + 4, stemW, baseTopY - domeCy + 2);
+  const shUmb = ctx.createRadialGradient(cx, baseBotY + 3.5, 1, cx, baseBotY + 3.5, baseW * 0.62);
+  shUmb.addColorStop(0, dark ? 'rgba(0,0,0,0.85)' : 'rgba(30,24,18,0.34)');
+  shUmb.addColorStop(0.7, dark ? 'rgba(0,0,0,0.45)' : 'rgba(30,24,18,0.14)');
+  shUmb.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shUmb;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseBotY + 3.8, baseW * 0.56, 5.2, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Warm downward bounce on upper stem
+  // 3. Slender brushed-steel stem with warm upper reflection
+  const stemW = baseW * 0.205;
+  const stemG = ctx.createLinearGradient(cx - stemW / 2, 0, cx + stemW / 2, 0);
+  stemG.addColorStop(0, '#6a655e');
+  stemG.addColorStop(0.24, '#e6e2da');
+  stemG.addColorStop(0.48, '#f4f1ea');
+  stemG.addColorStop(0.68, '#8d877f');
+  stemG.addColorStop(0.88, '#534e48');
+  stemG.addColorStop(1, '#7d7870');
+  ctx.fillStyle = stemG;
+  ctx.fillRect(cx - stemW / 2, domeCy + 3, stemW, baseTopY - domeCy + 2);
+
   if (b > 0.02) {
     const stemGlow = ctx.createLinearGradient(0, domeCy + 6, 0, baseTopY);
-    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.62 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.68 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(0.6, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.22 * b).toFixed(3) + ')');
     stemGlow.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = stemGlow;
-    ctx.fillRect(cx - stemW / 2, domeCy + 6, stemW, baseTopY - domeCy - 4);
+    ctx.fillRect(cx - stemW / 2, domeCy + 6, stemW, baseTopY - domeCy - 3);
   }
 
-  // 4. Machined satin-steel cylindrical base
+  // 4. Machined satin-anodized brushed aluminum cylindrical base
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - baseW / 2, baseTopY);
   ctx.lineTo(cx - baseW / 2, baseBotY);
-  ctx.ellipse(cx, baseBotY, baseW / 2, 6, 0, Math.PI, 0, true);
+  ctx.ellipse(cx, baseBotY, baseW / 2, 5.4, 0, Math.PI, 0, true);
   ctx.lineTo(cx + baseW / 2, baseTopY);
   ctx.closePath();
 
   const cylG = ctx.createLinearGradient(cx - baseW / 2, 0, cx + baseW / 2, 0);
-  cylG.addColorStop(0, '#6e6a64');
-  cylG.addColorStop(0.16, '#9c978f');
-  cylG.addColorStop(0.34, '#dfdbd3');
-  cylG.addColorStop(0.52, '#b6b1a8');
-  cylG.addColorStop(0.76, '#7a756e');
-  cylG.addColorStop(0.92, '#a7a198');
-  cylG.addColorStop(1, '#68635d');
+  cylG.addColorStop(0, '#635f59');
+  cylG.addColorStop(0.11, '#8f8a82');
+  cylG.addColorStop(0.26, '#d9d5cd');
+  cylG.addColorStop(0.36, '#efece4');
+  cylG.addColorStop(0.49, '#b5b0a7');
+  cylG.addColorStop(0.70, '#726d66');
+  cylG.addColorStop(0.86, '#969188');
+  cylG.addColorStop(0.95, '#b8b3aa');
+  cylG.addColorStop(1, '#5d5953');
   ctx.fillStyle = cylG;
   ctx.fill();
 
-  // Warm ambient bounce on cylinder upper third
+  // Ultra-fine vertical brushed aluminum grain inside clipped cylinder
+  ctx.clip();
+  for (let gx = -baseW / 2 + 1.5; gx < baseW / 2; gx += 2.2) {
+    const shade = ((Math.sin(gx * 12.7) * 0.5 + 0.5) > 0.5) ? 'rgba(255,255,255,0.055)' : 'rgba(30,26,22,0.045)';
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx + gx, baseTopY, 0.9, baseH + 8);
+  }
+
+  // Warm downward ambient reflection on upper cylinder
   if (b > 0.02) {
-    const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.55);
-    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.28 * b).toFixed(3) + ')');
+    const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.65);
+    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.34 * b).toFixed(3) + ')');
+    cylBounce.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.12 * b).toFixed(3) + ')');
     cylBounce.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = cylBounce;
-    ctx.fill();
+    ctx.fillRect(cx - baseW / 2, baseTopY, baseW, baseH + 8);
   }
+
+  // Subtle vertical darkening at the very bottom foot contact
+  const footSh = ctx.createLinearGradient(0, baseBotY - 12, 0, baseBotY + 6);
+  footSh.addColorStop(0, 'rgba(20,16,12,0)');
+  footSh.addColorStop(1, 'rgba(20,16,12,0.22)');
+  ctx.fillStyle = footSh;
+  ctx.fillRect(cx - baseW / 2, baseBotY - 12, baseW, 18);
   ctx.restore();
 
-  // Cylinder machined top cap ellipse
+  // Cylinder machined beveled top cap ellipse
   const capG = ctx.createLinearGradient(cx - baseW / 2, baseTopY, cx + baseW / 2, baseTopY);
-  capG.addColorStop(0, '#96918a');
-  capG.addColorStop(0.4, '#edeae2');
-  capG.addColorStop(1, '#7c7770');
+  capG.addColorStop(0, '#8d8880');
+  capG.addColorStop(0.32, '#f0ede6');
+  capG.addColorStop(0.68, '#b9b4ac');
+  capG.addColorStop(1, '#78736c');
   ctx.fillStyle = capG;
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, baseW / 2, 5.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, baseW / 2, 4.6, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+  ctx.lineWidth = 0.85;
   ctx.stroke();
 
-  // Recessed collar around stem
-  ctx.fillStyle = 'rgba(40,36,30,0.32)';
+  // Dark recessed collar ring where stem enters cylinder
+  ctx.fillStyle = 'rgba(34,30,25,0.42)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, stemW * 0.72, 2.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, stemW * 0.82, 2.3, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 5. Frosted Opaline Glass Dome Shade (Flos Bellhop / Atollo silhouette)
+  // 5. Frosted Opaline Glass Dome Shade (sculpted milky white glass with warm inner bulb core)
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, domeCy, domeR, Math.PI, 0, false);
-  ctx.bezierCurveTo(cx + domeR, domeCy + 10, cx + domeR * 0.55, domeCy + 12, cx, domeCy + 12);
-  ctx.bezierCurveTo(cx - domeR * 0.55, domeCy + 12, cx - domeR, domeCy + 10, cx - domeR, domeCy);
+  ctx.bezierCurveTo(cx + domeR, domeCy + 8.5, cx + domeR * 0.56, domeCy + 10.5, cx, domeCy + 10.5);
+  ctx.bezierCurveTo(cx - domeR * 0.56, domeCy + 10.5, cx - domeR, domeCy + 8.5, cx - domeR, domeCy);
   ctx.closePath();
 
   const shadeG = ctx.createRadialGradient(
-    cx - domeR * 0.24, domeCy - domeR * 0.42, domeR * 0.08,
-    cx, domeCy + domeR * 0.1, domeR * 1.18
+    cx - domeR * 0.14, domeCy - domeR * 0.28, domeR * 0.08,
+    cx, domeCy + domeR * 0.06, domeR * 1.12
   );
   if (b > 0.03) {
     shadeG.addColorStop(0, '#ffffff');
-    shadeG.addColorStop(0.46, 'rgb(' + Math.round(FORMA.lerp(246, 255, b)) + ',' + Math.round(FORMA.lerp(242, Math.min(252, cg + 38), b)) + ',' + Math.round(FORMA.lerp(236, Math.min(244, cb + 58), b)) + ')');
-    shadeG.addColorStop(0.84, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.48 + b * 0.42).toFixed(3) + ')');
-    shadeG.addColorStop(1, 'rgba(' + Math.round(cr * 0.86) + ',' + Math.round(cg * 0.82) + ',' + Math.round(cb * 0.76) + ',0.95)');
+    shadeG.addColorStop(0.42, 'rgb(' + Math.round(FORMA.lerp(248, 255, b)) + ',' + Math.round(FORMA.lerp(246, Math.min(253, cg + 48), b)) + ',' + Math.round(FORMA.lerp(240, Math.min(246, cb + 72), b)) + ')');
+    shadeG.addColorStop(0.78, 'rgb(' + Math.round(FORMA.lerp(236, Math.min(252, cr + 2), b)) + ',' + Math.round(FORMA.lerp(231, Math.min(241, cg + 26), b)) + ',' + Math.round(FORMA.lerp(222, Math.min(226, cb + 48), b)) + ')');
+    shadeG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(212, Math.round(cr * 0.89), b)) + ',' + Math.round(FORMA.lerp(206, Math.round(cg * 0.86 + 14), b)) + ',' + Math.round(FORMA.lerp(196, Math.round(cb * 0.84 + 26), b)) + ')');
   } else {
     shadeG.addColorStop(0, dark ? '#3e3c39' : '#f4f1eb');
     shadeG.addColorStop(0.75, dark ? '#292724' : '#ded9cf');
@@ -921,20 +950,43 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = shadeG;
   ctx.fill();
 
-  // Soft outer rim light
-  ctx.strokeStyle = b > 0.05 ? 'rgba(255,252,245,0.65)' : 'rgba(20,20,20,0.08)';
-  ctx.lineWidth = 1;
+  // Warm inner core bulb radiance blooming near lower center of opal glass
+  if (b > 0.05) {
+    ctx.save();
+    ctx.clip();
+    const core = ctx.createRadialGradient(cx, domeCy - domeR * 0.06, 2, cx, domeCy - domeR * 0.02, domeR * 0.72);
+    core.addColorStop(0, 'rgba(255,253,246,' + (0.72 * b).toFixed(3) + ')');
+    core.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.28 * b).toFixed(3) + ')');
+    core.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = core;
+    ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
+
+    // Subtle cool-alabaster top-edge thickness falloff for real opaline glass volume
+    const rimShade = ctx.createRadialGradient(cx, domeCy - domeR * 0.1, domeR * 0.68, cx, domeCy, domeR * 1.04);
+    rimShade.addColorStop(0, 'rgba(0,0,0,0)');
+    rimShade.addColorStop(1, dark ? 'rgba(0,0,0,0.22)' : 'rgba(130,118,104,0.16)');
+    ctx.fillStyle = rimShade;
+    ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
+    ctx.restore();
+  }
+
+  // Crisp subtle glass edge contour
+  ctx.strokeStyle = b > 0.05 ? 'rgba(180,168,152,0.24)' : 'rgba(20,20,20,0.09)';
+  ctx.lineWidth = 0.85;
   ctx.stroke();
 
-  // Underside luminous opaline diffuser lip
-  const lipG = ctx.createRadialGradient(cx, domeCy + 7, 2, cx, domeCy + 7, domeR * 0.94);
-  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,253,246,' + (0.6 + b * 0.4).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
-  lipG.addColorStop(0.65, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.35 + b * 0.55).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
-  lipG.addColorStop(1, 'rgba(210,198,180,0.25)');
+  // Underside luminous opaline diffuser lip + subtle shadow edge
+  const lipG = ctx.createRadialGradient(cx, domeCy + 6, 2, cx, domeCy + 6, domeR * 0.96);
+  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,253,246,' + (0.78 + b * 0.22).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
+  lipG.addColorStop(0.62, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.30 + b * 0.44).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
+  lipG.addColorStop(1, 'rgba(176,162,144,0.36)');
   ctx.fillStyle = lipG;
   ctx.beginPath();
-  ctx.ellipse(cx, domeCy + 7, domeR * 0.95, 7.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, domeCy + 6.2, domeR * 0.96, 6.2, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(145,132,116,0.22)';
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
   ctx.restore();
 });
 `,
@@ -992,10 +1044,13 @@ ${LUMEN_THEME_CSS}
   color: var(--app-ink); display: flex; flex-direction: column; gap: 6px;
 }
 .sc-thumb {
-  position: relative; width: 100%; aspect-ratio: 1 / 0.96;
+  position: relative; width: 100%; aspect-ratio: 1 / 0.98;
   border-radius: 16px; overflow: hidden;
   box-shadow: 0 5px 14px rgba(20, 16, 12, 0.11);
-  transition: transform 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.sc-item.active .sc-thumb {
+  box-shadow: 0 0 0 1.25px rgba(20, 20, 20, 0.72), 0 6px 16px rgba(20, 16, 12, 0.14);
 }
 .sc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sc-foot {
@@ -1066,231 +1121,380 @@ roomSwitch.addEventListener('click', () => {
 });
 
 function drawRoom(ctx, room, w, h, t, isActive) {
-  const pulse = isActive ? 1 + Math.sin(t * 2.2) * 0.06 : 0.94;
+  const pulse = isActive ? 1 + Math.sin(t * 2.1) * 0.055 : 0.94;
   if (room === 0) {
-    // Morning: sunlit travertine living room with sheer curtains & plinth table
-    const wall = ctx.createLinearGradient(0, 0, w, h);
-    wall.addColorStop(0, '#efe8dc');
-    wall.addColorStop(0.55, '#dcd2c2');
-    wall.addColorStop(1, '#b9ad9b');
-    ctx.fillStyle = wall;
-    ctx.fillRect(0, 0, w, h);
+    // Morning: sunlit architectural limestone living room with floor-to-ceiling sheer drapery, sofa & travertine plinth
+    const backWall = ctx.createLinearGradient(0, 0, w, h * 0.65);
+    backWall.addColorStop(0, '#f4efe6');
+    backWall.addColorStop(0.45, '#ded5c7');
+    backWall.addColorStop(1, '#b8ab9a');
+    ctx.fillStyle = backWall;
+    ctx.fillRect(0, 0, w, h * 0.72);
 
-    // Tall sunlit window + sheer linen drapery on left
-    ctx.fillStyle = '#fffdf7';
-    ctx.fillRect(0, 0, w * 0.34, h * 0.72);
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(220,210,196,0.45)' : 'rgba(255,252,245,0.55)';
-      ctx.fillRect(i * (w * 0.085), 0, w * 0.055, h * 0.74);
+    // Subtle right perspective return wall
+    const rightWall = ctx.createLinearGradient(w * 0.72, 0, w, h * 0.7);
+    rightWall.addColorStop(0, '#cfc5b5');
+    rightWall.addColorStop(1, '#a99c8a');
+    ctx.fillStyle = rightWall;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.74, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.72); ctx.lineTo(w * 0.74, h * 0.64);
+    ctx.closePath(); ctx.fill();
+
+    // Floor plane with warm travertine reflection
+    const fl = ctx.createLinearGradient(0, h * 0.62, w, h);
+    fl.addColorStop(0, '#e3dace');
+    fl.addColorStop(0.5, '#cdc1b0');
+    fl.addColorStop(1, '#a79886');
+    ctx.fillStyle = fl;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.68); ctx.lineTo(w * 0.74, h * 0.62); ctx.lineTo(w, h * 0.70); ctx.lineTo(w, h); ctx.lineTo(0, h);
+    ctx.closePath(); ctx.fill();
+
+    // Left sunlit window bay with dark architectural mullions
+    ctx.fillStyle = '#fffef9';
+    ctx.fillRect(0, 0, w * 0.36, h * 0.72);
+    ctx.fillStyle = 'rgba(72,62,52,0.45)';
+    ctx.fillRect(w * 0.35, 0, 2, h * 0.72);
+    ctx.fillRect(w * 0.17, 0, 1.4, h * 0.72);
+
+    // Billowing sheer linen curtain folds over left window
+    for (let i = 0; i < 6; i++) {
+      const cx0 = i * (w * 0.062);
+      const fold = ctx.createLinearGradient(cx0, 0, cx0 + w * 0.062, 0);
+      fold.addColorStop(0, 'rgba(205,193,178,0.52)');
+      fold.addColorStop(0.45, 'rgba(255,253,247,0.82)');
+      fold.addColorStop(1, 'rgba(182,169,154,0.44)');
+      ctx.fillStyle = fold;
+      ctx.fillRect(cx0, 0, w * 0.062, h * 0.74);
     }
 
-    // Diagonal morning sunbeam across floor
-    const beam = ctx.createLinearGradient(w * 0.12, h * 0.18, w * 0.88, h * 0.92);
-    beam.addColorStop(0, 'rgba(255,248,230,' + (0.62 * pulse).toFixed(2) + ')');
+    // Crisp diagonal volumetric morning sunbeam across wall & floor
+    const beam = ctx.createLinearGradient(w * 0.14, h * 0.16, w * 0.92, h * 0.94);
+    beam.addColorStop(0, 'rgba(255,250,236,' + (0.68 * pulse).toFixed(2) + ')');
+    beam.addColorStop(0.55, 'rgba(255,242,216,' + (0.34 * pulse).toFixed(2) + ')');
     beam.addColorStop(1, 'rgba(255,236,198,0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(w * 0.14, h * 0.12);
-    ctx.lineTo(w * 0.42, h * 0.12);
-    ctx.lineTo(w, h * 0.72);
-    ctx.lineTo(w * 0.46, h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(w * 0.18, h * 0.06); ctx.lineTo(w * 0.42, h * 0.06);
+    ctx.lineTo(w, h * 0.64); ctx.lineTo(w * 0.34, h);
+    ctx.closePath(); ctx.fill();
 
-    // Floor plane
-    const fl = ctx.createLinearGradient(0, h * 0.68, 0, h);
-    fl.addColorStop(0, '#c8bcab');
-    fl.addColorStop(1, '#a99c89');
-    ctx.fillStyle = fl;
-    ctx.fillRect(0, h * 0.68, w, h * 0.32);
-
-    // Minimalist beige sofa silhouette right
-    ctx.fillStyle = '#cfc5b7';
+    // Sunlit floor parallelogram patches
+    ctx.fillStyle = 'rgba(255,251,240,' + (0.48 * pulse).toFixed(2) + ')';
     ctx.beginPath();
-    ctx.roundRect(w * 0.56, h * 0.48, w * 0.46, h * 0.24, 6);
-    ctx.fill();
+    ctx.moveTo(w * 0.10, h * 0.74); ctx.lineTo(w * 0.48, h * 0.74);
+    ctx.lineTo(w * 0.36, h * 0.98); ctx.lineTo(0, h * 0.98);
+    ctx.closePath(); ctx.fill();
 
-    // Travertine low plinth coffee table + ceramic bowl
-    ctx.fillStyle = '#e7dfd3';
-    ctx.fillRect(w * 0.34, h * 0.66, w * 0.56, h * 0.11);
-    ctx.fillStyle = '#b4a897';
-    ctx.fillRect(w * 0.34, h * 0.77, w * 0.56, h * 0.11);
-    ctx.fillStyle = '#f8f4ec';
+    // Sculpted beige bouclé sofa in mid-right background
+    ctx.fillStyle = '#bfb4a4';
+    ctx.beginPath(); ctx.roundRect(w * 0.50, h * 0.46, w * 0.50, h * 0.22, 5); ctx.fill();
+    ctx.fillStyle = '#ddd4c7';
+    ctx.beginPath(); ctx.roundRect(w * 0.52, h * 0.47, w * 0.48, h * 0.12, 4); ctx.fill();
+
+    // Low travertine monolith coffee table with cast shadow & ceramic bowl
+    ctx.fillStyle = 'rgba(72,60,48,0.22)';
     ctx.beginPath();
-    ctx.ellipse(w * 0.63, h * 0.65, w * 0.08, h * 0.035, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(w * 0.42, h * 0.78); ctx.lineTo(w * 0.96, h * 0.78);
+    ctx.lineTo(w * 1.0, h * 0.88); ctx.lineTo(w * 0.48, h * 0.88);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#ede5d9';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.40, h * 0.67); ctx.lineTo(w * 0.88, h * 0.65);
+    ctx.lineTo(w * 0.94, h * 0.72); ctx.lineTo(w * 0.46, h * 0.74);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c5b9a8';
+    ctx.fillRect(w * 0.46, h * 0.73, w * 0.48, h * 0.08);
+    ctx.fillStyle = '#a39583';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.40, h * 0.67); ctx.lineTo(w * 0.46, h * 0.73);
+    ctx.lineTo(w * 0.46, h * 0.81); ctx.lineTo(w * 0.40, h * 0.75);
+    ctx.closePath(); ctx.fill();
+
+    // Sculptural off-white ceramic bowl on plinth
+    ctx.fillStyle = '#f9f6ef';
+    ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.67, w * 0.075, h * 0.032, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(92,80,66,0.28)';
+    ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.665, w * 0.055, h * 0.016, 0, 0, Math.PI * 2); ctx.fill();
   } else if (room === 1) {
-    // Reading: warm walnut desk with architectural chrome lamp & open book
-    const bg = ctx.createLinearGradient(0, 0, w, h * 0.65);
-    bg.addColorStop(0, '#5f5549');
-    bg.addColorStop(0.55, '#8c7e6d');
-    bg.addColorStop(1, '#4c4135');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    // Reading: architectural warm micro-cement study with walnut desk, brushed chrome lamp & open art monograph
+    const wallG = ctx.createRadialGradient(w * 0.48, h * 0.36, 4, w * 0.5, h * 0.45, w * 0.86);
+    wallG.addColorStop(0, '#9f917f');
+    wallG.addColorStop(0.55, '#6d6051');
+    wallG.addColorStop(1, '#362d24');
+    ctx.fillStyle = wallG;
+    ctx.fillRect(0, 0, w, h * 0.64);
 
-    // Focused warm pool cast from upper-center lamp
-    const lx = w * 0.44, ly = h * 0.42;
-    const pool = ctx.createRadialGradient(lx + 4, ly + 8, 3, lx + 6, ly + 22, w * 0.68);
-    pool.addColorStop(0, 'rgba(255,232,188,' + (0.82 * pulse).toFixed(2) + ')');
-    pool.addColorStop(0.42, 'rgba(225,165,92,' + (0.34 * pulse).toFixed(2) + ')');
-    pool.addColorStop(1, 'rgba(38,26,18,0)');
+    // Subtle micro-cement plaster texture lines
+    ctx.fillStyle = 'rgba(255,244,226,0.035)';
+    for (let y = 6; y < h * 0.58; y += 7) {
+      ctx.fillRect(0, y, w, 1.5);
+    }
+
+    // Warm wall-grazing halo from desk lamp
+    const lx = w * 0.46, ly = h * 0.39;
+    const pool = ctx.createRadialGradient(lx + 4, ly + 10, 2, lx + 8, ly + 22, w * 0.66);
+    pool.addColorStop(0, 'rgba(255,234,192,' + (0.88 * pulse).toFixed(2) + ')');
+    pool.addColorStop(0.38, 'rgba(232,172,98,' + (0.38 * pulse).toFixed(2) + ')');
+    pool.addColorStop(1, 'rgba(32,20,12,0)');
     ctx.fillStyle = pool;
     ctx.fillRect(0, 0, w, h);
 
-    // Dark walnut desk plane with subtle wood grain
+    // Rich dark walnut wood desk surface with subtle grain striations
     const desk = ctx.createLinearGradient(0, h * 0.56, 0, h);
-    desk.addColorStop(0, '#5a3d27');
-    desk.addColorStop(0.55, '#422a19');
-    desk.addColorStop(1, '#22140c');
+    desk.addColorStop(0, '#624129');
+    desk.addColorStop(0.45, '#472c1a');
+    desk.addColorStop(1, '#211209');
     ctx.fillStyle = desk;
     ctx.fillRect(0, h * 0.56, w, h * 0.44);
 
-    // Warm reflection on wood desk
-    const deskGlow = ctx.createRadialGradient(w * 0.54, h * 0.72, 4, w * 0.54, h * 0.74, w * 0.44);
-    deskGlow.addColorStop(0, 'rgba(255,214,154,0.42)');
+    // Desk rear beveled edge highlight
+    ctx.fillStyle = 'rgba(255,214,158,0.16)';
+    ctx.fillRect(0, h * 0.56, w, 1.5);
+
+    // Subtle horizontal walnut grain fibers
+    ctx.strokeStyle = 'rgba(18,9,4,0.22)';
+    ctx.lineWidth = 0.8;
+    for (let y = h * 0.60; y < h; y += 5.5) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + Math.sin(y) * 1.4); ctx.stroke();
+    }
+
+    // Bright specular warm light pool on desk top
+    const deskGlow = ctx.createRadialGradient(w * 0.54, h * 0.72, 3, w * 0.54, h * 0.74, w * 0.48);
+    deskGlow.addColorStop(0, 'rgba(255,222,166,' + (0.50 * pulse).toFixed(2) + ')');
+    deskGlow.addColorStop(0.6, 'rgba(220,152,82,' + (0.18 * pulse).toFixed(2) + ')');
     deskGlow.addColorStop(1, 'rgba(255,214,154,0)');
     ctx.fillStyle = deskGlow;
     ctx.fillRect(0, h * 0.56, w, h * 0.44);
 
-    // Brushed steel architectural desk lamp (base + slender stem + horizontal shade)
-    ctx.fillStyle = '#3a342e';
-    ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.63, w * 0.09, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#bfb9b0';
-    ctx.fillRect(w * 0.41, h * 0.38, 3.2, h * 0.25);
-    const sh = ctx.createLinearGradient(w * 0.34, h * 0.34, w * 0.62, h * 0.39);
-    sh.addColorStop(0, '#8d877f');
-    sh.addColorStop(0.45, '#e8e4dc');
-    sh.addColorStop(1, '#68625a');
+    // Architectural brushed-chrome desk lamp (weighted base, slender rod, cylindrical hood with bright underside)
+    ctx.fillStyle = 'rgba(16,9,4,0.48)';
+    ctx.beginPath(); ctx.ellipse(w * 0.43, h * 0.64, w * 0.11, h * 0.032, 0, 0, Math.PI * 2); ctx.fill();
+    const baseG = ctx.createLinearGradient(w * 0.35, h * 0.61, w * 0.50, h * 0.64);
+    baseG.addColorStop(0, '#5a534b'); baseG.addColorStop(0.4, '#c7c1b8'); baseG.addColorStop(1, '#3b352f');
+    ctx.fillStyle = baseG;
+    ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.625, w * 0.082, h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d3cdc4';
+    ctx.fillRect(w * 0.415, h * 0.37, 2.8, h * 0.255);
+
+    // Lamp shade cylinder + glowing diffuser underside
+    ctx.fillStyle = 'rgba(255,244,216,' + (0.95 * pulse).toFixed(2) + ')';
+    ctx.beginPath(); ctx.ellipse(w * 0.49, h * 0.405, w * 0.12, h * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+    const sh = ctx.createLinearGradient(w * 0.36, h * 0.33, w * 0.62, h * 0.40);
+    sh.addColorStop(0, '#6e6860'); sh.addColorStop(0.35, '#ebe7df'); sh.addColorStop(0.75, '#9d968c'); sh.addColorStop(1, '#4c4640');
     ctx.fillStyle = sh;
-    ctx.beginPath();
-    ctx.roundRect(w * 0.34, h * 0.34, w * 0.28, h * 0.068, 3.5);
-    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(w * 0.36, h * 0.335, w * 0.26, h * 0.064, 4); ctx.fill();
 
-    // Open editorial art book with softly curved cream pages
-    ctx.fillStyle = 'rgba(20,12,6,0.42)';
-    ctx.beginPath();
-    ctx.moveTo(w * 0.24, h * 0.79);
-    ctx.lineTo(w * 0.86, h * 0.82);
-    ctx.lineTo(w * 0.72, h * 0.91);
-    ctx.lineTo(w * 0.18, h * 0.84);
-    ctx.closePath();
-    ctx.fill();
+    // Small dark ceramic mug on right side of desk
+    ctx.fillStyle = 'rgba(14,7,3,0.45)';
+    ctx.beginPath(); ctx.ellipse(w * 0.85, h * 0.72, w * 0.065, h * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+    const mugG = ctx.createLinearGradient(w * 0.79, 0, w * 0.89, 0);
+    mugG.addColorStop(0, '#1e1915'); mugG.addColorStop(0.35, '#463b32'); mugG.addColorStop(1, '#14100d');
+    ctx.fillStyle = mugG;
+    ctx.beginPath(); ctx.roundRect(w * 0.79, h * 0.62, w * 0.095, h * 0.10, 3); ctx.fill();
 
-    ctx.fillStyle = '#e7dfd2';
+    // Open thick editorial art book with curved illuminated pages + spine shadow
+    ctx.fillStyle = 'rgba(14,7,3,0.52)';
     ctx.beginPath();
-    ctx.moveTo(w * 0.24, h * 0.77);
-    ctx.quadraticCurveTo(w * 0.42, h * 0.71, w * 0.56, h * 0.74);
+    ctx.moveTo(w * 0.22, h * 0.80); ctx.lineTo(w * 0.86, h * 0.83);
+    ctx.lineTo(w * 0.73, h * 0.93); ctx.lineTo(w * 0.15, h * 0.86);
+    ctx.closePath(); ctx.fill();
+
+    // Hardcover edge underneath pages
+    ctx.fillStyle = '#33251a';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.20, h * 0.81); ctx.lineTo(w * 0.48, h * 0.88);
+    ctx.lineTo(w * 0.74, h * 0.91); ctx.lineTo(w * 0.84, h * 0.82);
+    ctx.lineTo(w * 0.72, h * 0.89); ctx.lineTo(w * 0.46, h * 0.86);
+    ctx.closePath(); ctx.fill();
+
+    // Left page
+    const lp = ctx.createLinearGradient(w * 0.20, h * 0.74, w * 0.56, h * 0.85);
+    lp.addColorStop(0, '#efe7da'); lp.addColorStop(0.75, '#e2d7c5'); lp.addColorStop(1, '#b5a38d');
+    ctx.fillStyle = lp;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.24, h * 0.75);
+    ctx.quadraticCurveTo(w * 0.42, h * 0.69, w * 0.55, h * 0.74);
     ctx.lineTo(w * 0.46, h * 0.86);
-    ctx.quadraticCurveTo(w * 0.33, h * 0.81, w * 0.20, h * 0.82);
-    ctx.closePath();
-    ctx.fill();
+    ctx.quadraticCurveTo(w * 0.33, h * 0.80, w * 0.19, h * 0.82);
+    ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = '#f3ece1';
+    // Right page
+    const rp = ctx.createLinearGradient(w * 0.52, h * 0.74, w * 0.84, h * 0.85);
+    rp.addColorStop(0, '#c8b8a2'); rp.addColorStop(0.28, '#f7f1e7'); rp.addColorStop(1, '#dfd4c2');
+    ctx.fillStyle = rp;
     ctx.beginPath();
-    ctx.moveTo(w * 0.56, h * 0.74);
-    ctx.quadraticCurveTo(w * 0.72, h * 0.73, w * 0.84, h * 0.80);
-    ctx.lineTo(w * 0.70, h * 0.89);
-    ctx.quadraticCurveTo(w * 0.58, h * 0.84, w * 0.46, h * 0.86);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(w * 0.55, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.72, h * 0.72, w * 0.83, h * 0.79);
+    ctx.lineTo(w * 0.71, h * 0.89);
+    ctx.quadraticCurveTo(w * 0.58, h * 0.83, w * 0.46, h * 0.86);
+    ctx.closePath(); ctx.fill();
 
-    ctx.strokeStyle = 'rgba(92,70,48,0.38)';
+    // Tiny subtle printed text rows on open pages
+    ctx.strokeStyle = 'rgba(72,56,42,0.22)';
+    ctx.lineWidth = 0.7;
+    for (let li = 0; li < 4; li++) {
+      const ly0 = h * (0.755 + li * 0.02);
+      ctx.beginPath(); ctx.moveTo(w * 0.28, ly0); ctx.lineTo(w * 0.46, ly0 + 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.58, ly0 + 1); ctx.lineTo(w * 0.74, ly0 + 3.5); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(62,44,28,0.48)';
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.56, h * 0.74);
-    ctx.lineTo(w * 0.46, h * 0.86);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.55, h * 0.74); ctx.lineTo(w * 0.46, h * 0.86); ctx.stroke();
   } else if (room === 2) {
-    // Cinema: board-formed dark concrete lounge with warm ceiling cove strip
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#1c1814');
-    bg.addColorStop(0.55, '#2b2520');
-    bg.addColorStop(1, '#121110');
+    // Cinema: board-formed horizontal stone/concrete lounge with warm grazing ceiling cove & dark sectional sofa
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#1e1914');
+    bg.addColorStop(0.5, '#2b241d');
+    bg.addColorStop(1, '#0e0d0c');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Warm linear ceiling cove light washing downward
-    const cove = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.58);
-    cove.addColorStop(0, 'rgba(255,198,118,' + (0.85 * pulse).toFixed(2) + ')');
-    cove.addColorStop(0.28, 'rgba(218,144,68,' + (0.36 * pulse).toFixed(2) + ')');
+    // Architectural textured horizontal stone wall on left 76%
+    const wall = ctx.createLinearGradient(0, 0, w * 0.76, h * 0.65);
+    wall.addColorStop(0, '#5a4632');
+    wall.addColorStop(0.45, '#3b2e22');
+    wall.addColorStop(1, '#1a1511');
+    ctx.fillStyle = wall;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.10); ctx.lineTo(w * 0.76, h * 0.22);
+    ctx.lineTo(w * 0.76, h * 0.68); ctx.lineTo(0, h * 0.60);
+    ctx.closePath(); ctx.fill();
+
+    // Warm LED cove light grazing smoothly down the textured stone courses
+    const cove = ctx.createLinearGradient(0, h * 0.11, 0, h * 0.60);
+    cove.addColorStop(0, 'rgba(255,204,128,' + (0.86 * pulse).toFixed(2) + ')');
+    cove.addColorStop(0.24, 'rgba(222,148,72,' + (0.42 * pulse).toFixed(2) + ')');
+    cove.addColorStop(0.62, 'rgba(140,86,38,' + (0.14 * pulse).toFixed(2) + ')');
     cove.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cove;
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.12);
-    ctx.lineTo(w * 0.72, h * 0.24);
-    ctx.lineTo(w * 0.72, h * 0.68);
-    ctx.lineTo(0, h * 0.56);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(0, h * 0.11); ctx.lineTo(w * 0.76, h * 0.23);
+    ctx.lineTo(w * 0.76, h * 0.68); ctx.lineTo(0, h * 0.58);
+    ctx.closePath(); ctx.fill();
 
-    // Bright LED cove hairline
-    ctx.strokeStyle = 'rgba(255,230,175,0.95)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.13);
-    ctx.lineTo(w * 0.72, h * 0.25);
-    ctx.stroke();
-
-    // Subtle concrete horizontal grooves
-    ctx.strokeStyle = 'rgba(255,245,230,0.06)';
-    ctx.lineWidth = 1;
-    for (let y = h * 0.24; y < h * 0.56; y += 10) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w * 0.72, y + 6); ctx.stroke();
+    // Sculpted horizontal board-formed stone course grooves with micro-highlights
+    for (let y = h * 0.17; y < h * 0.58; y += 7.5) {
+      const dy = (y - h * 0.17) / (h * 0.42);
+      ctx.strokeStyle = 'rgba(0,0,0,' + (0.32 - dy * 0.12).toFixed(2) + ')';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w * 0.76, y + h * 0.11); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,214,158,' + (0.12 * (1 - dy)).toFixed(2) + ')';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(0, y + 1.1); ctx.lineTo(w * 0.76, y + h * 0.11 + 1.1); ctx.stroke();
     }
 
-    // Low dark charcoal modular sofa
-    ctx.fillStyle = '#242322';
-    ctx.beginPath();
-    ctx.roundRect(w * 0.06, h * 0.58, w * 0.88, h * 0.28, 7);
-    ctx.fill();
-    ctx.fillStyle = '#1b1a19';
-    ctx.beginPath();
-    ctx.roundRect(w * 0.06, h * 0.72, w * 0.88, h * 0.2, 6);
-    ctx.fill();
+    // Bright crisp recessed ceiling LED hairline
+    ctx.strokeStyle = 'rgba(255,238,196,0.96)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.115); ctx.lineTo(w * 0.76, h * 0.235); ctx.stroke();
+
+    // Right dark return wall recess
+    const rRecess = ctx.createLinearGradient(w * 0.76, 0, w, 0);
+    rRecess.addColorStop(0, '#141210'); rRecess.addColorStop(1, '#090908');
+    ctx.fillStyle = rRecess;
+    ctx.fillRect(w * 0.76, 0, w * 0.24, h);
+
+    // Dark matte floor
+    const cFl = ctx.createLinearGradient(0, h * 0.76, 0, h);
+    cFl.addColorStop(0, '#171513'); cFl.addColorStop(1, '#0c0b0a');
+    ctx.fillStyle = cFl;
+    ctx.fillRect(0, h * 0.76, w, h * 0.24);
+
+    // Plush charcoal modular sectional sofa with individual cushions & warm top rim catch
+    ctx.fillStyle = '#252321';
+    ctx.beginPath(); ctx.roundRect(w * 0.04, h * 0.56, w * 0.78, h * 0.22, 6); ctx.fill();
+    for (let ci = 0; ci < 3; ci++) {
+      const cx0 = w * (0.06 + ci * 0.25);
+      const cush = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.72);
+      cush.addColorStop(0, '#3a342e'); cush.addColorStop(0.25, '#272422'); cush.addColorStop(1, '#181716');
+      ctx.fillStyle = cush;
+      ctx.beginPath(); ctx.roundRect(cx0, h * 0.57, w * 0.235, h * 0.15, 4); ctx.fill();
+    }
+    // Lower seat cushions & chaise base
+    ctx.fillStyle = '#1e1c1a';
+    ctx.beginPath(); ctx.roundRect(w * 0.02, h * 0.68, w * 0.84, h * 0.15, 5); ctx.fill();
+    ctx.fillStyle = '#121110';
+    ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.82, w * 0.44, h * 0.12, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,204,138,0.14)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(w * 0.36, h * 0.825); ctx.lineTo(w * 0.76, h * 0.825); ctx.stroke();
   } else {
-    // Night: serene twilight bedroom with low platform bed & subtle moon wash
+    // Night: serene twilight architectural bedroom with tall moonlit left window & sculpted platform bed
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#30343a');
-    bg.addColorStop(0.5, '#1d2025');
-    bg.addColorStop(1, '#0f1114');
+    bg.addColorStop(0, '#2a2f36');
+    bg.addColorStop(0.5, '#191d22');
+    bg.addColorStop(1, '#0c0e11');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Soft cool twilight sheen on upper wall
-    const moon = ctx.createRadialGradient(w * 0.22, h * 0.16, 4, w * 0.35, h * 0.35, w * 0.85);
-    moon.addColorStop(0, 'rgba(186,204,226,' + (0.26 * pulse).toFixed(2) + ')');
+    // Tall moonlit vertical window slit on left wall
+    const winG = ctx.createLinearGradient(0, 0, w * 0.26, h * 0.75);
+    winG.addColorStop(0, 'rgba(176,198,224,' + (0.42 * pulse).toFixed(2) + ')');
+    winG.addColorStop(0.6, 'rgba(116,136,162,' + (0.20 * pulse).toFixed(2) + ')');
+    winG.addColorStop(1, 'rgba(30,36,44,0)');
+    ctx.fillStyle = winG;
+    ctx.fillRect(w * 0.03, h * 0.06, w * 0.19, h * 0.64);
+    ctx.strokeStyle = 'rgba(20,24,30,0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(w * 0.03, h * 0.06, w * 0.19, h * 0.64);
+
+    // Soft cool moonlight wash across back wall & bed top
+    const moon = ctx.createRadialGradient(w * 0.18, h * 0.24, 4, w * 0.36, h * 0.42, w * 0.84);
+    moon.addColorStop(0, 'rgba(182,204,230,' + (0.26 * pulse).toFixed(2) + ')');
+    moon.addColorStop(0.55, 'rgba(120,140,168,' + (0.10 * pulse).toFixed(2) + ')');
     moon.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = moon;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle warm bedside under-glow
-    const under = ctx.createRadialGradient(w * 0.78, h * 0.82, 2, w * 0.78, h * 0.82, w * 0.36);
-    under.addColorStop(0, 'rgba(245,180,104,' + (0.24 * pulse).toFixed(2) + ')');
+    // Perspective floor
+    const nFl = ctx.createLinearGradient(0, h * 0.68, w, h);
+    nFl.addColorStop(0, '#22262c'); nFl.addColorStop(1, '#0e1013');
+    ctx.fillStyle = nFl;
+    ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+    // Subtle warm 2200K under-bed nightlight grazing floor
+    const under = ctx.createRadialGradient(w * 0.64, h * 0.86, 2, w * 0.64, h * 0.86, w * 0.42);
+    under.addColorStop(0, 'rgba(235,172,102,' + (0.22 * pulse).toFixed(2) + ')');
     under.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = under;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, h * 0.68, w, h * 0.32);
 
-    // Platform bed & crisp dark linen
-    ctx.fillStyle = '#26292e';
-    ctx.beginPath();
-    ctx.moveTo(w * 0.26, h * 0.56);
-    ctx.lineTo(w * 0.94, h * 0.64);
-    ctx.lineTo(w * 0.88, h * 0.86);
-    ctx.lineTo(w * 0.16, h * 0.78);
-    ctx.closePath();
-    ctx.fill();
+    // Headboard panel
+    ctx.fillStyle = '#1b1e23';
+    ctx.beginPath(); ctx.roundRect(w * 0.30, h * 0.38, w * 0.64, h * 0.22, 4); ctx.fill();
 
-    // Pillows
-    ctx.fillStyle = '#383c42';
+    // Sculpted low platform bed with layered charcoal linen duvet & soft moonlight top highlights
+    const bedG = ctx.createLinearGradient(w * 0.20, h * 0.56, w * 0.92, h * 0.86);
+    bedG.addColorStop(0, '#3a4049'); bedG.addColorStop(0.45, '#252930'); bedG.addColorStop(1, '#14171b');
+    ctx.fillStyle = bedG;
     ctx.beginPath();
-    ctx.roundRect(w * 0.32, h * 0.50, w * 0.24, h * 0.10, 5);
-    ctx.roundRect(w * 0.58, h * 0.53, w * 0.24, h * 0.10, 5);
-    ctx.fill();
+    ctx.moveTo(w * 0.28, h * 0.56); ctx.lineTo(w * 0.96, h * 0.62);
+    ctx.lineTo(w * 0.88, h * 0.86); ctx.lineTo(w * 0.14, h * 0.78);
+    ctx.closePath(); ctx.fill();
+
+    // Soft duvet fold crease highlight
+    ctx.strokeStyle = 'rgba(195,212,232,0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.24, h * 0.65); ctx.quadraticCurveTo(w * 0.56, h * 0.68, w * 0.90, h * 0.72);
+    ctx.stroke();
+
+    // Plump pillows with moonlight top edge catch
+    for (let pi = 0; pi < 2; pi++) {
+      const px = w * (0.34 + pi * 0.27);
+      const py = h * (0.49 + pi * 0.025);
+      const pg = ctx.createLinearGradient(px, py, px, py + h * 0.11);
+      pg.addColorStop(0, '#4c535e'); pg.addColorStop(1, '#262a31');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.roundRect(px, py, w * 0.24, h * 0.105, 5); ctx.fill();
+    }
   }
 }
 
 FORMA.createLoop(({ elapsed }) => {
-  if (idle.idle && elapsed - lastAuto > 3.8) {
+  if (idle.idle && elapsed > 6.5 && elapsed - lastAuto > 4.2) {
     lastAuto = elapsed;
     syncScene((activeIdx + 1) % SCENES.length);
   }
@@ -1444,7 +1648,7 @@ canvas.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.65) * 1.4);
+    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.62) * 0.45);
   }
   const t = tempSpring.step(dt);
   tempVal.textContent = t.toFixed(1);
@@ -1459,23 +1663,31 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2, cy = h / 2;
-  const outerR = Math.min(w, h) * 0.445;
+  const outerR = Math.min(w, h) * 0.452;
   const start = Math.PI * 0.75, span = Math.PI * 1.5;
   const ratio = FORMA.clamp((t - MIN_T) / (MAX_T - MIN_T), 0, 1);
   const tickColor = MODE_META[mode].color;
   const dark = FORMA.theme === 'dark';
 
-  const ticks = 48;
+  // Subtle ambient halo behind active arc
+  const halo = ctx.createRadialGradient(cx, cy, outerR * 0.52, cx, cy, outerR * 1.02);
+  halo.addColorStop(0, 'rgba(27,133,216,0)');
+  halo.addColorStop(0.75, mode === 'Cool' ? 'rgba(27,133,216,0.04)' : mode === 'Heat' ? 'rgba(217,119,6,0.045)' : 'rgba(16,185,129,0.04)');
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, cy, outerR * 1.02, 0, Math.PI * 2); ctx.fill();
+
+  const ticks = 54;
   const headIdx = Math.round(ratio * ticks);
   for (let i = 0; i <= ticks; i++) {
     const tr = i / ticks;
     const a = start + tr * span;
     const isLit = i <= headIdx;
     const isHead = i === headIdx;
-    const inner = outerR - (isHead ? 15 : 10);
-    const outer = outerR + (isHead ? 2 : 0);
+    const inner = outerR - (isHead ? 15.5 : 9.5);
+    const outer = outerR + (isHead ? 2.5 : 0);
     ctx.strokeStyle = isLit ? tickColor : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(20,20,20,0.12)');
-    ctx.lineWidth = isHead ? 2.6 : 1.35;
+    ctx.lineWidth = isHead ? 2.3 : 1.15;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
@@ -1570,8 +1782,8 @@ const lightsSub = document.getElementById('lightsSub');
 const swLights = document.getElementById('swLights');
 const swAway = document.getElementById('swAway');
 
-const BASE_SERIES = [18, 17, 16, 17, 19, 23, 33, 38, 43, 41, 36, 33, 34, 40, 44, 48];
-const TIMES = ['00:00','01:30','03:00','04:30','06:00','07:30','09:00','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00','Now'];
+const BASE_SERIES = [18, 18, 17, 16, 17, 16, 17, 18, 20, 22, 24, 32, 34, 38, 41, 43, 41, 39, 36, 34, 33, 33, 35, 37, 40, 42, 44, 46, 48];
+const TIMES = ['00:00','00:50','01:40','02:30','03:20','04:10','05:00','05:50','06:40','07:30','08:20','09:10','10:00','10:50','11:40','12:30','13:20','14:10','15:00','15:50','16:40','17:30','18:20','19:10','20:00','20:50','21:40','22:30','Now'];
 let lightsOn = true;
 let awayOn = false;
 let scrubT = 1;

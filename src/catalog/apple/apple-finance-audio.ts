@@ -50,10 +50,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       let lastAuto = -0.45;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.66);
+        const sc = Math.min(w / 485, h / 308, 1.85);
         const cx = w * 0.5, cy = h * 0.5;
-        const cardW = 340 * sc, cardH = 148 * sc;
-        const barW = 340 * sc, barH = 56 * sc;
+        const cardW = 342 * sc, cardH = 152 * sc;
+        const barW = 342 * sc, barH = 58 * sc;
         const gap = 22 * sc;
         const totalH = cardH + gap + barH;
         const cardY = cy - totalH * 0.5 + cardH * 0.5;
@@ -122,44 +122,32 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Subtle crisp sky glow inside card area for bevel optical richness
-          const g = ctx.createRadialGradient(cx, cardY, 10 * sc, cx, cardY, cardW * 0.62);
-          g.addColorStop(0, dark ? tier.glow + '22' : tier.glow + '14');
+          // Tight crisp sky glow behind card footprint for luminous glass bevel
+          const g = ctx.createRadialGradient(cx, cardY + 6 * sc, 8 * sc, cx, cardY + 6 * sc, cardW * 0.50);
+          g.addColorStop(0, dark ? tier.glow + '22' : tier.glow + '10');
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
 
           // Bottom segmented pill track (baked so WebGL2 glass pill refracts its borders)
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.06)';
-          ctx.shadowBlur = 18 * sc;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.07)';
+          ctx.shadowBlur = 16 * sc;
           ctx.shadowOffsetY = 6 * sc;
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.055)' : '#f5f6fa';
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : '#f4f5f9';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)';
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.075)';
           ctx.lineWidth = 1;
           ctx.stroke();
-
-          // Inactive option labels baked on track so glass lens refracts them smoothly
-          tiers.forEach((t, i) => {
-            const ox = barL + segW * (i + 0.5);
-            const dist = Math.abs(i - idx);
-            if (dist < 0.42) return;
-            ctx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : '#52525b';
-            ctx.font = '600 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(t.pct + '%', ox, barY + 0.5 * sc);
-          });
         });
 
-        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.022, 0.22);
+        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.022, 0.20);
         surface.render(
           [
             { x: cx, y: cardY, w: cardW, h: cardH, r: 28 * sc, circle: false },
@@ -169,15 +157,15 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.028,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.028,
-            dispersion: 0.0038,
-            blurRadius: 2.0,
-            tintAlpha: dark ? 0.18 : 0.64,
+            dispersion: 0.0040,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.18 : 0.74,
             accent: tier.color,
             glowColor: tier.glow,
-            glowStrength: 0.30 + breathe,
+            glowStrength: 0.21 + breathe,
           }
         );
 
@@ -189,11 +177,30 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const cL = cx - cardW * 0.5;
         const cT = cardY - cardH * 0.5;
 
+        // Crisp inner glass rim & subtle cool optical bottom sheen on card
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(cL + 1.5, cT + 1.5, cardW - 3, cardH - 3, 27 * sc);
+        fgCtx.clip();
+        const innerSheen = fgCtx.createLinearGradient(0, cT, 0, cT + cardH);
+        innerSheen.addColorStop(0, dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.45)');
+        innerSheen.addColorStop(0.7, 'rgba(255,255,255,0)');
+        innerSheen.addColorStop(1, dark ? tier.glow + '18' : tier.glow + '12');
+        fgCtx.fillStyle = innerSheen;
+        fgCtx.fillRect(cL, cT, cardW, cardH);
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(cL + 0.75, cT + 0.75, cardW - 1.5, cardH - 1.5, 27.5 * sc);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
         // Top-left card glyph + APPLE PAY · TOTAL
         const iconX = cL + 22 * sc;
         const iconY = cT + 27 * sc;
         fgCtx.strokeStyle = dark ? '#a1a1a6' : '#86868b';
-        fgCtx.lineWidth = 1.4 * sc;
+        fgCtx.lineWidth = 1.45 * sc;
         fgCtx.beginPath();
         fgCtx.roundRect(iconX, iconY - 6 * sc, 16 * sc, 12 * sc, 2.5 * sc);
         fgCtx.stroke();
@@ -203,16 +210,16 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.stroke();
 
         fgCtx.fillStyle = dark ? '#a1a1a6' : '#71717a';
-        fgCtx.font = '600 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '600 ' + (10.8 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.textAlign = 'left';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillText(split > 1 ? 'APPLE PAY · PER PERSON' : 'APPLE PAY · TOTAL', iconX + 23 * sc, iconY + 0.5 * sc);
 
         // Top-right badge pill (e.g., 20% · Popular)
         const badgeText = tier.pct + '% · ' + tier.tag;
-        fgCtx.font = '600 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '600 ' + (10.8 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         const bwText = fgCtx.measureText(badgeText).width;
-        const bpW = bwText + 18 * sc, bpH = 22 * sc;
+        const bpW = bwText + 18 * sc, bpH = 22.5 * sc;
         const bpX = cL + cardW - 20 * sc - bpW;
         const bpY = iconY - bpH * 0.5;
         fgCtx.beginPath();
@@ -225,36 +232,69 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         // Center large crisp tabular total
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-        fgCtx.font = '700 ' + (42 * sc) + 'px "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '700 ' + (44 * sc) + 'px "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('$' + dispTotal.toFixed(2), cx, cardY + 2 * sc);
+        fgCtx.fillText('$' + dispTotal.toFixed(2), cx, cardY - 1 * sc);
+
+        // Subtle horizontal hairline divider above subtotal row
+        const divY = cT + cardH - 41 * sc;
+        fgCtx.beginPath();
+        fgCtx.moveTo(cL + 22 * sc, divY);
+        fgCtx.lineTo(cL + cardW - 22 * sc, divY);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.065)';
+        fgCtx.lineWidth = 1;
+        fgCtx.stroke();
 
         // Bottom subtotal & colored tip readout
-        const subY = cT + cardH - 25 * sc;
+        const subY = cT + cardH - 22 * sc;
         const leftStr = 'Subtotal $' + bill.toFixed(0) + (split > 1 ? ' (' + split + '×)' : '') + '  ·  Tip ';
         const rightStr = '$' + dispTip.toFixed(2);
-        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '500 ' + (12.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         const w1 = fgCtx.measureText(leftStr).width;
-        fgCtx.font = '700 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '700 ' + (12.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         const w2 = fgCtx.measureText(rightStr).width;
         const startX = cx - (w1 + w2) * 0.5;
 
         fgCtx.textAlign = 'left';
         fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
-        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '500 ' + (12.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.fillText(leftStr, startX, subY);
         fgCtx.fillStyle = dark ? tier.glow : tier.color;
-        fgCtx.font = '700 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '700 ' + (12.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.fillText(rightStr, startX + w1, subY);
 
-        // Active percentage inside floating glass thumb pill
-        const activeOx = barL + segW * (activeIdx + 0.5);
-        fgCtx.fillStyle = dark ? tier.glow : tier.color;
-        fgCtx.font = '700 ' + (15 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        fgCtx.textAlign = 'center';
-        fgCtx.textBaseline = 'middle';
-        fgCtx.fillText(tier.pct + '%', activeOx, barY + 0.5 * sc);
+        // Sculpted floating glass thumb rim on bottom segmented bar
+        const pillW = (segW - 10 * sc) * stretch;
+        const pillH = barH - 10 * sc;
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : tier.glow + '30';
+        fgCtx.shadowBlur = 12 * sc;
+        fgCtx.shadowOffsetY = 4 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - pillW * 0.5, barY - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.82)';
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - pillW * 0.5 + 0.5, barY - pillH * 0.5 + 0.5, pillW - 1, pillH - 1, pillH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
+        // Smoothly interpolated percentage labels in fixed segment slots (zero snapping/ghosting)
+        tiers.forEach((t, i) => {
+          const ox = barL + segW * (i + 0.5);
+          const focus = Math.max(0, 1 - Math.abs(i - idx) * 1.6);
+          fgCtx.fillStyle = focus > 0.5
+            ? (dark ? t.glow : t.color)
+            : (dark ? 'rgba(245,245,247,0.52)' : '#52525b');
+          fgCtx.font = (focus > 0.5 ? '700 ' : '600 ') + ((15 + focus * 0.8) * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(t.pct + '%', ox, barY + 0.5 * sc);
+        });
 
         fgCtx.restore();
       });
@@ -311,24 +351,26 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         },
       ];
 
-      let sel = 0;
-      const tabSpring = new FORMA.Spring(0, { stiffness: 260, damping: 23 });
-      const priceSpring = new FORMA.Spring(ranges[0].price, { stiffness: 190, damping: 22 });
-      const pctSpring = new FORMA.Spring(ranges[0].pct, { stiffness: 190, damping: 22 });
-      const deltaSpring = new FORMA.Spring(ranges[0].delta, { stiffness: 190, damping: 22 });
-      const ptSprings = ranges[0].pts.map((v) => new FORMA.Spring(v, { stiffness: 165, damping: 20 }));
+      const cycleOrder = [2, 0, 1, 3];
+      let cyclePos = 0;
+      let sel = 2;
+      const tabSpring = new FORMA.Spring(2, { stiffness: 260, damping: 23 });
+      const priceSpring = new FORMA.Spring(ranges[2].price, { stiffness: 190, damping: 22 });
+      const pctSpring = new FORMA.Spring(ranges[2].pct, { stiffness: 190, damping: 22 });
+      const deltaSpring = new FORMA.Spring(ranges[2].delta, { stiffness: 190, damping: 22 });
+      const ptSprings = ranges[2].pts.map((v) => new FORMA.Spring(v, { stiffness: 165, damping: 20 }));
       let scrubT = -1;
-      let lastAuto = -0.45;
+      let lastAuto = -0.35;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 480, h / 302, 1.85);
         const cx = w * 0.5, cy = h * 0.5;
-        const cardW = 342 * sc, cardH = 216 * sc;
+        const cardW = 344 * sc, cardH = 216 * sc;
         const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const barW = cardW - 36 * sc, barH = 34 * sc;
-        const barL = cx - barW * 0.5, barY = top + cardH - 30 * sc;
+        const barW = cardW - 36 * sc, barH = 36 * sc;
+        const barL = cx - barW * 0.5, barY = top + cardH - 31 * sc;
         const chartL = left + 22 * sc, chartR = left + cardW - 22 * sc;
-        const chartT = top + 78 * sc, chartB = barY - 26 * sc;
+        const chartT = top + 82 * sc, chartB = barY - 26 * sc;
         return { sc, cx, cy, cardW, cardH, left, top, barW, barH, barL, barY, chartL, chartR, chartT, chartB };
       }
 
@@ -375,9 +417,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const vol = Number(FORMA.params.volatility) || 1.0;
 
-        if (idle.idle && scrubT < 0 && elapsed - lastAuto > 1.25) {
+        if (idle.idle && scrubT < 0 && elapsed - lastAuto > 1.35) {
           lastAuto = elapsed;
-          selectTab((sel + 1) % ranges.length);
+          cyclePos = (cyclePos + 1) % cycleOrder.length;
+          selectTab(cycleOrder[cyclePos]);
         }
 
         const tabPos = tabSpring.step(dt);
@@ -391,7 +434,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         });
 
         const up = curPct >= 0;
-        const sigColor = up ? (dark ? '#30d158' : '#24b445') : (dark ? '#ff453a' : '#ef4444');
+        const sigColor = up ? (dark ? '#30d158' : '#1fa647') : (dark ? '#ff453a' : '#ef4444');
         const glowHex = up ? '#34c759' : '#ff3b30';
 
         const L = getLayout(w, h);
@@ -401,18 +444,18 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const lensX = barL + segW * (tabPos + 0.5);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Subtle inner tint wash inside card footprint
-          const g = ctx.createRadialGradient(cx, cy - 10 * sc, 8 * sc, cx, cy, cardW * 0.65);
-          g.addColorStop(0, glowHex + (dark ? '26' : '16'));
+          // Tight inner tint wash inside card footprint (zero wide cloudy fog)
+          const g = ctx.createRadialGradient(cx, cy - 6 * sc, 8 * sc, cx, cy, cardW * 0.50);
+          g.addColorStop(0, glowHex + (dark ? '24' : '0e'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
         });
 
-        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.025, 0.22);
+        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.025, 0.20);
         surface.render(
           [
             { x: cx, y: cy, w: cardW, h: cardH, r: 28 * sc, circle: false },
@@ -423,14 +466,14 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             dark,
             glassDark: false,
             smoothK: 0.001,
-            bevelWidth: 0.026,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.028,
-            dispersion: 0.0036,
+            dispersion: 0.0040,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.20 : 0.70,
+            tintAlpha: dark ? 0.20 : 0.78,
             accent: sigColor,
             glowColor: glowHex,
-            glowStrength: 0.36,
+            glowStrength: 0.21,
           }
         );
 
@@ -439,42 +482,48 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Subtle soft-tinted top-right wash inside card
+        // Subtle soft-tinted top-right wash + crisp glass rim inside card
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(left + 2, top + 2, cardW - 4, cardH - 4, 26 * sc);
+        fgCtx.roundRect(left + 1.5, top + 1.5, cardW - 3, cardH - 3, 27 * sc);
         fgCtx.clip();
         const tintG = fgCtx.createLinearGradient(left, top, left, chartB);
-        tintG.addColorStop(0, up ? (dark ? 'rgba(48,209,88,0.10)' : 'rgba(52,199,89,0.08)') : (dark ? 'rgba(255,69,58,0.10)' : 'rgba(255,59,48,0.08)'));
+        tintG.addColorStop(0, up ? (dark ? 'rgba(48,209,88,0.08)' : 'rgba(52,199,89,0.05)') : (dark ? 'rgba(255,69,58,0.08)' : 'rgba(255,59,48,0.05)'));
         tintG.addColorStop(1, 'rgba(0,0,0,0)');
         fgCtx.fillStyle = tintG;
         fgCtx.fillRect(left, top, cardW, cardH);
         fgCtx.restore();
 
+        fgCtx.beginPath();
+        fgCtx.roundRect(left + 0.75, top + 0.75, cardW - 1.5, cardH - 1.5, 27.5 * sc);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
         // Header: AAPL Apple Inc.
         fgCtx.textAlign = 'left';
         fgCtx.textBaseline = 'alphabetic';
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-        fgCtx.font = '700 ' + (14 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        fgCtx.fillText('AAPL', left + 22 * sc, top + 31 * sc);
+        fgCtx.font = '700 ' + (15.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('AAPL', left + 22 * sc, top + 32 * sc);
         const symW = fgCtx.measureText('AAPL').width;
         fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
-        fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        fgCtx.fillText('Apple Inc.', left + 22 * sc + symW + 6 * sc, top + 31 * sc);
+        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('Apple Inc.', left + 22 * sc + symW + 6 * sc, top + 32 * sc);
 
         // Price readout
         const dispPrice = scrubT >= 0
           ? curPrice + (pts[Math.round(scrubT * (pts.length - 1))] - pts[pts.length - 1]) * 12
           : curPrice;
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-        fgCtx.font = '700 ' + (27 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
-        fgCtx.fillText('$' + dispPrice.toFixed(2), left + 22 * sc, top + 60 * sc);
+        fgCtx.font = '700 ' + (30 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.fillText('$' + dispPrice.toFixed(2), left + 22 * sc, top + 64 * sc);
 
         // Top-right delta pill
-        const pctStr = (up ? '▲ +' : '▼ ') + curPct.toFixed(2) + '%';
-        fgCtx.font = '700 ' + (11 * sc) + 'px "SF Mono", ui-monospace, monospace';
+        const pctStr = (up ? '▲+' : '▼') + curPct.toFixed(2) + '%';
+        fgCtx.font = '700 ' + (11.8 * sc) + 'px "SF Mono", ui-monospace, monospace';
         const pillTextW = fgCtx.measureText(pctStr).width;
-        const pW = pillTextW + 18 * sc, pH = 22 * sc;
+        const pW = pillTextW + 20 * sc, pH = 24 * sc;
         const pX = left + cardW - 22 * sc - pW;
         const pY = top + 18 * sc;
         fgCtx.beginPath();
@@ -483,7 +532,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           ? (dark ? 'rgba(48,209,88,0.20)' : 'rgba(52,199,89,0.16)')
           : (dark ? 'rgba(255,69,58,0.20)' : 'rgba(255,59,48,0.15)');
         fgCtx.fill();
-        fgCtx.fillStyle = sigColor;
+        fgCtx.fillStyle = up ? (dark ? '#30d158' : '#15803d') : (dark ? '#ff453a' : '#dc2626');
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillText(pctStr, pX + pW * 0.5, pY + pH * 0.5 + 0.5 * sc);
@@ -492,8 +541,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.textAlign = 'right';
         fgCtx.textBaseline = 'alphabetic';
         fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
-        fgCtx.font = '600 ' + (10.5 * sc) + 'px "SF Mono", ui-monospace, monospace';
-        fgCtx.fillText((curDelta >= 0 ? '+$' : '-$') + Math.abs(curDelta).toFixed(2), left + cardW - 24 * sc, pY + pH + 14 * sc);
+        fgCtx.font = '600 ' + (11 * sc) + 'px "SF Mono", ui-monospace, monospace';
+        fgCtx.fillText((curDelta >= 0 ? '+$' : '-$') + Math.abs(curDelta).toFixed(2), left + cardW - 24 * sc, pY + pH + 15 * sc);
 
         // Sparkline coordinates
         const coords = pts.map((v, i) => ({
@@ -503,7 +552,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         // Area fill under smooth curve
         const areaGrad = fgCtx.createLinearGradient(0, chartT, 0, chartB);
-        areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.24)' : 'rgba(255,59,48,0.22)');
+        areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.22)' : 'rgba(255,59,48,0.20)');
         areaGrad.addColorStop(1, 'rgba(52,199,89,0.0)');
         fgCtx.beginPath();
         fgCtx.moveTo(coords[0].x, coords[0].y);
@@ -529,12 +578,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         }
         fgCtx.lineTo(coords[coords.length - 1].x, coords[coords.length - 1].y);
         fgCtx.strokeStyle = sigColor;
-        fgCtx.lineWidth = 2.4 * sc;
+        fgCtx.lineWidth = 2.6 * sc;
         fgCtx.lineCap = 'round';
         fgCtx.lineJoin = 'round';
         fgCtx.stroke();
 
-        // Live endpoint dot (or scrub probe dot)
+        // Live endpoint dot (white-ringed glowing point matching REF)
         const activePt = scrubT >= 0
           ? coords[Math.round(scrubT * (coords.length - 1))]
           : coords[coords.length - 1];
@@ -547,39 +596,55 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.stroke();
         }
         fgCtx.beginPath();
-        fgCtx.arc(activePt.x, activePt.y, 7 * sc, 0, Math.PI * 2);
-        fgCtx.fillStyle = up ? 'rgba(52,199,89,0.24)' : 'rgba(255,59,48,0.24)';
+        fgCtx.arc(activePt.x, activePt.y, 7.5 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = up ? 'rgba(52,199,89,0.22)' : 'rgba(255,59,48,0.22)';
         fgCtx.fill();
         fgCtx.beginPath();
-        fgCtx.arc(activePt.x, activePt.y, 3.2 * sc, 0, Math.PI * 2);
+        fgCtx.arc(activePt.x, activePt.y, 4.2 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = '#ffffff';
+        fgCtx.fill();
+        fgCtx.beginPath();
+        fgCtx.arc(activePt.x, activePt.y, 2.7 * sc, 0, Math.PI * 2);
         fgCtx.fillStyle = sigColor;
         fgCtx.fill();
 
-        // Segmented timeframe track border & labels
+        // Segmented timeframe track
         fgCtx.beginPath();
         fgCtx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(118,118,128,0.07)';
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.055)' : 'rgba(118,118,128,0.075)';
         fgCtx.fill();
 
-        // Crisp highlight pill frame around sliding WebGL2 lens
-        const pillW = segW - 8 * sc, pillH = barH - 6 * sc;
+        // Sculpted floating Liquid Glass pill thumb with tinted lower bevel reflection
+        const pillW = (segW - 6 * sc) * stretch, pillH = barH - 6 * sc;
+        const pLeft = lensX - pillW * 0.5, pTop = barY - pillH * 0.5;
         fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.10)';
-        fgCtx.shadowBlur = 10 * sc;
-        fgCtx.shadowOffsetY = 3 * sc;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : (up ? 'rgba(31,166,71,0.22)' : 'rgba(239,68,68,0.22)');
+        fgCtx.shadowBlur = 12 * sc;
+        fgCtx.shadowOffsetY = 4 * sc;
         fgCtx.beginPath();
-        fgCtx.roundRect(lensX - pillW * 0.5, barY - pillH * 0.5, pillW, pillH, pillH * 0.5);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.88)';
+        fgCtx.roundRect(pLeft, pTop, pillW, pillH, pillH * 0.5);
+        const pillGrad = fgCtx.createLinearGradient(0, pTop, 0, pTop + pillH);
+        pillGrad.addColorStop(0, dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)');
+        pillGrad.addColorStop(0.75, dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.88)');
+        pillGrad.addColorStop(1, up ? (dark ? 'rgba(48,209,88,0.22)' : 'rgba(52,199,89,0.16)') : (dark ? 'rgba(255,69,58,0.22)' : 'rgba(255,59,48,0.16)'));
+        fgCtx.fillStyle = pillGrad;
         fgCtx.fill();
         fgCtx.restore();
 
+        fgCtx.beginPath();
+        fgCtx.roundRect(pLeft + 0.5, pTop + 0.5, pillW - 1, pillH - 1, pillH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.3;
+        fgCtx.stroke();
+
         ranges.forEach((r, i) => {
           const rx = barL + segW * (i + 0.5);
-          const isActive = Math.abs(i - tabPos) < 0.45;
+          const focus = Math.max(0, 1 - Math.abs(i - tabPos) * 1.6);
+          const isActive = focus > 0.5;
           fgCtx.fillStyle = isActive
             ? (dark ? '#ffffff' : '#111114')
-            : (dark ? 'rgba(245,245,247,0.45)' : '#71717a');
-          fgCtx.font = (isActive ? '700 ' : '600 ') + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+            : (dark ? 'rgba(245,245,247,0.48)' : '#71717a');
+          fgCtx.font = (isActive ? '700 ' : '600 ') + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
           fgCtx.fillText(r.label, rx, barY + 0.5 * sc);
@@ -675,9 +740,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         amtSpring.set(targetAmt);
         const baseAmt = amtSpring.step(dt);
 
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 492, h / 312, 1.82);
         const cx = w * 0.5, cy = h * 0.5;
-        const cardW = 342 * sc, rowH = 74 * sc, gap = 16 * sc;
+        const cardW = 344 * sc, rowH = 76 * sc, gap = 10 * sc;
         const slotTop = cy - (rowH + gap) * 0.5;
         const slotBot = cy + (rowH + gap) * 0.5;
 
@@ -685,15 +750,15 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const usdY = FORMA.lerp(slotTop, slotBot, f) + floatShift;
         const pairY = FORMA.lerp(slotBot, slotTop, f) - floatShift;
         const swapPulse = Math.sin(FORMA.clamp(f, 0, 1) * Math.PI);
-        const orbR = (23 + swapPulse * 3.5 + Math.sin(elapsed * 2.6) * 0.6) * sc;
+        const orbR = (23.5 + swapPulse * 3.2 + Math.sin(elapsed * 2.6) * 0.5) * sc;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft azure/indigo studio light behind twin pills
-          const g = ctx.createRadialGradient(cx, cy, 12 * sc, cx, cy, cardW * 0.65);
-          g.addColorStop(0, dark ? 'rgba(56,189,248,0.18)' : 'rgba(59,130,246,0.11)');
+          // Tight studio light behind twin pills
+          const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, cardW * 0.52);
+          g.addColorStop(0, dark ? 'rgba(56,189,248,0.18)' : 'rgba(59,130,246,0.09)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -701,23 +766,22 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         surface.render(
           [
-            { x: cx, y: usdY, w: cardW, h: rowH, r: rowH * 0.42, circle: false },
-            { x: cx, y: pairY, w: cardW, h: rowH, r: rowH * 0.42, circle: false },
-            { x: cx, y: cy, r: orbR, circle: true },
+            { x: cx, y: usdY, w: cardW, h: rowH, r: rowH * 0.44, circle: false },
+            { x: cx, y: pairY, w: cardW, h: rowH, r: rowH * 0.44, circle: false },
           ],
           {
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.008,
-            bevelWidth: 0.026,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.028,
-            dispersion: 0.0038,
+            dispersion: 0.0040,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.20 : 0.68,
+            tintAlpha: dark ? 0.20 : 0.76,
             accent: '#007aff',
             glowColor: f > 0.5 ? '#6366f1' : '#3b82f6',
-            glowStrength: 0.28 + swapPulse * 0.14,
+            glowStrength: 0.21 + swapPulse * 0.12,
           }
         );
 
@@ -734,14 +798,21 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.scale(depthScale, depthScale);
           fgCtx.translate(-cx, -y);
 
+          // Crisp inner specular hairline rim on each glass capsule
+          fgCtx.beginPath();
+          fgCtx.roundRect(left + 0.75, y - rowH * 0.5 + 0.75, cardW - 1.5, rowH - 1.5, rowH * 0.435);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)';
+          fgCtx.lineWidth = 1.4;
+          fgCtx.stroke();
+
           // Circular currency symbol badge
           const bx = left + 36 * sc;
           fgCtx.beginPath();
-          fgCtx.arc(bx, y, 18 * sc, 0, Math.PI * 2);
+          fgCtx.arc(bx, y, 19.5 * sc, 0, Math.PI * 2);
           fgCtx.fillStyle = dark ? m.bgDark : m.bgLight;
           fgCtx.fill();
           fgCtx.fillStyle = dark ? m.colDark : m.col;
-          fgCtx.font = '700 ' + (15 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.font = '700 ' + (16 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
           fgCtx.fillText(m.sym, bx, y + 0.5 * sc);
@@ -749,21 +820,21 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           // Code + name
           fgCtx.textAlign = 'left';
           fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-          fgCtx.font = '700 ' + (15.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-          fgCtx.fillText(code, left + 65 * sc, y - 8 * sc);
+          fgCtx.font = '700 ' + (16.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillText(code, left + 66 * sc, y - 9 * sc);
           fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
-          fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-          fgCtx.fillText(m.name, left + 65 * sc, y + 10 * sc);
+          fgCtx.font = '500 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillText(m.name, left + 66 * sc, y + 10.5 * sc);
 
           // Right-aligned tabular amount + subtitle
           const dec = code === 'JPY' ? 0 : 2;
           const formatted = val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
           fgCtx.textAlign = 'right';
           fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-          fgCtx.font = '700 ' + (21 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
-          fgCtx.fillText(m.sym + formatted, left + cardW - 24 * sc, y - 7 * sc);
+          fgCtx.font = '700 ' + (23.5 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+          fgCtx.fillText(m.sym + formatted, left + cardW - 24 * sc, y - 8 * sc);
           fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
-          fgCtx.font = '500 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           fgCtx.fillText(subRight, left + cardW - 24 * sc, y + 12 * sc);
 
           fgCtx.restore();
@@ -775,21 +846,30 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         drawRowContent(pairY, pair, baseAmt * rate, rateStr, pairScale);
         drawRowContent(usdY, 'USD', baseAmt, f > 0.5 ? 'Converted' : 'You Send', usdScale);
 
-        // Center circular glass swap button rim & crisp rotating ↑↓ icon
+        // Center circular sculpted glass swap orb overlapping capsule seam
         fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.12)';
-        fgCtx.shadowBlur = 14 * sc;
-        fgCtx.shadowOffsetY = 4 * sc;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.16)';
+        fgCtx.shadowBlur = 16 * sc;
+        fgCtx.shadowOffsetY = 5 * sc;
         fgCtx.beginPath();
-        fgCtx.arc(cx, cy, orbR - 1, 0, Math.PI * 2);
-        fgCtx.fillStyle = dark ? 'rgba(34,36,44,0.88)' : 'rgba(255,255,255,0.92)';
+        fgCtx.arc(cx, cy, orbR, 0, Math.PI * 2);
+        const orbGrad = fgCtx.createLinearGradient(cx, cy - orbR, cx, cy + orbR);
+        orbGrad.addColorStop(0, dark ? 'rgba(46,48,58,0.96)' : 'rgba(255,255,255,0.98)');
+        orbGrad.addColorStop(1, dark ? 'rgba(28,30,38,0.94)' : 'rgba(241,245,251,0.95)');
+        fgCtx.fillStyle = orbGrad;
         fgCtx.fill();
         fgCtx.restore();
 
         fgCtx.beginPath();
-        fgCtx.arc(cx, cy, orbR - 1, 0, Math.PI * 2);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)';
-        fgCtx.lineWidth = 1.5;
+        fgCtx.arc(cx, cy, orbR - 0.8, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.6;
+        fgCtx.stroke();
+
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, orbR, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+        fgCtx.lineWidth = 1;
         fgCtx.stroke();
 
         fgCtx.save();
@@ -846,26 +926,28 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const cats = [
-        { key: 'dining', name: 'Dining', budget: 600, color: '#ff9500', colorDark: '#ff9f0a', rFrac: 0.80 },
-        { key: 'travel', name: 'Travel', budget: 800, color: '#007aff', colorDark: '#0a84ff', rFrac: 0.68 },
-        { key: 'tech',   name: 'Tech',   budget: 650, color: '#34c759', colorDark: '#30d158', rFrac: 0.56 },
+        { key: 'dining', name: 'Dining', budget: 600, color: '#ff9500', colorDark: '#ff9f0a', rFrac: 0.81 },
+        { key: 'travel', name: 'Travel', budget: 800, color: '#007aff', colorDark: '#0a84ff', rFrac: 0.695 },
+        { key: 'tech',   name: 'Tech',   budget: 650, color: '#34c759', colorDark: '#30d158', rFrac: 0.58 },
       ];
 
+      const cycleOrder = [1, 0, 2];
+      let cyclePos = 0;
       let activeIdx = 1;
       const tabSpring = new FORMA.Spring(1, { stiffness: 250, damping: 23 });
       const spentSpring = new FORMA.Spring(640, { stiffness: 180, damping: 22 });
       const budgetSpring = new FORMA.Spring(800, { stiffness: 180, damping: 22 });
       const ringSprings = cats.map((c) => new FORMA.Spring(Number(FORMA.params[c.key]) || 70, { stiffness: 145, damping: 20 }));
       const hlSprings = cats.map((_, i) => new FORMA.Spring(i === 1 ? 1 : 0, { stiffness: 220, damping: 22 }));
-      let lastAuto = -0.45;
+      let lastAuto = -0.35;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 505, h / 320, 1.78);
         const cx = w * 0.5, cy = h * 0.5;
         const dialR = 104 * sc;
-        const dialY = cy - 30 * sc;
-        const barW = 294 * sc, barH = 44 * sc;
-        const barY = dialY + dialR + 36 * sc;
+        const dialY = cy - 28 * sc;
+        const barW = 286 * sc, barH = 44 * sc;
+        const barY = dialY + dialR + 34 * sc;
         return { sc, cx, cy, dialR, dialY, barW, barH, barY };
       }
 
@@ -897,9 +979,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && elapsed - lastAuto > 1.25) {
+        if (idle.idle && elapsed - lastAuto > 1.35) {
           lastAuto = elapsed;
-          selectCat((activeIdx + 1) % cats.length);
+          cyclePos = (cyclePos + 1) % cycleOrder.length;
+          selectCat(cycleOrder[cyclePos]);
         }
 
         const tabPos = tabSpring.step(dt);
@@ -917,12 +1000,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const lensX = barL + segW * (tabPos + 0.5);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient color wash matching active category
-          const g = ctx.createRadialGradient(cx, dialY, 16 * sc, cx, dialY, dialR * 2.1);
-          g.addColorStop(0, activeCat.color + (dark ? '30' : '1d'));
+          // Tight luminous category halo hugging the circular dial
+          const g = ctx.createRadialGradient(cx, dialY, dialR * 0.35, cx, dialY, dialR * 1.48);
+          g.addColorStop(0, activeCat.color + (dark ? '2c' : '15'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -930,16 +1013,16 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           // Bottom segmented pill track
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.06)';
-          ctx.shadowBlur = 16 * sc;
+          ctx.shadowBlur = 14 * sc;
           ctx.shadowOffsetY = 5 * sc;
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : '#f2f3f7';
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : '#f0f1f6';
           ctx.fill();
           ctx.restore();
         });
 
-        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.025, 0.22);
+        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.024, 0.20);
         surface.render(
           [
             { x: cx, y: dialY, r: dialR, circle: true },
@@ -949,15 +1032,15 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.026,
+            smoothK: 0.001,
+            bevelWidth: 0.032,
             refract: 0.026,
-            dispersion: 0.0036,
+            dispersion: 0.0038,
             blurRadius: 2.0,
-            tintAlpha: dark ? 0.22 : 0.72,
+            tintAlpha: dark ? 0.22 : 0.78,
             accent: activeCat.color,
             glowColor: activeCat.color,
-            glowStrength: 0.38,
+            glowStrength: 0.21,
           }
         );
 
@@ -966,7 +1049,14 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        const breathe = Math.sin(elapsed * 2.2) * 1.2;
+        // Crisp circular glass rim highlight
+        fgCtx.beginPath();
+        fgCtx.arc(cx, dialY, dialR - 0.8, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
+        const breathe = Math.sin(elapsed * 2.2) * 1.1;
         cats.forEach((c, i) => {
           const targetPct = Number(FORMA.params[c.key]) || 60;
           ringSprings[i].set(targetPct + (i === activeIdx ? breathe : 0));
@@ -974,13 +1064,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           const pct = FORMA.clamp(ringSprings[i].step(dt), 4, 100);
           const hl = hlSprings[i].step(dt);
           const r = dialR * c.rFrac;
-          const lw = (7.2 + hl * 1.8) * sc;
+          const lw = (8.0 + hl * 1.8) * sc;
           const col = dark ? c.colorDark : c.color;
 
           // Recessed track ring
           fgCtx.beginPath();
           fgCtx.arc(cx, dialY, r, 0, Math.PI * 2);
-          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.055)';
           fgCtx.lineWidth = lw;
           fgCtx.stroke();
 
@@ -990,12 +1080,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.save();
           if (hl > 0.15) {
             fgCtx.shadowColor = col;
-            fgCtx.shadowBlur = 12 * sc * hl;
+            fgCtx.shadowBlur = 11 * sc * hl;
           }
           fgCtx.beginPath();
           fgCtx.arc(cx, dialY, r, startA, endA);
           fgCtx.strokeStyle = col;
-          fgCtx.globalAlpha = 0.34 + hl * 0.66;
+          fgCtx.globalAlpha = 0.36 + hl * 0.64;
           fgCtx.lineWidth = lw;
           fgCtx.lineCap = 'round';
           fgCtx.stroke();
@@ -1006,35 +1096,53 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-        fgCtx.font = '700 ' + (23 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.font = '700 ' + (24.5 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
         fgCtx.fillText('$' + Math.round(dispSpent), cx, dialY - 12 * sc);
 
         fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
-        fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '500 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.fillText('/ $' + Math.round(dispBudget), cx, dialY + 8 * sc);
 
         const activeCol = dark ? activeCat.colorDark : activeCat.color;
-        fgCtx.font = '600 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '600 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         const catW = fgCtx.measureText(activeCat.name).width;
         const dotX = cx - catW * 0.5 - 6 * sc;
         fgCtx.beginPath();
-        fgCtx.arc(dotX, dialY + 25 * sc, 2.8 * sc, 0, Math.PI * 2);
+        fgCtx.arc(dotX, dialY + 25.5 * sc, 2.8 * sc, 0, Math.PI * 2);
         fgCtx.fillStyle = activeCol;
         fgCtx.fill();
         fgCtx.fillStyle = activeCol;
         fgCtx.textAlign = 'left';
-        fgCtx.fillText(activeCat.name, dotX + 6 * sc, dialY + 25.5 * sc);
+        fgCtx.fillText(activeCat.name, dotX + 6 * sc, dialY + 26 * sc);
 
-        // Bottom pill track hairline + labels
+        // Bottom pill track hairline + sculpted floating pill rim
         fgCtx.beginPath();
         fgCtx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.06)';
         fgCtx.lineWidth = 1;
         fgCtx.stroke();
 
+        const thumbW = (segW - 8 * sc) * stretch, thumbH = barH - 8 * sc;
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : activeCat.color + '2c';
+        fgCtx.shadowBlur = 11 * sc;
+        fgCtx.shadowOffsetY = 3.5 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5, barY - thumbH * 0.5, thumbW, thumbH, thumbH * 0.5);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.88)';
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5 + 0.5, barY - thumbH * 0.5 + 0.5, thumbW - 1, thumbH - 1, thumbH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.3;
+        fgCtx.stroke();
+
         cats.forEach((c, i) => {
           const rx = barL + segW * (i + 0.5);
-          const isActive = Math.abs(i - tabPos) < 0.45;
+          const focus = Math.max(0, 1 - Math.abs(i - tabPos) * 1.6);
+          const isActive = focus > 0.5;
           const col = dark ? c.colorDark : c.color;
           fgCtx.font = (isActive ? '700 ' : '500 ') + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           const tw = fgCtx.measureText(c.name).width;
@@ -1088,25 +1196,25 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2600);
 
-      let amount = 25;
+      let amount = 50;
       let sent = false;
-      const amtSpring = new FORMA.Spring(25, { stiffness: 170, damping: 21 });
+      const amtSpring = new FORMA.Spring(50, { stiffness: 170, damping: 21 });
       const minusScale = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
       const plusScale = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
       const sendSpring = new FORMA.Spring(0, { stiffness: 210, damping: 22 });
       let sheenT = -1;
-      let lastAuto = -0.45;
+      let lastAuto = -0.30;
       let autoPhase = 0;
-      const autoSeq = [25, 34, 38, 50];
+      const autoSeq = [50, 25, 35, 50];
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 480, h / 302, 1.85);
         const cx = w * 0.5, cy = h * 0.5;
-        const cardW = 304 * sc, cardH = 172 * sc;
-        const stepY = cy - 6 * sc;
-        const btnOff = 98 * sc, btnR = 20 * sc;
-        const pillW = cardW - 44 * sc, pillH = 40 * sc;
-        const pillY = cy + cardH * 0.5 - 32 * sc;
+        const cardW = 316 * sc, cardH = 176 * sc;
+        const stepY = cy - 7 * sc;
+        const btnOff = 98 * sc, btnR = 21.5 * sc;
+        const pillW = cardW - 44 * sc, pillH = 42 * sc;
+        const pillY = cy + cardH * 0.5 - 34 * sc;
         return { sc, cx, cy, cardW, cardH, stepY, btnOff, btnR, pillW, pillH, pillY };
       }
 
@@ -1145,15 +1253,17 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const confirmCol = String(FORMA.params.accent || '#34c759');
 
-        if (idle.idle && elapsed - lastAuto > 1.05) {
+        if (idle.idle && elapsed - lastAuto > 1.35) {
           lastAuto = elapsed;
           autoPhase = (autoPhase + 1) % 6;
           if (autoPhase < autoSeq.length) {
             sent = false;
             sendSpring.set(0);
+            const prev = amount;
             amount = autoSeq[autoPhase];
             amtSpring.set(amount);
-            if (autoPhase > 0) plusScale.impulse(-2.8);
+            if (amount > prev) plusScale.impulse(-2.8);
+            else if (amount < prev) minusScale.impulse(-2.8);
           } else if (autoPhase === 4) {
             sheenT = 0;
             sent = true;
@@ -1161,7 +1271,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           } else {
             sent = false;
             sendSpring.set(0);
-            amount = 25;
+            amount = 50;
             amtSpring.set(amount);
           }
         }
@@ -1180,7 +1290,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const { sc, cx, cy, cardW, cardH, stepY, btnOff, btnR, pillW, pillH, pillY } = L;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
         });
 
@@ -1194,15 +1304,15 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.026,
+            smoothK: 0.001,
+            bevelWidth: 0.035,
             refract: Number(FORMA.params.refract) || 0.028,
-            dispersion: 0.0035,
-            blurRadius: 2.0,
-            tintAlpha: dark ? 0.22 : 0.72,
+            dispersion: 0.0040,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.22 : 0.78,
             accent: sM > 0.5 ? confirmCol : '#64748b',
             glowColor: sM > 0.5 ? confirmCol : '#94a3b8',
-            glowStrength: 0.28 + sM * 0.22,
+            glowStrength: 0.22 + sM * 0.20,
           }
         );
 
@@ -1211,57 +1321,74 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
+        const left = cx - cardW * 0.5;
         const top = cy - cardH * 0.5;
+
+        // Crisp Liquid Glass outer inner-bevel highlight on card
+        fgCtx.beginPath();
+        fgCtx.roundRect(left + 0.75, top + 0.75, cardW - 1.5, cardH - 1.5, 27.5 * sc);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.94)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
 
         // Top Apple Cash badge + label (turns emerald green when Sent)
         const headY = top + 25 * sc;
         fgCtx.fillStyle = sM > 0.5 ? confirmCol : (dark ? '#f5f5f7' : '#18181b');
         fgCtx.beginPath();
-        fgCtx.roundRect(cx - 44 * sc, headY - 6.5 * sc, 15 * sc, 12 * sc, 3 * sc);
+        fgCtx.roundRect(cx - 45 * sc, headY - 6.5 * sc, 15.5 * sc, 12.5 * sc, 3 * sc);
         fgCtx.fill();
         fgCtx.fillStyle = sM > 0.5 ? '#ffffff' : (dark ? '#111114' : '#ffffff');
-        fgCtx.font = '700 ' + (7.5 * sc) + 'px -apple-system, sans-serif';
+        fgCtx.font = '700 ' + (8 * sc) + 'px -apple-system, sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('$', cx - 36.5 * sc, headY - 0.2 * sc);
+        fgCtx.fillText('$', cx - 37.25 * sc, headY - 0.1 * sc);
 
         fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
-        fgCtx.font = '600 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '600 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.textAlign = 'left';
         fgCtx.fillText('Apple Cash', cx - 24 * sc, headY);
 
-        // Circular − / + buttons with crisp subtle inner glass shell
+        // Circular − / + sculpted Liquid Glass buttons
         [[-1, mSc], [1, pSc]].forEach(([dir, bs]) => {
           const bx = cx + dir * btnOff;
           const r = btnR * FORMA.clamp(bs, 0.85, 1.12);
           fgCtx.save();
-          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
-          fgCtx.shadowBlur = 10 * sc;
-          fgCtx.shadowOffsetY = 3 * sc;
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.13)';
+          fgCtx.shadowBlur = 12 * sc;
+          fgCtx.shadowOffsetY = 4 * sc;
           fgCtx.beginPath();
           fgCtx.arc(bx, stepY, r, 0, Math.PI * 2);
-          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.88)';
+          const bGrad = fgCtx.createLinearGradient(bx, stepY - r, bx, stepY + r);
+          bGrad.addColorStop(0, dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.96)');
+          bGrad.addColorStop(1, dark ? 'rgba(255,255,255,0.06)' : 'rgba(241,243,248,0.90)');
+          fgCtx.fillStyle = bGrad;
           fgCtx.fill();
           fgCtx.restore();
 
           fgCtx.beginPath();
+          fgCtx.arc(bx, stepY, r - 0.6, 0, Math.PI * 2);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)';
+          fgCtx.lineWidth = 1.4;
+          fgCtx.stroke();
+
+          fgCtx.beginPath();
           fgCtx.arc(bx, stepY, r, 0, Math.PI * 2);
-          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.07)';
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
           fgCtx.lineWidth = 1;
           fgCtx.stroke();
 
           fgCtx.strokeStyle = dark ? '#f5f5f7' : '#27272a';
-          fgCtx.lineWidth = 2.1 * sc;
+          fgCtx.lineWidth = 2.15 * sc;
           fgCtx.lineCap = 'round';
           fgCtx.beginPath();
-          fgCtx.moveTo(bx - 5.5 * sc, stepY); fgCtx.lineTo(bx + 5.5 * sc, stepY);
+          fgCtx.moveTo(bx - 5.8 * sc, stepY); fgCtx.lineTo(bx + 5.8 * sc, stepY);
           if (dir > 0) {
-            fgCtx.moveTo(bx, stepY - 5.5 * sc); fgCtx.lineTo(bx, stepY + 5.5 * sc);
+            fgCtx.moveTo(bx, stepY - 5.8 * sc); fgCtx.lineTo(bx, stepY + 5.8 * sc);
           }
           fgCtx.stroke();
         });
 
-        // True vertical mechanical odometer digits for amount
+        // Clean vertical mechanical odometer digits (smooth alpha feathering, zero slivers)
         const floorVal = Math.floor(curAmt);
         const frac = curAmt - floorVal;
         const s0 = String(floorVal);
@@ -1270,25 +1397,26 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const p0 = s0.padStart(maxLen, ' ');
         const p1 = s1.padStart(maxLen, ' ');
 
-        const digitW = 22 * sc;
-        const reelH = 44 * sc;
+        const digitW = 24 * sc;
+        const clipH = 44 * sc;
+        const reelStep = 50 * sc;
         const totalNumW = maxLen * digitW;
         const startNumX = cx - totalNumW * 0.5 + 8 * sc;
 
-        // Subtle muted $ prefix
-        fgCtx.fillStyle = dark ? '#8e8e93' : '#9ca3af';
-        fgCtx.font = '600 ' + (23 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        // Bold muted $ prefix
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
+        fgCtx.font = '700 ' + (24 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
         fgCtx.textAlign = 'right';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('$', startNumX - 4 * sc, stepY - 2 * sc);
+        fgCtx.fillText('$', startNumX - 3 * sc, stepY - 3 * sc);
 
         // Clipped digit reels
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.rect(startNumX - 4 * sc, stepY - reelH * 0.5, totalNumW + 8 * sc, reelH);
+        fgCtx.rect(startNumX - 4 * sc, stepY - clipH * 0.5, totalNumW + 8 * sc, clipH);
         fgCtx.clip();
 
-        fgCtx.font = '700 ' + (38 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.font = '700 ' + (42 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
@@ -1296,23 +1424,33 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         for (let i = 0; i < maxLen; i++) {
           const dx = startNumX + (i + 0.5) * digitW;
           const c0 = p0[i], c1 = p1[i];
-          if (c0 === c1) {
+          if (c0 === c1 || frac < 0.005) {
+            fgCtx.globalAlpha = 1;
             fgCtx.fillText(c0, dx, stepY + 1 * sc);
+          } else if (frac > 0.995) {
+            fgCtx.globalAlpha = 1;
+            fgCtx.fillText(c1, dx, stepY + 1 * sc);
           } else {
-            const off = frac * reelH;
-            fgCtx.globalAlpha = 1 - frac * 0.65;
-            fgCtx.fillText(c0, dx, stepY + 1 * sc - off);
-            fgCtx.globalAlpha = 0.35 + frac * 0.65;
-            fgCtx.fillText(c1, dx, stepY + 1 * sc + reelH - off);
+            const off = frac * reelStep;
+            const a0 = Math.max(0, 1 - frac * 1.45);
+            const a1 = Math.max(0, (frac - 0.15) * 1.18);
+            if (a0 > 0.01) {
+              fgCtx.globalAlpha = a0;
+              fgCtx.fillText(c0, dx, stepY + 1 * sc - off);
+            }
+            if (a1 > 0.01) {
+              fgCtx.globalAlpha = a1;
+              fgCtx.fillText(c1, dx, stepY + 1 * sc + reelStep - off);
+            }
             fgCtx.globalAlpha = 1;
           }
         }
         fgCtx.restore();
 
-        // Bottom Obsidian Hardware Glass Action Pill
+        // Bottom Luminous Smoked Liquid-Glass Obsidian Action Pill
         const pL = cx - pillW * 0.5, pT = pillY - pillH * 0.5;
         fgCtx.save();
-        fgCtx.shadowColor = sM > 0.5 ? (confirmCol + '55') : 'rgba(0,0,0,0.28)';
+        fgCtx.shadowColor = sM > 0.5 ? (confirmCol + '55') : 'rgba(15,23,42,0.26)';
         fgCtx.shadowBlur = 16 * sc;
         fgCtx.shadowOffsetY = 6 * sc;
         fgCtx.beginPath();
@@ -1323,51 +1461,78 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           gBtn.addColorStop(1, '#1fa647');
           fgCtx.fillStyle = gBtn;
         } else {
-          const gBtn = fgCtx.createLinearGradient(0, pT, 0, pT + pillH);
-          gBtn.addColorStop(0, '#2c2e35');
-          gBtn.addColorStop(0.45, '#17181d');
-          gBtn.addColorStop(1, '#0b0c10');
+          // Deep smoked obsidian base with luminous liquid-glass horizontal light core
+          const gBtn = fgCtx.createLinearGradient(pL, pT, pL + pillW, pT);
+          gBtn.addColorStop(0, '#2a2c34');
+          gBtn.addColorStop(0.22, '#5a5d68');
+          gBtn.addColorStop(0.50, '#7c808c');
+          gBtn.addColorStop(0.78, '#555863');
+          gBtn.addColorStop(1, '#262830');
           fgCtx.fillStyle = gBtn;
         }
         fgCtx.fill();
         fgCtx.restore();
 
-        // Top specular rim + animated liquid metallic sheen sweep inside obsidian pill
+        // Layered smoked-glass bevel refraction & animated sheen sweep inside pill
         fgCtx.save();
         fgCtx.beginPath();
         fgCtx.roundRect(pL, pT, pillW, pillH, pillH * 0.5);
         fgCtx.clip();
 
+        if (sM <= 0.5) {
+          // Subtle dark outer smoked rim vignette + bright center liquid luminosity
+          const vGrad = fgCtx.createLinearGradient(0, pT, 0, pT + pillH);
+          vGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+          vGrad.addColorStop(0.22, 'rgba(255,255,255,0.06)');
+          vGrad.addColorStop(0.78, 'rgba(10,12,18,0.22)');
+          vGrad.addColorStop(1, 'rgba(255,255,255,0.20)');
+          fgCtx.fillStyle = vGrad;
+          fgCtx.fillRect(pL, pT, pillW, pillH);
+
+          // Soft luminous center dome glow behind "Send $50"
+          const coreG = fgCtx.createRadialGradient(cx, pillY - 3 * sc, 6 * sc, cx, pillY, pillW * 0.44);
+          coreG.addColorStop(0, 'rgba(255,255,255,0.32)');
+          coreG.addColorStop(0.65, 'rgba(255,255,255,0.08)');
+          coreG.addColorStop(1, 'rgba(0,0,0,0.24)');
+          fgCtx.fillStyle = coreG;
+          fgCtx.fillRect(pL, pT, pillW, pillH);
+        }
+
         if (sheenT >= 0) {
           const sx = pL + (sheenT - 0.2) * pillW;
           const sg = fgCtx.createLinearGradient(sx - 55 * sc, pT, sx + 55 * sc, pT + pillH);
           sg.addColorStop(0, 'rgba(255,255,255,0)');
-          sg.addColorStop(0.5, 'rgba(255,255,255,0.34)');
+          sg.addColorStop(0.5, 'rgba(255,255,255,0.38)');
           sg.addColorStop(1, 'rgba(255,255,255,0)');
           fgCtx.fillStyle = sg;
           fgCtx.fillRect(pL, pT, pillW, pillH);
         }
 
-        // Crisp top specular highlight line
-        const rimG = fgCtx.createLinearGradient(0, pT, 0, pT + 14 * sc);
-        rimG.addColorStop(0, 'rgba(255,255,255,0.32)');
-        rimG.addColorStop(1, 'rgba(255,255,255,0)');
-        fgCtx.fillStyle = rimG;
-        fgCtx.fillRect(pL, pT, pillW, 12 * sc);
+        // Crisp inner bevel stroke
+        fgCtx.beginPath();
+        fgCtx.roundRect(pL + 1.5, pT + 1.5, pillW - 3, pillH - 3, (pillH - 3) * 0.5);
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.34)';
+        fgCtx.lineWidth = 1.5;
+        fgCtx.stroke();
         fgCtx.restore();
 
+        // Outer frosted chrome halo ring around smoked obsidian pill
         fgCtx.beginPath();
-        fgCtx.roundRect(pL + 0.5, pT + 0.5, pillW - 1, pillH - 1, pillH * 0.5);
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.22)';
-        fgCtx.lineWidth = 1;
+        fgCtx.roundRect(pL - 1.5, pT - 1.5, pillW + 3, pillH + 3, (pillH + 3) * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+        fgCtx.lineWidth = 1.5;
         fgCtx.stroke();
 
         // Action pill label
+        fgCtx.save();
+        fgCtx.shadowColor = 'rgba(0,0,0,0.28)';
+        fgCtx.shadowBlur = 4 * sc;
         fgCtx.fillStyle = '#ffffff';
-        fgCtx.font = '600 ' + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '600 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillText(sM > 0.5 ? '✓  Sent $' + Math.round(curAmt) : 'Send $' + Math.round(curAmt), cx, pillY + 0.5 * sc);
+        fgCtx.restore();
 
         fgCtx.restore();
       });
@@ -1419,12 +1584,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       let lastAuto = -0.45;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 500, h / 315, 1.80);
         const cx = w * 0.5, cy = h * 0.5;
-        const barW = 368 * sc, barH = 66 * sc;
-        const barY = cy - 26 * sc;
-        const pillW = 192 * sc, pillH = 44 * sc;
-        const pillY = barY + barH * 0.5 + 38 * sc;
+        const barW = 368 * sc, barH = 68 * sc;
+        const barY = cy - 28 * sc;
+        const pillW = 194 * sc, pillH = 44 * sc;
+        const pillY = barY + barH * 0.5 + 40 * sc;
         return { sc, cx, cy, barW, barH, barY, pillW, pillH, pillY };
       }
 
@@ -1476,13 +1641,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const lensX = barL + segW * (p + 0.5);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Rich reactive colored ambient aura radiating softly behind the pills
-          const g = ctx.createRadialGradient(cx, cy - 6 * sc, 16 * sc, cx, cy, barW * 0.68);
-          g.addColorStop(0, active.glow + (dark ? '34' : '22'));
-          g.addColorStop(0.55, active.glow + (dark ? '14' : '0c'));
+          // Soft airy reactive colored ambient aura behind the pills
+          const g = ctx.createRadialGradient(cx, cy - 6 * sc, 16 * sc, cx, cy, barW * 0.60);
+          g.addColorStop(0, active.glow + (dark ? '30' : '1a'));
+          g.addColorStop(0.6, active.glow + (dark ? '12' : '08'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -1490,66 +1655,94 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           // Track container glass base
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.46)' : 'rgba(15,23,42,0.08)';
-          ctx.shadowBlur = 22 * sc;
-          ctx.shadowOffsetY = 8 * sc;
+          ctx.shadowBlur = 20 * sc;
+          ctx.shadowOffsetY = 7 * sc;
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.72)';
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.74)';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.96)';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
-
-          // Inactive labels baked so sliding lens refracts them
-          opts.forEach((o, i) => {
-            if (Math.abs(i - p) < 0.42) return;
-            const ox = barL + segW * (i + 0.5);
-            ctx.fillStyle = dark ? 'rgba(245,245,247,0.48)' : '#71717a';
-            ctx.font = (i === 0 ? '600 ' + (14 * sc) : '700 ' + (20 * sc)) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(o.label, ox, barY + 1 * sc);
-          });
         });
 
-        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.025, 0.24);
+        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.024, 0.22);
+        const thumbW = (segW - 14 * sc) * stretch;
+        const thumbH = barH - 12 * sc;
         surface.render(
           [
-            { x: lensX, y: barY, w: segW - 12 * sc, h: barH - 12 * sc, r: (barH - 12 * sc) * 0.5, stretchX: stretch, circle: false },
+            { x: lensX, y: barY, w: segW - 14 * sc, h: thumbH, r: thumbH * 0.5, stretchX: stretch, circle: false },
             { x: cx, y: pillY, w: pillW * bPop, h: pillH * bPop, r: pillH * 0.5 * bPop, circle: false },
           ],
           {
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.028,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.03,
-            dispersion: 0.0042,
+            dispersion: 0.0044,
             blurRadius: 2.0,
-            tintAlpha: dark ? 0.22 : 0.72,
+            tintAlpha: dark ? 0.22 : 0.78,
             accent: active.color,
             glowColor: active.glow,
-            glowStrength: 0.55,
+            glowStrength: 0.30,
           }
         );
 
-        // Foreground active label & bottom flag status pill content
+        // Foreground sculpted rims, smooth-blended labels & bottom flag status pill content
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Active symbol inside floating lens
-        const activeOx = barL + segW * (activeIdx + 0.5);
-        fgCtx.fillStyle = active.color;
-        fgCtx.font = (activeIdx === 0 ? '700 ' + (14.5 * sc) : '700 ' + (21 * sc)) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        fgCtx.textAlign = 'center';
-        fgCtx.textBaseline = 'middle';
-        fgCtx.fillText(active.label, activeOx, barY + 1 * sc);
+        // Sculpted floating glass thumb rim with active bottom reflection
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : active.glow + '36';
+        fgCtx.shadowBlur = 12 * sc;
+        fgCtx.shadowOffsetY = 4 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5, barY - thumbH * 0.5, thumbW, thumbH, thumbH * 0.5);
+        const thG = fgCtx.createLinearGradient(0, barY - thumbH * 0.5, 0, barY + thumbH * 0.5);
+        thG.addColorStop(0, dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)');
+        thG.addColorStop(0.76, dark ? 'rgba(255,255,255,0.11)' : 'rgba(255,255,255,0.88)');
+        thG.addColorStop(1, active.glow + (dark ? '2c' : '1d'));
+        fgCtx.fillStyle = thG;
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5 + 0.5, barY - thumbH * 0.5 + 0.5, thumbW - 1, thumbH - 1, thumbH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
+        // All 4 option labels rendered smoothly at fixed slots (bold SF exclamation marks)
+        opts.forEach((o, i) => {
+          const ox = barL + segW * (i + 0.5);
+          const focus = Math.max(0, 1 - Math.abs(i - p) * 1.6);
+          const isAct = focus > 0.5;
+          fgCtx.fillStyle = isAct
+            ? o.color
+            : (dark ? 'rgba(245,245,247,0.48)' : '#71717a');
+          fgCtx.font = i === 0
+            ? ((isAct ? '700 ' : '600 ') + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif')
+            : ('700 ' + ((22.5 + focus * 2.0) * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif');
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(o.label, ox, barY + 1 * sc);
+        });
+
+        // Crisp specular rim on bottom status pill
+        const bpW = pillW * bPop, bpH = pillH * bPop;
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - bpW * 0.5 + 0.75, pillY - bpH * 0.5 + 0.75, bpW - 1.5, bpH - 1.5, bpH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
 
         // Bottom pill flag icon + priority name
         fgCtx.save();
@@ -1630,25 +1823,26 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
       const onSprings = tags.map((t) => new FORMA.Spring(t.on ? 1 : 0, { stiffness: 260, damping: 22 }));
       const popSprings = tags.map(() => new FORMA.Spring(1, { stiffness: 320, damping: 18 }));
-      let lastAuto = -0.45;
+      let lastAuto = -0.35;
       let autoStep = 0;
-      const autoSeq = [1, 2, 3, 1, 2, 3];
+      const autoSeq = [2, 1, 3, 2, 1, 3];
 
-      function getPillRects(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+      function getPillRects(w, h, onVals) {
+        const sc = Math.min(w / 515, h / 325, 1.76);
         const cx = w * 0.5, cy = h * 0.5;
-        const pH = 48 * sc;
-        const gapX = 16 * sc, gapY = 14 * sc;
-        const trayW = 342 * sc, trayH = 146 * sc;
+        const pH = 46 * sc;
+        const gapX = 12 * sc, gapY = 12 * sc;
+        const trayW = 342 * sc, trayH = 136 * sc;
+        const v = onVals || tags.map((t) => (t.on ? 1 : 0));
 
-        const w0 = (tags[0].wBase + (tags[0].on ? 14 : 0)) * sc;
-        const w1 = (tags[1].wBase + (tags[1].on ? 14 : 0)) * sc;
+        const w0 = (tags[0].wBase + v[0] * 16) * sc;
+        const w1 = (tags[1].wBase + v[1] * 16) * sc;
         const row0W = w0 + gapX + w1;
         const row0L = cx - row0W * 0.5;
         const row0Y = cy - (pH + gapY) * 0.5;
 
-        const w2 = (tags[2].wBase + (tags[2].on ? 14 : 0)) * sc;
-        const w3 = (tags[3].wBase + (tags[3].on ? 14 : 0)) * sc;
+        const w2 = (tags[2].wBase + v[2] * 16) * sc;
+        const w3 = (tags[3].wBase + v[3] * 16) * sc;
         const row1W = w2 + gapX + w3;
         const row1L = cx - row1W * 0.5;
         const row1Y = cy + (pH + gapY) * 0.5;
@@ -1702,43 +1896,49 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           autoStep++;
         }
 
-        const L = getPillRects(w, h);
-        const { sc, cx, cy, trayW, trayH, pills } = L;
         const onVals = onSprings.map((s) => FORMA.clamp(s.step(dt), 0, 1));
         const popVals = popSprings.map((s) => FORMA.clamp(s.step(dt), 0.88, 1.14));
+        const L = getPillRects(w, h, onVals);
+        const { sc, cx, cy, trayW, trayH, pills } = L;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft frosted tray shell behind the 2x2 glass tag cluster
+          // Airy frosted tray shell behind the 2x2 glass tag cluster
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.05)';
-          ctx.shadowBlur = 24 * sc;
-          ctx.shadowOffsetY = 8 * sc;
+          ctx.shadowBlur = 18 * sc;
+          ctx.shadowOffsetY = 6 * sc;
           ctx.beginPath();
-          ctx.roundRect(cx - trayW * 0.5, cy - trayH * 0.5, trayW, trayH, 28 * sc);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : '#f4f6fa';
+          ctx.roundRect(cx - trayW * 0.5, cy - trayH * 0.5, trayW, trayH, 26 * sc);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : '#f5f6fa';
           ctx.fill();
           ctx.restore();
 
-          // Local signature color glow directly beneath each selected pill
+          ctx.beginPath();
+          ctx.roundRect(cx - trayW * 0.5, cy - trayH * 0.5, trayW, trayH, 26 * sc);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.055)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Tight local signature color glow directly beneath each selected pill
           pills.forEach((p, i) => {
             if (onVals[i] <= 0.02) return;
             const tCol = i === 0 ? accent : tags[i].col;
-            const g = ctx.createRadialGradient(p.x, p.y, 4 * sc, p.x, p.y, p.w * 0.72);
-            g.addColorStop(0, tCol + (dark ? '44' : '2c'));
+            const g = ctx.createRadialGradient(p.x, p.y, 4 * sc, p.x, p.y, p.w * 0.50);
+            g.addColorStop(0, tCol + (dark ? '38' : '1a'));
             g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.save();
             ctx.globalAlpha = onVals[i];
             ctx.fillStyle = g;
-            ctx.fillRect(p.x - p.w, p.y - p.h * 1.4, p.w * 2, p.h * 2.8);
+            ctx.fillRect(p.x - p.w, p.y - p.h * 1.2, p.w * 2, p.h * 2.4);
             ctx.restore();
           });
         });
 
         const lenses = pills.map((p, i) => {
-          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.8 * sc;
+          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.5 * sc;
           return {
             x: p.x,
             y: p.y + floatY,
@@ -1753,18 +1953,18 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           time: elapsed,
           dark,
           glassDark: false,
-          smoothK: 0.004,
-          bevelWidth: 0.028,
+          smoothK: 0.002,
+          bevelWidth: 0.032,
           refract: 0.026,
           dispersion: 0.0036,
           blurRadius: 1.8,
-          tintAlpha: dark ? 0.22 : 0.70,
+          tintAlpha: dark ? 0.22 : 0.82,
           accent,
           glowColor: accent,
-          glowStrength: 0.28,
+          glowStrength: 0.14,
         });
 
-        // Foreground active icy tint, checkmarks, labels & count badges
+        // Foreground active icy tint, crisp glass rims, checkmarks, labels & count badges
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
@@ -1772,11 +1972,18 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         pills.forEach((p, i) => {
           const onT = onVals[i];
           const scP = popVals[i];
-          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.8 * sc;
+          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.5 * sc;
           const pw = p.w * scP, ph = p.h * scP;
           const px = p.x, py = p.y + floatY;
           const tCol = i === 0 ? accent : tags[i].col;
           const tColDark = tags[i].colDark;
+
+          // Clean white glass rim on every pill
+          fgCtx.beginPath();
+          fgCtx.roundRect(px - pw * 0.5 + 0.5, py - ph * 0.5 + 0.5, pw - 1, ph - 1, ph * 0.5);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.95)';
+          fgCtx.lineWidth = 1.3;
+          fgCtx.stroke();
 
           // Active signature glass fill wash & rim
           if (onT > 0.02) {
@@ -1784,9 +1991,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             fgCtx.globalAlpha = onT;
             fgCtx.beginPath();
             fgCtx.roundRect(px - pw * 0.5, py - ph * 0.5, pw, ph, ph * 0.5);
-            fgCtx.fillStyle = tCol + (dark ? '38' : '1f');
+            fgCtx.fillStyle = tCol + (dark ? '34' : '1c');
             fgCtx.fill();
-            fgCtx.strokeStyle = tCol + (dark ? '85' : '58');
+            fgCtx.strokeStyle = tCol + (dark ? '85' : '50');
             fgCtx.lineWidth = 1.2 * sc;
             fgCtx.stroke();
             fgCtx.restore();
@@ -1885,20 +2092,20 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         { val: 1.0,  label: '1.0×',  color: '#007aff', glow: '#3b82f6' },
         { val: 1.25, label: '1.25×', color: '#4f46e5', glow: '#6366f1' },
         { val: 1.5,  label: '1.5×',  color: '#7c3aed', glow: '#8b5cf6' },
-        { val: 2.0,  label: '2.0×',  color: '#9333ea', glow: '#a855f7' },
+        { val: 2.0,  label: '2.0×',  color: '#c026d3', glow: '#d946ef' },
       ];
-      const seq = [1, 3, 2, 4, 0];
+      const seq = [3, 4, 1, 2, 0];
       let seqPos = 0;
-      let sel = 1;
-      const idxSpring = new FORMA.Spring(1, { stiffness: 250, damping: 23 });
+      let sel = 3;
+      const idxSpring = new FORMA.Spring(3, { stiffness: 250, damping: 23 });
       let dragging = false;
-      let lastAuto = -0.45;
+      let lastAuto = -0.30;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 515, h / 325, 1.76);
         const cx = w * 0.5, cy = h * 0.5;
         const badgeW = 166 * sc, badgeH = 42 * sc;
-        const badgeY = cy - 46 * sc;
+        const badgeY = cy - 44 * sc;
         const barW = 374 * sc, barH = 66 * sc;
         const barY = cy + 26 * sc;
         return { sc, cx, cy, badgeW, badgeH, badgeY, barW, barH, barY };
@@ -1953,12 +2160,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const lensX = barL + padX + (idx / (detents.length - 1)) * span;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient color aura
-          const g = ctx.createRadialGradient(cx, barY - 12 * sc, 16 * sc, cx, barY, barW * 0.68);
-          g.addColorStop(0, active.glow + (dark ? '34' : '22'));
+          // Tight luminous color aura hugging track & pill
+          const g = ctx.createRadialGradient(cx, barY - 12 * sc, 12 * sc, cx, barY, barW * 0.50);
+          g.addColorStop(0, active.glow + (dark ? '30' : '16'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -1966,18 +2173,18 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           // Bottom ruler glass track
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.08)';
-          ctx.shadowBlur = 22 * sc;
-          ctx.shadowOffsetY = 8 * sc;
+          ctx.shadowBlur = 20 * sc;
+          ctx.shadowOffsetY = 7 * sc;
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.78)';
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.80)';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
           ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.96)';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
 
           // Precision tick marks along lower half of track (optically refracted by lens!)
@@ -1991,45 +2198,63 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
               : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.14)');
             ctx.fillRect(tx - 0.75 * sc, barY + barH * 0.5 - th - 6 * sc, 1.5 * sc, th);
           }
-
-          // Inactive speed labels on track
-          detents.forEach((d, i) => {
-            if (Math.abs(i - idx) < 0.42) return;
-            const dx = xFor(i);
-            ctx.fillStyle = dark ? 'rgba(245,245,247,0.48)' : '#71717a';
-            ctx.font = '600 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(d.label, dx, barY - 4 * sc);
-          });
         });
 
-        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.025, 0.22);
+        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.025, 0.20);
+        const thumbW = 78 * sc * stretch, thumbH = barH - 8 * sc;
         surface.render(
           [
             { x: cx, y: badgeY, w: badgeW, h: badgeH, r: badgeH * 0.5, circle: false },
-            { x: lensX, y: barY, w: 78 * sc, h: barH - 8 * sc, r: (barH - 8 * sc) * 0.5, stretchX: stretch, circle: false },
+            { x: lensX, y: barY, w: 78 * sc, h: thumbH, r: thumbH * 0.5, stretchX: stretch, circle: false },
           ],
           {
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.028,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.036,
             dispersion: Number(FORMA.params.dispersion) || 0.005,
             blurRadius: 1.8,
-            tintAlpha: dark ? 0.20 : 0.66,
+            tintAlpha: dark ? 0.20 : 0.76,
             accent: active.color,
             glowColor: active.glow,
-            glowStrength: 0.36,
+            glowStrength: 0.24,
           }
         );
 
-        // Foreground top badge content + active magnified speed label
+        // Foreground top badge content + sculpted glass rims + smooth-blended speed labels
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
+
+        // Crisp white specular rim on top speed badge pill
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - badgeW * 0.5 + 0.75, badgeY - badgeH * 0.5 + 0.75, badgeW - 1.5, badgeH - 1.5, badgeH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
+        // Sculpted floating glass thumb rim with active bottom reflection
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : active.glow + '34';
+        fgCtx.shadowBlur = 12 * sc;
+        fgCtx.shadowOffsetY = 4 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5, barY - thumbH * 0.5, thumbW, thumbH, thumbH * 0.5);
+        const thG = fgCtx.createLinearGradient(0, barY - thumbH * 0.5, 0, barY + thumbH * 0.5);
+        thG.addColorStop(0, dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.94)');
+        thG.addColorStop(0.75, dark ? 'rgba(255,255,255,0.11)' : 'rgba(255,255,255,0.86)');
+        thG.addColorStop(1, active.glow + (dark ? '2c' : '1d'));
+        fgCtx.fillStyle = thG;
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - thumbW * 0.5 + 0.5, barY - thumbH * 0.5 + 0.5, thumbW - 1, thumbH - 1, thumbH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
 
         // Mini live equalizer bars inside top pill pulsing at active playback speed
         const eqStartX = cx - 52 * sc;
@@ -2046,18 +2271,26 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.textAlign = 'left';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
-        fgCtx.font = '700 ' + (14 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.font = '700 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.fillText(active.label, eqStartX + 24 * sc, badgeY + 0.5 * sc);
         const lw = fgCtx.measureText(active.label).width;
         fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
         fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         fgCtx.fillText('Speed', eqStartX + 24 * sc + lw + 6 * sc, badgeY + 0.5 * sc);
 
-        // Crisp active magnified speed text inside floating thumb lens
-        fgCtx.fillStyle = dark ? active.glow : active.color;
-        fgCtx.font = '700 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        fgCtx.textAlign = 'center';
-        fgCtx.fillText(active.label, xFor(activeIdx), barY - 2 * sc);
+        // Smoothly blended speed labels in fixed slots (zero ghosting during slide)
+        detents.forEach((d, i) => {
+          const dx = xFor(i);
+          const focus = Math.max(0, 1 - Math.abs(i - idx) * 1.6);
+          const isAct = focus > 0.5;
+          fgCtx.fillStyle = isAct
+            ? (dark ? d.glow : d.color)
+            : (dark ? 'rgba(245,245,247,0.48)' : '#71717a');
+          fgCtx.font = (isAct ? '700 ' : '600 ') + ((12.2 + focus * 2.4) * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(d.label, dx, barY - (3.5 - focus * 1.5) * sc);
+        });
 
         fgCtx.restore();
       });
@@ -2110,16 +2343,16 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       }
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 495, h / 312, 1.82);
         const cx = w * 0.5, cy = h * 0.5;
-        const pillW = 166 * sc, pillH = 42 * sc;
-        const pillY = cy - 92 * sc;
-        const cardW = 412 * sc, cardH = 148 * sc;
+        const pillW = 172 * sc, pillH = 44 * sc;
+        const pillY = cy - 94 * sc;
+        const cardW = 418 * sc, cardH = 152 * sc;
         const cardY = cy + 28 * sc;
-        const waveL = cx - cardW * 0.5 + 28 * sc;
-        const waveR = cx + cardW * 0.5 - 28 * sc;
-        const waveY = cardY - 6 * sc;
-        const waveH = 82 * sc;
+        const waveL = cx - cardW * 0.5 + 26 * sc;
+        const waveR = cx + cardW * 0.5 - 26 * sc;
+        const waveY = cardY - 7 * sc;
+        const waveH = 88 * sc;
         return { sc, cx, cy, pillW, pillH, pillY, cardW, cardH, cardY, waveL, waveR, waveY, waveH };
       }
 
@@ -2178,15 +2411,15 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Dual-tone subtle ambient aura (blue left, amber right)
-          const gL = ctx.createRadialGradient(lx, cardY, 8 * sc, lx, cardY, 150 * sc);
-          gL.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)');
+          // Tight dual-tone ambient aura (blue left, amber right)
+          const gL = ctx.createRadialGradient(lx, cardY, 8 * sc, lx, cardY, 118 * sc);
+          gL.addColorStop(0, dark ? 'rgba(10,132,255,0.20)' : 'rgba(0,122,255,0.09)');
           gL.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gL;
           ctx.fillRect(0, 0, bw, bh);
 
-          const gR = ctx.createRadialGradient(rx, cardY, 8 * sc, rx, cardY, 150 * sc);
-          gR.addColorStop(0, dark ? 'rgba(255,159,10,0.22)' : 'rgba(255,149,0,0.12)');
+          const gR = ctx.createRadialGradient(rx, cardY, 8 * sc, rx, cardY, 118 * sc);
+          gR.addColorStop(0, dark ? 'rgba(255,159,10,0.20)' : 'rgba(255,149,0,0.09)');
           gR.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gR;
           ctx.fillRect(0, 0, bw, bh);
@@ -2194,8 +2427,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           // Main frosted waveform card base
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.08)';
-          ctx.shadowBlur = 26 * sc;
-          ctx.shadowOffsetY = 10 * sc;
+          ctx.shadowBlur = 24 * sc;
+          ctx.shadowOffsetY = 9 * sc;
           ctx.beginPath();
           ctx.roundRect(cx - cardW * 0.5, cardY - cardH * 0.5, cardW, cardH, 26 * sc);
           ctx.fillStyle = dark ? '#121318' : '#ffffff';
@@ -2204,8 +2437,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           ctx.beginPath();
           ctx.roundRect(cx - cardW * 0.5, cardY - cardH * 0.5, cardW, cardH, 26 * sc);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.075)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           // Horizontal top & bottom blue->amber selection bracket rails
@@ -2214,46 +2447,50 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           railGrad.addColorStop(0.55, '#3b9eff');
           railGrad.addColorStop(1, '#ff9500');
           ctx.strokeStyle = railGrad;
-          ctx.lineWidth = 1.6 * sc;
+          ctx.lineWidth = 1.8 * sc;
           ctx.beginPath();
           ctx.moveTo(lx, waveY - waveH * 0.5); ctx.lineTo(rx, waveY - waveH * 0.5);
           ctx.moveTo(lx, waveY + waveH * 0.5); ctx.lineTo(rx, waveY + waveH * 0.5);
           ctx.stroke();
 
-          // Audio waveform bars (baked so the WebGL2 glass handles genuinely refract the blue & amber bars!)
+          // Lush full-height audio waveform bars (optically refracted by WebGL2 glass handles!)
           const step = waveW / bars;
+          const barW = Math.min(3.9 * sc, step * 0.56);
           const barGrad = ctx.createLinearGradient(lx, 0, rx, 0);
           barGrad.addColorStop(0, '#007aff');
           barGrad.addColorStop(0.42, '#0ea5e9');
-          barGrad.addColorStop(0.72, '#64a88e');
+          barGrad.addColorStop(0.72, '#5aa389');
           barGrad.addColorStop(1, '#f59e0b');
 
           for (let i = 0; i < bars; i++) {
             const u = (i + 0.5) / bars;
-            const centerEnv = Math.sin(u * Math.PI);
-            const pattern = 0.24 + 0.76 * Math.abs(Math.sin(i * 0.48) * Math.cos(i * 0.21) + Math.sin(i * 1.12) * 0.28);
+            const centerEnv = 0.28 + 0.72 * Math.sin(u * Math.PI);
+            const pattern = 0.30 + 0.70 * Math.abs(Math.sin(i * 0.48) * Math.cos(i * 0.21) + Math.sin(i * 1.12) * 0.30);
             const inSel = u >= l - 0.01 && u <= r + 0.01;
-            const pulse = inSel ? 1 + Math.sin(elapsed * 4.2 + i * 0.5) * 0.06 : 0.85;
-            const bhBar = FORMA.clamp((0.18 + centerEnv * 0.82) * pattern * pulse * (waveH * 0.82), 5 * sc, waveH * 0.84);
+            const pulse = inSel ? 1 + Math.sin(elapsed * 4.2 + i * 0.5) * 0.05 : 0.78;
+            const bhBar = FORMA.clamp(centerEnv * pattern * pulse * (waveH * 0.90), 6 * sc, waveH * 0.88);
             const bx = waveL + i * step + step * 0.5;
             ctx.fillStyle = inSel ? barGrad : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(142,142,147,0.34)');
             ctx.beginPath();
-            ctx.roundRect(bx - 1.6 * sc, waveY - bhBar * 0.5, 3.2 * sc, bhBar, 1.8 * sc);
+            ctx.roundRect(bx - barW * 0.5, waveY - bhBar * 0.5, barW, bhBar, barW * 0.5);
             ctx.fill();
           }
 
-          // Playhead vertical line
-          ctx.fillStyle = dark ? '#f5f5f7' : '#18181b';
-          ctx.fillRect(px - 0.9 * sc, waveY - waveH * 0.5, 1.8 * sc, waveH);
-          ctx.beginPath();
-          ctx.arc(px, waveY - waveH * 0.5, 3.2 * sc, 0, Math.PI * 2);
+          // Luminous blue vertical playhead line + glowing cap dot (matching REF)
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,122,255,0.45)';
+          ctx.shadowBlur = 6 * sc;
           ctx.fillStyle = '#007aff';
+          ctx.fillRect(px - 1.0 * sc, waveY - waveH * 0.5, 2.0 * sc, waveH);
+          ctx.beginPath();
+          ctx.arc(px, waveY - waveH * 0.5, 3.6 * sc, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
           // Bottom time axis labels
-          const axisY = cardY + cardH * 0.5 - 16 * sc;
+          const axisY = cardY + cardH * 0.5 - 15 * sc;
           ctx.fillStyle = dark ? '#6e6e73' : '#9ca3af';
-          ctx.font = '500 ' + (10 * sc) + 'px "SF Mono", ui-monospace, monospace';
+          ctx.font = '500 ' + (10.5 * sc) + 'px "SF Mono", ui-monospace, monospace';
           ctx.textBaseline = 'middle';
           ['0:00', '0:06', '0:12', '0:18', '0:24'].forEach((lbl, idx) => {
             const tx = waveL + (idx / 4) * waveW;
@@ -2273,26 +2510,33 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.032,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.038,
             dispersion: 0.0055,
             blurRadius: 1.4,
-            tintAlpha: dark ? 0.14 : 0.28,
+            tintAlpha: dark ? 0.14 : 0.34,
             accent: '#007aff',
             glowColor: '#38bdf8',
-            glowStrength: 0.24,
+            glowStrength: 0.18,
           }
         );
 
-        // Foreground: top time-range pill typography + left/right colored handle grip bars
+        // Foreground: top time-range pill typography + tinted translucent glass handles & grip bars
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
+        // Crisp rim on top time-range pill
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - pillW * 0.5 + 0.75, pillY - pillH * 0.5 + 0.75, pillW - 1.5, pillH - 1.5, pillH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
         // Top pill content: • 0:04 — 0:18 •
         const rangeStr = fmtMMSS(l * totalSec) + ' — ' + fmtMMSS(r * totalSec);
-        fgCtx.font = '700 ' + (14 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.font = '700 ' + (15 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
         const rw = fgCtx.measureText(rangeStr).width;
         fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
         fgCtx.textAlign = 'center';
@@ -2300,25 +2544,38 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.fillText(rangeStr, cx, pillY + 0.5 * sc);
 
         fgCtx.beginPath();
-        fgCtx.arc(cx - rw * 0.5 - 12 * sc, pillY, 3.4 * sc, 0, Math.PI * 2);
+        fgCtx.arc(cx - rw * 0.5 - 12 * sc, pillY, 3.6 * sc, 0, Math.PI * 2);
         fgCtx.fillStyle = '#007aff';
         fgCtx.fill();
 
         fgCtx.beginPath();
-        fgCtx.arc(cx + rw * 0.5 + 12 * sc, pillY, 3.4 * sc, 0, Math.PI * 2);
+        fgCtx.arc(cx + rw * 0.5 + 12 * sc, pillY, 3.6 * sc, 0, Math.PI * 2);
         fgCtx.fillStyle = '#ff9500';
         fgCtx.fill();
 
-        // Crisp grip bars inside left (blue) & right (orange) glass handles
-        fgCtx.fillStyle = '#007aff';
-        fgCtx.beginPath();
-        fgCtx.roundRect(lx - 1.5 * sc, waveY - 12 * sc, 3 * sc, 24 * sc, 1.5 * sc);
-        fgCtx.fill();
+        // Translucent color-tinted Liquid Glass overlays + crisp grip bars on left (blue) & right (amber) handles
+        [[lx, '#007aff', 'rgba(0,122,255,0.16)', 'rgba(0,122,255,0.34)'], [rx, '#ff9500', 'rgba(255,149,0,0.16)', 'rgba(255,149,0,0.34)']].forEach(([hx, col, wash, rim]) => {
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(hx - handleW * 0.5, waveY - handleH * 0.5, handleW, handleH, handleW * 0.5);
+          fgCtx.fillStyle = wash;
+          fgCtx.fill();
+          fgCtx.strokeStyle = rim;
+          fgCtx.lineWidth = 1.2;
+          fgCtx.stroke();
+          fgCtx.restore();
 
-        fgCtx.fillStyle = '#ff9500';
-        fgCtx.beginPath();
-        fgCtx.roundRect(rx - 1.5 * sc, waveY - 12 * sc, 3 * sc, 24 * sc, 1.5 * sc);
-        fgCtx.fill();
+          fgCtx.beginPath();
+          fgCtx.roundRect(hx - handleW * 0.5 + 1.2, waveY - handleH * 0.5 + 1.2, handleW - 2.4, handleH - 2.4, (handleW - 2.4) * 0.5);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.88)';
+          fgCtx.lineWidth = 1.2;
+          fgCtx.stroke();
+
+          fgCtx.fillStyle = col;
+          fgCtx.beginPath();
+          fgCtx.roundRect(hx - 1.8 * sc, waveY - 14 * sc, 3.6 * sc, 28 * sc, 1.8 * sc);
+          fgCtx.fill();
+        });
 
         fgCtx.restore();
       });
@@ -2382,11 +2639,11 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       let lastAuto = -0.45;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.64);
+        const sc = Math.min(w / 500, h / 315, 1.80);
         const cx = w * 0.5, cy = h * 0.5;
-        const cardW = 382 * sc, cardH = 228 * sc;
+        const cardW = 388 * sc, cardH = 232 * sc;
         const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const padX = 52 * sc, padT = 32 * sc, padB = 54 * sc;
+        const padX = 52 * sc, padT = 30 * sc, padB = 52 * sc;
         const trackT = top + padT, trackB = top + cardH - padB;
         const trackH = trackB - trackT;
         return { sc, cx, cy, cardW, cardH, left, top, padX, trackT, trackB, trackH };
@@ -2454,21 +2711,21 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         }));
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft icy blue ambient glow behind EQ card
-          const g = ctx.createRadialGradient(cx, cy, 16 * sc, cx, cy, cardW * 0.68);
-          g.addColorStop(0, accent + (dark ? '26' : '16'));
+          // Tight clean icy blue ambient glow hugging EQ card
+          const g = ctx.createRadialGradient(cx, cy, 12 * sc, cx, cy, cardW * 0.50);
+          g.addColorStop(0, accent + (dark ? '22' : '0e'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Frosted white EQ card
+          // Frosted white EQ card with crisp Liquid Glass double-bevel border
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 28 * sc;
-          ctx.shadowOffsetY = 12 * sc;
+          ctx.shadowBlur = 24 * sc;
+          ctx.shadowOffsetY = 10 * sc;
           ctx.beginPath();
           ctx.roundRect(left, top, cardW, cardH, 28 * sc);
           ctx.fillStyle = dark ? '#12141a' : '#ffffff';
@@ -2477,28 +2734,42 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           ctx.beginPath();
           ctx.roundRect(left, top, cardW, cardH, 28 * sc);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          // 0dB dashed center line
+          ctx.beginPath();
+          ctx.roundRect(left + 1.5, top + 1.5, cardW - 3, cardH - 3, 26.8 * sc);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.96)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // 0dB dashed center reference line (clearly legible like REF)
           const midY = trackT + trackH * 0.5;
           ctx.save();
-          ctx.setLineDash([3 * sc, 4 * sc]);
+          ctx.setLineDash([4 * sc, 4 * sc]);
           ctx.beginPath();
-          ctx.moveTo(left + 22 * sc, midY);
-          ctx.lineTo(left + cardW - 22 * sc, midY);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.09)';
-          ctx.lineWidth = 1;
+          ctx.moveTo(left + 20 * sc, midY);
+          ctx.lineTo(left + cardW - 20 * sc, midY);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.13)';
+          ctx.lineWidth = 1.1;
           ctx.stroke();
           ctx.restore();
 
-          // 5 recessed vertical fader channels
+          // 5 crisp recessed vertical fader channels with subtle cyan lower fill
           pts.forEach((p) => {
             ctx.beginPath();
-            ctx.roundRect(p.x - 4 * sc, trackT, 8 * sc, trackH, 4 * sc);
-            ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
+            ctx.roundRect(p.x - 4.5 * sc, trackT, 9 * sc, trackH, 4.5 * sc);
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.085)';
             ctx.fill();
+
+            const fillH = Math.max(0, trackB - p.y);
+            if (fillH > 2) {
+              ctx.beginPath();
+              ctx.roundRect(p.x - 3.5 * sc, p.y, 7 * sc, fillH, 3.5 * sc);
+              ctx.fillStyle = accent + (dark ? '34' : '24');
+              ctx.fill();
+            }
           });
 
           // Smooth glowing frequency response spline + vertical area wash
@@ -2567,38 +2838,49 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           time: elapsed,
           dark,
           glassDark: false,
-          smoothK: 0.002,
-          bevelWidth: 0.030,
+          smoothK: 0.001,
+          bevelWidth: 0.034,
           refract: 0.034,
-          dispersion: 0.0045,
+          dispersion: 0.0046,
           blurRadius: 1.2,
-          tintAlpha: dark ? 0.16 : 0.28,
+          tintAlpha: dark ? 0.16 : 0.30,
           accent,
           glowColor: accent,
-          glowStrength: 0.35,
+          glowStrength: 0.24,
         });
 
-        // Crisp luminous inner cyan ring & top catchlight on each droplet knob
+        // Crisp luminous inner cyan ring, soft shadow & top catchlight on each droplet knob
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
         pts.forEach((p, i) => {
           const r = activeBand === i ? knobR * 1.12 : knobR;
+          fgCtx.save();
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : accent + '48';
+          fgCtx.shadowBlur = 10 * sc;
+          fgCtx.shadowOffsetY = 3.5 * sc;
           const gOrb = fgCtx.createRadialGradient(p.x - 4 * sc, p.y - 5 * sc, 1 * sc, p.x, p.y, r);
-          gOrb.addColorStop(0, 'rgba(255,255,255,0.92)');
-          gOrb.addColorStop(0.38, 'rgba(125,211,252,0.52)');
-          gOrb.addColorStop(0.78, accent + '66');
-          gOrb.addColorStop(1, 'rgba(255,255,255,0.85)');
+          gOrb.addColorStop(0, 'rgba(255,255,255,0.95)');
+          gOrb.addColorStop(0.36, 'rgba(125,211,252,0.58)');
+          gOrb.addColorStop(0.76, accent + '74');
+          gOrb.addColorStop(1, 'rgba(255,255,255,0.90)');
           fgCtx.beginPath();
-          fgCtx.arc(p.x, p.y, r * 0.86, 0, Math.PI * 2);
+          fgCtx.arc(p.x, p.y, r * 0.88, 0, Math.PI * 2);
           fgCtx.fillStyle = gOrb;
           fgCtx.fill();
+          fgCtx.restore();
 
-          // Tiny overhead specular catchlight
           fgCtx.beginPath();
-          fgCtx.ellipse(p.x - 3 * sc, p.y - 6 * sc, 5 * sc, 2.6 * sc, -0.35, 0, Math.PI * 2);
-          fgCtx.fillStyle = 'rgba(255,255,255,0.88)';
+          fgCtx.arc(p.x, p.y, r * 0.88, 0, Math.PI * 2);
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.88)';
+          fgCtx.lineWidth = 1.3;
+          fgCtx.stroke();
+
+          // Overhead specular catchlight
+          fgCtx.beginPath();
+          fgCtx.ellipse(p.x - 3 * sc, p.y - 6 * sc, 5.2 * sc, 2.7 * sc, -0.35, 0, Math.PI * 2);
+          fgCtx.fillStyle = 'rgba(255,255,255,0.92)';
           fgCtx.fill();
         });
 
@@ -2641,12 +2923,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
       const steps = ['Cart', 'Ship', 'Pay', 'Done'];
       let targetStep = 2;
-      const headSpring = new FORMA.Spring(2, { stiffness: 170, damping: 19 });
-      const tailSpring = new FORMA.Spring(2, { stiffness: 105, damping: 17 });
-      let lastAuto = -0.45;
+      const headSpring = new FORMA.Spring(2, { stiffness: 185, damping: 20 });
+      const tailSpring = new FORMA.Spring(2, { stiffness: 115, damping: 18 });
+      let lastAuto = -0.15;
 
       function getLayout(w, h) {
-        const sc = Math.min(w / 560, h / 350, 1.66);
+        const sc = Math.min(w / 520, h / 330, 1.74);
         const cx = w * 0.5, cy = h * 0.5;
         const span = 342 * sc;
         const lineL = cx - span * 0.5;
@@ -2676,7 +2958,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
 
-        if (idle.idle && elapsed - lastAuto > 1.15) {
+        if (idle.idle && elapsed - lastAuto > 0.92) {
           lastAuto = elapsed;
           targetStep = (targetStep + 1) % steps.length;
           headSpring.set(targetStep);
@@ -2686,6 +2968,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const head = headSpring.step(dt);
         const tail = tailSpring.step(dt);
         const activeIdx = Math.round(FORMA.clamp(head, 0, steps.length - 1));
+        const isDone = activeIdx === 3 && head > 2.6;
+        const doneGreen = '#34c759';
+        const activeCol = isDone ? doneGreen : accent;
 
         const L = getLayout(w, h);
         const { sc, lineL, span, nodeY, xFor } = L;
@@ -2694,10 +2979,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Crisp soft ambient blue halo under active step
+          // Tight clean ambient halo under active step (emerald green when Done)
           const hx = xFor(head);
-          const g = ctx.createRadialGradient(hx, nodeY, 6 * sc, hx, nodeY, 96 * sc);
-          g.addColorStop(0, accent + (dark ? '34' : '1d'));
+          const g = ctx.createRadialGradient(hx, nodeY, 6 * sc, hx, nodeY, 68 * sc);
+          g.addColorStop(0, activeCol + (dark ? '34' : '18'));
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -2708,12 +2993,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           ctx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : '#e8eaef';
           ctx.fill();
 
-          // Vivid blue liquid progress bar
+          // Vivid blue liquid progress bar (blending smoothly into green at Done)
           const fillW = Math.max(0, xFor(head) - lineL);
           if (fillW > 0.5) {
             const barG = ctx.createLinearGradient(lineL, 0, lineL + fillW, 0);
             barG.addColorStop(0, accent);
-            barG.addColorStop(1, '#38bdf8');
+            barG.addColorStop(isDone ? 0.72 : 1, '#38bdf8');
+            if (isDone) barG.addColorStop(1, doneGreen);
             ctx.beginPath();
             ctx.roundRect(lineL, nodeY - 4 * sc, fillW, 8 * sc, 4 * sc);
             ctx.fillStyle = barG;
@@ -2725,36 +3011,48 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             const nx = xFor(i);
             const passed = head >= i - 0.2;
             const isCur = Math.abs(head - i) < 0.45;
-            const r = (isCur ? 27 : 23.5) * sc;
+            const r = (isCur ? 26.5 : 23.5) * sc;
             if (passed) {
+              const greenOrb = i === 3 && head > 2.6;
               const og = ctx.createRadialGradient(nx - 6 * sc, nodeY - 7 * sc, 2 * sc, nx, nodeY, r);
-              og.addColorStop(0, '#5ac8fa');
-              og.addColorStop(0.45, accent);
-              og.addColorStop(1, '#0056d6');
+              if (greenOrb) {
+                og.addColorStop(0, '#6ee787');
+                og.addColorStop(0.45, doneGreen);
+                og.addColorStop(1, '#1e8e3e');
+              } else {
+                og.addColorStop(0, '#5ac8fa');
+                og.addColorStop(0.45, accent);
+                og.addColorStop(1, '#0056d6');
+              }
               ctx.beginPath();
               ctx.arc(nx, nodeY, r, 0, Math.PI * 2);
               ctx.fillStyle = og;
               ctx.fill();
             } else {
+              ctx.save();
+              ctx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.08)';
+              ctx.shadowBlur = 10 * sc;
+              ctx.shadowOffsetY = 3 * sc;
               ctx.beginPath();
               ctx.arc(nx, nodeY, r, 0, Math.PI * 2);
-              ctx.fillStyle = dark ? '#1d1f26' : '#f8f9fb';
+              ctx.fillStyle = dark ? '#1d1f26' : '#ffffff';
               ctx.fill();
+              ctx.restore();
             }
           });
         });
 
-        // 4 node orbs + 1 traveling metaball liquid droplet bridging between tail and head
+        // 4 node orbs + refined forward traveling metaball liquid droplet
         const lenses = steps.map((_, i) => {
           const isCur = Math.abs(head - i) < 0.45;
-          return { x: xFor(i), y: nodeY, r: (isCur ? 28 : 24) * sc, circle: true };
+          return { x: xFor(i), y: nodeY, r: (isCur ? 27 : 24) * sc, circle: true };
         });
-        const distHT = Math.abs(head - tail);
-        if (distHT > 0.04) {
+        const distHT = head - tail;
+        if (distHT > 0.05 && distHT < 1.35) {
           lenses.push({
             x: xFor((head + tail) * 0.5),
             y: nodeY,
-            r: (11 + Math.min(distHT * 10, 7)) * sc,
+            r: (8.5 + Math.min(distHT * 6.5, 4.5)) * sc,
             circle: true,
           });
         }
@@ -2763,18 +3061,18 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           time: elapsed,
           dark,
           glassDark: false,
-          smoothK: Number(FORMA.params.smoothK) || 0.036,
-          bevelWidth: 0.028,
+          smoothK: Number(FORMA.params.smoothK) || 0.032,
+          bevelWidth: 0.030,
           refract: Number(FORMA.params.refract) || 0.03,
           dispersion: 0.004,
           blurRadius: 1.0,
           tintAlpha: dark ? 0.12 : 0.18,
-          accent,
-          glowColor: accent,
-          glowStrength: 0.22,
+          accent: activeCol,
+          glowColor: activeCol,
+          glowStrength: 0.14,
         });
 
-        // Crisp foreground checkmarks, numbers, labels & sliding blue active underline
+        // Crisp foreground glass rims, checkmarks, numbers, labels & sliding active underline
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
@@ -2783,6 +3081,16 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           const nx = xFor(i);
           const passed = head >= i - 0.2;
           const isCur = i === activeIdx;
+          const r = (isCur ? 26.5 : 23.5) * sc;
+
+          // Subtle crisp outer rim on pearly white inactive orbs
+          if (!passed) {
+            fgCtx.beginPath();
+            fgCtx.arc(nx, nodeY, r, 0, Math.PI * 2);
+            fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.07)';
+            fgCtx.lineWidth = 1.1;
+            fgCtx.stroke();
+          }
 
           if (passed) {
             // Crisp white checkmark
@@ -2804,7 +3112,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           }
 
           fgCtx.fillStyle = isCur
-            ? (dark ? '#38bdf8' : accent)
+            ? (dark ? (isDone ? '#4ade80' : '#38bdf8') : activeCol)
             : (dark ? '#8e8e93' : '#71717a');
           fgCtx.font = (isCur ? '700 ' : '500 ') + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           fgCtx.textAlign = 'center';
@@ -2812,11 +3120,11 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.fillText(name, nx, nodeY + 42 * sc);
         });
 
-        // Sliding crisp blue underline bar beneath active label
+        // Sliding crisp underline bar beneath active label (turns green at Done)
         const ux = xFor(head);
         fgCtx.beginPath();
         fgCtx.roundRect(ux - 22 * sc, nodeY + 56 * sc, 44 * sc, 3.2 * sc, 1.6 * sc);
-        fgCtx.fillStyle = dark ? '#38bdf8' : accent;
+        fgCtx.fillStyle = dark ? (isDone ? '#4ade80' : '#38bdf8') : activeCol;
         fgCtx.fill();
 
         fgCtx.restore();
@@ -2976,8 +3284,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const archLbl = document.getElementById('archLbl');
       const idle = FORMA.createIdleController(stageEl, 2400);
 
-      const SWIPE_HALF = -84;
-      const SWIPE_DEEP = -112;
+      const SWIPE_HALF = -92;
+      const SWIPE_DEEP = -118;
       const xSpring = new FORMA.Spring(0, { stiffness: 260, damping: 23 });
       const morphSpring = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
 
@@ -2985,7 +3293,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       let startX = 0;
       let baseX = 0;
       let archived = false;
-      let lastAuto = -0.55;
+      let lastAuto = 0.05;
       let phase = 0;
 
       card.addEventListener('pointerdown', (e) => {
@@ -3077,17 +3385,21 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         const reveal = FORMA.clamp(-x / Math.abs(SWIPE_HALF), 0, 1.3);
 
-        const flagVis = FORMA.clamp((reveal - 0.08) / 0.62, 0, 1) * (1 - m);
+        // Keep Flag perfectly circular (uniform scale fade + slide into Archive pill, zero vertical squish)
+        const flagVis = FORMA.clamp((reveal - 0.10) / 0.60, 0, 1) * FORMA.clamp(1 - m * 1.45, 0, 1);
+        const flagSc = 0.55 + flagVis * 0.45;
+        const flagTx = 48 + (1 - reveal) * 20 + m * 36;
         btnFlag.style.opacity = flagVis.toFixed(3);
-        btnFlag.style.width = (52 * (1 - m * 0.98)).toFixed(1) + 'px';
-        btnFlag.style.marginRight = (-12 * m).toFixed(1) + 'px';
-        btnFlag.style.transform = 'translate3d(' + (34 + (1 - reveal) * 22).toFixed(1) + 'px,0,0) scale(' + (0.55 + flagVis * 0.45).toFixed(3) + ')';
+        btnFlag.style.width = '52px';
+        btnFlag.style.marginRight = (-64 * m).toFixed(1) + 'px';
+        btnFlag.style.transform = 'translate3d(' + flagTx.toFixed(1) + 'px,0,0) scale(' + flagSc.toFixed(3) + ')';
 
-        const archVis = FORMA.clamp((reveal - 0.20) / 0.60, 0, 1);
-        const archW = FORMA.lerp(52, 128, m);
+        const archVis = FORMA.clamp((reveal - 0.18) / 0.58, 0, 1);
+        const archW = FORMA.lerp(52, 130, m);
+        const archTx = 48 + (1 - reveal) * 26;
         btnArch.style.opacity = archVis.toFixed(3);
         btnArch.style.width = archW.toFixed(1) + 'px';
-        btnArch.style.transform = 'translate3d(' + (34 + (1 - reveal) * 30).toFixed(1) + 'px,0,0) scale(' + (0.55 + archVis * 0.45).toFixed(3) + ')';
+        btnArch.style.transform = 'translate3d(' + archTx.toFixed(1) + 'px,0,0) scale(' + (0.55 + archVis * 0.45).toFixed(3) + ')';
 
         const showLbl = m > 0.45;
         archIco.style.display = showLbl ? 'none' : 'block';
@@ -3212,22 +3524,22 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const curR = curH * 0.5;
         const orbR = 64 * sc;
 
-        // Detached circular open/replay droplet budding off on the right when Uploaded!
+        // Detached circular open/replay droplet budding cleanly from inside pill when Uploaded!
         const budR = 26 * sc * mDone;
-        const budX = mainX + curW * 0.5 + FORMA.lerp(0, 42 * sc, mDone);
+        const budX = FORMA.lerp(mainX, mainX + curW * 0.5 + 40 * sc, mDone);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft reactive ambient glow (blue while uploading, mint green when uploaded)
+          // Tight airy reactive ambient glow (clean subtle blue/mint, zero muddy fog)
           if (mOrb > 0.04 || mDone > 0.04) {
             const glowHex = mDone > 0.4 ? '#34c759' : accent;
-            const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, 138 * sc);
-            g.addColorStop(0, glowHex + (dark ? '34' : '1f'));
+            const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, 94 * sc);
+            g.addColorStop(0, glowHex + (dark ? '2c' : '14'));
             g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.save();
-            ctx.globalAlpha = Math.max(mOrb * (0.35 + p * 0.65), mDone * 0.8);
+            ctx.globalAlpha = Math.max(mOrb * (0.30 + p * 0.60), mDone * 0.65);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, bw, bh);
             ctx.restore();
@@ -3252,8 +3564,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             ctx.lineTo(mainX + orbR, cy + orbR + 10);
             ctx.closePath();
             const wg1 = ctx.createLinearGradient(0, waterTop - 10, 0, cy + orbR);
-            wg1.addColorStop(0, '#7dd3fc');
-            wg1.addColorStop(0.55, '#38bdf8');
+            wg1.addColorStop(0, '#38bdf8');
+            wg1.addColorStop(0.50, '#0ea5e9');
             wg1.addColorStop(1, accent);
             ctx.fillStyle = wg1;
             ctx.fill();
@@ -3290,23 +3602,23 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             ? { x: mainX, y: cy, r: orbR, circle: true }
             : { x: mainX, y: cy, w: curW, h: curH, r: curR, circle: false },
         ];
-        if (mDone > 0.08) {
-          lenses.push({ x: budX, y: cy, r: Math.max(4, budR), circle: true });
+        if (mDone > 0.18 && budR > 6 * sc) {
+          lenses.push({ x: budX, y: cy, r: budR, circle: true });
         }
 
         surface.render(lenses, {
           time: elapsed,
           dark,
           glassDark: false,
-          smoothK: 0.016,
-          bevelWidth: 0.030,
+          smoothK: 0.014,
+          bevelWidth: 0.032,
           refract: Number(FORMA.params.refract) || 0.034,
           dispersion: 0.0044,
           blurRadius: 1.5,
-          tintAlpha: dark ? 0.16 : FORMA.lerp(0.68, 0.24, mOrb),
+          tintAlpha: dark ? 0.16 : FORMA.lerp(0.78, 0.24, mOrb),
           accent: mDone > 0.45 ? '#34c759' : accent,
           glowColor: mDone > 0.45 ? '#34c759' : (p > 0.85 ? '#38bdf8' : accent),
-          glowStrength: 0.16 + mOrb * (0.18 + p * 0.28) + mDone * 0.30,
+          glowStrength: 0.10 + mOrb * (0.10 + p * 0.16) + mDone * 0.12,
         });
 
         // Foreground: '↑ Upload' pill OR circular progress orb OR '✓ Uploaded' + detached '↗' circle
@@ -3380,13 +3692,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.save();
           fgCtx.globalAlpha = alpha;
 
-          // Subtle mint tint inside main pill
+          // Crisp bright white glass pill with delicate mint accent border
           fgCtx.beginPath();
           fgCtx.roundRect(mainX - curW * 0.5, cy - curH * 0.5, curW, curH, curR);
-          fgCtx.fillStyle = dark ? 'rgba(48,209,88,0.18)' : 'rgba(52,199,89,0.12)';
+          fgCtx.fillStyle = dark ? 'rgba(48,209,88,0.14)' : 'rgba(52,199,89,0.045)';
           fgCtx.fill();
-          fgCtx.strokeStyle = dark ? 'rgba(48,209,88,0.42)' : 'rgba(52,199,89,0.34)';
-          fgCtx.lineWidth = 1.2 * sc;
+          fgCtx.strokeStyle = dark ? 'rgba(48,209,88,0.36)' : 'rgba(255,255,255,0.96)';
+          fgCtx.lineWidth = 1.4;
           fgCtx.stroke();
 
           // Green checkmark + 'Uploaded'
@@ -3557,14 +3869,14 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const pillH = 76 * sc * pSc;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#040406' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Crisp tight rose ambient halo radiating smoothly when liked
+          // Tight luminous rose ambient halo radiating smoothly when liked
           if (lk > 0.01) {
-            const g = ctx.createRadialGradient(cx, cy, 12 * sc, cx, cy, 128 * sc);
-            g.addColorStop(0, accent + (dark ? '38' : '24'));
-            g.addColorStop(0.55, accent + (dark ? '12' : '0b'));
+            const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, 102 * sc);
+            g.addColorStop(0, accent + (dark ? '34' : '1d'));
+            g.addColorStop(0.55, accent + (dark ? '10' : '08'));
             g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.save();
             ctx.globalAlpha = lk;
@@ -3580,32 +3892,39 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             time: elapsed,
             dark,
             glassDark: false,
-            smoothK: 0.002,
-            bevelWidth: 0.030,
+            smoothK: 0.001,
+            bevelWidth: 0.034,
             refract: Number(FORMA.params.refract) || 0.03,
             dispersion: 0.004,
             blurRadius: 1.8,
-            tintAlpha: dark ? 0.22 : 0.72,
+            tintAlpha: dark ? 0.22 : 0.80,
             accent: lk > 0.4 ? accent : '#94a3b8',
             glowColor: accent,
-            glowStrength: lk * 0.40,
+            glowStrength: lk * 0.24,
           }
         );
 
-        // Foreground: blush tint, radial burst particles, heart glyph & mechanical vertical odometer
+        // Foreground: crisp rim, blush tint, radial burst particles, heart glyph & mechanical vertical odometer
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Delicate rose blush inside pill when liked
+        // Crisp white Liquid Glass rim
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - pillW * 0.5 + 0.75, cy - pillH * 0.5 + 0.75, pillW - 1.5, pillH - 1.5, pillH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.4;
+        fgCtx.stroke();
+
+        // Delicate luminous rose blush inside pill when liked
         if (lk > 0.02) {
           fgCtx.save();
           fgCtx.globalAlpha = lk;
           fgCtx.beginPath();
           fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          fgCtx.fillStyle = dark ? 'rgba(255,45,85,0.20)' : 'rgba(255,45,85,0.10)';
+          fgCtx.fillStyle = dark ? 'rgba(255,45,85,0.18)' : 'rgba(255,45,85,0.07)';
           fgCtx.fill();
-          fgCtx.strokeStyle = dark ? 'rgba(255,45,85,0.45)' : 'rgba(255,45,85,0.32)';
+          fgCtx.strokeStyle = dark ? 'rgba(255,45,85,0.42)' : 'rgba(255,45,85,0.28)';
           fgCtx.lineWidth = 1.2 * sc;
           fgCtx.stroke();
           fgCtx.restore();
@@ -3654,12 +3973,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const s1 = str1.padStart(maxLen, ' ');
 
         const digitW = 16.5 * sc;
-        const reelH = 34 * sc;
+        const clipH = 34 * sc;
+        const reelStep = 40 * sc;
         const startX = cx - 8 * sc;
 
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.rect(startX - 4 * sc, cy - reelH * 0.5, maxLen * digitW + 10 * sc, reelH);
+        fgCtx.rect(startX - 4 * sc, cy - clipH * 0.5, maxLen * digitW + 10 * sc, clipH);
         fgCtx.clip();
 
         fgCtx.font = '700 ' + (25 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
@@ -3670,14 +3990,24 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         for (let d = 0; d < maxLen; d++) {
           const dx = startX + (d + 0.5) * digitW;
           const c0 = s0[d], c1 = s1[d];
-          if (c0 === c1) {
+          if (c0 === c1 || frac < 0.005) {
+            fgCtx.globalAlpha = 1;
             fgCtx.fillText(c0, dx, cy + 1 * sc);
+          } else if (frac > 0.995) {
+            fgCtx.globalAlpha = 1;
+            fgCtx.fillText(c1, dx, cy + 1 * sc);
           } else {
-            const off = frac * reelH;
-            fgCtx.globalAlpha = 1 - frac * 0.65;
-            fgCtx.fillText(c0, dx, cy + 1 * sc - off);
-            fgCtx.globalAlpha = 0.35 + frac * 0.65;
-            fgCtx.fillText(c1, dx, cy + 1 * sc + reelH - off);
+            const off = frac * reelStep;
+            const a0 = Math.max(0, 1 - frac * 1.45);
+            const a1 = Math.max(0, (frac - 0.15) * 1.18);
+            if (a0 > 0.01) {
+              fgCtx.globalAlpha = a0;
+              fgCtx.fillText(c0, dx, cy + 1 * sc - off);
+            }
+            if (a1 > 0.01) {
+              fgCtx.globalAlpha = a1;
+              fgCtx.fillText(c1, dx, cy + 1 * sc + reelStep - off);
+            }
             fgCtx.globalAlpha = 1;
           }
         }

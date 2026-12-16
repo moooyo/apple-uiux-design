@@ -1,5 +1,317 @@
 import type { ComponentItem } from '../../engine/types';
 
+// Clean-room WebGL2 spherical-dome optical liquid glass helper (5-band spectral dispersion,
+// zero muddy drop shadows on crystal light glass, razor-sharp cyan Fresnel rim on obsidian glass).
+const CRYSTAL_GLASS_GL_HELPER = `
+function createCrystalGlass(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bgCanvas = document.createElement('canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+  const isWebGL = Boolean(gl);
+  const ctx2d = isWebGL ? null : canvas.getContext('2d');
+
+  const VS = \`#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos[3] = vec2[](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+    gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0);
+    vUv = pos[gl_VertexID] * 0.5 + 0.5;
+  }\`;
+
+  const FS = \`#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uBgTex;
+  uniform vec2 uResolution;
+  uniform float uDark;
+  uniform float uGlassDark;
+  uniform float uSmoothK;
+  uniform float uDomeDepth;
+  uniform float uRefract;
+  uniform float uDispersion;
+  uniform float uTintAlpha;
+  uniform float uRimTint;
+  uniform vec3 uTintColor;
+  uniform vec3 uAccent;
+  uniform vec3 uGlowColor;
+  uniform float uGlowStrength;
+  uniform int uCount;
+  uniform vec4 uPosSize[8];
+  uniform vec4 uMeta[8];
+
+  float sdRoundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + vec2(r);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+  }
+
+  float sdCircle(vec2 p, float r) {
+    return length(p) - r;
+  }
+
+  float smin(float a, float b, float k) {
+    if (k <= 0.0001) return min(a, b);
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
+  float mapSDF(vec2 p) {
+    float d = 1e5;
+    for (int i = 0; i < 8; i++) {
+      if (i >= uCount) break;
+      vec4 ps = uPosSize[i];
+      vec4 mt = uMeta[i];
+      vec2 lp = p - ps.xy;
+      lp.x /= max(mt.z, 0.5);
+      float di = (mt.w > 0.5) ? sdCircle(lp, mt.x) : sdRoundBox(lp, ps.zw, mt.x);
+      d = (i == 0) ? di : smin(d, di, uSmoothK);
+    }
+    return d;
+  }
+
+  vec2 calcNormal(vec2 p) {
+    vec2 e = vec2(0.0012, 0.0);
+    return normalize(vec2(
+      mapSDF(p + e.xy) - mapSDF(p - e.xy),
+      mapSDF(p + e.yx) - mapSDF(p - e.yx)
+    ) + vec2(1e-6));
+  }
+
+  vec3 sampleBg(vec2 uv) {
+    vec2 c = clamp(uv, vec2(0.001), vec2(0.999));
+    return texture(uBgTex, vec2(c.x, 1.0 - c.y)).rgb;
+  }
+
+  vec3 sampleSpectrum(vec2 uv, vec2 shift, float disp) {
+    vec3 c0 = sampleBg(uv + shift * (1.0 - disp * 1.2));
+    vec3 c1 = sampleBg(uv + shift * (1.0 - disp * 0.55));
+    vec3 c2 = sampleBg(uv + shift);
+    vec3 c3 = sampleBg(uv + shift * (1.0 + disp * 0.55));
+    vec3 c4 = sampleBg(uv + shift * (1.0 + disp * 1.2));
+    float r = c0.r * 0.54 + c1.r * 0.36 + c2.r * 0.10;
+    float g = c1.g * 0.20 + c2.g * 0.60 + c3.g * 0.20;
+    float b = c2.b * 0.10 + c3.b * 0.36 + c4.b * 0.54;
+    return vec3(r, g, b);
+  }
+
+  void main() {
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+    float d = mapSDF(p);
+    vec3 col = sampleBg(vUv);
+
+    if (uGlassDark < 0.5) {
+      // Pure luminous sky-blue gallery aura + delicate cool elevation tint (zero muddy dark shadow)
+      if (uGlowStrength > 0.001) {
+        float dAura = mapSDF(p + vec2(0.0, 0.012));
+        float auraWide = exp(-max(dAura, 0.0) * 11.0) * uGlowStrength;
+        float auraTight = exp(-max(d, 0.0) * 32.0) * uGlowStrength;
+        if (uDark < 0.5) {
+          col = mix(col, uGlowColor, clamp(auraWide * 0.32 + auraTight * 0.22, 0.0, 0.52));
+        } else {
+          col += uGlowColor * (auraWide * 0.28 + auraTight * 0.22);
+        }
+      }
+      float dLift = mapSDF(p + vec2(0.0, 0.014));
+      float liftSh = exp(-max(dLift, 0.0) * 26.0) * smoothstep(-0.003, 0.006, d);
+      vec3 coolSh = mix(vec3(0.74, 0.85, 0.97), vec3(0.0), uDark);
+      col = mix(col, coolSh, clamp(liftSh * mix(0.16, 0.38, uDark), 0.0, 0.42));
+    } else {
+      // Tight OLED cyan halo closely hugging the obsidian hardware glass
+      if (uGlowStrength > 0.001) {
+        float tightAura = exp(-max(d, 0.0) * 22.0) * uGlowStrength;
+        float softAura = exp(-max(d, 0.0) * 8.5) * uGlowStrength;
+        if (uDark > 0.5) {
+          col += uGlowColor * (tightAura * 0.34 + softAura * 0.16);
+        } else {
+          col = mix(col, uGlowColor, clamp(softAura * 0.26, 0.0, 0.4));
+        }
+      }
+    }
+
+    float aa = fwidth(d) * 1.15 + 0.0012;
+    float inside = 1.0 - smoothstep(-aa, aa, d);
+
+    if (inside > 0.001) {
+      vec2 n = calcNormal(p);
+      float depth = clamp(-d / max(uDomeDepth, 0.012), 0.0, 1.0);
+      float edge = 1.0 - depth;
+      float domeH = sqrt(max(1.0 - edge * edge, 0.001));
+      float slope = min(edge / max(domeH, 0.25), 3.6);
+
+      vec2 refractShift = -n * slope * uRefract * 0.38 / vec2(aspect, 1.0);
+      vec3 refracted = sampleSpectrum(vUv, refractShift, uDispersion);
+
+      if (uGlassDark < 0.5) {
+        float fresnel = pow(edge, 2.0);
+        vec3 bodyTint = mix(uTintColor, vec3(0.12, 0.17, 0.25), uDark * 0.72);
+        refracted = mix(refracted, bodyTint, clamp(uTintAlpha + fresnel * uRimTint, 0.0, 0.72));
+
+        vec3 N3 = normalize(vec3(n * edge * 0.9, max(domeH, 0.2)));
+        float topCatch = pow(max(dot(N3, normalize(vec3(-0.36, 0.64, 0.68))), 0.0), 22.0) * 0.62;
+        float rimTop = pow(max(dot(n, normalize(vec2(-0.38, 0.92))), 0.0), 2.5) * pow(edge, 2.4) * 0.68;
+        float rimBot = pow(max(dot(n, normalize(vec2(0.42, -0.90))), 0.0), 3.0) * pow(edge, 2.6) * 0.36;
+        float innerWhite = smoothstep(0.008, 0.001, -d) * 0.44;
+
+        refracted += vec3(1.0) * (topCatch + rimTop + rimBot * 0.75 + innerWhite);
+        refracted += uAccent * pow(edge, 3.0) * (0.14 + uRimTint * 0.24);
+
+        float outerLip = smoothstep(0.0042, 0.0, abs(d));
+        vec3 lipCol = mix(mix(uAccent, vec3(0.62, 0.84, 0.98), 0.52), vec3(0.85, 0.94, 1.0), uDark);
+        refracted = mix(refracted, lipCol, outerLip * mix(0.28, 0.42, uDark));
+      } else {
+        vec3 obsidianBase = vec3(0.022, 0.028, 0.042);
+        float topSheen = pow(clamp(n.y * 0.5 + 0.5, 0.0, 1.0), 2.4) * 0.18;
+        vec3 obsCol = mix(obsidianBase, vec3(0.07, 0.10, 0.15), topSheen * pow(edge, 0.6));
+        refracted = mix(obsCol, refracted * 0.28 + obsidianBase * 0.72, pow(edge, 3.2) * 0.45);
+
+        float rimThin = smoothstep(0.0095, 0.0008, -d);
+        float rimSoft = pow(edge, 4.2);
+        float topSpec = pow(max(dot(n, normalize(vec2(-0.15, 0.99))), 0.0), 2.8) * pow(edge, 2.5);
+        vec3 cyanRim = mix(uAccent, vec3(0.84, 0.97, 1.0), 0.34);
+        refracted += cyanRim * (rimThin * 0.78 + rimSoft * 0.26);
+        refracted += vec3(0.88, 0.96, 1.0) * topSpec * 0.34;
+      }
+
+      col = mix(col, refracted, inside);
+    }
+    fragColor = vec4(col, 1.0);
+  }\`;
+
+  function hexRgb(hex) {
+    const clean = String(hex || '#38bdf8').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+    const n = parseInt(full, 16) || 0x38bdf8;
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  let prog = null, vao = null, tex = null;
+  const uni = {};
+  if (isWebGL) {
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VS);
+    const fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (vs && fs) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      vao = gl.createVertexArray();
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ['uBgTex','uResolution','uDark','uGlassDark','uSmoothK','uDomeDepth','uRefract','uDispersion',
+       'uTintAlpha','uRimTint','uTintColor','uAccent','uGlowColor','uGlowStrength','uCount','uPosSize','uMeta']
+        .forEach(k => { uni[k] = gl.getUniformLocation(prog, k); });
+    }
+  }
+
+  const state = { width: 1, height: 1, dpr };
+  state.resize = function() {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      bgCanvas.width = w; bgCanvas.height = h;
+    }
+    state.width = rect.width || 1;
+    state.height = rect.height || 1;
+    return state;
+  };
+
+  state.bakeBackground = function(drawFn) {
+    bgCtx.save();
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.clearRect(0, 0, state.width, state.height);
+    drawFn(bgCtx, state.width, state.height);
+    bgCtx.restore();
+    if (prog) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bgCanvas);
+    }
+  };
+
+  state.render = function(lenses, cfg = {}) {
+    const w = state.width, h = state.height, aspect = w / Math.max(h, 1);
+    if (!prog) {
+      if (!ctx2d) return;
+      ctx2d.save();
+      ctx2d.drawImage(bgCanvas, 0, 0);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const l of lenses) {
+        ctx2d.beginPath();
+        if (l.circle) ctx2d.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+        else ctx2d.roundRect(l.x - l.w / 2, l.y - l.h / 2, l.w, l.h, l.r);
+        ctx2d.fillStyle = cfg.glassDark ? 'rgba(6,8,14,0.92)' : 'rgba(205,236,255,0.28)';
+        ctx2d.fill();
+        ctx2d.strokeStyle = cfg.glassDark ? 'rgba(56,189,248,0.65)' : 'rgba(125,211,252,0.55)';
+        ctx2d.lineWidth = 1.2;
+        ctx2d.stroke();
+      }
+      ctx2d.restore();
+      return;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(prog);
+    gl.bindVertexArray(vao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(uni.uBgTex, 0);
+    gl.uniform2f(uni.uResolution, canvas.width, canvas.height);
+    gl.uniform1f(uni.uDark, cfg.dark ? 1.0 : 0.0);
+    gl.uniform1f(uni.uGlassDark, cfg.glassDark ? 1.0 : 0.0);
+    gl.uniform1f(uni.uSmoothK, cfg.smoothK ?? 0.028);
+    gl.uniform1f(uni.uDomeDepth, cfg.domeDepth ?? 0.11);
+    gl.uniform1f(uni.uRefract, cfg.refract ?? 0.085);
+    gl.uniform1f(uni.uDispersion, cfg.dispersion ?? 0.34);
+    gl.uniform1f(uni.uTintAlpha, cfg.tintAlpha ?? 0.06);
+    gl.uniform1f(uni.uRimTint, cfg.rimTint ?? 0.28);
+    const tc = hexRgb(cfg.tintColor || '#cceeff');
+    gl.uniform3f(uni.uTintColor, tc[0], tc[1], tc[2]);
+    const ac = hexRgb(cfg.accent || '#38bdf8');
+    gl.uniform3f(uni.uAccent, ac[0], ac[1], ac[2]);
+    const gc = hexRgb(cfg.glowColor || cfg.accent || '#7dd3fc');
+    gl.uniform3f(uni.uGlowColor, gc[0], gc[1], gc[2]);
+    gl.uniform1f(uni.uGlowStrength, cfg.glowStrength ?? 0.45);
+    const count = Math.min(lenses.length, 8);
+    gl.uniform1i(uni.uCount, count);
+    const posData = new Float32Array(32);
+    const metaData = new Float32Array(32);
+    for (let i = 0; i < count; i++) {
+      const l = lenses[i];
+      const hw = ((l.w || l.r * 2) * 0.5) / h;
+      const hh = ((l.h || l.r * 2) * 0.5) / h;
+      posData[i * 4 + 0] = (l.x / w - 0.5) * aspect;
+      posData[i * 4 + 1] = 0.5 - l.y / h;
+      posData[i * 4 + 2] = hw;
+      posData[i * 4 + 3] = hh;
+      metaData[i * 4 + 0] = l.circle ? (l.r / h) : Math.min((l.r || 16) / h, Math.min(hw, hh));
+      metaData[i * 4 + 1] = 3.0;
+      metaData[i * 4 + 2] = l.stretchX || 1.0;
+      metaData[i * 4 + 3] = l.circle ? 1.0 : 0.0;
+    }
+    gl.uniform4fv(uni.uPosSize, posData);
+    gl.uniform4fv(uni.uMeta, metaData);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  state.resize();
+  return state;
+}
+`;
+
 export const MOTION_GROUP_01: ComponentItem[] = [
   // 1. motion-liquid-dock
   {
@@ -16,27 +328,27 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.064, min: 0.02, max: 0.095, step: 0.002 },
-      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.015, min: 0.002, max: 0.026, step: 0.001 },
-      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Stiffness', type: 'range', defaultValue: 240, min: 120, max: 420, step: 10 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.052, min: 0.02, max: 0.12, step: 0.002 },
+      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.16, min: 0.04, max: 0.45, step: 0.02 },
+      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Stiffness', type: 'range', defaultValue: 230, min: 120, max: 420, step: 10 },
     ],
     html: `<canvas id="cv" class="dock-cv"></canvas>`,
     css: `.dock-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
       const icons = ['compass', 'layers', 'sliders', 'sparkle'];
-      const posSpring = new FORMA.Spring(1, { stiffness: 240, damping: 21 });
-      let autoClock = 0.6;
-      let autoIdx = 1;
+      const posSpring = new FORMA.Spring(0, { stiffness: 230, damping: 20 });
+      let autoClock = 0.55;
+      let autoIdx = 0;
 
       function updateIdx(e) {
         const rect = canvas.getBoundingClientRect();
-        const scale = Math.min(rect.width / 640, rect.height / 420, 1.35);
-        const dockW = Math.min(rect.width * 0.82, 430 * Math.max(0.75, scale));
-        const padX = dockW * 0.08;
+        const scale = FORMA.clamp(Math.min(rect.width / 620, rect.height / 420), 0.72, 1.32);
+        const dockW = Math.min(rect.width * 0.78, 412 * scale);
+        const padX = dockW * 0.085;
         const left = (rect.width - dockW) * 0.5 + padX;
         const inner = dockW - padX * 2;
         const t = FORMA.clamp((e.clientX - rect.left - left) / inner, 0, 1);
@@ -46,56 +358,56 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons > 0) updateIdx(e); });
       canvas.addEventListener('pointerdown', updateIdx);
       window.addEventListener('resize', () => surface.resize());
-      FORMA.onUpdate(({ params }) => { posSpring.stiffness = Number(params.stiffness) || 240; });
+      FORMA.onUpdate(({ params }) => { posSpring.stiffness = Number(params.stiffness) || 230; });
 
       function drawWireIcon(ctx, type, cx, cy, s, strokeCol) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.strokeStyle = strokeCol;
         ctx.fillStyle = strokeCol;
-        ctx.lineWidth = Math.max(1.5, 1.9 * s);
+        ctx.lineWidth = Math.max(1.4, 1.8 * s);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
         if (type === 'compass') {
           ctx.beginPath();
-          ctx.arc(0, 0, 12.5 * s, 0, Math.PI * 2);
+          ctx.arc(0, 0, 11.5 * s, 0, Math.PI * 2);
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(5.6 * s, -5.6 * s);
-          ctx.lineTo(1.8 * s, 1.8 * s);
-          ctx.lineTo(-5.6 * s, 5.6 * s);
-          ctx.lineTo(-1.8 * s, -1.8 * s);
+          ctx.moveTo(5.2 * s, -5.2 * s);
+          ctx.lineTo(1.7 * s, 1.7 * s);
+          ctx.lineTo(-5.2 * s, 5.2 * s);
+          ctx.lineTo(-1.7 * s, -1.7 * s);
           ctx.closePath();
           ctx.stroke();
         } else if (type === 'layers') {
           ctx.beginPath();
-          ctx.moveTo(0, -10.5 * s);
-          ctx.lineTo(12 * s, -4.5 * s);
-          ctx.lineTo(0, 1.5 * s);
-          ctx.lineTo(-12 * s, -4.5 * s);
+          ctx.moveTo(0, -9.8 * s);
+          ctx.lineTo(11.2 * s, -4.2 * s);
+          ctx.lineTo(0, 1.4 * s);
+          ctx.lineTo(-11.2 * s, -4.2 * s);
           ctx.closePath();
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(-12 * s, 1.5 * s);
-          ctx.lineTo(0, 7.5 * s);
-          ctx.lineTo(12 * s, 1.5 * s);
+          ctx.moveTo(-11.2 * s, 1.4 * s);
+          ctx.lineTo(0, 7.0 * s);
+          ctx.lineTo(11.2 * s, 1.4 * s);
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(-12 * s, 6.8 * s);
-          ctx.lineTo(0, 12.5 * s);
-          ctx.lineTo(12 * s, 6.8 * s);
+          ctx.moveTo(-11.2 * s, 6.4 * s);
+          ctx.lineTo(0, 11.8 * s);
+          ctx.lineTo(11.2 * s, 6.4 * s);
           ctx.stroke();
         } else if (type === 'sliders') {
-          const ys = [-7.5 * s, 0, 7.5 * s];
-          const ks = [-3.5 * s, 4.5 * s, -2 * s];
+          const ys = [-7.0 * s, 0, 7.0 * s];
+          const ks = [-3.2 * s, 4.2 * s, -1.8 * s];
           for (let i = 0; i < 3; i++) {
-            const y = ys[i], kx = ks[i], kr = 2.6 * s;
+            const y = ys[i], kx = ks[i], kr = 2.4 * s;
             ctx.beginPath();
-            ctx.moveTo(-11.5 * s, y);
+            ctx.moveTo(-10.8 * s, y);
             ctx.lineTo(kx - kr, y);
             ctx.moveTo(kx + kr, y);
-            ctx.lineTo(11.5 * s, y);
+            ctx.lineTo(10.8 * s, y);
             ctx.stroke();
             ctx.beginPath();
             ctx.arc(kx, y, kr, 0, Math.PI * 2);
@@ -103,7 +415,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           }
         } else if (type === 'sparkle') {
           ctx.beginPath();
-          const rOut = 11.5 * s, rIn = 3.2 * s;
+          const rOut = 10.6 * s, rIn = 3.0 * s;
           ctx.moveTo(0, -rOut);
           ctx.quadraticCurveTo(rIn * 0.4, -rIn * 0.4, rOut, 0);
           ctx.quadraticCurveTo(rIn * 0.4, rIn * 0.4, 0, rOut);
@@ -112,7 +424,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.closePath();
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(9.5 * s, -8.5 * s, 1.7 * s, 0, Math.PI * 2);
+          ctx.arc(8.8 * s, -7.8 * s, 1.6 * s, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -135,10 +447,10 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const s = FORMA.clamp(Math.min(w / 620, h / 420), 0.72, 1.32);
         const cx = w * 0.5;
         const cy = h * 0.52;
-        const dockW = Math.min(w * 0.84, 468 * s);
-        const dockH = 98 * s;
+        const dockW = Math.min(w * 0.78, 412 * s);
+        const dockH = 82 * s;
         const left = cx - dockW * 0.5;
-        const padX = dockW * 0.08;
+        const padX = dockW * 0.085;
         const slotW = (dockW - padX * 2) / icons.length;
         const lensX = left + padX + slotW * (p + 0.5);
 
@@ -146,67 +458,68 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft gallery ice-blue aura behind dock & active lens
-          const aura = ctx.createRadialGradient(lensX, cy + 8 * s, 10 * s, lensX, cy + 8 * s, 175 * s);
+          // Soft gallery ice-blue aura following active water drop
+          const aura = ctx.createRadialGradient(lensX, cy + 4 * s, 8 * s, lensX, cy + 4 * s, 145 * s);
           if (dark) {
             aura.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
             aura.addColorStop(0.55, 'rgba(56, 189, 248, 0.06)');
             aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
           } else {
-            aura.addColorStop(0, 'rgba(125, 211, 252, 0.28)');
+            aura.addColorStop(0, 'rgba(125, 211, 252, 0.34)');
             aura.addColorStop(0.5, 'rgba(186, 230, 253, 0.14)');
             aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
           }
           ctx.fillStyle = aura;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Subtle micro header: DOCK · 60FPS
-          ctx.fillStyle = dark ? 'rgba(203, 213, 225, 0.45)' : 'rgba(100, 116, 139, 0.62)';
-          ctx.font = '600 ' + Math.round(10.5 * s) + 'px "SF Mono", ui-monospace, monospace';
+          // Micro header: DOCK · 60FPS
+          ctx.fillStyle = dark ? 'rgba(203, 213, 225, 0.45)' : 'rgba(100, 116, 139, 0.65)';
+          ctx.font = '600 ' + Math.round(9.8 * s) + 'px "SF Mono", ui-monospace, monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('D O C K   ·   6 0 F P S', cx, cy - dockH * 0.5 - 30 * s);
+          ctx.fillText('D O C K   ·   6 0 F P S', cx, cy - dockH * 0.5 - 24 * s);
 
           // Airy translucent dock capsule
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(148, 163, 184, 0.12)';
-          ctx.shadowBlur = 28 * s;
-          ctx.shadowOffsetY = 10 * s;
+          ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(148, 163, 184, 0.14)';
+          ctx.shadowBlur = 22 * s;
+          ctx.shadowOffsetY = 7 * s;
           ctx.beginPath();
           ctx.roundRect(left, cy - dockH * 0.5, dockW, dockH, dockH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(22, 26, 36, 0.72)' : 'rgba(246, 248, 251, 0.82)';
+          ctx.fillStyle = dark ? 'rgba(22, 26, 36, 0.72)' : 'rgba(245, 247, 251, 0.88)';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
           ctx.roundRect(left, cy - dockH * 0.5, dockW, dockH, dockH * 0.5);
-          ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.06)';
+          ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.055)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // 4 minimalist crisp wireframe icons
+          // 4 crisp wireframe icons
           const iconCol = dark ? '#f1f5f9' : '#0f1218';
           icons.forEach((ic, i) => {
             const ix = left + padX + slotW * (i + 0.5);
             const prox = Math.max(0, 1 - Math.abs(i - p) * 1.15);
-            drawWireIcon(ctx, ic, ix, cy, s * 1.18 * (1 + prox * 0.08), iconCol);
+            drawWireIcon(ctx, ic, ix, cy, s * 1.04 * (1 + prox * 0.06), iconCol);
           });
         });
 
-        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.028, 0.22);
+        const lensR = 44 * s;
+        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.026, 0.20);
         surface.render(
-          [{ x: lensX, y: cy, r: 52 * s, stretchX: stretch, circle: true }],
+          [{ x: lensX, y: cy, r: lensR, stretchX: stretch, circle: true }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.074,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.078,
-            dispersion: Number(FORMA.params.dispersion) || 0.022,
-            tintAlpha: dark ? 0.07 : 0.05,
+            domeDepth: (lensR / Math.max(h, 1)) * 0.68,
+            refract: Number(FORMA.params.refract) || 0.052,
+            dispersion: Number(FORMA.params.dispersion) || 0.16,
+            tintAlpha: dark ? 0.05 : 0.05,
+            rimTint: dark ? 0.24 : 0.36,
+            tintColor: '#bae6fd',
             accent: '#38bdf8',
             glowColor: '#7dd3fc',
-            glowStrength: dark ? 0.55 : 0.62,
+            glowStrength: dark ? 0.52 : 0.60,
           }
         );
       });
@@ -228,26 +541,26 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.052, min: 0.02, max: 0.085, step: 0.002 },
-      { key: 'dispersion', labelZh: 'RGB 色散', labelEn: 'RGB Dispersion', type: 'range', defaultValue: 0.014, min: 0.002, max: 0.024, step: 0.001 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.09, step: 0.002 },
+      { key: 'dispersion', labelZh: 'RGB 色散', labelEn: 'RGB Dispersion', type: 'range', defaultValue: 0.16, min: 0.04, max: 0.45, step: 0.02 },
       { key: 'accent', labelZh: '光晕色调', labelEn: 'Glow Hue', type: 'color', defaultValue: '#60a5fa' },
     ],
     html: `<canvas id="cv" class="seg-cv"></canvas>`,
     css: `.seg-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const labels = ['Optics', 'Motion', 'Spatial'];
       let active = 0;
-      const spring = new FORMA.Spring(0, { stiffness: 250, damping: 20 });
-      let autoClock = 0.7;
+      const spring = new FORMA.Spring(0, { stiffness: 240, damping: 20 });
+      let autoClock = 0.65;
 
       function pick(e) {
         const rect = canvas.getBoundingClientRect();
         const s = FORMA.clamp(Math.min(rect.width / 620, rect.height / 420), 0.74, 1.32);
-        const barW = Math.min(rect.width * 0.82, 412 * s);
+        const barW = Math.min(rect.width * 0.80, 396 * s);
         const left = (rect.width - barW) * 0.5;
         const idx = Math.floor(FORMA.clamp((e.clientX - rect.left - left) / barW, 0, 0.999) * labels.length);
         active = idx;
@@ -277,8 +590,8 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const p = spring.step(dt);
         const s = FORMA.clamp(Math.min(w / 620, h / 420), 0.74, 1.32);
         const cx = w * 0.5, cy = h * 0.5;
-        const barW = Math.min(w * 0.82, 412 * s);
-        const barH = 66 * s;
+        const barW = Math.min(w * 0.80, 396 * s);
+        const barH = 62 * s;
         const left = cx - barW * 0.5;
         const segW = barW / labels.length;
         const lensX = left + segW * (p + 0.5);
@@ -287,15 +600,15 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient ice-blue glow following active pill
-          const g = ctx.createRadialGradient(lensX, cy + 4 * s, 8 * s, lensX, cy + 4 * s, 118 * s);
+          // Luminous icy sky-blue ambient glow following active glass pill
+          const g = ctx.createRadialGradient(lensX, cy + 2 * s, 8 * s, lensX, cy + 2 * s, 112 * s);
           if (dark) {
-            g.addColorStop(0, accent + '36');
-            g.addColorStop(0.55, accent + '10');
+            g.addColorStop(0, accent + '40');
+            g.addColorStop(0.55, accent + '14');
             g.addColorStop(1, 'rgba(0,0,0,0)');
           } else {
-            g.addColorStop(0, accent + '26');
-            g.addColorStop(0.5, accent + '0e');
+            g.addColorStop(0, 'rgba(125, 211, 252, 0.44)');
+            g.addColorStop(0.5, 'rgba(186, 230, 253, 0.18)');
             g.addColorStop(1, 'rgba(255,255,255,0)');
           }
           ctx.fillStyle = g;
@@ -304,9 +617,9 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           // Minimalist capsule track
           ctx.beginPath();
           ctx.roundRect(left, cy - barH * 0.5, barW, barH, barH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(22, 26, 36, 0.82)' : 'rgba(244, 246, 250, 0.90)';
+          ctx.fillStyle = dark ? 'rgba(22, 26, 36, 0.82)' : 'rgba(243, 246, 250, 0.92)';
           ctx.fill();
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.055)';
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.05)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
@@ -317,27 +630,28 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             ctx.fillStyle = isSel
               ? (dark ? '#ffffff' : '#090b10')
               : (dark ? 'rgba(226,232,240,0.68)' : '#1e2430');
-            ctx.font = (isSel ? '600 ' : '500 ') + Math.round(16 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
+            ctx.font = (isSel ? '600 ' : '500 ') + Math.round(15.5 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(txt, x, cy + 0.5);
           });
         });
 
+        const pillH = barH - 6 * s;
         const stretch = 1 + Math.min(Math.abs(spring.velocity) * 0.036, 0.28);
         surface.render(
-          [{ x: lensX, y: cy, w: segW - 4 * s, h: barH - 6 * s, r: (barH - 6 * s) * 0.5, stretchX: stretch, circle: false }],
+          [{ x: lensX, y: cy, w: segW - 2 * s, h: pillH, r: pillH * 0.5, stretchX: stretch, circle: false }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.044,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.058,
-            dispersion: Number(FORMA.params.dispersion) || 0.017,
-            tintAlpha: dark ? 0.08 : 0.07,
+            domeDepth: (pillH * 0.24) / Math.max(h, 1),
+            refract: Number(FORMA.params.refract) || 0.036,
+            dispersion: Number(FORMA.params.dispersion) || 0.16,
+            tintAlpha: dark ? 0.14 : 0.28,
+            rimTint: dark ? 0.32 : 0.46,
+            tintColor: '#bae6fd',
             accent,
             glowColor: '#7dd3fc',
-            glowStrength: dark ? 0.48 : 0.46,
+            glowStrength: dark ? 0.54 : 0.70,
           }
         );
       });
@@ -358,19 +672,19 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'radius', labelZh: '透镜半径', labelEn: 'Lens Radius', type: 'range', defaultValue: 64, min: 38, max: 96, step: 2, unit: 'px' },
-      { key: 'refract', labelZh: '折射倍率', labelEn: 'Refraction', type: 'range', defaultValue: 0.086, min: 0.025, max: 0.11, step: 0.002 },
-      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.024, min: 0.002, max: 0.032, step: 0.001 },
+      { key: 'radius', labelZh: '透镜半径', labelEn: 'Lens Radius', type: 'range', defaultValue: 56, min: 36, max: 88, step: 2, unit: 'px' },
+      { key: 'refract', labelZh: '折射倍率', labelEn: 'Refraction', type: 'range', defaultValue: 0.105, min: 0.03, max: 0.15, step: 0.002 },
+      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.36, min: 0.05, max: 0.60, step: 0.02 },
     ],
     html: `<canvas id="cv" class="mag-cv"></canvas>`,
     css: `.mag-cv { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; } .mag-cv:active { cursor: grabbing; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
-      const xSpring = new FORMA.Spring(0.58, { stiffness: 170, damping: 20 });
-      const ySpring = new FORMA.Spring(0.45, { stiffness: 170, damping: 20 });
+      const xSpring = new FORMA.Spring(0.56, { stiffness: 170, damping: 20 });
+      const ySpring = new FORMA.Spring(0.46, { stiffness: 170, damping: 20 });
 
       function move(e) {
         const rect = canvas.getBoundingClientRect();
@@ -390,10 +704,10 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const s = FORMA.clamp(Math.min(w / 620, h / 440), 0.72, 1.32);
 
         if (idle.idle) {
-          const orbitRx = Math.min(0.18, (88 * s) / Math.max(w, 1));
-          const orbitRy = Math.min(0.16, (52 * s) / Math.max(h, 1));
-          xSpring.set(0.5 + Math.cos(elapsed * 1.05 - 0.55) * orbitRx);
-          ySpring.set(0.5 + Math.sin(elapsed * 1.05 - 0.55) * orbitRy);
+          const orbitRx = Math.min(0.20, (104 * s) / Math.max(w, 1));
+          const orbitRy = Math.min(0.14, (46 * s) / Math.max(h, 1));
+          xSpring.set(0.5 + Math.cos(elapsed * 1.05 - 0.75) * orbitRx);
+          ySpring.set(0.5 + Math.sin(elapsed * 1.05 - 0.75) * orbitRy);
         }
         const lx = xSpring.step(dt) * w;
         const ly = ySpring.step(dt) * h;
@@ -416,16 +730,16 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.moveTo(cx, cy - 196 * s); ctx.lineTo(cx, cy + 196 * s);
           ctx.stroke();
 
-          // Soft luminous cobalt/periwinkle orb behind "Optics"
-          const orbX = cx + 28 * s, orbY = cy - 4 * s;
-          const orb = ctx.createRadialGradient(orbX, orbY, 6 * s, orbX, orbY, 96 * s);
+          // Soft luminous cobalt/periwinkle orb centered behind "Optics"
+          const orbX = cx + 18 * s, orbY = cy - 4 * s;
+          const orb = ctx.createRadialGradient(orbX, orbY, 8 * s, orbX, orbY, 108 * s);
           if (dark) {
             orb.addColorStop(0, 'rgba(59, 130, 246, 0.52)');
             orb.addColorStop(0.55, 'rgba(96, 165, 250, 0.18)');
             orb.addColorStop(1, 'rgba(0, 0, 0, 0)');
           } else {
             orb.addColorStop(0, 'rgba(96, 165, 250, 0.44)');
-            orb.addColorStop(0.55, 'rgba(147, 197, 253, 0.18)');
+            orb.addColorStop(0.52, 'rgba(147, 197, 253, 0.20)');
             orb.addColorStop(1, 'rgba(255, 255, 255, 0)');
           }
           ctx.fillStyle = orb;
@@ -444,20 +758,20 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillText('R E F R A C T I O N   ·   1 . 5 2   I O R', cx, cy + 62 * s);
         });
 
-        const baseR = (Number(FORMA.params.radius) || 64) * s;
+        const baseR = (Number(FORMA.params.radius) || 56) * s;
         surface.render(
           [{ x: lx, y: ly, r: baseR, circle: true }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.088,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.086,
-            dispersion: Number(FORMA.params.dispersion) || 0.024,
-            tintAlpha: dark ? 0.06 : 0.04,
+            domeDepth: (baseR / Math.max(h, 1)) * 1.05,
+            refract: Number(FORMA.params.refract) || 0.105,
+            dispersion: Number(FORMA.params.dispersion) || 0.36,
+            tintAlpha: dark ? 0.05 : 0.03,
+            rimTint: dark ? 0.20 : 0.26,
+            tintColor: '#dbeafe',
             accent: '#3b82f6',
             glowColor: '#93c5fd',
-            glowStrength: dark ? 0.45 : 0.42,
+            glowStrength: dark ? 0.42 : 0.38,
           }
         );
       });
@@ -479,7 +793,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'dark',
     usesWebGL: true,
     params: [
-      { key: 'smoothK', labelZh: '融合黏度', labelEn: 'Fusion SmoothK', type: 'range', defaultValue: 0.044, min: 0.018, max: 0.085, step: 0.002 },
+      { key: 'smoothK', labelZh: '融合黏度', labelEn: 'Fusion SmoothK', type: 'range', defaultValue: 0.040, min: 0.018, max: 0.085, step: 0.002 },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.042, min: 0.015, max: 0.085, step: 0.002 },
       { key: 'accent', labelZh: '轮廓光色', labelEn: 'Rim Glow', type: 'color', defaultValue: '#38bdf8' },
     ],
@@ -489,16 +803,16 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       .di-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
       .di-hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
     `,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
       const hud = document.getElementById('hud');
       const hctx = hud.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
-      let split = false;
-      const splitSpring = new FORMA.Spring(0, { stiffness: 165, damping: 18 });
-      let autoClock = 0.85;
+      let split = true;
+      const splitSpring = new FORMA.Spring(1, { stiffness: 175, damping: 19 });
+      let autoClock = 0.0;
 
       canvas.addEventListener('click', () => {
         split = !split;
@@ -522,35 +836,35 @@ export const MOTION_GROUP_01: ComponentItem[] = [
 
         if (idle.idle) {
           autoClock += Math.max(0, dt);
-          if (autoClock >= 1.55) {
+          if (autoClock >= 1.85) {
             autoClock = 0;
             split = !split;
             splitSpring.set(split ? 1 : 0);
           }
         }
-        const sp = FORMA.clamp(splitSpring.step(dt), -0.06, 1.10);
+        const sp = FORMA.clamp(splitSpring.step(dt), -0.06, 1.08);
         const cx = w * 0.5, cy = h * 0.5;
-        const mainW = FORMA.lerp(248, 266, Math.max(0, sp)) * s;
-        const pillH = 62 * s;
-        const mainX = cx - sp * 42 * s;
-        const satX = mainX + mainW * 0.5 + FORMA.lerp(-32, 58, sp) * s;
-        const satR = FORMA.lerp(25, 30, FORMA.clamp(sp, 0, 1)) * s;
+        const mainW = FORMA.lerp(222, 236, Math.max(0, sp)) * s;
+        const pillH = 52 * s;
+        const mainX = cx - sp * 34 * s;
+        const satX = mainX + mainW * 0.5 + FORMA.lerp(-26, 48, sp) * s;
+        const satR = FORMA.lerp(21, 25, FORMA.clamp(sp, 0, 1)) * s;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#04060a' : '#f1f5f9';
+          ctx.fillStyle = dark ? '#000000' : '#f1f5f9';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Atmospheric cold cyan-blue glow centered behind the island & satellite
-          const g1 = ctx.createRadialGradient(mainX, cy, 12 * s, mainX, cy, 200 * s);
-          g1.addColorStop(0, accent + (dark ? '30' : '22'));
-          g1.addColorStop(0.55, accent + (dark ? '0e' : '08'));
+          // Tight, focused cold cyan OLED halo closely hugging island & satellite
+          const g1 = ctx.createRadialGradient(mainX, cy, 8 * s, mainX, cy, 138 * s);
+          g1.addColorStop(0, accent + (dark ? '26' : '20'));
+          g1.addColorStop(0.55, accent + (dark ? '09' : '06'));
           g1.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g1;
           ctx.fillRect(0, 0, bw, bh);
 
           if (sp > 0.15) {
-            const g2 = ctx.createRadialGradient(satX, cy, 4 * s, satX, cy, 94 * s);
-            g2.addColorStop(0, accent + (dark ? '2c' : '1a'));
+            const g2 = ctx.createRadialGradient(satX, cy, 3 * s, satX, cy, 62 * s);
+            g2.addColorStop(0, accent + (dark ? '28' : '1a'));
             g2.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = g2;
             ctx.fillRect(0, 0, bw, bh);
@@ -563,18 +877,15 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             { x: satX, y: cy, r: satR, circle: true },
           ],
           {
-            time: elapsed,
             dark,
             glassDark: true,
-            smoothK: Number(FORMA.params.smoothK) || 0.044,
-            bevelWidth: 0.036,
-            blurRadius: 0.0,
+            smoothK: Number(FORMA.params.smoothK) || 0.040,
+            domeDepth: (pillH * 0.5) / Math.max(h, 1),
             refract: Number(FORMA.params.refract) || 0.042,
-            dispersion: 0.008,
-            tintAlpha: 0.16,
+            dispersion: 0.18,
             accent,
             glowColor: accent,
-            glowStrength: dark ? 0.82 : 0.55,
+            glowStrength: dark ? 0.62 : 0.45,
           }
         );
 
@@ -583,56 +894,53 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         hctx.clearRect(0, 0, w, h);
 
-        // Glowing cyan live status dot + LIVE wordmark on left
         const leftEdge = mainX - mainW * 0.5;
-        const dotX = leftEdge + 26 * s;
-        const dotG = hctx.createRadialGradient(dotX, cy, 1, dotX, cy, 11 * s);
+        const dotX = leftEdge + 22 * s;
+        const dotG = hctx.createRadialGradient(dotX, cy, 1, dotX, cy, 9 * s);
         dotG.addColorStop(0, '#ffffff');
-        dotG.addColorStop(0.35, accent);
+        dotG.addColorStop(0.38, accent);
         dotG.addColorStop(1, 'rgba(0,0,0,0)');
         hctx.fillStyle = dotG;
         hctx.beginPath();
-        hctx.arc(dotX, cy, 11 * s, 0, Math.PI * 2);
+        hctx.arc(dotX, cy, 9 * s, 0, Math.PI * 2);
         hctx.fill();
 
         hctx.fillStyle = '#e0f2fe';
         hctx.beginPath();
-        hctx.arc(dotX, cy, 3.2 * s, 0, Math.PI * 2);
+        hctx.arc(dotX, cy, 2.8 * s, 0, Math.PI * 2);
         hctx.fill();
 
         hctx.textAlign = 'left';
         hctx.textBaseline = 'middle';
         hctx.fillStyle = 'rgba(240, 249, 255, 0.92)';
-        hctx.font = '600 ' + Math.round(12 * s) + 'px "SF Mono", ui-monospace, monospace';
-        hctx.fillText('LIVE', dotX + 12 * s, cy + 0.5);
+        hctx.font = '600 ' + Math.round(11 * s) + 'px "SF Mono", ui-monospace, monospace';
+        hctx.fillText('LIVE', dotX + 10 * s, cy + 0.5);
 
-        // Animated audio waveform bars on right inside main capsule
-        const waveX = mainX + mainW * 0.5 - 40 * s;
+        const waveX = mainX + mainW * 0.5 - 34 * s;
         const barCount = 7;
         for (let i = 0; i < barCount; i++) {
           const offset = i - (barCount - 1) * 0.5;
           const env = 1 - Math.abs(offset) / 4.2;
-          const bhBar = (5 + (Math.sin(elapsed * 5.6 + i * 1.15) * 0.5 + 0.5) * 16 * env) * s;
-          hctx.fillStyle = i % 2 === 0 ? 'rgba(224, 242, 254, 0.92)' : accent;
+          const bhBar = (4.5 + (Math.sin(elapsed * 5.6 + i * 1.15) * 0.5 + 0.5) * 14 * env) * s;
+          hctx.fillStyle = i % 2 === 0 ? 'rgba(224, 242, 254, 0.94)' : accent;
           hctx.beginPath();
-          hctx.roundRect(waveX + offset * 5.2 * s - 1.3 * s, cy - bhBar * 0.5, 2.6 * s, bhBar, 1.3 * s);
+          hctx.roundRect(waveX + offset * 4.6 * s - 1.2 * s, cy - bhBar * 0.5, 2.4 * s, bhBar, 1.2 * s);
           hctx.fill();
         }
 
-        // Satellite concentric optical target ring (appears as droplet separates)
-        const satAlpha = FORMA.clamp((sp - 0.42) / 0.50, 0, 1);
+        const satAlpha = FORMA.clamp((sp - 0.35) / 0.50, 0, 1);
         if (satAlpha > 0.02) {
           hctx.save();
           hctx.globalAlpha = satAlpha;
-          hctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
-          hctx.lineWidth = Math.max(1.2, 1.5 * s);
+          hctx.strokeStyle = 'rgba(186, 230, 253, 0.88)';
+          hctx.lineWidth = Math.max(1.2, 1.4 * s);
           hctx.beginPath();
-          hctx.arc(satX, cy, 8.5 * s, 0, Math.PI * 2);
+          hctx.arc(satX, cy, 7.6 * s, 0, Math.PI * 2);
           hctx.stroke();
 
           hctx.fillStyle = '#e0f2fe';
           hctx.beginPath();
-          hctx.arc(satX, cy, 2.6 * s, 0, Math.PI * 2);
+          hctx.arc(satX, cy, 2.3 * s, 0, Math.PI * 2);
           hctx.fill();
           hctx.restore();
         }
@@ -656,15 +964,15 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'smoothK', labelZh: '融球融合度', labelEn: 'Smooth-Min K', type: 'range', defaultValue: 0.064, min: 0.02, max: 0.11, step: 0.002 },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.090, min: 0.025, max: 0.115, step: 0.002 },
-      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.026, min: 0.002, max: 0.034, step: 0.001 },
+      { key: 'smoothK', labelZh: '融球融合度', labelEn: 'Smooth-Min K', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.085, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.112, min: 0.03, max: 0.15, step: 0.002 },
+      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.38, min: 0.05, max: 0.60, step: 0.02 },
     ],
     html: `<canvas id="cv" class="dd-cv"></canvas>`,
     css: `.dd-cv { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; } .dd-cv:active { cursor: grabbing; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
       const px = new FORMA.Spring(0.49, { stiffness: 165, damping: 18 });
@@ -688,29 +996,30 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const s = FORMA.clamp(Math.min(w / 620, h / 440), 0.72, 1.32);
 
         if (idle.idle) {
-          px.set(0.5 + Math.cos(elapsed * 0.95) * Math.min(0.08, (46 * s) / Math.max(w, 1)));
-          py.set(0.5 + Math.sin(elapsed * 1.25) * Math.min(0.06, (26 * s) / Math.max(h, 1)));
+          px.set(0.5 + Math.cos(elapsed * 0.92 - 0.5) * Math.min(0.06, (34 * s) / Math.max(w, 1)));
+          py.set(0.5 + Math.sin(elapsed * 1.15 - 0.5) * Math.min(0.04, (18 * s) / Math.max(h, 1)));
         }
         const x1 = px.step(dt) * w;
         const y1 = py.step(dt) * h;
-        const orbDist = (58 + Math.sin(elapsed * 1.4) * 32) * s;
-        const x2 = x1 + Math.cos(elapsed * 1.1 + 0.35) * orbDist;
-        const y2 = y1 + Math.sin(elapsed * 1.1 + 0.35) * orbDist * 0.65;
+        const orbDist = (76 + Math.sin(elapsed * 1.55 - 0.4) * 38) * s;
+        const ang = elapsed * 0.95 - 0.15;
+        const x2 = x1 + Math.cos(ang) * orbDist;
+        const y2 = y1 + Math.sin(ang) * orbDist * 0.48;
         const cx = w * 0.5, cy = h * 0.5;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient ice-blue radial glow behind typography
-          const orb = ctx.createRadialGradient(cx, cy, 10 * s, cx, cy, 142 * s);
+          // Soft ambient periwinkle/ice-blue radial glow behind typography
+          const orb = ctx.createRadialGradient(cx, cy, 10 * s, cx, cy, 138 * s);
           if (dark) {
             orb.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
             orb.addColorStop(0.55, 'rgba(59, 130, 246, 0.12)');
             orb.addColorStop(1, 'rgba(0,0,0,0)');
           } else {
-            orb.addColorStop(0, 'rgba(125, 211, 252, 0.36)');
-            orb.addColorStop(0.55, 'rgba(186, 230, 253, 0.14)');
+            orb.addColorStop(0, 'rgba(110, 175, 255, 0.42)');
+            orb.addColorStop(0.52, 'rgba(165, 210, 255, 0.18)');
             orb.addColorStop(1, 'rgba(255,255,255,0)');
           }
           ctx.fillStyle = orb;
@@ -727,23 +1036,25 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillText('O P T I C A L   S D F', cx, cy + 54 * s);
         });
 
+        const r1 = 56 * s;
+        const r2 = 29 * s;
         surface.render(
           [
-            { x: x1, y: y1, r: 58 * s, circle: true },
-            { x: x2, y: y2, r: 34 * s, circle: true },
+            { x: x1, y: y1, r: r1, circle: true },
+            { x: x2, y: y2, r: r2, circle: true },
           ],
           {
-            time: elapsed,
             dark,
-            smoothK: Number(FORMA.params.smoothK) || 0.064,
-            bevelWidth: 0.088,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.090,
-            dispersion: Number(FORMA.params.dispersion) || 0.026,
-            tintAlpha: dark ? 0.06 : 0.04,
+            smoothK: Number(FORMA.params.smoothK) || 0.032,
+            domeDepth: (r1 / Math.max(h, 1)) * 1.05,
+            refract: Number(FORMA.params.refract) || 0.112,
+            dispersion: Number(FORMA.params.dispersion) || 0.38,
+            tintAlpha: dark ? 0.05 : 0.03,
+            rimTint: dark ? 0.22 : 0.28,
+            tintColor: '#d0eaff',
             accent: '#38bdf8',
-            glowColor: '#60a5fa',
-            glowStrength: dark ? 0.52 : 0.44,
+            glowColor: '#93c5fd',
+            glowStrength: dark ? 0.46 : 0.42,
           }
         );
       });
@@ -765,21 +1076,21 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'stiffness', labelZh: '果冻弹力', labelEn: 'Jelly Stiffness', type: 'range', defaultValue: 250, min: 140, max: 420, step: 10 },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.058, min: 0.02, max: 0.09, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.082, min: 0.02, max: 0.13, step: 0.002 },
       { key: 'accent', labelZh: '开启配色', labelEn: 'Active Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `<canvas id="cv" class="tg-cv"></canvas>`,
     css: `.tg-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
-      let on = false;
-      const spring = new FORMA.Spring(0, { stiffness: 250, damping: 16 });
-      let autoClock = 0.85;
+      let on = true;
+      const spring = new FORMA.Spring(1, { stiffness: 250, damping: 16 });
+      let autoClock = 0.65;
 
-      canvas.addEventListener('click', () => {
+      canvas.addEventListener('pointerdown', () => {
         on = !on;
         spring.set(on ? 1 : 0);
         autoClock = 0;
@@ -797,7 +1108,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
 
         if (idle.idle) {
           autoClock += Math.max(0, dt);
-          if (autoClock >= 1.45) {
+          if (autoClock >= 1.35) {
             autoClock = 0;
             on = !on;
             spring.set(on ? 1 : 0);
@@ -814,11 +1125,11 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient cobalt-ice halo radiating when ON
+          // Luminous cobalt-ice radial halo when ON
           if (fillAlpha > 0.02) {
-            const halo = ctx.createRadialGradient(cx, cy + 6 * s, 14 * s, cx, cy + 6 * s, 148 * s);
-            halo.addColorStop(0, accent + (dark ? '44' : '32'));
-            halo.addColorStop(0.52, accent + (dark ? '14' : '10'));
+            const halo = ctx.createRadialGradient(cx, cy + 4 * s, 14 * s, cx, cy + 4 * s, 162 * s);
+            halo.addColorStop(0, accent + (dark ? '46' : '38'));
+            halo.addColorStop(0.52, '#60a5fa' + (dark ? '18' : '16'));
             halo.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.save();
             ctx.globalAlpha = fillAlpha;
@@ -851,13 +1162,13 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.lineWidth = 1.1;
           ctx.stroke();
 
-          // Active cobalt gradient fill
+          // Active royal-cobalt gradient fill
           if (fillAlpha > 0.01) {
             ctx.save();
             ctx.globalAlpha = fillAlpha;
             const fg = ctx.createLinearGradient(cx - trackW * 0.5, cy, cx + trackW * 0.5, cy);
             fg.addColorStop(0, accent);
-            fg.addColorStop(0.65, '#3b82f6');
+            fg.addColorStop(0.62, '#3b82f6');
             fg.addColorStop(1, '#38bdf8');
             ctx.beginPath();
             ctx.roundRect(cx - trackW * 0.5, cy - trackH * 0.5, trackW, trackH, trackH * 0.5);
@@ -866,7 +1177,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             ctx.restore();
           }
 
-          // Precision vertical vernier ticks inside the track (refracted by glass thumb!)
+          // Precision vertical vernier ticks inside the track (refracted cleanly through glass thumb)
           const tickCount = 15;
           const span = trackW - 44 * s;
           const startX = cx - span * 0.5;
@@ -875,7 +1186,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             const major = i % 3 === 0;
             const th = (major ? 22 : 12) * s;
             ctx.fillStyle = fillAlpha > 0.5
-              ? 'rgba(255, 255, 255, ' + (major ? 0.52 : 0.28) + ')'
+              ? 'rgba(255, 255, 255, ' + (major ? 0.58 : 0.30) + ')'
               : (dark ? 'rgba(255,255,255,' + (major ? 0.20 : 0.11) + ')' : 'rgba(100,116,139,' + (major ? 0.28 : 0.15) + ')');
             ctx.beginPath();
             ctx.roundRect(tx - 1 * s, cy - th * 0.5, 2 * s, th, 1 * s);
@@ -883,20 +1194,21 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           }
         });
 
-        const stretch = 1 + Math.min(Math.abs(spring.velocity) * 0.085, 0.36);
+        const thumbR = (trackH - 10 * s) * 0.5;
+        const stretch = 1 + Math.min(Math.abs(spring.velocity) * 0.085, 0.34);
         surface.render(
-          [{ x: thumbX, y: cy, w: trackH - 8 * s, h: trackH - 8 * s, r: (trackH - 8 * s) * 0.5, stretchX: stretch, circle: false }],
+          [{ x: thumbX, y: cy, r: thumbR, stretchX: stretch, circle: true }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.048,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.058,
-            dispersion: 0.014,
-            tintAlpha: dark ? 0.10 : 0.09,
+            domeDepth: (thumbR / Math.max(h, 1)) * 1.05,
+            refract: Number(FORMA.params.refract) || 0.082,
+            dispersion: 0.26,
+            tintAlpha: fillAlpha > 0.5 ? 0.16 : 0.10,
+            rimTint: fillAlpha > 0.5 ? 0.34 : 0.24,
+            tintColor: fillAlpha > 0.5 ? '#7dd3fc' : '#dbeafe',
             accent: '#38bdf8',
-            glowColor: fillAlpha > 0.4 ? '#60a5fa' : '#93c5fd',
-            glowStrength: 0.28 + fillAlpha * 0.32,
+            glowColor: fillAlpha > 0.5 ? '#38bdf8' : '#93c5fd',
+            glowStrength: 0.28 + fillAlpha * 0.36,
           }
         );
       });
@@ -917,27 +1229,27 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.058, min: 0.02, max: 0.09, step: 0.002 },
-      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.016, min: 0.002, max: 0.028, step: 0.001 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.056, min: 0.02, max: 0.10, step: 0.002 },
+      { key: 'dispersion', labelZh: '色散边缘', labelEn: 'Dispersion', type: 'range', defaultValue: 0.32, min: 0.05, max: 0.55, step: 0.02 },
       { key: 'accent', labelZh: '进度色调', labelEn: 'Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `<canvas id="cv" class="lp-cv"></canvas>`,
     css: `.lp-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2800);
 
       // states: 0 = Deploy, 1 = Syncing, 2 = Complete
-      let state = 1;
-      let phaseTime = 0.25;
-      let progress = 0.22;
-      const widthSpring = new FORMA.Spring(396, { stiffness: 210, damping: 20 });
+      let state = 0;
+      let phaseTime = 0.0;
+      let progress = 0.0;
+      const widthSpring = new FORMA.Spring(172, { stiffness: 215, damping: 20 });
 
       function advanceState() {
         state = (state + 1) % 3;
         phaseTime = 0;
-        if (state === 1) progress = 0.02;
+        if (state === 1) progress = 0.04;
         if (state === 2) progress = 1.0;
         idle.markInput();
       }
@@ -954,29 +1266,29 @@ export const MOTION_GROUP_01: ComponentItem[] = [
 
         phaseTime += Math.max(0, dt);
         if (state === 0) {
-          widthSpring.set(176);
-          if (idle.idle && phaseTime > 1.15) {
+          widthSpring.set(172);
+          if (idle.idle && phaseTime > 0.85) {
             state = 1;
             phaseTime = 0;
-            progress = 0.02;
+            progress = 0.04;
           }
         } else if (state === 1) {
-          widthSpring.set(408);
-          progress = FORMA.clamp(progress + dt * 0.56, 0, 1);
+          widthSpring.set(392);
+          progress = FORMA.clamp(progress + dt * 0.68, 0, 1);
           if (progress >= 1.0) {
             state = 2;
             phaseTime = 0;
           }
         } else {
-          widthSpring.set(192);
-          if (idle.idle && phaseTime > 1.25) {
+          widthSpring.set(190);
+          if (idle.idle && phaseTime > 1.35) {
             state = 0;
             phaseTime = 0;
           }
         }
 
-        const pillW = Math.min(w * 0.86, widthSpring.step(dt) * s);
-        const pillH = 68 * s;
+        const pillW = Math.min(w * 0.84, widthSpring.step(dt) * s);
+        const pillH = 62 * s;
         const cx = w * 0.5, cy = h * 0.5;
         const left = cx - pillW * 0.5;
         const top = cy - pillH * 0.5;
@@ -985,26 +1297,15 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Ultra-faint gallery dot grid
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.035)' : 'rgba(15,23,42,0.032)';
-          const gap = 26 * s;
-          for (let gx = (bw % gap) * 0.5; gx < bw; gx += gap) {
-            for (let gy = (bh % gap) * 0.5; gy < bh; gy += gap) {
-              ctx.beginPath();
-              ctx.arc(gx, gy, 1.1, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-
-          // Soft ambient ice-blue aura beneath pill
-          const aura = ctx.createRadialGradient(cx, cy + 8 * s, 12 * s, cx, cy + 8 * s, Math.max(pillW * 0.62, 145 * s));
+          // Pure luminous sky-blue gallery aura beneath pill (zero dark muddy shadow)
+          const aura = ctx.createRadialGradient(cx, cy + 4 * s, 10 * s, cx, cy + 4 * s, Math.max(pillW * 0.56, 128 * s));
           if (dark) {
-            aura.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
-            aura.addColorStop(0.55, 'rgba(37, 99, 235, 0.08)');
+            aura.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+            aura.addColorStop(0.55, 'rgba(37, 99, 235, 0.10)');
             aura.addColorStop(1, 'rgba(0,0,0,0)');
           } else {
-            aura.addColorStop(0, 'rgba(125, 211, 252, 0.34)');
-            aura.addColorStop(0.55, 'rgba(186, 230, 253, 0.14)');
+            aura.addColorStop(0, 'rgba(125, 211, 252, 0.44)');
+            aura.addColorStop(0.52, 'rgba(186, 230, 253, 0.18)');
             aura.addColorStop(1, 'rgba(255,255,255,0)');
           }
           ctx.fillStyle = aura;
@@ -1014,27 +1315,25 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.save();
           ctx.beginPath();
           ctx.roundRect(left, top, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(18, 22, 32, 0.86)' : 'rgba(250, 252, 255, 0.92)';
+          ctx.fillStyle = dark ? 'rgba(18, 22, 32, 0.86)' : 'rgba(248, 252, 255, 0.94)';
           ctx.fill();
           ctx.clip();
 
-          // Liquid cyan progress fill during Syncing
+          // Luminous sky-blue liquid glass progress fill during Syncing
           if (state === 1) {
             const fillW = pillW * progress;
-            const pg = ctx.createLinearGradient(left, top, left + fillW, top);
-            pg.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.34)' : 'rgba(125, 211, 252, 0.42)');
-            pg.addColorStop(0.85, dark ? 'rgba(14, 165, 233, 0.22)' : 'rgba(186, 230, 253, 0.34)');
-            pg.addColorStop(1, dark ? 'rgba(125, 211, 252, 0.48)' : 'rgba(125, 211, 252, 0.52)');
+            const pg = ctx.createLinearGradient(left, top, left + fillW, top + pillH);
+            pg.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.44)' : 'rgba(186, 230, 253, 0.72)');
+            pg.addColorStop(0.65, dark ? 'rgba(14, 165, 233, 0.34)' : 'rgba(125, 211, 252, 0.62)');
+            pg.addColorStop(1, dark ? 'rgba(125, 211, 252, 0.58)' : 'rgba(56, 189, 248, 0.54)');
             ctx.fillStyle = pg;
             ctx.fillRect(left, top, fillW, pillH);
 
-            // Crisp glowing vertical meniscus edge
-            ctx.fillStyle = dark ? 'rgba(186,230,253,0.65)' : 'rgba(56,189,248,0.45)';
-            ctx.fillRect(left + fillW - 1.5, top, 2, pillH);
+            ctx.fillStyle = dark ? 'rgba(224,242,254,0.75)' : 'rgba(56,189,248,0.55)';
+            ctx.fillRect(left + fillW - 1.5, top, 2.2, pillH);
           } else if (state === 2) {
-            // Subtle celebratory sky ring tint inside Complete pill
-            ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.42)' : 'rgba(96, 165, 250, 0.32)';
-            ctx.lineWidth = 4 * s;
+            ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.42)' : 'rgba(125, 211, 252, 0.48)';
+            ctx.lineWidth = 3.5 * s;
             ctx.beginPath();
             ctx.roundRect(left + 2 * s, top + 2 * s, pillW - 4 * s, pillH - 4 * s, (pillH - 4 * s) * 0.5);
             ctx.stroke();
@@ -1045,52 +1344,49 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           const ink = dark ? '#f8fafc' : '#0f1218';
 
           if (state === 0) {
-            // ↑ Deploy
             const iconX = cx - 32 * s;
             ctx.strokeStyle = ink;
             ctx.lineWidth = 1.8 * s;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(iconX, cy + 5.5 * s);
-            ctx.lineTo(iconX, cy - 5.5 * s);
-            ctx.moveTo(iconX - 4.5 * s, cy - 1 * s);
-            ctx.lineTo(iconX, cy - 5.5 * s);
-            ctx.lineTo(iconX + 4.5 * s, cy - 1 * s);
+            ctx.moveTo(iconX, cy + 5.2 * s);
+            ctx.lineTo(iconX, cy - 5.2 * s);
+            ctx.moveTo(iconX - 4.2 * s, cy - 1 * s);
+            ctx.lineTo(iconX, cy - 5.2 * s);
+            ctx.lineTo(iconX + 4.2 * s, cy - 1 * s);
             ctx.stroke();
 
             ctx.fillStyle = ink;
-            ctx.font = '600 ' + Math.round(16 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
+            ctx.font = '600 ' + Math.round(15.5 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText('Deploy', iconX + 12 * s, cy + 0.5);
           } else if (state === 1) {
-            // Syncing   27%
             ctx.fillStyle = ink;
-            ctx.font = '600 ' + Math.round(17 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
+            ctx.font = '600 ' + Math.round(16 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Syncing', left + 30 * s, cy + 0.5);
+            ctx.fillText('Syncing', left + 28 * s, cy + 0.5);
 
             ctx.fillStyle = accent;
-            ctx.font = '600 ' + Math.round(16 * s) + 'px "SF Mono", ui-monospace, monospace';
+            ctx.font = '600 ' + Math.round(15 * s) + 'px "SF Mono", ui-monospace, monospace';
             ctx.textAlign = 'right';
-            ctx.fillText(Math.round(progress * 100) + '%', left + pillW - 28 * s, cy + 0.5);
+            ctx.fillText(Math.round(progress * 100) + '%', left + pillW - 26 * s, cy + 0.5);
           } else {
-            // ✓ Complete
-            const checkX = cx - 44 * s;
+            const checkX = cx - 42 * s;
             ctx.strokeStyle = accent;
             ctx.lineWidth = 2.0 * s;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(checkX - 5 * s, cy + 0.5 * s);
-            ctx.lineTo(checkX - 1 * s, cy + 4.5 * s);
-            ctx.lineTo(checkX + 6 * s, cy - 4.5 * s);
+            ctx.moveTo(checkX - 4.8 * s, cy + 0.5 * s);
+            ctx.lineTo(checkX - 1 * s, cy + 4.2 * s);
+            ctx.lineTo(checkX + 5.8 * s, cy - 4.2 * s);
             ctx.stroke();
 
             ctx.fillStyle = ink;
-            ctx.font = '600 ' + Math.round(16 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
+            ctx.font = '600 ' + Math.round(15.5 * s) + 'px "SF Pro Text", -apple-system, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Complete', checkX + 13 * s, cy + 0.5);
+            ctx.fillText('Complete', checkX + 12 * s, cy + 0.5);
           }
           ctx.restore();
         });
@@ -1098,16 +1394,16 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         surface.render(
           [{ x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5, circle: false }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.044,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.058,
-            dispersion: Number(FORMA.params.dispersion) || 0.016,
-            tintAlpha: dark ? 0.08 : 0.06,
+            domeDepth: (pillH * 0.22) / Math.max(h, 1),
+            refract: (Number(FORMA.params.refract) || 0.056) * 0.55,
+            dispersion: (Number(FORMA.params.dispersion) || 0.32) * 0.42,
+            tintAlpha: state === 1 ? 0.14 : 0.08,
+            rimTint: state === 1 ? 0.42 : 0.30,
+            tintColor: '#bae6fd',
             accent: '#38bdf8',
             glowColor: '#7dd3fc',
-            glowStrength: dark ? 0.56 : 0.52,
+            glowStrength: dark ? 0.56 : 0.64,
           }
         );
       });
@@ -1129,13 +1425,13 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'radius', labelZh: '水滴尺寸', labelEn: 'Drop Radius', type: 'range', defaultValue: 86, min: 48, max: 118, step: 2, unit: 'px' },
-      { key: 'refract', labelZh: '弯曲折射率', labelEn: 'Refraction', type: 'range', defaultValue: 0.084, min: 0.025, max: 0.115, step: 0.002 },
+      { key: 'refract', labelZh: '弯曲折射率', labelEn: 'Refraction', type: 'range', defaultValue: 0.088, min: 0.025, max: 0.13, step: 0.002 },
     ],
     html: `<canvas id="cv" class="drop-cv"></canvas>`,
     css: `.drop-cv { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
       const sx = new FORMA.Spring(0.5, { stiffness: 150, damping: 17 });
@@ -1167,7 +1463,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const dx = sx.step(dt) * w;
         const dy = sy.step(dt) * h;
         const dropR = (Number(FORMA.params.radius) || 86) * s;
-        const refractGain = (Number(FORMA.params.refract) || 0.084) / 0.084;
+        const refractGain = (Number(FORMA.params.refract) || 0.088) / 0.088;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
@@ -1181,24 +1477,24 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           const startX = bw * 0.5 - gridW * 0.5;
           const startY = bh * 0.5 - gridH * 0.5;
 
-          // Pastel ice-blue dome tint inside the drop footprint
-          const dome = ctx.createRadialGradient(dx - dropR * 0.28, dy - dropR * 0.30, dropR * 0.08, dx, dy, dropR);
+          // Luminous sky-blue convex dome wash inside the drop footprint
+          const dome = ctx.createRadialGradient(dx - dropR * 0.26, dy - dropR * 0.28, dropR * 0.06, dx, dy, dropR);
           if (dark) {
-            dome.addColorStop(0, 'rgba(186, 230, 253, 0.26)');
-            dome.addColorStop(0.55, 'rgba(56, 189, 248, 0.24)');
-            dome.addColorStop(1, 'rgba(37, 99, 235, 0.38)');
+            dome.addColorStop(0, 'rgba(186, 230, 253, 0.28)');
+            dome.addColorStop(0.58, 'rgba(56, 189, 248, 0.28)');
+            dome.addColorStop(1, 'rgba(37, 99, 235, 0.44)');
           } else {
-            dome.addColorStop(0, 'rgba(240, 249, 255, 0.85)');
-            dome.addColorStop(0.58, 'rgba(186, 230, 253, 0.62)');
-            dome.addColorStop(0.88, 'rgba(125, 211, 252, 0.72)');
-            dome.addColorStop(1, 'rgba(56, 189, 248, 0.68)');
+            dome.addColorStop(0, 'rgba(244, 250, 255, 0.90)');
+            dome.addColorStop(0.52, 'rgba(196, 234, 255, 0.66)');
+            dome.addColorStop(0.86, 'rgba(125, 211, 252, 0.78)');
+            dome.addColorStop(1, 'rgba(56, 189, 248, 0.80)');
           }
           ctx.beginPath();
-          ctx.arc(dx, dy, dropR * 0.99, 0, Math.PI * 2);
+          ctx.arc(dx, dy, dropR * 0.995, 0, Math.PI * 2);
           ctx.fillStyle = dome;
           ctx.fill();
 
-          // Render dots with analytical spherical convex magnification inside drop
+          // Render dots with spherical convex magnification + radial rim streak distortion
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const gx = startX + c * step;
@@ -1207,32 +1503,39 @@ export const MOTION_GROUP_01: ComponentItem[] = [
               const vy = gy - dy;
               const dist = Math.hypot(vx, vy);
 
-              if (dist < dropR * 0.97) {
-                const u = dist / dropR;
-                // Convex spherical fisheye displacement outward + optical enlargement
-                const push = 1 + (1 - u * u) * 0.42 * refractGain;
-                const rxPos = dx + vx * Math.min(push, (dropR * 0.96) / Math.max(dist, 0.001));
-                const ryPos = dy + vy * Math.min(push, (dropR * 0.96) / Math.max(dist, 0.001));
-                const dotSize = (2.1 + (1 - u * 0.4) * 1.9 * refractGain) * s;
+              if (dist < dropR * 1.06) {
+                const u = FORMA.clamp(dist / dropR, 0, 1.05);
+                const push = 1 + (1 - Math.min(u, 1) * Math.min(u, 1)) * 0.46 * refractGain;
+                const clampedR = Math.min(dist * push, dropR * 0.99);
+                const ang = Math.atan2(vy, vx);
+                const rxPos = dx + Math.cos(ang) * clampedR;
+                const ryPos = dy + Math.sin(ang) * clampedR;
+                const dotSize = (2.1 + (1 - Math.min(u, 1) * 0.35) * 1.9 * refractGain) * s;
 
+                ctx.save();
+                ctx.translate(rxPos, ryPos);
+                ctx.rotate(ang);
+                const stretchR = u > 0.72 ? 1 + (u - 0.72) * 3.4 : 1;
+                const squashT = u > 0.72 ? Math.max(0.52, 1 - (u - 0.72) * 1.2) : 1;
                 ctx.beginPath();
-                ctx.arc(rxPos, ryPos, dotSize, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, dotSize * stretchR, dotSize * squashT, 0, 0, Math.PI * 2);
                 ctx.fillStyle = dark
-                  ? 'rgba(186, 230, 253, ' + (0.65 + u * 0.25) + ')'
-                  : 'rgba(59, 130, 246, ' + (0.48 + u * 0.34) + ')';
+                  ? 'rgba(186, 230, 253, ' + (0.68 + Math.min(u, 1) * 0.25) + ')'
+                  : 'rgba(59, 130, 246, ' + (0.50 + Math.min(u, 1) * 0.38) + ')';
                 ctx.fill();
+                ctx.restore();
               } else {
                 ctx.beginPath();
-                ctx.arc(gx, gy, 1.75 * s, 0, Math.PI * 2);
-                ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.26)' : 'rgba(148, 163, 184, 0.42)';
+                ctx.arc(gx, gy, 1.65 * s, 0, Math.PI * 2);
+                ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.26)' : 'rgba(148, 163, 184, 0.40)';
                 ctx.fill();
               }
             }
           }
 
           // Crisp upper-left studio catchlight inside dome
-          const spec = ctx.createRadialGradient(dx - dropR * 0.34, dy - dropR * 0.34, 1, dx - dropR * 0.34, dy - dropR * 0.34, dropR * 0.45);
-          spec.addColorStop(0, 'rgba(255,255,255,0.72)');
+          const spec = ctx.createRadialGradient(dx - dropR * 0.34, dy - dropR * 0.34, 1, dx - dropR * 0.34, dy - dropR * 0.34, dropR * 0.46);
+          spec.addColorStop(0, 'rgba(255,255,255,0.78)');
           spec.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.fillStyle = spec;
           ctx.beginPath();
@@ -1243,16 +1546,16 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         surface.render(
           [{ x: dx, y: dy, r: dropR, circle: true }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.048,
-            blurRadius: 0.0,
-            refract: (Number(FORMA.params.refract) || 0.084) * 0.42,
-            dispersion: 0.008,
-            tintAlpha: dark ? 0.06 : 0.04,
+            domeDepth: (dropR / Math.max(h, 1)) * 0.92,
+            refract: (Number(FORMA.params.refract) || 0.088) * 0.32,
+            dispersion: 0.16,
+            tintAlpha: 0.02,
+            rimTint: 0.14,
+            tintColor: '#bae6fd',
             accent: '#38bdf8',
             glowColor: '#7dd3fc',
-            glowStrength: dark ? 0.45 : 0.38,
+            glowStrength: dark ? 0.38 : 0.30,
           }
         );
       });
@@ -1273,8 +1576,8 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'dark',
     usesWebGL: false,
     params: [
-      { key: 'strands', labelZh: '焦散丝数', labelEn: 'Caustic Strands', type: 'range', defaultValue: 8, min: 4, max: 16, step: 1 },
-      { key: 'amp', labelZh: '干涉振幅', labelEn: 'Wave Amplitude', type: 'range', defaultValue: 68, min: 26, max: 110, step: 2 },
+      { key: 'strands', labelZh: '焦散丝数', labelEn: 'Caustic Strands', type: 'range', defaultValue: 9, min: 4, max: 16, step: 1 },
+      { key: 'amp', labelZh: '干涉振幅', labelEn: 'Wave Amplitude', type: 'range', defaultValue: 82, min: 26, max: 120, step: 2 },
       { key: 'accent', labelZh: '主焦散色', labelEn: 'Caustic Hue', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `<canvas id="cv" class="cau-cv"></canvas>`,
@@ -1310,25 +1613,25 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         const tx = tiltX.step(dt);
         const ty = tiltY.step(dt);
         const dark = FORMA.theme === 'dark';
-        const strands = Math.round(Number(FORMA.params.strands) || 8);
+        const strands = Math.round(Number(FORMA.params.strands) || 9);
         const s = FORMA.clamp(Math.min(w / 620, h / 420), 0.70, 1.32);
-        const amp = (Number(FORMA.params.amp) || 68) * s;
+        const amp = (Number(FORMA.params.amp) || 82) * s;
         const accent = String(FORMA.params.accent || '#38bdf8');
         const cx = w * 0.5, cy = h * 0.5;
-        const spanW = Math.min(w * 0.78, 460 * s);
+        const spanW = Math.min(w * 0.74, 428 * s);
         const startX = cx - spanW * 0.5;
 
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        ctx.fillStyle = dark ? '#040609' : '#f1f5f9';
+        ctx.fillStyle = dark ? '#000000' : '#f1f5f9';
         ctx.fillRect(0, 0, w, h);
 
-        // Deep cold sapphire atmospheric pool behind the sculpted ribbon
-        const glow = ctx.createRadialGradient(cx, cy, 12 * s, cx, cy, 210 * s);
+        // Tight deep sapphire caustic pool closely hugging the wave crest
+        const glow = ctx.createRadialGradient(cx, cy, 8 * s, cx, cy, 152 * s);
         if (dark) {
-          glow.addColorStop(0, accent + '30');
-          glow.addColorStop(0.52, 'rgba(29, 78, 216, 0.12)');
+          glow.addColorStop(0, accent + '2c');
+          glow.addColorStop(0.50, 'rgba(29, 78, 216, 0.12)');
           glow.addColorStop(1, 'rgba(0,0,0,0)');
         } else {
           glow.addColorStop(0, accent + '24');
@@ -1340,44 +1643,42 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        const steps = 96;
+        const steps = 112;
 
         for (let st = 0; st < strands; st++) {
           const f = strands > 1 ? st / (strands - 1) : 0.5;
-          const phase = (f - 0.5) * 1.18 + tx * 0.55;
+          const phase = (f - 0.5) * 0.92 + tx * 0.55;
           ctx.beginPath();
           for (let i = 0; i <= steps; i++) {
             const u = i / steps;
             const x = startX + u * spanW;
-            // Smooth tapered envelope converging to pointed silk tips at both ends
-            const env = Math.pow(Math.sin(u * Math.PI), 1.45);
-            const mainWave = Math.sin(u * Math.PI * 2.15 - elapsed * 1.65 + phase) * amp * env;
-            const subWave = Math.cos(u * Math.PI * 1.25 + elapsed * 0.95 - phase * 0.8) * (amp * 0.28) * env;
-            const ribbonSpread = (f - 0.5) * (18 + ty * 12) * s * env;
+            const env = Math.pow(Math.sin(u * Math.PI), 1.35);
+            const mainWave = Math.sin(u * Math.PI * 2.55 - elapsed * 1.75 + phase) * amp * env;
+            const subWave = Math.cos(u * Math.PI * 1.45 + elapsed * 1.05 - phase * 0.7) * (amp * 0.24) * env;
+            const ribbonSpread = (f - 0.5) * (14 + ty * 10) * s * env;
             const y = cy + mainWave + subWave + ribbonSpread;
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
 
-          // Luminous ice-white front edge fading to deep sapphire trailing strands
           const edgeFocus = 1 - f;
           const strokeGrad = ctx.createLinearGradient(startX, cy, startX + spanW, cy);
           if (dark) {
             if (edgeFocus > 0.72) {
               strokeGrad.addColorStop(0, 'rgba(186,230,253,0.0)');
-              strokeGrad.addColorStop(0.18, 'rgba(224,244,255,0.85)');
-              strokeGrad.addColorStop(0.5, 'rgba(255,255,255,0.96)');
-              strokeGrad.addColorStop(0.82, 'rgba(186,230,253,0.75)');
+              strokeGrad.addColorStop(0.18, 'rgba(224,244,255,0.88)');
+              strokeGrad.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+              strokeGrad.addColorStop(0.82, 'rgba(186,230,253,0.78)');
               strokeGrad.addColorStop(1, 'rgba(56,189,248,0.0)');
-              ctx.lineWidth = 2.0 * s;
+              ctx.lineWidth = 1.9 * s;
             } else {
-              const a = (0.24 + edgeFocus * 0.52).toFixed(2);
+              const a = (0.26 + edgeFocus * 0.54).toFixed(2);
               strokeGrad.addColorStop(0, 'rgba(37,99,235,0.0)');
               strokeGrad.addColorStop(0.2, 'rgba(96,165,250,' + a + ')');
               strokeGrad.addColorStop(0.5, 'rgba(147,197,253,' + a + ')');
               strokeGrad.addColorStop(0.8, 'rgba(59,130,246,' + a + ')');
               strokeGrad.addColorStop(1, 'rgba(37,99,235,0.0)');
-              ctx.lineWidth = (1.1 + edgeFocus * 0.7) * s;
+              ctx.lineWidth = (1.05 + edgeFocus * 0.7) * s;
             }
           } else {
             strokeGrad.addColorStop(0, accent + '00');
@@ -1407,7 +1708,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'ribs', labelZh: '玻璃条数', labelEn: 'Rib Count', type: 'range', defaultValue: 26, min: 14, max: 40, step: 2 },
+      { key: 'ribs', labelZh: '玻璃条数', labelEn: 'Rib Count', type: 'range', defaultValue: 28, min: 14, max: 40, step: 2 },
       { key: 'refract', labelZh: '柱面折射率', labelEn: 'Bar Refraction', type: 'range', defaultValue: 1.0, min: 0.3, max: 1.8, step: 0.1 },
       { key: 'accent', labelZh: '光晕色相', labelEn: 'Orb Hue', type: 'color', defaultValue: '#2563eb' },
     ],
@@ -1419,13 +1720,13 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       const src = document.createElement('canvas');
       const sctx = src.getContext('2d');
       const idle = FORMA.createIdleController(cv, 2200);
-      const orbX = new FORMA.Spring(0.5, { stiffness: 120, damping: 18 });
+      const orbX = new FORMA.Spring(0.46, { stiffness: 120, damping: 18 });
       const orbY = new FORMA.Spring(0.5, { stiffness: 120, damping: 18 });
 
       function move(e) {
         const rect = cv.getBoundingClientRect();
-        orbX.set(FORMA.clamp((e.clientX - rect.left) / rect.width, 0.16, 0.84));
-        orbY.set(FORMA.clamp((e.clientY - rect.top) / rect.height, 0.25, 0.75));
+        orbX.set(FORMA.clamp((e.clientX - rect.left) / rect.width, 0.18, 0.82));
+        orbY.set(FORMA.clamp((e.clientY - rect.top) / rect.height, 0.32, 0.68));
         idle.markInput();
       }
       cv.addEventListener('pointerdown', move);
@@ -1443,49 +1744,55 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         }
         const dark = FORMA.theme === 'dark';
         const s = FORMA.clamp(Math.min(w / 620, h / 420), 0.70, 1.32);
-        const ribs = Math.round(Number(FORMA.params.ribs) || 26);
+        const ribs = Math.round(Number(FORMA.params.ribs) || 28);
         const refGain = Number(FORMA.params.refract) || 1.0;
         const accent = String(FORMA.params.accent || '#2563eb');
 
         if (idle.idle) {
-          orbX.set(0.5 + Math.sin(elapsed * 0.95) * 0.18);
-          orbY.set(0.5 + Math.cos(elapsed * 0.70) * 0.06);
+          orbX.set(0.5 + Math.sin(elapsed * 0.92 - 0.8) * 0.17);
+          orbY.set(0.5 + Math.sin(elapsed * 0.65) * 0.018);
         }
         const ox = orbX.step(dt) * w;
         const oy = orbY.step(dt) * h;
 
         const panelW = Math.min(w * 0.80, 386 * s);
-        const panelH = 216 * s;
+        const panelH = 212 * s;
         const px = (w - panelW) * 0.5;
         const py = (h - panelH) * 0.5;
         const rad = 24 * s;
 
-        // 1) Bake smooth cobalt-azure glowing orb onto offscreen source canvas
+        // 1) Bake wide horizontally-stretched cobalt-azure glowing band onto offscreen canvas
         sctx.save();
         sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        sctx.fillStyle = dark ? '#0c101a' : '#f8fafd';
+        sctx.fillStyle = dark ? '#0c101a' : '#fafcff';
         sctx.fillRect(0, 0, w, h);
 
-        // Outer soft sky-blue bloom
-        const gOuter = sctx.createRadialGradient(ox, oy, 8 * s, ox, oy, 155 * s);
-        gOuter.addColorStop(0, '#38bdf8');
-        gOuter.addColorStop(0.45, dark ? 'rgba(56,189,248,0.28)' : 'rgba(125,211,252,0.45)');
-        gOuter.addColorStop(1, 'rgba(255,255,255,0)');
-        sctx.fillStyle = gOuter;
-        sctx.fillRect(px - 40, py - 40, panelW + 80, panelH + 80);
-
-        // Rich vibrant royal-cobalt horizontal core
+        // Wide horizontal sky-blue aura spanning smoothly across many flutes
         sctx.save();
         sctx.translate(ox, oy);
-        sctx.scale(1.45, 0.72);
-        const gCore = sctx.createRadialGradient(0, 0, 4 * s, 0, 0, 92 * s);
+        sctx.scale(1.85, 0.74);
+        const gOuter = sctx.createRadialGradient(0, 0, 8 * s, 0, 0, 132 * s);
+        gOuter.addColorStop(0, '#60a5fa');
+        gOuter.addColorStop(0.45, dark ? 'rgba(56,189,248,0.28)' : 'rgba(147,197,253,0.48)');
+        gOuter.addColorStop(1, 'rgba(255,255,255,0)');
+        sctx.fillStyle = gOuter;
+        sctx.beginPath();
+        sctx.arc(0, 0, 132 * s, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.restore();
+
+        // Centered royal-cobalt core band
+        sctx.save();
+        sctx.translate(ox, oy);
+        sctx.scale(1.65, 0.60);
+        const gCore = sctx.createRadialGradient(0, 0, 4 * s, 0, 0, 86 * s);
         gCore.addColorStop(0, accent);
-        gCore.addColorStop(0.42, '#3b82f6');
-        gCore.addColorStop(0.78, 'rgba(56, 189, 248, 0.25)');
-        gCore.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        gCore.addColorStop(0.44, '#3b82f6');
+        gCore.addColorStop(0.78, 'rgba(96, 165, 250, 0.22)');
+        gCore.addColorStop(1, 'rgba(96, 165, 250, 0)');
         sctx.fillStyle = gCore;
         sctx.beginPath();
-        sctx.arc(0, 0, 92 * s, 0, Math.PI * 2);
+        sctx.arc(0, 0, 86 * s, 0, Math.PI * 2);
         sctx.fill();
         sctx.restore();
         sctx.restore();
@@ -1498,8 +1805,8 @@ export const MOTION_GROUP_01: ComponentItem[] = [
 
         ctx.save();
         ctx.shadowColor = dark ? 'rgba(0,0,0,0.58)' : 'rgba(15, 23, 42, 0.08)';
-        ctx.shadowBlur = 32 * s;
-        ctx.shadowOffsetY = 12 * s;
+        ctx.shadowBlur = 30 * s;
+        ctx.shadowOffsetY = 10 * s;
         ctx.beginPath();
         ctx.roundRect(px, py, panelW, panelH, rad);
         ctx.fillStyle = dark ? '#0c101a' : '#ffffff';
@@ -1516,8 +1823,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         for (let i = 0; i < ribs; i++) {
           const rx = px + i * ribW;
           const ribCenter = rx + ribW * 0.5;
-          // Cylindrical lens horizontal compression/refraction shift
-          const sampleW = ribW * (1.2 + 0.9 * refGain);
+          const sampleW = ribW * (1.25 + 0.95 * refGain);
           const sampleX = FORMA.clamp(ribCenter - sampleW * 0.5, 0, Math.max(0, w - sampleW));
           ctx.drawImage(
             src,
@@ -1525,29 +1831,28 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             rx, py, ribW + 0.6, panelH
           );
 
-          // Delicate cylindrical glass rib specular & groove shading
           const fg = ctx.createLinearGradient(rx, 0, rx + ribW, 0);
           if (dark) {
-            fg.addColorStop(0.0, 'rgba(255,255,255,0.18)');
-            fg.addColorStop(0.22, 'rgba(255,255,255,0.03)');
+            fg.addColorStop(0.0, 'rgba(255,255,255,0.20)');
+            fg.addColorStop(0.24, 'rgba(255,255,255,0.03)');
             fg.addColorStop(0.78, 'rgba(0,0,0,0.08)');
             fg.addColorStop(1.0, 'rgba(0,0,0,0.34)');
           } else {
-            fg.addColorStop(0.0, 'rgba(255,255,255,0.78)');
-            fg.addColorStop(0.22, 'rgba(255,255,255,0.12)');
-            fg.addColorStop(0.80, 'rgba(148,163,184,0.06)');
-            fg.addColorStop(1.0, 'rgba(148,163,184,0.20)');
+            fg.addColorStop(0.0, 'rgba(255,255,255,0.84)');
+            fg.addColorStop(0.24, 'rgba(255,255,255,0.16)');
+            fg.addColorStop(0.78, 'rgba(148,163,184,0.06)');
+            fg.addColorStop(1.0, 'rgba(148,163,184,0.22)');
           }
           ctx.fillStyle = fg;
           ctx.fillRect(rx, py, ribW, panelH);
         }
 
         // Top subtle studio highlight sheen
-        const topSheen = ctx.createLinearGradient(px, py, px, py + panelH * 0.3);
-        topSheen.addColorStop(0, dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.55)');
+        const topSheen = ctx.createLinearGradient(px, py, px, py + panelH * 0.28);
+        topSheen.addColorStop(0, dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.58)');
         topSheen.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = topSheen;
-        ctx.fillRect(px, py, panelW, panelH * 0.3);
+        ctx.fillRect(px, py, panelW, panelH * 0.28);
         ctx.restore();
 
         // Crisp hairline glass border
@@ -2264,9 +2569,9 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     ],
     html: `<canvas id="cv" class="sl-cv"></canvas>`,
     css: `.sl-cv { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
       const valSpring = new FORMA.Spring(0.28, { stiffness: 220, damping: 22 });
       let dragging = false;
@@ -2386,20 +2691,21 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           });
         });
 
+        const thumbH = 40 * s;
         const stretch = 1 + Math.min(Math.abs(valSpring.velocity) * 0.14, 0.26);
         surface.render(
-          [{ x: thumbX, y: cy, w: 66 * s, h: 40 * s, r: 20 * s, stretchX: stretch, circle: false }],
+          [{ x: thumbX, y: cy, w: 66 * s, h: thumbH, r: thumbH * 0.5, stretchX: stretch, circle: false }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.044,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.062,
-            dispersion: 0.014,
-            tintAlpha: dark ? 0.09 : 0.08,
+            domeDepth: (thumbH * 0.42) / Math.max(h, 1),
+            refract: Number(FORMA.params.refract) || 0.058,
+            dispersion: 0.18,
+            tintAlpha: dark ? 0.08 : 0.07,
+            rimTint: dark ? 0.24 : 0.32,
+            tintColor: '#bae6fd',
             accent,
             glowColor: '#60a5fa',
-            glowStrength: dark ? 0.58 : 0.55,
+            glowStrength: dark ? 0.56 : 0.58,
           }
         );
       });
@@ -2433,14 +2739,14 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       [data-theme="dark"] .hm-stage { background: #05070c; }
       .hm-grid {
         display: grid;
-        grid-template-columns: repeat(3, clamp(64px, 14vw, 86px));
-        grid-template-rows: repeat(3, clamp(64px, 14vw, 86px));
-        gap: 10px;
-        padding: 14px;
-        border-radius: 26px;
-        background: rgba(246, 249, 254, 0.88);
-        border: 1px solid rgba(15, 23, 42, 0.055);
-        box-shadow: 0 18px 42px rgba(148, 163, 184, 0.14), 0 0 36px rgba(125, 211, 252, 0.12);
+        grid-template-columns: repeat(3, clamp(76px, 16vw, 102px));
+        grid-template-rows: repeat(3, clamp(76px, 16vw, 102px));
+        gap: 12px;
+        padding: 16px;
+        border-radius: 28px;
+        background: rgba(244, 248, 254, 0.94);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 20px 48px rgba(148, 163, 184, 0.18), 0 0 42px rgba(125, 211, 252, 0.16);
       }
       [data-theme="dark"] .hm-grid {
         background: rgba(16, 20, 30, 0.88);
@@ -2449,10 +2755,10 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       }
       .hm-pad {
         position: relative;
-        border-radius: 16px;
-        border: 1px solid rgba(15, 23, 42, 0.055);
-        background: linear-gradient(160deg, #ffffff 0%, #f6f9fd 100%);
-        box-shadow: 0 4px 12px rgba(148, 163, 184, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: linear-gradient(160deg, #ffffff 0%, #f3f7fc 100%);
+        box-shadow: 0 5px 14px rgba(148, 163, 184, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.96);
         cursor: pointer;
         will-change: transform, box-shadow;
         overflow: hidden;
@@ -2465,12 +2771,12 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       }
       .hm-idx {
         position: absolute;
-        top: 8px; left: 9px;
+        top: 9px; left: 10px;
         font-family: "SF Mono", ui-monospace, monospace;
-        font-size: 9px;
+        font-size: 9.5px;
         font-weight: 600;
         letter-spacing: 0.04em;
-        color: rgba(148, 163, 184, 0.78);
+        color: rgba(100, 116, 139, 0.72);
         pointer-events: none;
       }
       .hm-bloom {
@@ -2483,10 +2789,10 @@ export const MOTION_GROUP_01: ComponentItem[] = [
       .hm-dot {
         position: absolute;
         top: 50%; left: 50%;
-        width: 5px; height: 5px;
+        width: 6px; height: 6px;
         border-radius: 999px;
         transform: translate(-50%, -50%);
-        background: rgba(148, 163, 184, 0.45);
+        background: rgba(148, 163, 184, 0.48);
         pointer-events: none;
       }
     `,
@@ -2505,12 +2811,12 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         for (let i = 0; i < 9; i++) {
           const r = Math.floor(i / 3), c = i % 3;
           const dist = Math.hypot(r - r0, c - c0);
-          const falloff = Math.exp(-dist * (1.28 - coupling * 0.65));
-          const delay = Math.round(dist * 75);
+          const falloff = Math.exp(-dist * (1.12 - coupling * 0.58));
+          const delay = Math.round(dist * 65);
           setTimeout(() => {
             springs[i].impulse(-strength * falloff);
             glowSprings[i].set(Math.max(glowSprings[i].target, falloff));
-            setTimeout(() => { glowSprings[i].set(0); }, 260);
+            setTimeout(() => { glowSprings[i].set(0); }, 560);
           }, delay);
         }
       }
@@ -2541,20 +2847,21 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         blooms.push(bloom);
         dots.push(dot);
         springs.push(new FORMA.Spring(1, { stiffness: 300, damping: 17 }));
-        glowSprings.push(new FORMA.Spring(0, { stiffness: 150, damping: 18 }));
+        glowSprings.push(new FORMA.Spring(0, { stiffness: 140, damping: 17 }));
       }
 
-      const pattern = [4, 0, 8, 6, 2, 5, 3, 7, 1];
-      let pIdx = 0;
-      let autoClock = 0.55;
+      const pattern = [4, 0, 8, 2, 6, 5, 3, 7, 1];
+      let pIdx = 1;
+      let autoClock = 0.32;
+      triggerPad(4, 3.2);
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt }) => {
         if (idle.idle) {
           autoClock += Math.max(0, dt);
-          if (autoClock >= 0.78) {
+          if (autoClock >= 0.65) {
             autoClock = 0;
-            triggerPad(pattern[pIdx % pattern.length], 2.8);
+            triggerPad(pattern[pIdx % pattern.length], 3.0);
             pIdx++;
           }
         }
@@ -2565,12 +2872,12 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           pads[i].style.transform = 'scale(' + sc.toFixed(4) + ')';
           if (gl > 0.03) {
             blooms[i].style.opacity = gl.toFixed(3);
-            blooms[i].style.background = 'radial-gradient(circle at 50% 50%, ' + accent + '40 0%, rgba(125,211,252,0.22) 48%, rgba(255,255,255,0) 78%)';
-            pads[i].style.borderColor = 'rgba(96, 165, 250, ' + (0.18 + gl * 0.55).toFixed(3) + ')';
-            pads[i].style.boxShadow = '0 6px 20px rgba(96, 165, 250, ' + (gl * 0.26).toFixed(3) + '), inset 0 1px 0 rgba(255,255,255,0.9)';
+            blooms[i].style.background = 'radial-gradient(circle at 50% 50%, ' + accent + '66 0%, rgba(56,189,248,0.36) 44%, rgba(186,230,253,0.16) 80%)';
+            pads[i].style.borderColor = 'rgba(59, 130, 246, ' + (0.26 + gl * 0.62).toFixed(3) + ')';
+            pads[i].style.boxShadow = '0 8px 24px rgba(59, 130, 246, ' + (gl * 0.34).toFixed(3) + '), inset 0 0 18px rgba(125, 211, 252, ' + (gl * 0.42).toFixed(3) + ')';
             dots[i].style.background = accent;
-            dots[i].style.transform = 'translate(-50%, -50%) scale(' + (1 + gl * 0.75).toFixed(3) + ')';
-            dots[i].style.boxShadow = '0 0 ' + Math.round(4 + gl * 12) + 'px ' + accent;
+            dots[i].style.transform = 'translate(-50%, -50%) scale(' + (1 + gl * 1.15).toFixed(3) + ')';
+            dots[i].style.boxShadow = '0 0 ' + Math.round(6 + gl * 18) + 'px ' + accent;
           } else {
             blooms[i].style.opacity = '0';
             pads[i].style.borderColor = '';
@@ -2598,8 +2905,8 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '环形折射', labelEn: 'Ring Refraction', type: 'range', defaultValue: 0.058, min: 0.02, max: 0.10, step: 0.002 },
-      { key: 'tubeWidth', labelZh: '环带厚度', labelEn: 'Ring Thickness', type: 'range', defaultValue: 26, min: 14, max: 42, step: 2, unit: 'px' },
+      { key: 'refract', labelZh: '环形折射', labelEn: 'Ring Refraction', type: 'range', defaultValue: 0.068, min: 0.02, max: 0.11, step: 0.002 },
+      { key: 'tubeWidth', labelZh: '环带厚度', labelEn: 'Ring Thickness', type: 'range', defaultValue: 20, min: 12, max: 36, step: 2, unit: 'px' },
     ],
     html: `<canvas id="cv" class="an-cv"></canvas>`,
     css: `.an-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
@@ -2658,13 +2965,13 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           float d = sdAnnulus(p);
           vec3 col = sampleBg(vUv);
 
-          // Soft elevation drop shadow + sky aura beneath the torus ring
-          float dSh = sdAnnulus(p + vec2(0.0, 0.022));
-          float sh = exp(-max(dSh, 0.0) * 24.0) * mix(0.11, 0.36, uDark);
-          float aura = exp(-max(dSh, 0.0) * 11.0) * 0.24;
+          // Pure sky-blue gallery aura + ultra-light cool ice elevation (zero muddy dark shadow)
+          float dSh = sdAnnulus(p + vec2(0.0, 0.014));
+          float sh = exp(-max(dSh, 0.0) * 28.0) * mix(0.16, 0.36, uDark);
+          float aura = exp(-max(dSh, 0.0) * 11.5) * 0.30;
           if (uDark < 0.5) {
-            col = mix(col, vec3(0.55, 0.78, 0.99), aura * smoothstep(-0.004, 0.01, d));
-            col = mix(col, vec3(0.08, 0.14, 0.26), sh * smoothstep(-0.002, 0.01, d));
+            col = mix(col, vec3(0.58, 0.82, 0.99), aura * smoothstep(-0.004, 0.01, d));
+            col = mix(col, vec3(0.76, 0.86, 0.97), sh * smoothstep(-0.002, 0.01, d));
           } else {
             col += vec3(0.22, 0.72, 0.98) * aura * smoothstep(-0.004, 0.01, d);
           }
@@ -2679,29 +2986,29 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             float domeZ = sqrt(max(0.02, 1.0 - signedOff * signedOff));
             vec2 n = radialDir * signedOff;
 
-            // True convex torus cross-section refraction + subtle chromatic fringe
+            // True convex torus cross-section refraction + silky chromatic fringe
             vec2 refUv = vUv - (n * uRefract) / vec2(aspect, 1.0);
-            vec2 disp = (n * uRefract * 0.24) / vec2(aspect, 1.0);
+            vec2 disp = (n * uRefract * 0.28) / vec2(aspect, 1.0);
             float r = sampleBg(refUv + disp).r;
             float g = sampleBg(refUv).g;
             float b = sampleBg(refUv - disp).b;
             vec3 glass = vec3(r, g, b);
 
-            // Airy translucent ice-white crystal body tint
-            vec3 bodyTint = mix(vec3(0.95, 0.98, 1.0), vec3(0.12, 0.18, 0.28), uDark);
-            glass = mix(glass, bodyTint, mix(0.32, 0.24, uDark));
+            // Crystal-clear translucent icy-blue glass body (ticks stay crisply visible through torus!)
+            float edgeRim = smoothstep(0.48, 0.98, abs(signedOff));
+            vec3 bodyTint = mix(vec3(0.84, 0.94, 1.0), vec3(0.12, 0.18, 0.28), uDark);
+            glass = mix(glass, bodyTint, mix(0.07 + edgeRim * 0.24, 0.20, uDark));
 
-            // Dual specular torus highlights (top-left studio light + bottom ice-blue bounce)
+            // Dual specular torus highlights (crisp top-left catchlight + sky-blue bottom caustic)
             vec3 norm3 = normalize(vec3(n, domeZ * 0.85));
-            float spec1 = pow(max(dot(norm3, normalize(vec3(-0.35, 0.75, 0.55))), 0.0), 10.0);
-            float spec2 = pow(max(dot(norm3, normalize(vec3(0.42, -0.68, 0.60))), 0.0), 8.0);
-            float edgeRim = smoothstep(0.55, 0.98, abs(signedOff));
-            glass += vec3(1.0) * (spec1 * 0.78 + edgeRim * 0.30);
-            glass += vec3(0.45, 0.78, 1.0) * (spec2 * 0.42 + edgeRim * 0.16);
+            float spec1 = pow(max(dot(norm3, normalize(vec3(-0.35, 0.75, 0.55))), 0.0), 14.0);
+            float spec2 = pow(max(dot(norm3, normalize(vec3(0.42, -0.68, 0.60))), 0.0), 9.0);
+            glass += vec3(1.0) * (spec1 * 0.62 + edgeRim * 0.26);
+            glass += vec3(0.40, 0.78, 1.0) * (spec2 * 0.45 + edgeRim * 0.22);
 
-            // Ultra-fine crisp rim contour
-            float outline = smoothstep(0.0032, 0.0, abs(d));
-            glass = mix(glass, mix(vec3(0.52, 0.68, 0.86), vec3(0.75, 0.90, 1.0), uDark), outline * 0.28);
+            // Ultra-fine crisp sky-glass rim contour
+            float outline = smoothstep(0.0034, 0.0, abs(d));
+            glass = mix(glass, mix(vec3(0.55, 0.78, 0.96), vec3(0.75, 0.90, 1.0), uDark), outline * 0.34);
             col = mix(col, glass, inside);
           }
 
@@ -2804,20 +3111,20 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         bctx.stroke();
 
         // Cardinal azimuth degree labels: 0°, 90°, 180°, 270°
-        bctx.fillStyle = dark ? '#cbd5e1' : '#1e2430';
-        bctx.font = '700 ' + Math.round(10.5 * s) + 'px "SF Mono", ui-monospace, monospace';
+        bctx.fillStyle = dark ? '#cbd5e1' : '#0f172a';
+        bctx.font = '700 ' + Math.round(12.5 * s) + 'px "SF Mono", ui-monospace, monospace';
         bctx.textAlign = 'center';
         bctx.textBaseline = 'middle';
-        bctx.fillText('0°', cx, cy - dialR - 16 * s);
-        bctx.fillText('180°', cx, cy + dialR + 16 * s);
+        bctx.fillText('0°', cx, cy - dialR - 18 * s);
+        bctx.fillText('180°', cx, cy + dialR + 18 * s);
         bctx.textAlign = 'left';
-        bctx.fillText('90°', cx + dialR + 12 * s, cy);
+        bctx.fillText('90°', cx + dialR + 13 * s, cy);
         bctx.textAlign = 'right';
-        bctx.fillText('270°', cx - dialR - 12 * s, cy);
+        bctx.fillText('270°', cx - dialR - 13 * s, cy);
         bctx.restore();
 
-        const tubePx = (Number(FORMA.params.tubeWidth) || 26) * s;
-        const ringMidPx = 76 * s;
+        const tubePx = (Number(FORMA.params.tubeWidth) || 20) * s;
+        const ringMidPx = 82 * s;
 
         if (gl && prog) {
           const aspect = w / Math.max(h, 1);
@@ -2864,8 +3171,8 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'rings', labelZh: '菲涅尔环数', labelEn: 'Fresnel Rings', type: 'range', defaultValue: 11, min: 6, max: 16, step: 1 },
-      { key: 'mag', labelZh: '环带折射差', labelEn: 'Step Refraction', type: 'range', defaultValue: 0.14, min: 0.04, max: 0.26, step: 0.01 },
+      { key: 'rings', labelZh: '菲涅尔环数', labelEn: 'Fresnel Rings', type: 'range', defaultValue: 13, min: 6, max: 18, step: 1 },
+      { key: 'mag', labelZh: '环带折射差', labelEn: 'Step Refraction', type: 'range', defaultValue: 0.045, min: 0.01, max: 0.14, step: 0.005 },
     ],
     html: `<canvas id="cv" class="fr-cv"></canvas>`,
     css: `.fr-cv { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }`,
@@ -2942,28 +3249,29 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         ctx.drawImage(bg, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const rings = Math.round(Number(FORMA.params.rings) || 11);
-        const mag = Number(FORMA.params.mag) || 0.14;
-        const maxR = Math.min(w * 0.34, h * 0.38, 138 * s);
+        const rings = Math.round(Number(FORMA.params.rings) || 13);
+        const mag = Number(FORMA.params.mag) || 0.045;
+        const maxR = Math.min(w * 0.34, h * 0.38, 134 * s);
 
         // Soft diffused elevation shadow beneath circular Fresnel glass plate
         ctx.save();
-        ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(148, 163, 184, 0.22)';
-        ctx.shadowBlur = 28 * s;
-        ctx.shadowOffsetY = 10 * s;
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(148, 163, 184, 0.18)';
+        ctx.shadowBlur = 24 * s;
+        ctx.shadowOffsetY = 8 * s;
         ctx.beginPath();
         ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
         ctx.fillStyle = dark ? '#05070c' : '#ffffff';
         ctx.fill();
         ctx.restore();
 
-        // Concentric sawtooth-refracted Fresnel annular zones
+        // Refined micro-stepped concentric Fresnel annular zones (keeps typography crisp & legible)
         for (let i = rings; i >= 1; i--) {
           const rOuter = (i / rings) * maxR;
           const rInner = ((i - 1) / rings) * maxR;
-          const phase = (i % 2 === 0 ? 1 : -0.65);
-          const zoom = 1 + mag * (0.45 + 0.55 * phase) + ((rings - i) / rings) * 0.04;
-          const shiftX = (i % 2 === 0 ? 1 : -1) * mag * 14 * s;
+          const radialT = i / rings;
+          const stepSign = i % 2 === 0 ? 1 : -1;
+          const zoom = 1.03 + (1 - radialT) * 0.035 + stepSign * mag * 0.32;
+          const shiftX = stepSign * mag * 5.2 * s * (0.4 + 0.6 * radialT);
 
           ctx.save();
           ctx.beginPath();
@@ -2977,35 +3285,35 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.drawImage(bg, 0, 0, w, h);
           ctx.restore();
 
-          // Delicate Fresnel ridge catchlight & faint cool shadow groove
+          // Delicate acrylic Fresnel ridge catchlight & fine shadow groove
           ctx.beginPath();
           ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
-          ctx.strokeStyle = dark ? 'rgba(224,242,254,0.16)' : 'rgba(255,255,255,0.85)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = dark ? 'rgba(224,242,254,0.14)' : 'rgba(255,255,255,0.88)';
+          ctx.lineWidth = 1.0;
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(cx, cy, rOuter - 1.1, 0, Math.PI * 2);
-          ctx.strokeStyle = dark ? 'rgba(56,189,248,0.18)' : 'rgba(148,163,184,0.14)';
-          ctx.lineWidth = 0.8;
+          ctx.arc(cx, cy, rOuter - 0.9, 0, Math.PI * 2);
+          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.13)';
+          ctx.lineWidth = 0.7;
           ctx.stroke();
         }
 
-        // Translucent ice-crystal sheen + faint chromatic rim fringe
+        // Pure silver-crystal gallery sheen
         const sheen = ctx.createRadialGradient(cx - maxR * 0.32, cy - maxR * 0.34, 4, cx, cy, maxR);
-        sheen.addColorStop(0, dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.34)');
-        sheen.addColorStop(0.7, 'rgba(240,249,255,0.06)');
-        sheen.addColorStop(1, dark ? 'rgba(56,189,248,0.16)' : 'rgba(125,211,252,0.16)');
+        sheen.addColorStop(0, dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.36)');
+        sheen.addColorStop(0.75, 'rgba(248,250,252,0.04)');
+        sheen.addColorStop(1, dark ? 'rgba(148,163,184,0.14)' : 'rgba(203,213,225,0.16)');
         ctx.beginPath();
         ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
         ctx.fillStyle = sheen;
         ctx.fill();
 
-        // Crisp outer optical contour
+        // Crisp hairline optical rim
         ctx.beginPath();
         ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
-        ctx.strokeStyle = dark ? 'rgba(186,230,253,0.28)' : 'rgba(148,163,184,0.22)';
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = dark ? 'rgba(226,232,240,0.24)' : 'rgba(148,163,184,0.20)';
+        ctx.lineWidth = 1.0;
         ctx.stroke();
 
         ctx.restore();
@@ -3257,24 +3565,24 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'gravity', labelZh: '重力流速', labelEn: 'Gravity Flow', type: 'range', defaultValue: 1.0, min: 0.3, max: 2.0, step: 0.1 },
-      { key: 'refract', labelZh: '水珠折射', labelEn: 'Drop Refraction', type: 'range', defaultValue: 0.044, min: 0.02, max: 0.09, step: 0.002 },
+      { key: 'refract', labelZh: '水珠折射', labelEn: 'Drop Refraction', type: 'range', defaultValue: 0.088, min: 0.03, max: 0.14, step: 0.002 },
     ],
     html: `<canvas id="cv" class="rain-cv"></canvas>`,
     css: `.rain-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
 
-      // 8 crystal-clear condensation droplets (4 anchored beads + 4 gently descending gravity drops)
+      // 8 crystal-clear condensation droplets actively sliding & coalescing across CONDENSATION
       const beads = [
-        { rx: -0.27, ry: 0.14, r: 17, slide: false, vy: 0, phase: 0.4 },
-        { rx: -0.10, ry: 0.16, r: 20, slide: false, vy: 0, phase: 1.7 },
-        { rx: 0.11, ry: 0.16, r: 18, slide: false, vy: 0, phase: 2.6 },
-        { rx: 0.27, ry: 0.13, r: 17, slide: false, vy: 0, phase: 3.9 },
-        { rx: -0.20, ry: -0.14, r: 24, slide: true, vy: 0.082, phase: 0.0 },
-        { rx: -0.02, ry: -0.26, r: 26, slide: true, vy: 0.105, phase: 1.2 },
-        { rx: 0.17, ry: -0.10, r: 24, slide: true, vy: 0.088, phase: 2.5 },
-        { rx: 0.25, ry: -0.04, r: 19, slide: false, vy: 0, phase: 4.8 },
+        { rx: -0.29, ry: 0.14, r: 19, slide: false, vy: 0, phase: 0.4 },
+        { rx: -0.10, ry: 0.15, r: 22, slide: false, vy: 0, phase: 1.7 },
+        { rx: 0.12, ry: 0.15, r: 21, slide: false, vy: 0, phase: 2.6 },
+        { rx: 0.29, ry: 0.13, r: 19, slide: false, vy: 0, phase: 3.9 },
+        { rx: -0.24, ry: -0.02, r: 34, slide: true, vy: 0.068, phase: 0.0 },
+        { rx: 0.02, ry: -0.12, r: 36, slide: true, vy: 0.082, phase: 1.2 },
+        { rx: 0.22, ry: 0.01, r: 32, slide: true, vy: 0.072, phase: 2.5 },
+        { rx: -0.08, ry: -0.22, r: 24, slide: true, vy: 0.062, phase: 4.1 },
       ];
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -3298,10 +3606,10 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           const b = beads[i];
           if (b.slide) {
             b.ry += b.vy * grav * dt;
-            b.rx += Math.sin(elapsed * 1.2 + b.phase) * 0.010 * dt;
-            if (b.ry > 0.32) {
-              b.ry = -0.32;
-              b.rx = -0.22 + ((i * 0.17 + elapsed * 0.06) % 0.44);
+            b.rx += Math.sin(elapsed * 1.1 + b.phase) * 0.012 * dt;
+            if (b.ry > 0.30) {
+              b.ry = -0.30;
+              b.rx = -0.25 + ((i * 0.16 + elapsed * 0.05) % 0.50);
             }
           }
         }
@@ -3310,29 +3618,29 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.fillStyle = dark ? '#05070c' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Ultra-subtle frosted mist vignette around wordmark
-          const mist = ctx.createRadialGradient(bw * 0.5, bh * 0.5, 24 * s, bw * 0.5, bh * 0.5, 210 * s);
+          // Subtle frosted condensation mist vignette around wordmark
+          const mist = ctx.createRadialGradient(bw * 0.5, bh * 0.5, 24 * s, bw * 0.5, bh * 0.5, 220 * s);
           if (dark) {
             mist.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
             mist.addColorStop(1, 'rgba(0,0,0,0)');
           } else {
-            mist.addColorStop(0, 'rgba(241, 245, 249, 0.55)');
+            mist.addColorStop(0, 'rgba(241, 245, 249, 0.45)');
             mist.addColorStop(1, 'rgba(255,255,255,0)');
           }
           ctx.fillStyle = mist;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Clean centered CONDENSATION gallery typography
+          // Centered CONDENSATION typography (high contrast magnified inside clear droplets)
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#f1f5f9' : '#1e2536';
-          ctx.font = '800 ' + Math.round(38 * s) + 'px "SF Pro Display", -apple-system, sans-serif';
+          ctx.fillStyle = dark ? '#f1f5f9' : '#263042';
+          ctx.font = '800 ' + Math.round(40 * s) + 'px "SF Pro Display", -apple-system, sans-serif';
           ctx.fillText('CONDENSATION', bw * 0.5, bh * 0.5);
         });
 
         const cx = w * 0.5, cy = h * 0.5;
-        const spanW = Math.min(w * 0.80, 480 * s);
-        const spanH = Math.min(h * 0.78, 310 * s);
+        const spanW = Math.min(w * 0.78, 460 * s);
+        const spanH = Math.min(h * 0.74, 290 * s);
         const lenses = beads.map((b) => ({
           x: cx + b.rx * spanW + Math.cos(elapsed * 0.55 + b.phase) * 3 * s,
           y: cy + b.ry * spanH,
@@ -3341,17 +3649,17 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         }));
 
         surface.render(lenses, {
-          time: elapsed,
           dark,
           smoothK: 0.036,
-          bevelWidth: 0.036,
-          blurRadius: 0.0,
-          refract: Number(FORMA.params.refract) || 0.044,
-          dispersion: 0.004,
-          tintAlpha: dark ? 0.05 : 0.018,
-          accent: '#94a3b8',
-          glowColor: '#e2e8f0',
-          glowStrength: dark ? 0.16 : 0.045,
+          domeDepth: (34 * s) / Math.max(h, 1),
+          refract: (Number(FORMA.params.refract) || 0.088) * 0.62,
+          dispersion: 0.03,
+          tintAlpha: dark ? 0.04 : 0.025,
+          rimTint: dark ? 0.18 : 0.22,
+          tintColor: '#e2e8f0',
+          accent: '#64748b',
+          glowColor: '#94a3b8',
+          glowStrength: dark ? 0.18 : 0.16,
         });
       });
     `,
@@ -3413,44 +3721,43 @@ export const MOTION_GROUP_01: ComponentItem[] = [
         uniform vec3 uChrome;
         uniform float uDark;
 
-        // C-infinity smooth metaball potential field -> zero medial-axis pinch artifacts!
+        // C-infinity smooth metaball potential field -> sculptural multi-lobed liquid mercury
         float potential(vec2 p) {
           float t = uTime;
-          float soft = 0.0045 + uK * 0.022;
-          vec2 c0 = vec2(cos(t * 0.92) * 0.095, sin(t * 1.18) * 0.078);
-          vec2 c1 = vec2(-0.115 * cos(t * 0.82 + 0.6) - 0.045, 0.095 * sin(t * 1.05 + 1.1) + 0.025);
-          vec2 c2 = vec2(0.125 * sin(t * 1.12 + 2.0) + 0.042, -0.088 * cos(t * 0.88 + 0.4) - 0.020);
-          vec2 c3 = vec2(0.105 * sin(t * 0.74 - 1.2), -0.108 * cos(t * 1.28 + 1.8));
-          vec2 c4 = uPtr;
+          float soft = 0.0075 + uK * 0.028;
+          vec2 c0 = vec2(-0.145 + cos(t * 0.85) * 0.085, 0.085 + sin(t * 1.12) * 0.065);
+          vec2 c1 = vec2(0.135 + cos(t * 0.76 + 1.4) * 0.095, 0.065 + sin(t * 0.98 + 0.8) * 0.075);
+          vec2 c2 = vec2(0.065 + sin(t * 1.04 + 2.2) * 0.115, -0.125 + cos(t * 0.82 + 0.5) * 0.070);
+          vec2 c3 = vec2(-0.105 + sin(t * 0.68 - 1.1) * 0.095, -0.105 + cos(t * 1.18 + 1.9) * 0.075);
+          vec2 c4 = uPtr * 1.25;
 
           float f = 0.0;
-          f += 0.0155 / (dot(p - c0, p - c0) + soft);
-          f += 0.0128 / (dot(p - c1, p - c1) + soft);
-          f += 0.0118 / (dot(p - c2, p - c2) + soft);
-          f += 0.0098 / (dot(p - c3, p - c3) + soft);
-          f += 0.0092 / (dot(p - c4, p - c4) + soft);
+          f += 0.032 / (dot(p - c0, p - c0) + soft);
+          f += 0.029 / (dot(p - c1, p - c1) + soft);
+          f += 0.028 / (dot(p - c2, p - c2) + soft);
+          f += 0.025 / (dot(p - c3, p - c3) + soft);
+          f += 0.024 / (dot(p - c4, p - c4) + soft);
           return f;
         }
 
         float domeHeight(vec2 p, float thr) {
           float excess = max(potential(p) - thr, 0.0);
-          // Smooth physical surface-tension liquid cap profile
-          return sqrt(excess / (excess + 0.95));
+          return sqrt(excess / (excess + 1.15));
         }
 
         void main() {
           float aspect = uRes.x / max(uRes.y, 1.0);
           vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
-          float thr = 1.42;
+          float thr = 1.24;
           float f = potential(p);
           float sd = thr - f;
 
-          vec3 bg = mix(vec3(0.94, 0.96, 0.99), vec3(0.014, 0.020, 0.036), uDark);
-          // Soft cold sapphire halo hugging the liquid mercury silhouette
-          float aura = exp(-max(sd, 0.0) * 3.8) * mix(0.18, 0.36, uDark);
+          vec3 bg = mix(vec3(0.94, 0.96, 0.99), vec3(0.010, 0.016, 0.030), uDark);
+          // Delicate cold sapphire aura closely hugging the mercury sculpture
+          float aura = exp(-max(sd, 0.0) * 5.2) * mix(0.16, 0.28, uDark);
           vec3 col = bg + uChrome * aura * mix(-0.15, 1.0, uDark);
 
-          float aa = fwidth(sd) * 1.3 + 0.012;
+          float aa = fwidth(sd) * 1.3 + 0.010;
           float mask = 1.0 - smoothstep(-aa, aa, sd);
 
           if (mask > 0.001) {
@@ -3459,29 +3766,26 @@ export const MOTION_GROUP_01: ComponentItem[] = [
             float hR = domeHeight(p + e.xy, thr);
             float hD = domeHeight(p - e.yx, thr);
             float hU = domeHeight(p + e.yx, thr);
-            vec3 N = normalize(vec3((hL - hR) / (2.0 * e.x) * 0.24, (hD - hU) / (2.0 * e.x) * 0.24, 1.0));
+            vec3 N = normalize(vec3((hL - hR) / (2.0 * e.x) * 0.28, (hD - hU) / (2.0 * e.x) * 0.28, 1.0));
             vec3 V = vec3(0.0, 0.0, 1.0);
             vec3 R = reflect(-V, N);
 
             // Photorealistic studio chrome HDR environment reflection:
-            // Overhead crisp white softbox
-            float topSoftbox = smoothstep(0.10, 0.52, R.y - R.x * 0.22);
-            // Razor-sharp obsidian horizon band bisecting liquid chrome curvature
-            float horizonBand = exp(-pow((R.y + 0.03 - R.x * 0.16) * 5.6, 2.0));
-            // Lower-right cool ice-sapphire bounce panel
-            float lowerSky = smoothstep(-0.04, -0.56, R.y) * smoothstep(-0.42, 0.52, R.x + 0.18);
+            float topSoftbox = smoothstep(0.14, 0.50, R.y - R.x * 0.18);
+            float horizonBand = exp(-pow((R.y + 0.04 - R.x * 0.14) * 5.2, 2.0));
+            float lowerSky = smoothstep(-0.08, -0.58, R.y) * smoothstep(-0.35, 0.62, R.x + 0.12);
 
-            vec3 env = vec3(0.04, 0.07, 0.13);
+            vec3 env = vec3(0.035, 0.062, 0.118);
             env = mix(env, vec3(0.99, 0.995, 1.0), topSoftbox);
-            env = mix(env, vec3(0.012, 0.020, 0.038), horizonBand * 0.95);
-            env += uChrome * lowerSky * 0.92;
+            env = mix(env, vec3(0.008, 0.014, 0.028), horizonBand * 0.96);
+            env += uChrome * lowerSky * 0.68;
 
-            // Crisp studio specular catchlights + cool sapphire Fresnel rim
-            float spec1 = pow(max(dot(N, normalize(vec3(-0.34, 0.64, 0.69))), 0.0), 22.0);
-            float spec2 = pow(max(dot(N, normalize(vec3(0.55, -0.32, 0.77))), 0.0), 16.0);
-            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+            // Crisp studio specular catchlights + refined pale-blue Fresnel contour
+            float spec1 = pow(max(dot(N, normalize(vec3(-0.32, 0.66, 0.68))), 0.0), 24.0);
+            float spec2 = pow(max(dot(N, normalize(vec3(0.58, -0.26, 0.77))), 0.0), 18.0);
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.1);
 
-            vec3 merc = env + vec3(1.0) * spec1 * 0.65 + uChrome * (spec2 * 0.48 + fresnel * 0.85);
+            vec3 merc = env + vec3(1.0) * spec1 * 0.62 + uChrome * (spec2 * 0.42 + fresnel * 0.72);
             col = mix(col, clamp(merc, 0.0, 1.0), mask);
           }
 
@@ -4229,9 +4533,9 @@ export const MOTION_GROUP_01: ComponentItem[] = [
     ],
     html: `<canvas id="cv" class="cnt-cv"></canvas>`,
     css: `.cnt-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
-    js: `
+    js: `${CRYSTAL_GLASS_GL_HELPER}
       const canvas = document.getElementById('cv');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = createCrystalGlass(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const presets = [1280, 2980, 8390, 4650, 6120];
@@ -4408,20 +4712,20 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           ctx.stroke();
         });
 
-        const dynDisp = 0.005 + Math.min(maxVel * 0.0020, 0.015);
+        const dynDisp = 0.08 + Math.min(maxVel * 0.028, 0.22);
         surface.render(
           [{ x: cx, y: cy, w: pillW, h: pillH, r: 18 * s, circle: false }],
           {
-            time: elapsed,
             dark,
-            bevelWidth: 0.028,
-            blurRadius: 0.0,
-            refract: Number(FORMA.params.refract) || 0.032,
+            domeDepth: (pillH * 0.22) / Math.max(h, 1),
+            refract: (Number(FORMA.params.refract) || 0.032) * 0.82,
             dispersion: dynDisp,
-            tintAlpha: dark ? 0.05 : 0.025,
+            tintAlpha: dark ? 0.05 : 0.03,
+            rimTint: dark ? 0.16 : 0.22,
+            tintColor: '#dbeafe',
             accent: '#60a5fa',
             glowColor: '#bfdbfe',
-            glowStrength: dark ? 0.28 : 0.16,
+            glowStrength: dark ? 0.34 : 0.36,
           }
         );
       });

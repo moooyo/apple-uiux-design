@@ -113,20 +113,23 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = Math.min(w / 580, h / 380);
 
         if (idle.idle) {
-          const cycle = elapsed % 5.6;
-          if (cycle < 1.5) {
+          const cycle = elapsed % 6.2;
+          if (cycle < 0.85) {
             volume = 0.76;
             overSpring.set(0);
-          } else if (cycle < 2.7) {
+          } else if (cycle < 1.75) {
             volume = 0.42;
             overSpring.set(0);
-          } else if (cycle < 3.8) {
+          } else if (cycle < 2.55) {
+            volume = 0.59;
+            overSpring.set(0);
+          } else if (cycle < 3.55) {
             volume = 0.76;
             overSpring.set(0);
-          } else if (cycle < 4.95) {
+          } else if (cycle < 5.15) {
             volume = 1.0;
-            const p = Math.sin(((cycle - 3.8) / 1.15) * Math.PI);
-            overSpring.set(FORMA.rubberBand(p * 115, 82, elast));
+            const p = Math.sin(((cycle - 3.55) / 1.6) * Math.PI);
+            overSpring.set(FORMA.rubberBand(p * 145, 92, elast));
           } else {
             volume = 0.76;
             overSpring.set(0);
@@ -137,19 +140,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const v = FORMA.clamp(volSpring.step(dt), 0, 1);
         const ov = overSpring.step(dt);
         const overPos = Math.max(0, ov);
-        const overNorm = FORMA.clamp(overPos / 44, 0, 1);
+        const overNorm = FORMA.clamp(overPos / 34, 0, 1);
 
         const baseW = 356 * S;
         const baseH = 66 * S;
-        const stretchW = baseW + Math.abs(ov) * 0.62 * S;
-        const pinchH = baseH - Math.abs(ov) * 0.14 * S;
+        const stretchW = baseW + Math.abs(ov) * 0.56 * S;
+        const pinchH = baseH - Math.abs(ov) * 0.12 * S;
         const capR = pinchH * 0.5;
-        const cx = w * 0.5 - overNorm * 20 * S + (ov < 0 ? ov * 0.25 * S : 0);
+        const cx = w * 0.5 - overNorm * 22 * S + (ov < 0 ? ov * 0.25 * S : 0);
         const cy = h * 0.5;
 
-        // Independent MAX metaball orb splitting off the right end during over-pull
-        const bubbleR = (14 + overNorm * 14) * S;
-        const bubbleX = cx + stretchW * 0.5 + (overNorm > 0.02 ? (6 + overNorm * 34) * S : -24 * S);
+        // Independent MAX metaball orb cleanly pinching off the right end during over-pull
+        const bubbleR = (16 + overNorm * 14) * S;
+        const bubbleX = cx + stretchW * 0.5 + (overNorm > 0.02 ? (6 + overNorm * 40) * S : -24 * S);
+        const dynamicSmoothK = FORMA.lerp(0.036, 0.012, FORMA.smoothstep(0.55, 0.9, overNorm));
 
         const lenses = [
           { x: cx, y: cy, w: stretchW, h: pinchH, r: capR },
@@ -159,7 +163,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
           ctx.fillRect(0, 0, bw, bh);
 
           // Bake vivid liquid fill into background so WebGL2 bevel physically refracts its blue-cyan rim
@@ -175,12 +179,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           ctx.fillStyle = bgTrack;
           ctx.fillRect(left, top, stretchW, pinchH);
 
-          // Blue-to-cyan liquid fill with wavy meniscus edge
+          // Blue-to-cyan liquid fill with gentle wavy meniscus edge
           const lg = ctx.createLinearGradient(left, cy, left + fillW, cy);
           lg.addColorStop(0, accent);
-          lg.addColorStop(0.42, '#2299ff');
-          lg.addColorStop(0.76, '#67e8f9');
-          lg.addColorStop(1, '#7dd3fc');
+          lg.addColorStop(0.45, '#1c96ff');
+          lg.addColorStop(0.78, '#54d4f8');
+          lg.addColorStop(1, '#7de3fb');
           ctx.fillStyle = lg;
           ctx.beginPath();
           ctx.moveTo(left, top);
@@ -188,19 +192,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           const steps = 16;
           for (let i = 0; i <= steps; i++) {
             const ty = i / steps;
-            const wave = Math.sin(ty * Math.PI * 2.5 + elapsed * 4.2) * (2.6 * S) * (1 - overNorm * 0.5);
+            const wave = Math.sin(ty * Math.PI * 2.5 + elapsed * 4.0) * (2.2 * S) * (1 - overNorm * 0.55);
             ctx.lineTo(left + fillW + wave, top + ty * pinchH);
           }
           ctx.lineTo(left, top + pinchH);
           ctx.closePath();
           ctx.fill();
 
-          // Oblique luminous white glass sheen sweeping across the blue liquid
-          const sheenPos = left + (0.64 + Math.sin(elapsed * 1.1) * 0.16) * fillW;
-          const sg = ctx.createLinearGradient(sheenPos - 56 * S, top, sheenPos + 46 * S, top + pinchH);
+          // Softened oblique luminous glass sheen sweeping across the blue liquid
+          const sheenPos = left + (0.64 + Math.sin(elapsed * 1.1) * 0.14) * fillW;
+          const sg = ctx.createLinearGradient(sheenPos - 78 * S, top, sheenPos + 72 * S, top + pinchH);
           sg.addColorStop(0, 'rgba(255,255,255,0)');
-          sg.addColorStop(0.42, 'rgba(255,255,255,0.48)');
-          sg.addColorStop(0.55, 'rgba(255,255,255,0.72)');
+          sg.addColorStop(0.38, 'rgba(255,255,255,0.22)');
+          sg.addColorStop(0.52, 'rgba(255,255,255,0.38)');
+          sg.addColorStop(0.68, 'rgba(255,255,255,0.16)');
           sg.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.fillStyle = sg;
           ctx.fillRect(left, top, fillW + 4 * S, pinchH);
@@ -212,14 +217,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           time: elapsed,
           dark,
           refract,
-          smoothK: 0.032,
+          smoothK: dynamicSmoothK,
           bevelWidth: 0.032,
           dispersion: 0.0045,
-          blurRadius: 1.6,
-          tintAlpha: dark ? 0.14 : 0.16,
+          blurRadius: 1.5,
+          tintAlpha: dark ? 0.13 : 0.18,
           accent,
           glowColor: accent,
-          glowStrength: 0.16 + v * 0.14,
+          glowStrength: 0.025 + v * 0.035,
         });
 
         // Foreground DPR2 crisp vector & typography pass
@@ -230,18 +235,18 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const left = cx - stretchW * 0.5;
         const right = cx + stretchW * 0.5;
 
-        // 2 subtle concentric wave arcs radiating outside the left end of the capsule
-        const waveAmp = FORMA.clamp(v * 1.15, 0.15, 1);
+        // 2 crisp concentric wave arcs radiating outside the left end of the capsule
+        const waveAmp = FORMA.clamp(v * 1.15, 0.18, 1);
         for (let k = 0; k < 2; k++) {
-          const pulse = Math.sin(elapsed * 3.2 - k * 0.9) * 2.2 * S;
-          const arcR = (44 + k * 17) * S + pulse;
+          const pulse = Math.sin(elapsed * 3.0 - k * 0.9) * 2.0 * S;
+          const arcR = (48 + k * 19) * S + pulse;
           fgCtx.save();
           fgCtx.beginPath();
-          fgCtx.arc(left + capR * 0.92, cy, arcR, Math.PI * 0.72, Math.PI * 1.28);
+          fgCtx.arc(left + capR * 0.92, cy, arcR, Math.PI * 0.65, Math.PI * 1.35);
           fgCtx.strokeStyle = dark
-            ? 'rgba(56,189,248,' + ((0.3 - k * 0.12) * waveAmp).toFixed(3) + ')'
-            : 'rgba(37,99,235,' + ((0.22 - k * 0.09) * waveAmp).toFixed(3) + ')';
-          fgCtx.lineWidth = (1.6 - k * 0.3) * S;
+            ? 'rgba(56,189,248,' + ((0.34 - k * 0.13) * waveAmp).toFixed(3) + ')'
+            : 'rgba(37,99,235,' + ((0.30 - k * 0.12) * waveAmp).toFixed(3) + ')';
+          fgCtx.lineWidth = (1.55 - k * 0.25) * S;
           fgCtx.lineCap = 'round';
           fgCtx.stroke();
           fgCtx.restore();
@@ -299,20 +304,24 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.fillText(pct + '%', right - 22 * S, cy + 0.5 * S);
 
         // Independent white MAX glass bubble label when over-pulled
-        if (overNorm > 0.22) {
-          const ba = FORMA.smoothstep(0.22, 0.72, overNorm);
+        if (overNorm > 0.18) {
+          const ba = FORMA.smoothstep(0.18, 0.65, overNorm);
           fgCtx.save();
           fgCtx.globalAlpha = ba;
           fgCtx.beginPath();
           fgCtx.arc(bubbleX, cy, bubbleR - 1.5 * S, 0, Math.PI * 2);
-          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.86)';
+          fgCtx.fillStyle = dark ? 'rgba(32,36,46,0.88)' : 'rgba(255,255,255,0.95)';
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)';
+          fgCtx.shadowBlur = 12 * S;
+          fgCtx.shadowOffsetY = 3 * S;
           fgCtx.fill();
-          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.98)';
-          fgCtx.lineWidth = 1.2 * S;
+          fgCtx.shadowColor = 'transparent';
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,1)';
+          fgCtx.lineWidth = 1.4 * S;
           fgCtx.stroke();
 
           fgCtx.fillStyle = dark ? '#ffffff' : accent;
-          fgCtx.font = '700 ' + (10 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.font = '700 ' + (10.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
           fgCtx.fillText('MAX', bubbleX, cy + 0.5 * S);
@@ -373,7 +382,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       function applyPointer(e) {
         const r = canvas.getBoundingClientRect();
         const S = Math.min(r.width / 580, r.height / 380);
-        const padSize = 232 * S;
+        const padSize = 256 * S;
         const left = r.width * 0.5 - padSize * 0.5;
         const top = r.height * 0.5 - padSize * 0.5;
         const nx = FORMA.clamp((e.clientX - r.left - left) / padSize, 0.14, 0.86);
@@ -432,8 +441,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const padSize = 232 * S;
-        const padR = 40 * S;
+        const padSize = 256 * S;
+        const padR = 44 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
@@ -450,13 +459,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             glassDark: true,
             refract,
             smoothK: 0.015,
-            bevelWidth: 0.036,
+            bevelWidth: 0.038,
             dispersion: 0.004,
             blurRadius: 2.0,
-            tintAlpha: 0.2,
+            tintAlpha: 0.22,
             accent,
             glowColor: '#d6cbb0',
-            glowStrength: 0.22 + lum * 0.26,
+            glowStrength: 0.16 + lum * 0.18,
           }
         );
 
@@ -467,161 +476,172 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const left = cx - padSize * 0.5;
         const top = cy - padSize * 0.5;
-        const emitterY = top + padSize * 0.78;
-        const coneTopY = top + 6 * S;
-        const halfBotW = 16 * S;
-        const halfTopW = (28 + spread * 78) * S;
+        const emitterY = top + padSize * 0.79;
+        const coneTopY = top + 4 * S;
+        const halfBotW = 19 * S;
+        const halfTopW = (34 + spread * 88) * S;
 
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(left + 2 * S, top + 2 * S, padSize - 4 * S, padSize - 4 * S, padR - 2 * S);
+        fgCtx.roundRect(left + 3 * S, top + 3 * S, padSize - 6 * S, padSize - 6 * S, padR - 3 * S);
         fgCtx.clip();
 
-        // Rich studio-lit graphite-obsidian interior gradient
+        // Luminous brushed titanium-charcoal interior gradient matching Apple frosted dark glass
         const padBg = fgCtx.createLinearGradient(cx, top, cx, top + padSize);
-        padBg.addColorStop(0, 'rgba(38,40,46,0.58)');
-        padBg.addColorStop(0.55, 'rgba(22,23,28,0.42)');
-        padBg.addColorStop(1, 'rgba(34,36,42,0.55)');
+        padBg.addColorStop(0, 'rgba(66,68,74,0.88)');
+        padBg.addColorStop(0.45, 'rgba(42,43,48,0.84)');
+        padBg.addColorStop(0.85, 'rgba(34,35,40,0.88)');
+        padBg.addColorStop(1, 'rgba(54,56,62,0.90)');
         fgCtx.fillStyle = padBg;
         fgCtx.fillRect(left, top, padSize, padSize);
 
-        // Warm volumetric cone beam inside obsidian pad
+        // Warm volumetric cone beam inside charcoal glass pad
         const rC = 255;
-        const gC = Math.round(FORMA.lerp(248, 232, warmth));
-        const bC = Math.round(FORMA.lerp(235, 190, warmth));
+        const gC = Math.round(FORMA.lerp(248, 234, warmth));
+        const bC = Math.round(FORMA.lerp(236, 198, warmth));
 
-        // Outer soft cone
+        // Soft interior ambient bounce glow from beam
+        const ambGlow = fgCtx.createRadialGradient(cx, emitterY - 40 * S, 10 * S, cx, top + padSize * 0.45, padSize * 0.68);
+        ambGlow.addColorStop(0, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.20 * lum).toFixed(3) + ')');
+        ambGlow.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',0)');
+        fgCtx.fillStyle = ambGlow;
+        fgCtx.fillRect(left, top, padSize, padSize);
+
+        // Wide atmospheric outer scatter cone
         fgCtx.beginPath();
-        fgCtx.moveTo(cx - halfBotW, emitterY);
-        fgCtx.lineTo(cx - halfTopW * 1.24, coneTopY);
-        fgCtx.lineTo(cx + halfTopW * 1.24, coneTopY);
-        fgCtx.lineTo(cx + halfBotW, emitterY);
+        fgCtx.moveTo(cx - halfBotW * 1.15, emitterY);
+        fgCtx.lineTo(cx - halfTopW * 1.42, coneTopY);
+        fgCtx.lineTo(cx + halfTopW * 1.42, coneTopY);
+        fgCtx.lineTo(cx + halfBotW * 1.15, emitterY);
         fgCtx.closePath();
         const og = fgCtx.createLinearGradient(cx, emitterY, cx, coneTopY);
-        og.addColorStop(0, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.48 * lum).toFixed(3) + ')');
-        og.addColorStop(0.55, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.18 * lum).toFixed(3) + ')');
-        og.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.04 * lum).toFixed(3) + ')');
+        og.addColorStop(0, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.56 * lum).toFixed(3) + ')');
+        og.addColorStop(0.5, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.24 * lum).toFixed(3) + ')');
+        og.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.06 * lum).toFixed(3) + ')');
         fgCtx.fillStyle = og;
         fgCtx.fill();
 
-        // Main sharp-edged light cone
+        // Main luminous volumetric light cone
         fgCtx.beginPath();
-        fgCtx.moveTo(cx - halfBotW * 0.85, emitterY);
+        fgCtx.moveTo(cx - halfBotW * 0.88, emitterY);
         fgCtx.lineTo(cx - halfTopW, coneTopY);
         fgCtx.lineTo(cx + halfTopW, coneTopY);
-        fgCtx.lineTo(cx + halfBotW * 0.85, emitterY);
+        fgCtx.lineTo(cx + halfBotW * 0.88, emitterY);
         fgCtx.closePath();
         const cg = fgCtx.createLinearGradient(cx, emitterY, cx, coneTopY);
-        cg.addColorStop(0, 'rgba(255,252,240,' + (0.86 * lum).toFixed(3) + ')');
-        cg.addColorStop(0.45, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.42 * lum).toFixed(3) + ')');
-        cg.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.08 * lum).toFixed(3) + ')');
+        cg.addColorStop(0, 'rgba(255,253,244,' + (0.94 * lum).toFixed(3) + ')');
+        cg.addColorStop(0.45, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.54 * lum).toFixed(3) + ')');
+        cg.addColorStop(1, 'rgba(' + rC + ',' + gC + ',' + bC + ',' + (0.14 * lum).toFixed(3) + ')');
         fgCtx.fillStyle = cg;
         fgCtx.fill();
 
         // Concentrated inner ray core
         fgCtx.beginPath();
-        fgCtx.moveTo(cx - halfBotW * 0.45, emitterY);
-        fgCtx.lineTo(cx - halfTopW * 0.42, coneTopY);
-        fgCtx.lineTo(cx + halfTopW * 0.42, coneTopY);
-        fgCtx.lineTo(cx + halfBotW * 0.45, emitterY);
+        fgCtx.moveTo(cx - halfBotW * 0.48, emitterY);
+        fgCtx.lineTo(cx - halfTopW * 0.46, coneTopY);
+        fgCtx.lineTo(cx + halfTopW * 0.46, coneTopY);
+        fgCtx.lineTo(cx + halfBotW * 0.48, emitterY);
         fgCtx.closePath();
         const ig = fgCtx.createLinearGradient(cx, emitterY, cx, coneTopY);
-        ig.addColorStop(0, 'rgba(255,255,255,' + (0.94 * lum).toFixed(3) + ')');
-        ig.addColorStop(0.65, 'rgba(255,250,234,' + (0.28 * lum).toFixed(3) + ')');
-        ig.addColorStop(1, 'rgba(255,255,255,0)');
+        ig.addColorStop(0, 'rgba(255,255,255,' + (0.98 * lum).toFixed(3) + ')');
+        ig.addColorStop(0.62, 'rgba(255,251,238,' + (0.36 * lum).toFixed(3) + ')');
+        ig.addColorStop(1, 'rgba(255,255,255,0.04)');
         fgCtx.fillStyle = ig;
         fgCtx.fill();
 
         // Top spread width gauge bracket
-        const bracketY = top + 18 * S;
-        const brHalf = Math.min(padSize * 0.36, halfTopW * 0.72);
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.34)';
-        fgCtx.lineWidth = 1.2 * S;
+        const bracketY = top + 20 * S;
+        const brHalf = Math.min(padSize * 0.36, halfTopW * 0.76);
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.42)';
+        fgCtx.lineWidth = 1.25 * S;
         fgCtx.beginPath();
-        fgCtx.moveTo(cx - brHalf, bracketY - 3 * S);
-        fgCtx.lineTo(cx - brHalf, bracketY + 3 * S);
+        fgCtx.moveTo(cx - brHalf, bracketY - 3.5 * S);
+        fgCtx.lineTo(cx - brHalf, bracketY + 3.5 * S);
         fgCtx.moveTo(cx - brHalf, bracketY);
         fgCtx.lineTo(cx + brHalf, bracketY);
-        fgCtx.moveTo(cx + brHalf, bracketY - 3 * S);
-        fgCtx.lineTo(cx + brHalf, bracketY + 3 * S);
+        fgCtx.moveTo(cx + brHalf, bracketY - 3.5 * S);
+        fgCtx.lineTo(cx + brHalf, bracketY + 3.5 * S);
         fgCtx.stroke();
 
-        // Left & right subtle luminance ticks
+        // Left & right crisp luminance ticks
         for (let t = 0; t < 7; t++) {
-          const ty = top + 46 * S + t * 18 * S;
+          const ty = top + 50 * S + t * 20 * S;
           const isMid = t === 3;
-          const len = (isMid ? 11 : 6.5) * S;
+          const len = (isMid ? 12 : 7) * S;
           const lit = (1 - t / 6) <= lum + 0.08;
-          fgCtx.strokeStyle = lit ? 'rgba(255,248,225,0.48)' : 'rgba(255,255,255,0.16)';
-          fgCtx.lineWidth = 1.2 * S;
+          fgCtx.strokeStyle = lit ? 'rgba(255,248,228,0.58)' : 'rgba(255,255,255,0.22)';
+          fgCtx.lineWidth = 1.3 * S;
           fgCtx.beginPath();
-          fgCtx.moveTo(left + 12 * S, ty);
-          fgCtx.lineTo(left + 12 * S + len, ty);
-          fgCtx.moveTo(left + padSize - 12 * S - len, ty);
-          fgCtx.lineTo(left + padSize - 12 * S, ty);
+          fgCtx.moveTo(left + 14 * S, ty);
+          fgCtx.lineTo(left + 14 * S + len, ty);
+          fgCtx.moveTo(left + padSize - 14 * S - len, ty);
+          fgCtx.lineTo(left + padSize - 14 * S, ty);
           fgCtx.stroke();
         }
 
-        // LED emitter housing + glowing white capsule
-        fgCtx.fillStyle = 'rgba(255,255,255,0.12)';
+        // Recessed dark LED emitter housing + glowing white capsule
+        fgCtx.fillStyle = 'rgba(12,13,16,0.72)';
         fgCtx.beginPath();
-        fgCtx.roundRect(cx - 26 * S, emitterY - 4 * S, 52 * S, 12 * S, 6 * S);
+        fgCtx.roundRect(cx - 30 * S, emitterY - 5 * S, 60 * S, 13 * S, 6.5 * S);
         fgCtx.fill();
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+        fgCtx.lineWidth = 1 * S;
+        fgCtx.stroke();
 
         fgCtx.save();
-        fgCtx.shadowColor = 'rgba(255,244,205,' + (0.9 * lum).toFixed(2) + ')';
-        fgCtx.shadowBlur = 16 * S;
+        fgCtx.shadowColor = 'rgba(255,246,214,' + (0.95 * lum).toFixed(2) + ')';
+        fgCtx.shadowBlur = 18 * S;
         fgCtx.fillStyle = '#ffffff';
         fgCtx.beginPath();
-        fgCtx.roundRect(cx - 17 * S, emitterY - 1.5 * S, 34 * S, 5.5 * S, 3 * S);
+        fgCtx.roundRect(cx - 20 * S, emitterY - 1.5 * S, 40 * S, 6 * S, 3 * S);
         fgCtx.fill();
         fgCtx.restore();
 
-        // Luminous draggable 2D glass orb inside the cone
-        const orbX = cx + (spread - 0.5) * 104 * S;
-        const orbY = FORMA.lerp(emitterY - 34 * S, top + 52 * S, lum);
-        const orbR = 16 * S;
+        // Luminous draggable 2D pearlescent glass orb inside the cone
+        const orbX = cx + (spread - 0.5) * 108 * S;
+        const orbY = FORMA.lerp(emitterY - 38 * S, top + 56 * S, lum);
+        const orbR = 20 * S;
 
-        const orbGlow = fgCtx.createRadialGradient(orbX, orbY, 2 * S, orbX, orbY, orbR * 2.2);
-        orbGlow.addColorStop(0, 'rgba(255,248,224,' + (0.55 * lum).toFixed(3) + ')');
-        orbGlow.addColorStop(1, 'rgba(255,248,224,0)');
+        const orbGlow = fgCtx.createRadialGradient(orbX, orbY, 3 * S, orbX, orbY, orbR * 2.4);
+        orbGlow.addColorStop(0, 'rgba(255,250,232,' + (0.64 * lum).toFixed(3) + ')');
+        orbGlow.addColorStop(1, 'rgba(255,250,232,0)');
         fgCtx.fillStyle = orbGlow;
         fgCtx.beginPath();
-        fgCtx.arc(orbX, orbY, orbR * 2.2, 0, Math.PI * 2);
+        fgCtx.arc(orbX, orbY, orbR * 2.4, 0, Math.PI * 2);
         fgCtx.fill();
 
-        const orbFill = fgCtx.createRadialGradient(orbX - 4 * S, orbY - 5 * S, 2 * S, orbX, orbY, orbR);
+        const orbFill = fgCtx.createRadialGradient(orbX - 5 * S, orbY - 6 * S, 2 * S, orbX, orbY, orbR);
         orbFill.addColorStop(0, '#ffffff');
-        orbFill.addColorStop(0.65, 'rgba(255,246,214,0.92)');
-        orbFill.addColorStop(1, 'rgba(218,205,172,0.72)');
+        orbFill.addColorStop(0.58, 'rgba(255,249,228,0.96)');
+        orbFill.addColorStop(1, 'rgba(226,214,186,0.78)');
         fgCtx.fillStyle = orbFill;
         fgCtx.beginPath();
         fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
         fgCtx.fill();
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.92)';
-        fgCtx.lineWidth = 1.6 * S;
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.7 * S;
         fgCtx.stroke();
 
-        // Bottom telemetry label inside obsidian card
+        // Bottom telemetry label inside charcoal glass card
         const pct = Math.round(lum * 100);
         const modeTxt = spread < 0.36 ? 'Narrow' : (spread > 0.64 ? 'Wide' : 'Medium');
-        fgCtx.fillStyle = 'rgba(248,250,252,0.82)';
-        fgCtx.font = '600 ' + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillStyle = 'rgba(248,250,252,0.9)';
+        fgCtx.font = '600 ' + (13.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText(pct + '%  ·  ' + modeTxt, cx, top + padSize - 22 * S);
+        fgCtx.fillText(pct + '%  ·  ' + modeTxt, cx, top + padSize - 23 * S);
 
         fgCtx.restore();
 
-        // Subtle crisp obsidian top inner rim highlight
+        // Crisp double glass bezel specular rim highlight
         fgCtx.beginPath();
-        fgCtx.roundRect(left + 1 * S, top + 1 * S, padSize - 2 * S, padSize - 2 * S, padR - 1 * S);
+        fgCtx.roundRect(left + 1.5 * S, top + 1.5 * S, padSize - 3 * S, padSize - 3 * S, padR - 1.5 * S);
         const outerSpec = fgCtx.createLinearGradient(cx, top, cx, top + padSize);
-        outerSpec.addColorStop(0, 'rgba(255,255,255,0.34)');
-        outerSpec.addColorStop(0.25, 'rgba(255,255,255,0.06)');
-        outerSpec.addColorStop(1, 'rgba(255,255,255,0.14)');
+        outerSpec.addColorStop(0, 'rgba(255,255,255,0.52)');
+        outerSpec.addColorStop(0.3, 'rgba(255,255,255,0.12)');
+        outerSpec.addColorStop(1, 'rgba(255,255,255,0.24)');
         fgCtx.strokeStyle = outerSpec;
-        fgCtx.lineWidth = 1.3 * S;
+        fgCtx.lineWidth = 1.6 * S;
         fgCtx.stroke();
 
         fgCtx.restore();
@@ -665,16 +685,19 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       let shock = 0;
-      let idleIdx = 0;
-      let userPct = 86;
-      const DEMO_LEVELS = [86, 72, 82, 86, 88];
+      let attached = false;
+      let prevIdlePhase = -1;
+      let userPct = 72;
       const snapSpring = new FORMA.Spring(1, { stiffness: 280, damping: 15 });
-      const pctSpring = new FORMA.Spring(86, { stiffness: 110, damping: 18 });
+      const pctSpring = new FORMA.Spring(72, { stiffness: 95, damping: 18 });
+      const attachSpring = new FORMA.Spring(0, { stiffness: 210, damping: 20 });
 
-      function triggerSnap(nextPct) {
-        snapSpring.snap(0.89);
+      function triggerSnap(nextPct, isAttached) {
+        snapSpring.snap(0.90);
         snapSpring.set(1);
-        shock = 1.0;
+        shock = isAttached ? 1.0 : 0;
+        attached = isAttached;
+        attachSpring.set(isAttached ? 1 : 0);
         if (typeof nextPct === 'number') {
           pctSpring.set(nextPct);
         }
@@ -682,17 +705,25 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          userPct = Number(FORMA.params.chargeLevel ?? 86);
-          pctSpring.snap(userPct);
+          userPct = 72;
+          attached = false;
+          prevIdlePhase = -1;
+          pctSpring.snap(72);
           snapSpring.snap(1);
+          attachSpring.snap(0);
           shock = 0;
         }
       });
 
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
-        userPct = userPct >= 98 ? 72 : Math.min(100, userPct + 4);
-        triggerSnap(userPct);
+        if (!attached) {
+          userPct = 85;
+          triggerSnap(userPct, true);
+        } else {
+          userPct = userPct >= 98 ? 72 : Math.min(100, userPct + 4);
+          triggerSnap(userPct, true);
+        }
       });
 
       function drawRollingNumber(ctx, val, x, y, fontPx, color) {
@@ -770,38 +801,68 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = Math.min(w / 580, h / 380);
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.15) % DEMO_LEVELS.length;
-          if (step !== idleIdx) {
-            idleIdx = step;
-            const offset = baseCharge - 86;
-            triggerSnap(FORMA.clamp(DEMO_LEVELS[step] + offset, 15, 100));
+          const ph = elapsed % 6.2;
+          const baseOffset = baseCharge - 86;
+          if (ph < 1.65) {
+            if (prevIdlePhase !== 0) {
+              prevIdlePhase = 0;
+              attached = false;
+              attachSpring.set(0);
+              pctSpring.set(FORMA.clamp(72 + baseOffset, 15, 100));
+            }
+          } else if (ph < 2.45) {
+            if (prevIdlePhase !== 1) {
+              prevIdlePhase = 1;
+              triggerSnap(FORMA.clamp(72 + baseOffset, 15, 100), true);
+            }
+          } else if (ph < 4.8) {
+            prevIdlePhase = 2;
+            attached = true;
+            attachSpring.set(1);
+            const prog = FORMA.clamp((ph - 2.45) / 2.35, 0, 1);
+            pctSpring.set(FORMA.clamp(72 + prog * 14 + baseOffset, 15, 100));
+          } else {
+            prevIdlePhase = 3;
+            attached = true;
+            attachSpring.set(1);
+            pctSpring.set(FORMA.clamp(86 + baseOffset, 15, 100));
           }
         }
 
         const curPct = pctSpring.step(dt);
         snapSpring.set(1);
-        const sc = FORMA.clamp(snapSpring.step(dt), 0.75, 1.12);
-        shock = Math.max(0, Math.min(1, shock - Math.max(0, dt) * 1.35));
+        const sc = FORMA.clamp(snapSpring.step(dt), 0.78, 1.10);
+        const attachT = FORMA.clamp(attachSpring.step(dt), 0, 1);
+        shock = Math.max(0, Math.min(1, shock - Math.max(0, dt) * 1.4));
 
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const outerR = 96 * S * sc;
-        const ringR = 76 * S * sc;
+        const outerR = 92 * S * sc;
+        const ringR = 74 * S * sc;
         const innerDiscR = 60 * S * sc;
         const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.2);
 
+        const accRgb = FORMA.hexToRgbNorm(accent);
+        const mixCol = (r0, g0, b0, t) =>
+          'rgb(' +
+          Math.round(FORMA.lerp(r0, accRgb[0] * 255, t)) + ',' +
+          Math.round(FORMA.lerp(g0, accRgb[1] * 255, t)) + ',' +
+          Math.round(FORMA.lerp(b0, accRgb[2] * 255, t)) + ')';
+        const ringCol = mixCol(186, 192, 202, attachT);
+        const boltCol = mixCol(142, 146, 154, attachT);
+
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Bake luminous emerald ring into background so outer WebGL2 glass lens refracts green caustics
+          // Bake luminous emerald/silver ring into background so outer WebGL2 glass lens refracts caustics
           const startAng = -Math.PI * 0.5;
           const endAng = startAng + (Math.PI * 2 * curPct) / 100;
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, ringR, startAng, endAng);
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 17 * S * sc;
+          ctx.strokeStyle = ringCol;
+          ctx.lineWidth = 14 * S * sc;
           ctx.lineCap = 'round';
           ctx.stroke();
           ctx.restore();
@@ -816,13 +877,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             dark,
             refract,
             smoothK: 0.02,
-            bevelWidth: 0.038,
-            dispersion: 0.005,
-            blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.34,
+            bevelWidth: 0.036,
+            dispersion: 0.0045,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.16 : 0.28,
             accent,
             glowColor: accent,
-            glowStrength: 0.68 + pulse * 0.16,
+            glowStrength: attachT * (0.28 + pulse * 0.08),
           }
         );
 
@@ -832,13 +893,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.clearRect(0, 0, w, h);
 
         // Expanding magnetic shockwave ring
-        if (shock > 0.02) {
+        if (shock > 0.02 && attachT > 0.1) {
           fgCtx.save();
           fgCtx.beginPath();
-          fgCtx.arc(cx, cy, outerR + (1 - shock) * 44 * S, 0, Math.PI * 2);
+          fgCtx.arc(cx, cy, outerR + (1 - shock) * 40 * S, 0, Math.PI * 2);
           fgCtx.strokeStyle = accent;
-          fgCtx.globalAlpha = shock * 0.36;
-          fgCtx.lineWidth = 2.2 * S;
+          fgCtx.globalAlpha = shock * 0.34 * attachT;
+          fgCtx.lineWidth = 2.0 * S;
           fgCtx.stroke();
           fgCtx.restore();
         }
@@ -846,44 +907,49 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // Outer glass track ring
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(226,232,240,0.75)';
-        fgCtx.lineWidth = 15 * S * sc;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(220,226,235,0.75)';
+        fgCtx.lineWidth = 12.5 * S * sc;
         fgCtx.stroke();
 
-        // Vivid emerald gradient charging arc
+        // Charging arc (neutral silver when Detached -> vivid emerald when MagSafe attached)
         const startAng = -Math.PI * 0.5;
         const endAng = startAng + (Math.PI * 2 * curPct) / 100;
         const arcGrad = fgCtx.createLinearGradient(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
-        arcGrad.addColorStop(0, '#4ade80');
-        arcGrad.addColorStop(0.55, accent);
-        arcGrad.addColorStop(1, '#22c55e');
+        arcGrad.addColorStop(0, mixCol(202, 208, 218, attachT));
+        arcGrad.addColorStop(0.55, ringCol);
+        arcGrad.addColorStop(1, mixCol(168, 174, 184, attachT));
 
         fgCtx.save();
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, ringR, startAng, endAng);
         fgCtx.strokeStyle = arcGrad;
-        fgCtx.lineWidth = 15 * S * sc;
+        fgCtx.lineWidth = 12.5 * S * sc;
         fgCtx.lineCap = 'round';
-        fgCtx.shadowColor = 'rgba(52,199,89,0.45)';
-        fgCtx.shadowBlur = 14 * S;
+        if (attachT > 0.05) {
+          fgCtx.shadowColor = 'rgba(52,199,89,' + (0.42 * attachT).toFixed(3) + ')';
+          fgCtx.shadowBlur = 12 * S;
+        }
         fgCtx.stroke();
 
-        // Crisp specular highlight line riding inside the emerald arc
+        // Crisp specular highlight line riding inside the arc
         fgCtx.shadowColor = 'transparent';
         fgCtx.beginPath();
-        fgCtx.arc(cx, cy, ringR + 2.5 * S * sc, startAng, endAng);
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.42)';
-        fgCtx.lineWidth = 3 * S * sc;
+        fgCtx.arc(cx, cy, ringR + 2 * S * sc, startAng, endAng);
+        fgCtx.strokeStyle = 'rgba(255,255,255,' + (0.28 + attachT * 0.16).toFixed(3) + ')';
+        fgCtx.lineWidth = 2.4 * S * sc;
         fgCtx.lineCap = 'round';
         fgCtx.stroke();
 
-        // Bright white endpoint bead at arc tip
-        const tipX = cx + Math.cos(endAng) * ringR;
-        const tipY = cy + Math.sin(endAng) * ringR;
-        fgCtx.beginPath();
-        fgCtx.arc(tipX, tipY, 3.6 * S * sc, 0, Math.PI * 2);
-        fgCtx.fillStyle = '#ffffff';
-        fgCtx.fill();
+        // Bright white endpoint bead at arc tip when attached
+        if (attachT > 0.08) {
+          const tipX = cx + Math.cos(endAng) * ringR;
+          const tipY = cy + Math.sin(endAng) * ringR;
+          fgCtx.globalAlpha = attachT;
+          fgCtx.beginPath();
+          fgCtx.arc(tipX, tipY, 3.2 * S * sc, 0, Math.PI * 2);
+          fgCtx.fillStyle = '#ffffff';
+          fgCtx.fill();
+        }
         fgCtx.restore();
 
         // Elevated crisp center white glass disc
@@ -900,8 +966,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
         fgCtx.fillStyle = coreG;
         fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.08)';
-        fgCtx.shadowBlur = 14 * S;
-        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.shadowBlur = 12 * S;
+        fgCtx.shadowOffsetY = 3 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.98)';
@@ -912,36 +978,46 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // Outer glass lens top white specular rim
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, outerR - 1.5 * S, 0, Math.PI * 2);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.92)';
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.94)';
         fgCtx.lineWidth = 1.6 * S;
         fgCtx.stroke();
 
-        // Crisp emerald lightning bolt
+        // Crisp lightning bolt (silver when Detached -> pulsing emerald when MagSafe)
         fgCtx.save();
-        fgCtx.translate(cx, cy - 26 * S * sc);
-        const bSc = (0.95 + pulse * 0.1) * S * sc;
+        fgCtx.translate(cx, cy - 25 * S * sc);
+        const bSc = (0.94 + pulse * 0.08 * attachT) * S * sc;
         fgCtx.scale(bSc, bSc);
-        fgCtx.fillStyle = accent;
+        fgCtx.fillStyle = boltCol;
         fgCtx.beginPath();
-        fgCtx.moveTo(2.2, -11.5);
-        fgCtx.lineTo(-7.2, 1.5);
-        fgCtx.lineTo(-0.5, 1.5);
-        fgCtx.lineTo(-2.6, 11.5);
-        fgCtx.lineTo(7.2, -1.5);
-        fgCtx.lineTo(0.6, -1.5);
+        fgCtx.moveTo(2.0, -10.5);
+        fgCtx.lineTo(-6.6, 1.4);
+        fgCtx.lineTo(-0.4, 1.4);
+        fgCtx.lineTo(-2.4, 10.5);
+        fgCtx.lineTo(6.6, -1.4);
+        fgCtx.lineTo(0.5, -1.4);
         fgCtx.closePath();
         fgCtx.fill();
         fgCtx.restore();
 
         // Rolling odometer battery readout
-        drawRollingNumber(fgCtx, curPct, cx - 2 * S * sc, cy + 5 * S * sc, 31 * S * sc, dark ? '#f8fafc' : '#111111');
+        drawRollingNumber(fgCtx, curPct, cx - 2 * S * sc, cy + 4 * S * sc, 29 * S * sc, dark ? '#f8fafc' : '#111111');
 
-        // Crisp 'MagSafe' caption
-        fgCtx.fillStyle = accent;
-        fgCtx.font = '600 ' + (12 * S * sc).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        // Crisp status caption ('Detached' -> 'MagSafe')
+        fgCtx.save();
+        fgCtx.font = '600 ' + (11.5 * S * sc).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('MagSafe', cx, cy + 31 * S * sc);
+        if (attachT < 0.98) {
+          fgCtx.globalAlpha = 1 - attachT;
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.5)' : '#8e8e93';
+          fgCtx.fillText('Detached', cx, cy + 29 * S * sc);
+        }
+        if (attachT > 0.02) {
+          fgCtx.globalAlpha = attachT;
+          fgCtx.fillStyle = accent;
+          fgCtx.fillText('MagSafe', cx, cy + 29 * S * sc);
+        }
+        fgCtx.restore();
 
         fgCtx.restore();
       });
@@ -985,33 +1061,33 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       const MODES = [
         { id: 'anc', title: 'Noise Cancellation', badge: 'ANC', color: '#007aff', amp: 2.8 },
-        { id: 'adaptive', title: 'Adaptive Audio', badge: 'Adaptive', color: '#0ea5e9', amp: 13.5 },
-        { id: 'trans', title: 'Transparency', badge: 'Aware', color: '#f59e0b', amp: 20.5 },
+        { id: 'adaptive', title: 'Adaptive Audio', badge: 'Adaptive', color: '#0ea5e9', amp: 15.0 },
+        { id: 'trans', title: 'Transparency', badge: 'Aware', color: '#f59e0b', amp: 21.0 },
       ];
 
-      let activeIdx = 0;
+      let activeIdx = 1;
       let dragging = false;
       const lensX = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
-      const ampSpring = new FORMA.Spring(2.8, { stiffness: 150, damping: 18 });
+      const ampSpring = new FORMA.Spring(15.0, { stiffness: 150, damping: 18 });
       let inited = false;
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          activeIdx = 0;
+          activeIdx = 1;
           inited = false;
         }
       });
 
       function getLayout(w, h) {
         const S = Math.min(w / 580, h / 380);
-        const cardW = 316 * S;
-        const cardH = 114 * S;
-        const barW = 316 * S;
-        const barH = 54 * S;
+        const cardW = 342 * S;
+        const cardH = 122 * S;
+        const barW = 342 * S;
+        const barH = 56 * S;
         const cx = w * 0.5;
-        const cardY = h * 0.40;
-        const barY = cardY + cardH * 0.5 + 46 * S;
-        const pad = 7 * S;
+        const cardY = h * 0.37;
+        const barY = cardY + cardH * 0.5 + 52 * S;
+        const pad = 6 * S;
         const slotW = (barW - pad * 2) / 3;
         const startX = cx - barW * 0.5 + pad + slotW * 0.5;
         return { S, cardW, cardH, barW, barH, cx, cardY, barY, pad, slotW, startX };
@@ -1066,19 +1142,22 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             ctx.stroke();
           }
         } else {
-          // Transparency ear/person + ambient waves
+          // Transparency ear + ambient sound waves glyph
+          ctx.lineWidth = 1.85;
           ctx.beginPath();
-          ctx.arc(-2.5, -2.5, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(-2.5, 9.5, 7.2, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.arc(-2.2, -1.2, 6.4, Math.PI * 0.85, Math.PI * 2.12);
+          ctx.bezierCurveTo(4.2, 3.2, 1.8, 7.6, -1.2, 7.8);
+          ctx.bezierCurveTo(-3.4, 8.0, -4.6, 6.2, -4.4, 4.4);
           ctx.stroke();
-          ctx.lineWidth = 1.7;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(4.5, -1, 4.2, -0.45 * Math.PI, 0.45 * Math.PI);
+          ctx.arc(-2.0, -0.8, 3.0, Math.PI * 0.9, Math.PI * 2.0);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(4.5, -1, 7.6, -0.38 * Math.PI, 0.38 * Math.PI);
+          ctx.arc(4.8, -0.5, 4.4, -0.38 * Math.PI, 0.38 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(4.8, -0.5, 7.6, -0.34 * Math.PI, 0.34 * Math.PI);
           ctx.stroke();
         }
         ctx.restore();
@@ -1101,7 +1180,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = lay.S;
 
         if (idle.idle) {
-          activeIdx = Math.floor(Math.max(0, elapsed) / 1.85) % 3;
+          const ph = elapsed % 5.6;
+          activeIdx = ph < 1.8 ? 1 : (ph < 3.7 ? 0 : 2);
         }
 
         const curMode = MODES[activeIdx];
@@ -1120,31 +1200,38 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const stretchX = 1 + Math.min(0.24, Math.abs(lensX.velocity) * 0.00045 / Math.max(S, 0.5));
         const lw = lay.slotW - 4 * S;
-        const lh = lay.barH - 12 * S;
+        const lh = lay.barH - 10 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Recessed neutral frosted gray segmented track on stage background (not a white glowing card)
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(lay.cx - lay.barW * 0.5, lay.barY - lay.barH * 0.5, lay.barW, lay.barH, lay.barH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(120,124,136,0.13)';
+          ctx.fill();
+          ctx.restore();
         });
 
         surface.render(
           [
-            { x: lay.cx, y: lay.cardY, w: lay.cardW, h: lay.cardH, r: 24 * S },
-            { x: lay.cx, y: lay.barY, w: lay.barW, h: lay.barH, r: lay.barH * 0.5 },
+            { x: lay.cx, y: lay.cardY, w: lay.cardW, h: lay.cardH, r: 26 * S },
             { x: lensX.value, y: lay.barY, w: lw, h: lh, r: lh * 0.5, stretchX },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK,
+            smoothK: 0.01,
             bevelWidth: 0.028,
-            dispersion: 0.004,
-            blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.34,
+            dispersion: 0.0038,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.16 : 0.28,
             accent: modeCol,
             glowColor: modeCol,
-            glowStrength: 0.34,
+            glowStrength: 0.055,
           }
         );
 
@@ -1158,34 +1245,34 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         // Top card subtle white inner highlight
         fgCtx.beginPath();
-        fgCtx.roundRect(cLeft + 1 * S, cTop + 1 * S, lay.cardW - 2 * S, lay.cardH - 2 * S, 23 * S);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.96)';
-        fgCtx.lineWidth = 1.4 * S;
+        fgCtx.roundRect(cLeft + 1 * S, cTop + 1 * S, lay.cardW - 2 * S, lay.cardH - 2 * S, 25 * S);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.5 * S;
         fgCtx.stroke();
 
         // Title top-left
         fgCtx.fillStyle = dark ? '#f8fafc' : '#1d1d1f';
-        fgCtx.font = '600 ' + (13.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.font = '600 ' + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
         fgCtx.textAlign = 'left';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText(curMode.title, cLeft + 20 * S, cTop + 26 * S);
+        fgCtx.fillText(curMode.title, cLeft + 22 * S, cTop + 28 * S);
 
         // Mode pill badge top-right
-        fgCtx.font = '600 ' + (10.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.font = '600 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const bwText = fgCtx.measureText(curMode.badge).width;
-        const badgeW = bwText + 18 * S;
-        const badgeH = 22 * S;
-        const badgeX = cLeft + lay.cardW - 18 * S - badgeW;
-        const badgeY = cTop + 26 * S - badgeH * 0.5;
+        const badgeW = bwText + 20 * S;
+        const badgeH = 24 * S;
+        const badgeX = cLeft + lay.cardW - 20 * S - badgeW;
+        const badgeY = cTop + 28 * S - badgeH * 0.5;
         fgCtx.beginPath();
         fgCtx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH * 0.5);
-        fgCtx.fillStyle = modeCol + (dark ? '33' : '1f');
+        fgCtx.fillStyle = modeCol + (dark ? '33' : '1d');
         fgCtx.fill();
         fgCtx.fillStyle = modeCol;
         fgCtx.textAlign = 'center';
         fgCtx.fillText(curMode.badge, badgeX + badgeW * 0.5, badgeY + badgeH * 0.5 + 0.5 * S);
 
-        // Multi-layer silky acoustic wave visualizer inside card
+        // Multi-layer silky braided acoustic wave visualizer inside card
         const waveY = lay.cardY + 18 * S;
         const wLeft = cLeft + 18 * S;
         const wSpan = lay.cardW - 36 * S;
@@ -1198,19 +1285,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.lineTo(wLeft + wSpan, waveY);
         fgCtx.stroke();
 
-        // 3 silky harmonic curves with translucent ribbon fill
+        // 4 interlaced harmonic ribbons with soft translucent shimmer
         const waves = [
-          { freq: 3.2, speed: 3.4, phase: 0, alpha: 0.95, lw: 2.2, scale: 1.0 },
-          { freq: 4.8, speed: -2.6, phase: 1.4, alpha: 0.52, lw: 1.6, scale: 0.72 },
-          { freq: 2.3, speed: 2.1, phase: 2.8, alpha: 0.28, lw: 1.3, scale: 0.55 },
+          { freq: 2.9, speed: 3.1, phase: 0, alpha: 0.92, lw: 2.2, scale: 1.0 },
+          { freq: 4.1, speed: -2.5, phase: 1.3, alpha: 0.55, lw: 1.65, scale: 0.78 },
+          { freq: 2.1, speed: 2.2, phase: 2.6, alpha: 0.34, lw: 1.35, scale: 0.62 },
+          { freq: 5.2, speed: 1.8, phase: 3.9, alpha: 0.22, lw: 1.1, scale: 0.45 },
         ];
         for (const wv of waves) {
           fgCtx.save();
           fgCtx.beginPath();
-          for (let i = 0; i <= 64; i++) {
-            const t = i / 64;
+          for (let i = 0; i <= 72; i++) {
+            const t = i / 72;
             const wx = wLeft + t * wSpan;
-            const env = Math.pow(Math.sin(t * Math.PI), 1.35);
+            const env = Math.pow(Math.sin(t * Math.PI), 1.15);
             const wy = waveY + Math.sin(t * Math.PI * 2 * wv.freq + elapsed * wv.speed + wv.phase) * waveAmp * wv.scale * S * env;
             if (i === 0) fgCtx.moveTo(wx, wy);
             else fgCtx.lineTo(wx, wy);
@@ -1223,18 +1311,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           fgCtx.restore();
         }
 
-        // Bottom frosted grey track base
-        fgCtx.save();
-        fgCtx.beginPath();
-        fgCtx.roundRect(lay.cx - lay.barW * 0.5, lay.barY - lay.barH * 0.5, lay.barW, lay.barH, lay.barH * 0.5);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(226,232,240,0.52)';
-        fgCtx.fill();
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.9)';
-        fgCtx.lineWidth = 1.2 * S;
-        fgCtx.stroke();
-        fgCtx.restore();
-
-        // Elevated sliding white crystal glass pill thumb
+        // Elevated sliding white crystal glass pill thumb over recessed gray track
         const drawW = lw * stretchX;
         const drawH = lh / Math.sqrt(stretchX);
         fgCtx.save();
@@ -1246,16 +1323,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           tg.addColorStop(1, 'rgba(255,255,255,0.08)');
         } else {
           tg.addColorStop(0, '#ffffff');
-          tg.addColorStop(1, 'rgba(248,250,252,0.88)');
+          tg.addColorStop(1, 'rgba(248,250,252,0.92)');
         }
         fgCtx.fillStyle = tg;
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.10)';
-        fgCtx.shadowBlur = 12 * S;
-        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.12)';
+        fgCtx.shadowBlur = 14 * S;
+        fgCtx.shadowOffsetY = 4 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,1)';
-        fgCtx.lineWidth = 1.3 * S;
+        fgCtx.lineWidth = 1.4 * S;
         fgCtx.stroke();
         fgCtx.restore();
 
@@ -1263,8 +1340,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         for (let i = 0; i < 3; i++) {
           const mx = lay.startX + i * lay.slotW;
           const isAct = i === activeIdx;
-          const col = isAct ? modeCol : (dark ? 'rgba(245,245,247,0.52)' : '#8e8e93');
-          drawModeGlyph(fgCtx, MODES[i].id, mx, lay.barY, S * (isAct ? 1.06 : 0.96), col);
+          const col = isAct ? modeCol : (dark ? 'rgba(245,245,247,0.52)' : '#6e6e73');
+          drawModeGlyph(fgCtx, MODES[i].id, mx, lay.barY, S * (isAct ? 1.08 : 0.98), col);
         }
 
         fgCtx.restore();
@@ -1309,25 +1386,33 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       let dragging = false;
       let startX = 0;
-      let recording = false;
+      let recording = true;
       let locked = false;
-      let recSeconds = 0;
+      let bursting = false;
+      let recSeconds = 1.4;
+      let burstCount = 0;
+      let burstAccum = 0;
 
-      const dragSpring = new FORMA.Spring(0, { stiffness: 250, damping: 22 });
-      const recSpring = new FORMA.Spring(0, { stiffness: 260, damping: 22 });
+      const dragSpring = new FORMA.Spring(62, { stiffness: 250, damping: 22 });
+      const recSpring = new FORMA.Spring(1, { stiffness: 260, damping: 22 });
       const lockSpring = new FORMA.Spring(0, { stiffness: 280, damping: 22 });
-      const pillSpring = new FORMA.Spring(0, { stiffness: 280, damping: 20 });
+      const burstSpring = new FORMA.Spring(0, { stiffness: 260, damping: 22 });
+      const pillSpring = new FORMA.Spring(1, { stiffness: 280, damping: 20 });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
           dragging = false;
-          recording = false;
+          recording = true;
           locked = false;
-          recSeconds = 0;
-          dragSpring.snap(0);
-          recSpring.snap(0);
+          bursting = false;
+          recSeconds = 1.4;
+          burstCount = 0;
+          burstAccum = 0;
+          dragSpring.snap(62);
+          recSpring.snap(1);
           lockSpring.snap(0);
-          pillSpring.snap(0);
+          burstSpring.snap(0);
+          pillSpring.snap(1);
         }
       });
 
@@ -1337,21 +1422,31 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         if (locked) {
           locked = false;
           recording = false;
+          bursting = false;
           recSeconds = 0;
           dragSpring.set(0);
           return;
         }
         dragging = true;
         recording = true;
+        bursting = false;
+        burstCount = 0;
         startX = e.clientX;
       });
       canvas.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const r = canvas.getBoundingClientRect();
         const S = Math.min(r.width / 580, r.height / 380);
-        const dx = FORMA.clamp((e.clientX - startX) / Math.max(S, 0.5), 0, 86);
+        const dx = FORMA.clamp((e.clientX - startX) / Math.max(S, 0.5), -84, 86);
         dragSpring.set(dx);
-        if (dx > 66) {
+        if (dx < -16) {
+          bursting = true;
+          recording = false;
+        } else {
+          bursting = false;
+          recording = true;
+        }
+        if (dx > 64) {
           locked = true;
           dragging = false;
           dragSpring.set(0);
@@ -1360,6 +1455,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       canvas.addEventListener('pointerup', () => {
         if (!dragging) return;
         dragging = false;
+        bursting = false;
         if (!locked) {
           recording = false;
           recSeconds = 0;
@@ -1413,79 +1509,114 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#ff3b30');
         const refract = Number(FORMA.params.refract ?? 0.03);
+        const burstRate = Number(FORMA.params.burstRate ?? 14);
         const S = Math.min(w / 580, h / 380);
 
-        // Idle choreographed 4-stage demo synced to keyframe pacing
+        // Idle choreographed bidirectional demo: Video Lock Bridge -> Locked -> Left-Slide Burst -> Ready
         if (idle.idle) {
-          const ph = elapsed % 5.4;
-          if (ph < 0.95) {
-            recording = false;
-            locked = false;
-            dragSpring.set(0);
-            recSeconds = 0;
-          } else if (ph < 1.85) {
+          const ph = elapsed % 6.0;
+          if (ph < 0.78) {
             recording = true;
             locked = false;
-            dragSpring.set(0);
-          } else if (ph < 3.35) {
-            recording = true;
-            locked = false;
-            const slideT = FORMA.smoothstep(1.85, 2.85, ph);
-            dragSpring.set(slideT * 52);
-          } else if (ph < 4.9) {
+            bursting = false;
+            dragSpring.set(62);
+            recSeconds = 1.4 + ph;
+          } else if (ph < 1.72) {
             recording = true;
             locked = true;
+            bursting = false;
             dragSpring.set(0);
-          } else {
+            recSeconds = 2.1 + (ph - 0.78);
+          } else if (ph < 2.55) {
             recording = false;
             locked = false;
+            bursting = true;
+            dragSpring.set(-60);
+            burstCount = Math.max(1, Math.min(24, Math.floor((ph - 1.72) * 8) + 1));
+          } else if (ph < 4.15) {
+            recording = false;
+            locked = false;
+            bursting = true;
+            dragSpring.set(-14);
+            burstCount = Math.max(6, Math.min(24, Math.floor((ph - 2.55) * 9) + 6));
+          } else if (ph < 5.15) {
+            recording = false;
+            locked = false;
+            bursting = false;
             dragSpring.set(0);
             recSeconds = 0;
+            burstCount = 0;
+          } else {
+            recording = true;
+            locked = false;
+            bursting = false;
+            dragSpring.set(FORMA.smoothstep(5.15, 5.95, ph) * 62);
+            recSeconds = 1.0 + (ph - 5.15);
           }
-        }
-
-        if (recording) {
-          recSeconds += dt;
         } else {
-          recSeconds = 0;
+          if (recording) {
+            recSeconds += dt;
+          } else {
+            recSeconds = 0;
+          }
+          if (bursting) {
+            burstAccum += dt * burstRate;
+            if (burstAccum >= 1) {
+              const inc = Math.floor(burstAccum);
+              burstAccum -= inc;
+              burstCount = Math.min(99, Math.max(1, burstCount + inc));
+            }
+            if (burstCount === 0) burstCount = 1;
+          } else {
+            burstAccum = 0;
+          }
         }
 
         recSpring.set(recording ? 1 : 0);
         lockSpring.set(locked ? 1 : 0);
-        const showPill = recording && (dragSpring.value > 18 || locked);
+        burstSpring.set(bursting ? 1 : 0);
+        const showPill = (recording && (dragSpring.value > 14 || locked)) || bursting;
         pillSpring.set(showPill ? 1 : 0);
 
         const dx = dragSpring.step(dt);
         const recT = FORMA.clamp(recSpring.step(dt), 0, 1);
         const lockT = FORMA.clamp(lockSpring.step(dt), 0, 1);
+        const burstT = FORMA.clamp(burstSpring.step(dt), 0, 1);
         const pillT = FORMA.clamp(pillSpring.step(dt), 0, 1);
 
         const cx = w * 0.5;
         const cy = h * 0.53;
         const trackW = 296 * S;
         const trackH = 68 * S;
-        const leftIconX = cx - 104 * S;
-        const lockX = cx + 102 * S;
-        const shutterBaseX = cx;
-        const shutterX = shutterBaseX + dx * S * 0.42;
-        const shutterR = 29 * S;
+        const leftIconX = cx - 96 * S;
+        const lockX = cx + 96 * S;
+        const shutterX = cx + dx * S * 0.24;
+        const shutterR = 28 * S;
 
-        // Bridge stretch orb pulls toward the lock socket during slide-to-lock
-        const bridgePull = FORMA.clamp(dx / 52, 0, 1);
-        const bridgeOrbX = FORMA.lerp(shutterX, lockX - 24 * S, bridgePull);
-        const pillY = cy - 66 * S;
+        // Right-slide liquid dumbbell bridge toward lock socket
+        const rightPull = FORMA.clamp(dx / 62, 0, 1);
+        const rightOrbX = FORMA.lerp(shutterX, lockX, rightPull);
+
+        // Left-slide liquid dumbbell bridge toward burst counter orb
+        const leftPull = FORMA.clamp(-dx / 60, 0, 1);
+        const burstOrbX = leftPull > 0.25 ? FORMA.lerp(shutterX, leftIconX, leftPull) : leftIconX;
+
+        const pillY = cy - 64 * S;
         const pillW = 86 * S;
-        const pillH = 30 * S;
+        const pillH = 29 * S;
+        const burstBlue = '#007aff';
 
         const lenses = [
-          { x: cx, y: cy, w: trackW, h: trackH, r: trackH * 0.5 },
           { x: shutterX, y: cy, r: shutterR + 2 * S, circle: true },
         ];
-        if (bridgePull > 0.08) {
-          lenses.push({ x: bridgeOrbX, y: cy, r: (22 + bridgePull * 4) * S, circle: true });
+        if (rightPull > 0.08) {
+          lenses.push({ x: rightOrbX, y: cy, r: (22 + rightPull * 3) * S, circle: true });
         }
         if (lockT > 0.05) {
           lenses.push({ x: lockX, y: cy, r: 24 * S * lockT, circle: true });
+        }
+        if (burstT > 0.05) {
+          lenses.push({ x: burstOrbX, y: cy, r: 24 * S * burstT, circle: true });
         }
         if (pillT > 0.05) {
           lenses.push({ x: cx, y: pillY, w: pillW * (0.85 + 0.15 * pillT), h: pillH * (0.85 + 0.15 * pillT), r: pillH * 0.5 });
@@ -1494,20 +1625,29 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Recessed neutral frosted gray track pill on stage
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(cx - trackW * 0.5, cy - trackH * 0.5, trackW, trackH, trackH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(120,124,136,0.13)';
+          ctx.fill();
+          ctx.restore();
         });
 
+        const activeGlowCol = burstT > recT ? burstBlue : accent;
         surface.render(lenses, {
           time: elapsed,
           dark,
           refract,
-          smoothK: 0.038,
+          smoothK: 0.036,
           bevelWidth: 0.03,
-          dispersion: 0.0042,
-          blurRadius: 2.0,
-          tintAlpha: dark ? 0.16 : 0.34,
-          accent,
-          glowColor: accent,
-          glowStrength: recT * 0.42,
+          dispersion: 0.004,
+          blurRadius: 1.9,
+          tintAlpha: dark ? 0.16 : 0.28,
+          accent: activeGlowCol,
+          glowColor: activeGlowCol,
+          glowStrength: recT * 0.13 + burstT * 0.13,
         });
 
         // Foreground DPR2 crisp shutter UI
@@ -1515,50 +1655,64 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Frosted track interior tint
-        fgCtx.save();
-        fgCtx.beginPath();
-        fgCtx.roundRect(cx - trackW * 0.5, cy - trackH * 0.5, trackW, trackH, trackH * 0.5);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(235,239,245,0.58)';
-        fgCtx.fill();
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)';
-        fgCtx.lineWidth = 1.3 * S;
-        fgCtx.stroke();
-        fgCtx.restore();
-
-        // Left burst gallery glyph (two stacked rounded frames)
-        fgCtx.save();
-        fgCtx.translate(leftIconX, cy);
-        fgCtx.scale(S, S);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.42)' : '#8e8e93';
-        fgCtx.beginPath();
-        fgCtx.roundRect(-8, -5, 11, 9, 2.2);
-        fgCtx.fill();
-        fgCtx.globalAlpha = 0.45;
-        fgCtx.beginPath();
-        fgCtx.roundRect(-4.5, -8.5, 11, 9, 2.2);
-        fgCtx.fill();
-        fgCtx.restore();
+        // Left burst gallery glyph (hidden when burst counter orb is active)
+        if (burstT < 0.45) {
+          fgCtx.save();
+          fgCtx.globalAlpha = 1 - burstT * 2.2;
+          fgCtx.translate(leftIconX, cy);
+          fgCtx.scale(S, S);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.42)' : '#8e8e93';
+          fgCtx.beginPath();
+          fgCtx.roundRect(-8, -5, 11, 9, 2.2);
+          fgCtx.fill();
+          fgCtx.globalAlpha *= 0.45;
+          fgCtx.beginPath();
+          fgCtx.roundRect(-4.5, -8.5, 11, 9, 2.2);
+          fgCtx.fill();
+          fgCtx.restore();
+        }
 
         // Subtle chevrons left & right
         fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(142,142,147,0.34)';
         fgCtx.font = '600 ' + (12 * S).toFixed(1) + 'px -apple-system, sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('‹ ‹ ‹', cx - 60 * S, cy);
-        if (bridgePull < 0.35 && lockT < 0.35) {
-          fgCtx.fillText('› › ›', cx + 58 * S, cy);
+        if (leftPull < 0.25 && burstT < 0.35) {
+          fgCtx.fillText('‹ ‹ ‹', cx - 54 * S, cy);
+        }
+        if (rightPull < 0.25 && lockT < 0.35) {
+          fgCtx.fillText('› › ›', cx + 54 * S, cy);
         }
 
-        // White liquid dumbbell bridge when sliding toward lock
-        if (bridgePull > 0.08) {
+        // White liquid dumbbell bridge when sliding RIGHT toward lock
+        if (rightPull > 0.08) {
           fgCtx.save();
           const bLeft = shutterX - shutterR;
-          const bRight = Math.max(shutterX + shutterR, bridgeOrbX + 24 * S);
-          const bH = shutterR * 1.72;
+          const bRight = Math.max(shutterX + shutterR, rightOrbX + 24 * S);
+          const bH = shutterR * 1.88;
           fgCtx.beginPath();
           fgCtx.roundRect(bLeft, cy - bH * 0.5, bRight - bLeft, bH, bH * 0.5);
-          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.92)';
+          fgCtx.fillStyle = dark ? 'rgba(38,40,48,0.92)' : 'rgba(255,255,255,0.95)';
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)';
+          fgCtx.shadowBlur = 14 * S;
+          fgCtx.shadowOffsetY = 4 * S;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.3)' : '#ffffff';
+          fgCtx.lineWidth = 1.4 * S;
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        // White liquid dumbbell bridge when sliding LEFT toward burst counter
+        if (leftPull > 0.22) {
+          fgCtx.save();
+          const bLeft = Math.min(shutterX - shutterR, burstOrbX - 24 * S);
+          const bRight = shutterX + shutterR;
+          const bH = shutterR * 1.88;
+          fgCtx.beginPath();
+          fgCtx.roundRect(bLeft, cy - bH * 0.5, bRight - bLeft, bH, bH * 0.5);
+          fgCtx.fillStyle = dark ? 'rgba(38,40,48,0.92)' : 'rgba(255,255,255,0.95)';
           fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)';
           fgCtx.shadowBlur = 14 * S;
           fgCtx.shadowOffsetY = 4 * S;
@@ -1588,12 +1742,58 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           fgCtx.restore();
         }
 
-        // Padlock icon (shifts slightly inward while fused in bridge, turns red when locked)
-        const padX = bridgePull > 0.08 ? FORMA.lerp(lockX, bridgeOrbX + 4 * S, bridgePull * 0.72) : lockX;
+        // Burst circular counter orb with blue progress arc when bursting
+        if (burstT > 0.05) {
+          fgCtx.save();
+          fgCtx.globalAlpha = burstT;
+          const bx = burstOrbX;
+          const bRad = 24 * S;
+          if (leftPull <= 0.22) {
+            fgCtx.beginPath();
+            fgCtx.arc(bx, cy, bRad, 0, Math.PI * 2);
+            fgCtx.fillStyle = dark ? 'rgba(38,40,48,0.94)' : '#ffffff';
+            fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.14)';
+            fgCtx.shadowBlur = 14 * S;
+            fgCtx.shadowOffsetY = 4 * S;
+            fgCtx.fill();
+            fgCtx.shadowColor = 'transparent';
+            fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : '#ffffff';
+            fgCtx.lineWidth = 1.4 * S;
+            fgCtx.stroke();
+          }
+
+          // Track ring + vivid blue burst progress arc
+          const progR = 17.5 * S;
+          fgCtx.beginPath();
+          fgCtx.arc(bx, cy, progR, 0, Math.PI * 2);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,122,255,0.16)';
+          fgCtx.lineWidth = 2.6 * S;
+          fgCtx.stroke();
+
+          const bFrac = FORMA.clamp((burstCount % 24) / 24, 0.08, 1);
+          fgCtx.beginPath();
+          fgCtx.arc(bx, cy, progR, -Math.PI * 0.5, -Math.PI * 0.5 + bFrac * Math.PI * 2);
+          fgCtx.strokeStyle = burstBlue;
+          fgCtx.lineWidth = 2.8 * S;
+          fgCtx.lineCap = 'round';
+          fgCtx.stroke();
+
+          // Tabular burst shot count ('01', '07', '12')
+          const bStr = (burstCount < 10 ? '0' : '') + String(burstCount);
+          fgCtx.fillStyle = dark ? '#ffffff' : '#1d1d1f';
+          fgCtx.font = '700 ' + (11.5 * S).toFixed(1) + 'px "SF Mono", ui-monospace, monospace';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(bStr, bx, cy + 0.5 * S);
+          fgCtx.restore();
+        }
+
+        // Padlock icon (turns dark inside white bridge, red when locked)
+        const padX = rightPull > 0.08 ? FORMA.lerp(lockX, rightOrbX, rightPull * 0.35) : lockX;
         const padCol = lockT > 0.45
           ? accent
-          : (bridgePull > 0.45 ? (dark ? '#ffffff' : '#1d1d1f') : (dark ? 'rgba(255,255,255,0.52)' : '#6e6e73'));
-        drawPadlock(fgCtx, padX, cy, S * 1.05, padCol, lockT > 0.45 || bridgePull > 0.65);
+          : (rightPull > 0.45 ? (dark ? '#ffffff' : '#1d1d1f') : (dark ? 'rgba(255,255,255,0.52)' : '#6e6e73'));
+        drawPadlock(fgCtx, padX, cy, S * 1.05, padCol, lockT > 0.45 || rightPull > 0.65);
 
         // Elevated circular white shutter bezel
         fgCtx.save();
@@ -1609,8 +1809,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
         fgCtx.fillStyle = bzG;
         fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.16)';
-        fgCtx.shadowBlur = 16 * S;
-        fgCtx.shadowOffsetY = 5 * S;
+        fgCtx.shadowBlur = 15 * S;
+        fgCtx.shadowOffsetY = 4 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.4)' : '#ffffff';
@@ -1619,7 +1819,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.restore();
 
         // Inner shutter core: white circle -> red circle -> red rounded square (stop) when locked
-        const coreSize = FORMA.lerp(22 * S, 11.5 * S, lockT) * 2;
+        const coreSize = FORMA.lerp(21 * S, 11 * S, lockT) * 2;
         const coreR = FORMA.lerp(coreSize * 0.5, 5.5 * S, lockT);
         fgCtx.save();
         fgCtx.beginPath();
@@ -1641,10 +1841,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
         fgCtx.restore();
 
-        // Floating recording timer pill above ('• 00:02')
+        // Floating status pill above ('• 00:02' for video lock OR '• BURST' with blue dot for burst)
         if (pillT > 0.04) {
+          const isBurstPill = burstT > recT;
           const secs = Math.max(1, Math.floor(recSeconds) + 1);
-          const secStr = '00:' + (secs < 10 ? '0' : '') + (secs % 60);
+          const pillLabel = isBurstPill ? 'BURST' : ('00:' + (secs < 10 ? '0' : '') + (secs % 60));
+          const dotCol = isBurstPill ? burstBlue : accent;
           fgCtx.save();
           fgCtx.globalAlpha = pillT;
           const scP = 0.85 + 0.15 * pillT;
@@ -1653,8 +1855,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
           fgCtx.beginPath();
           fgCtx.roundRect(-pillW * 0.5, -pillH * 0.5, pillW, pillH, pillH * 0.5);
-          fgCtx.fillStyle = dark ? 'rgba(28,30,38,0.92)' : 'rgba(255,255,255,0.95)';
-          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
+          fgCtx.fillStyle = dark ? 'rgba(28,30,38,0.92)' : 'rgba(255,255,255,0.96)';
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.11)';
           fgCtx.shadowBlur = 12 * S;
           fgCtx.shadowOffsetY = 3 * S;
           fgCtx.fill();
@@ -1663,20 +1865,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           fgCtx.lineWidth = 1.1 * S;
           fgCtx.stroke();
 
-          // Pulsing red record dot
+          // Pulsing status dot
           const dotAlpha = 0.55 + 0.45 * Math.sin(elapsed * 6.5);
-          fgCtx.fillStyle = accent;
+          fgCtx.fillStyle = dotCol;
           fgCtx.globalAlpha = pillT * dotAlpha;
           fgCtx.beginPath();
-          fgCtx.arc(-pillW * 0.27, 0, 3.3 * S, 0, Math.PI * 2);
+          fgCtx.arc(-pillW * 0.27, 0, 3.2 * S, 0, Math.PI * 2);
           fgCtx.fill();
 
           fgCtx.globalAlpha = pillT;
-          fgCtx.fillStyle = dark ? '#f8fafc' : '#1d1d1f';
-          fgCtx.font = '600 ' + (12 * S).toFixed(1) + 'px "SF Mono", ui-monospace, monospace';
+          fgCtx.fillStyle = isBurstPill ? burstBlue : (dark ? '#f8fafc' : '#1d1d1f');
+          fgCtx.font = '700 ' + (11.5 * S).toFixed(1) + (isBurstPill ? 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' : 'px "SF Mono", ui-monospace, monospace');
           fgCtx.textAlign = 'left';
           fgCtx.textBaseline = 'middle';
-          fgCtx.fillText(secStr, -pillW * 0.14, 0.5 * S);
+          fgCtx.fillText(pillLabel, -pillW * 0.14, 0.5 * S);
           fgCtx.restore();
         }
 
@@ -1721,16 +1923,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const STOPS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
-      let evRaw = 0.0;
+      let evRaw = 0.7;
       let dragging = false;
       let startX = 0;
-      let startEv = 0;
-      const evSpring = new FORMA.Spring(0.0, { stiffness: 250, damping: 24 });
+      let startEv = 0.7;
+      const evSpring = new FORMA.Spring(0.7, { stiffness: 250, damping: 24 });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          evRaw = 0.0;
-          evSpring.snap(0.0);
+          evRaw = 0.7;
+          evSpring.snap(0.7);
         }
       });
 
@@ -1790,31 +1992,31 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         if (idle.idle) {
           const ph = elapsed % 5.6;
-          let target = 0.0;
-          if (ph < 1.55) target = 0.0;
-          else if (ph < 3.4) target = 0.7;
-          else if (ph < 4.7) target = -0.8;
-          else target = 0.0;
+          let target = 0.7;
+          if (ph < 0.75) target = 0.7;
+          else if (ph < 2.35) target = 0.0;
+          else if (ph < 4.25) target = 0.7;
+          else target = -0.8;
           evRaw = target;
           evSpring.set(FORMA.magneticSnap(target, STOPS, 0.08, snap));
         }
 
         const ev = evSpring.step(dt);
         const cx = w * 0.5;
-        const prevY = h * 0.39;
-        const dialY = h * 0.59;
-        const prevW = 312 * S;
-        const prevH = 48 * S;
-        const dialW = 342 * S;
-        const dialH = 62 * S;
-        const lensW = 72 * S;
-        const lensH = 56 * S;
+        const prevY = h * 0.36;
+        const dialY = h * 0.60;
+        const prevW = 342 * S;
+        const prevH = 52 * S;
+        const dialW = 378 * S;
+        const dialH = 66 * S;
+        const lensW = 86 * S;
+        const lensH = 74 * S;
         const normBright = FORMA.clamp((ev + 2) / 4, 0, 1);
 
         const auraCol = ev > 0.15 ? '#f59e0b' : (ev < -0.15 ? '#38bdf8' : '#94a3b8');
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#ffffff';
+          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
           ctx.fillRect(0, 0, bw, bh);
         });
 
@@ -1822,20 +2024,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           [
             { x: cx, y: prevY, w: prevW, h: prevH, r: prevH * 0.5 },
             { x: cx, y: dialY, w: dialW, h: dialH, r: dialH * 0.5 },
-            { x: cx, y: dialY, w: lensW, h: lensH, r: 19 * S },
+            { x: cx, y: dialY, w: lensW, h: lensH, r: 22 * S },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK: 0.014,
-            bevelWidth: 0.03,
+            smoothK: 0.012,
+            bevelWidth: 0.032,
             dispersion: 0.0045,
             blurRadius: 2.0,
-            tintAlpha: dark ? 0.16 : 0.36,
+            tintAlpha: dark ? 0.16 : 0.32,
             accent,
             glowColor: auraCol,
-            glowStrength: 0.14 + Math.abs(ev) * 0.14,
+            glowStrength: 0.025 + Math.abs(ev) * 0.025,
           }
         );
 
@@ -1849,47 +2051,55 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.roundRect(pLeft + 1 * S, prevY - prevH * 0.5 + 1 * S, prevW - 2 * S, prevH - 2 * S, prevH * 0.5 - 1 * S);
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
-        fgCtx.lineWidth = 1.4 * S;
+        fgCtx.lineWidth = 1.5 * S;
         fgCtx.stroke();
 
         // Sun glyph on left
         const sunCol = ev > 0.12 ? accent : (ev < -0.12 ? '#64748b' : (dark ? '#e2e8f0' : '#1d1d1f'));
-        drawSunIcon(fgCtx, pLeft + 26 * S, prevY, S, sunCol);
+        drawSunIcon(fgCtx, pLeft + 28 * S, prevY, S * 1.12, sunCol);
 
         // Live sky-horizon preview bar inside center of top pill
-        const barX = pLeft + 48 * S;
-        const barW = prevW - 122 * S;
-        const barH = 22 * S;
+        const barX = pLeft + 52 * S;
+        const barW = prevW - 134 * S;
+        const barH = 26 * S;
         fgCtx.save();
         fgCtx.beginPath();
         fgCtx.roundRect(barX, prevY - barH * 0.5, barW, barH, barH * 0.5);
         fgCtx.clip();
 
-        // Sky gradient responds to EV exposure
+        // Sky & sandy-earth horizon gradient responds to EV exposure
         const skyG = fgCtx.createLinearGradient(barX, prevY - barH * 0.5, barX, prevY + barH * 0.5);
-        const skyR = Math.round(FORMA.lerp(42, 245, normBright));
-        const skyGCol = Math.round(FORMA.lerp(72, 232, normBright));
-        const skyB = Math.round(FORMA.lerp(132, 198, normBright));
-        skyG.addColorStop(0, 'rgb(' + Math.max(18, skyR - 34) + ',' + Math.max(32, skyGCol - 18) + ',' + Math.min(255, skyB + 28) + ')');
-        skyG.addColorStop(0.62, 'rgb(' + skyR + ',' + skyGCol + ',' + skyB + ')');
-        skyG.addColorStop(0.65, 'rgb(' + Math.round(FORMA.lerp(28, 178, normBright)) + ',' + Math.round(FORMA.lerp(56, 174, normBright)) + ',' + Math.round(FORMA.lerp(96, 148, normBright)) + ')');
-        skyG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(20, 142, normBright)) + ',' + Math.round(FORMA.lerp(44, 152, normBright)) + ',' + Math.round(FORMA.lerp(72, 134, normBright)) + ')');
+        const skyR = Math.round(FORMA.lerp(42, 232, normBright));
+        const skyGCol = Math.round(FORMA.lerp(72, 224, normBright));
+        const skyB = Math.round(FORMA.lerp(132, 212, normBright));
+        skyG.addColorStop(0, 'rgb(' + Math.max(20, skyR - 52) + ',' + Math.max(36, skyGCol - 26) + ',' + Math.min(255, skyB + 22) + ')');
+        skyG.addColorStop(0.58, 'rgb(' + skyR + ',' + skyGCol + ',' + Math.max(120, skyB - 18) + ')');
+        skyG.addColorStop(0.64, 'rgb(' + Math.round(FORMA.lerp(36, 198, normBright)) + ',' + Math.round(FORMA.lerp(56, 178, normBright)) + ',' + Math.round(FORMA.lerp(88, 146, normBright)) + ')');
+        skyG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(24, 152, normBright)) + ',' + Math.round(FORMA.lerp(42, 138, normBright)) + ',' + Math.round(FORMA.lerp(68, 114, normBright)) + ')');
         fgCtx.fillStyle = skyG;
         fgCtx.fillRect(barX, prevY - barH * 0.5, barW, barH);
 
-        // Soft sunlit bloom in center of sky bar
-        const sunBloom = fgCtx.createRadialGradient(barX + barW * 0.55, prevY - 2 * S, 2 * S, barX + barW * 0.55, prevY, barW * 0.5);
-        sunBloom.addColorStop(0, 'rgba(255,252,235,' + (0.25 + normBright * 0.65).toFixed(2) + ')');
-        sunBloom.addColorStop(1, 'rgba(255,255,255,0)');
+        // Luminous horizon sun orb + warm golden sun bloom
+        const sunX = barX + barW * 0.56;
+        const sunY = prevY + 1.5 * S;
+        const sunBloom = fgCtx.createRadialGradient(sunX, sunY, 1.5 * S, sunX, sunY, barW * 0.42);
+        sunBloom.addColorStop(0, 'rgba(255,254,242,' + (0.45 + normBright * 0.55).toFixed(2) + ')');
+        sunBloom.addColorStop(0.26, 'rgba(255,240,196,' + (0.28 + normBright * 0.45).toFixed(2) + ')');
+        sunBloom.addColorStop(1, 'rgba(255,244,210,0)');
         fgCtx.fillStyle = sunBloom;
         fgCtx.fillRect(barX, prevY - barH * 0.5, barW, barH);
+
+        fgCtx.fillStyle = 'rgba(255,255,248,' + (0.55 + normBright * 0.45).toFixed(2) + ')';
+        fgCtx.beginPath();
+        fgCtx.arc(sunX, sunY, (3.2 + normBright * 2.2) * S, 0, Math.PI * 2);
+        fgCtx.fill();
         fgCtx.restore();
 
         // Inner bevel stroke on preview bar
         fgCtx.beginPath();
         fgCtx.roundRect(barX, prevY - barH * 0.5, barW, barH, barH * 0.5);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.10)';
-        fgCtx.lineWidth = 1 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.12)';
+        fgCtx.lineWidth = 1.1 * S;
         fgCtx.stroke();
 
         // Crisp EV readout right side
@@ -1898,11 +2108,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.textAlign = 'right';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#1d1d1f';
-        fgCtx.font = '700 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
-        fgCtx.fillText(valText, pLeft + prevW - 32 * S, prevY + 0.5 * S);
-        fgCtx.fillStyle = dark ? 'rgba(248,250,252,0.48)' : '#8e8e93';
-        fgCtx.font = '600 ' + (9.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-        fgCtx.fillText('EV', pLeft + prevW - 14 * S, prevY + 0.8 * S);
+        fgCtx.font = '700 ' + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
+        fgCtx.fillText(valText, pLeft + prevW - 36 * S, prevY + 0.5 * S);
+        fgCtx.fillStyle = ev > 0.12 ? accent : (dark ? 'rgba(248,250,252,0.48)' : '#8e8e93');
+        fgCtx.font = '700 ' + (10.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText('EV', pLeft + prevW - 15 * S, prevY + 0.8 * S);
 
         // --- Bottom Precision EV Dial ---
         const dLeft = cx - dialW * 0.5;
@@ -1911,67 +2121,68 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         fgCtx.roundRect(dLeft + 8 * S, dialY - dialH * 0.5, dialW - 16 * S, dialH, dialH * 0.45);
         fgCtx.clip();
 
-        const pxPerEv = 94 * S;
+        const pxPerEv = 104 * S;
         for (let i = -24; i <= 24; i++) {
           const val = i * 0.2;
           const tx = cx + (val - ev) * pxPerEv;
-          if (tx < dLeft + 10 * S || tx > dLeft + dialW - 10 * S) continue;
+          if (tx < dLeft + 12 * S || tx > dLeft + dialW - 12 * S) continue;
           const isInt = i % 5 === 0;
-          const fade = FORMA.clamp(1 - Math.abs(tx - cx) / (dialW * 0.49), 0.08, 1);
-          const th = (isInt ? 18 : 10) * S;
+          const fade = FORMA.clamp(1 - Math.abs(tx - cx) / (dialW * 0.49), 0.12, 1);
+          const th = (isInt ? 20 : 11) * S;
 
           fgCtx.strokeStyle = dark
-            ? 'rgba(248,250,252,' + (fade * (isInt ? 0.72 : 0.36)).toFixed(3) + ')'
-            : 'rgba(60,60,67,' + (fade * (isInt ? 0.65 : 0.34)).toFixed(3) + ')';
-          fgCtx.lineWidth = (isInt ? 1.7 : 1.15) * S;
+            ? 'rgba(248,250,252,' + (fade * (isInt ? 0.78 : 0.40)).toFixed(3) + ')'
+            : 'rgba(29,29,31,' + (fade * (isInt ? 0.78 : 0.36)).toFixed(3) + ')';
+          fgCtx.lineWidth = (isInt ? 1.8 : 1.2) * S;
           fgCtx.lineCap = 'round';
           fgCtx.beginPath();
-          fgCtx.moveTo(tx, dialY - th * 0.5 - 5 * S);
-          fgCtx.lineTo(tx, dialY + th * 0.5 - 5 * S);
+          fgCtx.moveTo(tx, dialY - th * 0.5 - 6 * S);
+          fgCtx.lineTo(tx, dialY + th * 0.5 - 6 * S);
           fgCtx.stroke();
 
           if (isInt) {
             const lbl = i === 0 ? '0' : (val > 0 ? '+' + Math.round(val) : String(Math.round(val)));
             fgCtx.fillStyle = dark
-              ? 'rgba(248,250,252,' + (fade * 0.65).toFixed(3) + ')'
-              : 'rgba(100,116,139,' + (fade * 0.85).toFixed(3) + ')';
-            fgCtx.font = '600 ' + (9.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+              ? 'rgba(248,250,252,' + (fade * 0.72).toFixed(3) + ')'
+              : 'rgba(29,29,31,' + (fade * 0.88).toFixed(3) + ')';
+            fgCtx.font = '600 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
             fgCtx.textAlign = 'center';
-            fgCtx.fillText(lbl, tx, dialY + 17 * S);
+            fgCtx.fillText(lbl, tx, dialY + 18 * S);
           }
         }
         fgCtx.restore();
 
-        // Elevated central square-pill crystal glass magnifier lens
+        // Elevated prominent central convex crystal glass magnifier lens (protrudes above & below dial)
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(cx - lensW * 0.5, dialY - lensH * 0.5, lensW, lensH, 19 * S);
+        fgCtx.roundRect(cx - lensW * 0.5, dialY - lensH * 0.5, lensW, lensH, 22 * S);
         const lg = fgCtx.createLinearGradient(cx, dialY - lensH * 0.5, cx, dialY + lensH * 0.5);
         if (dark) {
-          lg.addColorStop(0, 'rgba(255,255,255,0.18)');
-          lg.addColorStop(1, 'rgba(255,255,255,0.06)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.20)');
+          lg.addColorStop(1, 'rgba(255,255,255,0.08)');
         } else {
-          lg.addColorStop(0, 'rgba(255,255,255,0.82)');
-          lg.addColorStop(1, 'rgba(255,255,255,0.52)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.88)');
+          lg.addColorStop(0.65, 'rgba(255,255,255,0.68)');
+          lg.addColorStop(1, ev > 0.12 ? 'rgba(255,232,190,0.62)' : (ev < -0.12 ? 'rgba(214,234,255,0.58)' : 'rgba(244,246,250,0.68)'));
         }
         fgCtx.fillStyle = lg;
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)';
-        fgCtx.shadowBlur = 14 * S;
-        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.16)';
+        fgCtx.shadowBlur = 18 * S;
+        fgCtx.shadowOffsetY = 6 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.34)' : '#ffffff';
-        fgCtx.lineWidth = 1.5 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.38)' : '#ffffff';
+        fgCtx.lineWidth = 1.8 * S;
         fgCtx.stroke();
         fgCtx.restore();
 
         // Crisp center amber indicator needle + top dot inside magnifier
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(cx, dialY - lensH * 0.5 + 9 * S, 2.3 * S, 0, Math.PI * 2);
+        fgCtx.arc(cx, dialY - lensH * 0.5 + 11 * S, 2.5 * S, 0, Math.PI * 2);
         fgCtx.fill();
         fgCtx.beginPath();
-        fgCtx.roundRect(cx - 1.35 * S, dialY - 12 * S, 2.7 * S, 23 * S, 1.35 * S);
+        fgCtx.roundRect(cx - 1.5 * S, dialY - 14 * S, 3.0 * S, 26 * S, 1.5 * S);
         fgCtx.fill();
 
         fgCtx.restore();
@@ -2039,14 +2250,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       function getLayout(w, h) {
         const S = Math.min(w / 580, h / 380);
-        const vfW = 296 * S;
-        const vfH = 138 * S;
-        const pillW = 278 * S;
+        const vfW = 312 * S;
+        const vfH = 144 * S;
+        const pillW = 286 * S;
         const pillH = 50 * S;
         const cx = w * 0.5;
         const vfY = h * 0.37;
-        const pillY = vfY + vfH * 0.5 + 48 * S;
-        const pad = 7 * S;
+        const pillY = vfY + vfH * 0.5 + 42 * S;
+        const pad = 6 * S;
         const slotW = (pillW - pad * 2) / 4;
         const startSlotX = cx - pillW * 0.5 + pad + slotW * 0.5;
         return { S, vfW, vfH, pillW, pillH, cx, vfY, pillY, pad, slotW, startSlotX };
@@ -2306,7 +2517,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = lay.S;
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.15) % 4;
+          const ph = elapsed % 5.0;
+          const step = ph < 0.72 ? 0 : (ph < 2.25 ? 1 : (ph < 3.75 ? 2 : 3));
           if (step !== activeIdx) {
             activeIdx = step;
           }
@@ -2324,25 +2536,34 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Recessed neutral frosted gray pill track directly on stage
+          const px0 = lay.cx - lay.pillW * 0.5;
+          const py0 = lay.pillY - lay.pillH * 0.5;
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(px0, py0, lay.pillW, lay.pillH, lay.pillH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(120,124,136,0.13)';
+          ctx.fill();
+          ctx.restore();
         });
 
         surface.render(
           [
-            { x: lay.cx, y: lay.pillY, w: lay.pillW, h: lay.pillH, r: lay.pillH * 0.5 },
             { x: lensX, y: lay.pillY, w: lw, h: lh, r: lh * 0.5, stretchX },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK,
+            smoothK: 0.012,
             bevelWidth: 0.028,
-            dispersion: 0.0042,
-            blurRadius: 2.0,
-            tintAlpha: dark ? 0.16 : 0.34,
+            dispersion: 0.0038,
+            blurRadius: 1.8,
+            tintAlpha: dark ? 0.16 : 0.28,
             accent,
             glowColor: '#60a5fa',
-            glowStrength: 0.28,
+            glowStrength: 0.04,
           }
         );
 
@@ -2356,10 +2577,10 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const vy = lay.vfY - lay.vfH * 0.5;
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(vx, vy, lay.vfW, lay.vfH, 20 * S);
+        fgCtx.roundRect(vx, vy, lay.vfW, lay.vfH, 22 * S);
         fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.16)';
-        fgCtx.shadowBlur = 22 * S;
-        fgCtx.shadowOffsetY = 8 * S;
+        fgCtx.shadowBlur = 20 * S;
+        fgCtx.shadowOffsetY = 7 * S;
         fgCtx.fillStyle = '#0f172a';
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
@@ -2367,40 +2588,28 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         drawLighthouseScene(fgCtx, lay.cx, lay.vfY + 6 * S, lay.vfW, lay.vfH, zoom, S);
 
-        // Yellow iOS AF focus square locked on lighthouse lantern
-        const afSize = (24 + Math.sin(elapsed * 3.5) * 1.2) * S;
-        const afY = lay.vfY - 8 * S;
-        fgCtx.strokeStyle = 'rgba(255,214,10,0.88)';
-        fgCtx.lineWidth = 1.3 * S;
-        fgCtx.strokeRect(lay.cx - afSize * 0.5, afY - afSize * 0.5, afSize, afSize);
-        // Tiny center cross ticks on AF box
-        fgCtx.beginPath();
-        fgCtx.moveTo(lay.cx, afY - afSize * 0.5); fgCtx.lineTo(lay.cx, afY - afSize * 0.5 + 3.5 * S);
-        fgCtx.moveTo(lay.cx, afY + afSize * 0.5); fgCtx.lineTo(lay.cx, afY + afSize * 0.5 - 3.5 * S);
-        fgCtx.moveTo(lay.cx - afSize * 0.5, afY); fgCtx.lineTo(lay.cx - afSize * 0.5 + 3.5 * S, afY);
-        fgCtx.moveTo(lay.cx + afSize * 0.5, afY); fgCtx.lineTo(lay.cx + afSize * 0.5 - 3.5 * S, afY);
-        fgCtx.stroke();
+        // Subtle yellow iOS AF focus square appears briefly during active focal zoom shifts
+        const afAlpha = FORMA.clamp(Math.abs(posSpring.velocity) * 0.9, 0, 0.85);
+        if (afAlpha > 0.05) {
+          const afSize = (24 + Math.sin(elapsed * 3.5) * 1.0) * S;
+          const afY = lay.vfY - 8 * S;
+          fgCtx.strokeStyle = 'rgba(255,214,10,' + afAlpha.toFixed(3) + ')';
+          fgCtx.lineWidth = 1.25 * S;
+          fgCtx.strokeRect(lay.cx - afSize * 0.5, afY - afSize * 0.5, afSize, afSize);
+        }
         fgCtx.restore();
 
         // Crisp subtle bezel on viewfinder card
         fgCtx.beginPath();
-        fgCtx.roundRect(vx + 0.5 * S, vy + 0.5 * S, lay.vfW - 1 * S, lay.vfH - 1 * S, 20 * S);
+        fgCtx.roundRect(vx + 0.5 * S, vy + 0.5 * S, lay.vfW - 1 * S, lay.vfH - 1 * S, 22 * S);
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.75)';
         fgCtx.lineWidth = 1.2 * S;
         fgCtx.stroke();
 
-        // --- Bottom Zoom Pill Track ---
+        // --- Bottom Zoom Pill Ticks on Recessed Gray Track ---
         const px0 = lay.cx - lay.pillW * 0.5;
         const py0 = lay.pillY - lay.pillH * 0.5;
         fgCtx.save();
-        fgCtx.beginPath();
-        fgCtx.roundRect(px0, py0, lay.pillW, lay.pillH, lay.pillH * 0.5);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(235,239,245,0.62)';
-        fgCtx.fill();
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.96)';
-        fgCtx.lineWidth = 1.2 * S;
-        fgCtx.stroke();
-
         // Fine precision hairline ticks along top edge of pill
         const tickCount = 24;
         for (let i = 0; i <= tickCount; i++) {
@@ -2566,7 +2775,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         if (idle.idle) {
           idleTimer += dt;
-          if (idleTimer > 0.52) {
+          const stepDur = idlePhase === 6 ? 0.34 : 0.44;
+          if (idleTimer > stepDur) {
             idleTimer = 0;
             if (idlePhase === 5) {
               digits[5] = DEMO_CODE[5];
@@ -2617,12 +2827,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             refract,
             smoothK,
             bevelWidth: 0.03,
-            dispersion: 0.0045,
-            blurRadius: 2.0,
-            tintAlpha: dark ? 0.16 : 0.32,
+            dispersion: 0.004,
+            blurRadius: 1.8,
+            tintAlpha: dark ? 0.16 : 0.24,
             accent: verified ? accent : '#3b82f6',
             glowColor: verified ? accent : '#60a5fa',
-            glowStrength: verified ? 0.42 : 0.24,
+            glowStrength: verified ? 0.08 : 0.045,
           }
         );
 
@@ -2635,12 +2845,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         for (let i = 0; i < 6; i++) {
           const cxCell = lay.startX + i * (lay.cellW + lay.gap);
           const hasVal = digits[i] !== '';
-          const waveGreen = verified && (verifyTime * 7.5 - i) > 0;
+          const waveGreen = verified;
           const borderCol = waveGreen
             ? accent
             : (hasVal
-                ? (dark ? 'rgba(96,165,250,0.45)' : 'rgba(59,130,246,0.28)')
-                : (dark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.24)'));
+                ? (dark ? 'rgba(96,165,250,0.45)' : 'rgba(59,130,246,0.24)')
+                : (dark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.20)'));
 
           fgCtx.save();
           fgCtx.beginPath();
@@ -2800,37 +3010,37 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = Math.min(w / 580, h / 380);
 
         if (idle.idle) {
-          const ph = elapsed % 5.2;
-          if (ph < 0.95) mode = 0;
-          else if (ph < 1.85) mode = 1;
-          else if (ph < 4.55) mode = 2;
+          const ph = elapsed % 5.0;
+          if (ph < 0.55) mode = 0;
+          else if (ph < 1.55) mode = 1;
+          else if (ph < 4.25) mode = 2;
           else mode = 0;
         }
 
         splitSpring.set(mode === 1 ? 1 : 0);
         expSpring.set(mode === 2 ? 1 : 0);
 
-        const sp = FORMA.clamp(splitSpring.step(dt), 0, 1.08);
+        const sp = FORMA.clamp(splitSpring.step(dt), 0, 1.06);
         const ex = FORMA.clamp(expSpring.step(dt), 0, 1.06);
 
         const cx = w * 0.5;
         const cy = h * 0.5;
 
         // Compact pill shifts slightly left when satellite orb separates out
-        const islandCx = cx - sp * (1 - ex) * 26 * S;
-        const pillW = FORMA.lerp(182, 316, ex) * S;
-        const pillH = FORMA.lerp(42, 108, ex) * S;
-        const pillR = FORMA.lerp(21, 30, ex) * S;
+        const islandCx = cx - sp * (1 - ex) * 24 * S;
+        const pillW = FORMA.lerp(174, 304, ex) * S;
+        const pillH = FORMA.lerp(40, 102, ex) * S;
+        const pillR = FORMA.lerp(20, 28, ex) * S;
 
-        // Satellite blue-plane circular orb
-        const satOffset = FORMA.lerp(72, 128, sp) * S;
-        const satX = FORMA.lerp(islandCx + satOffset, cx + pillW * 0.32, ex);
-        const satR = FORMA.lerp(21, 14, ex) * S;
+        // Satellite blue-plane circular orb cleanly emerges only during split (no bulge at rest!)
+        const satOffset = FORMA.lerp(56, 120, sp) * S;
+        const satX = FORMA.lerp(islandCx + satOffset, cx + pillW * 0.30, ex);
+        const satR = FORMA.lerp(14, 20, sp) * (1 - ex * 0.25) * S;
 
         const lenses = [
           { x: islandCx, y: cy, w: pillW, h: pillH, r: pillR },
         ];
-        if (ex < 0.72) {
+        if (sp > 0.04 && ex < 0.65) {
           lenses.push({ x: satX, y: cy, r: satR, circle: true });
         }
 
@@ -2844,14 +3054,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           dark,
           glassDark: true,
           refract,
-          smoothK: FORMA.lerp(smoothK, 0.018, sp * (1 - ex)),
-          bevelWidth: 0.038,
-          dispersion: 0.004,
-          blurRadius: 1.8,
+          smoothK: FORMA.lerp(smoothK, 0.015, sp * (1 - ex)),
+          bevelWidth: 0.032,
+          dispersion: 0.0032,
+          blurRadius: 1.6,
           tintAlpha: 0.2,
           accent,
           glowColor: '#1e293b',
-          glowStrength: 0.14,
+          glowStrength: 0.055,
         });
 
         // Foreground DPR2 crisp obsidian typography & flight arc
@@ -2862,19 +3072,43 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const left = islandCx - pillW * 0.5;
         const top = cy - pillH * 0.5;
 
-        // Crisp subtle top catchlight inside obsidian card
+        // Softer satin charcoal-obsidian sheen inside main island & crisp catchlight rim
         fgCtx.save();
         fgCtx.beginPath();
         fgCtx.roundRect(left + 1.2 * S, top + 1.2 * S, pillW - 2.4 * S, pillH - 2.4 * S, pillR - 1.2 * S);
+        const bodyG = fgCtx.createLinearGradient(islandCx, top, islandCx, top + pillH);
+        bodyG.addColorStop(0, 'rgba(62,64,72,0.52)');
+        bodyG.addColorStop(0.35, 'rgba(36,38,44,0.44)');
+        bodyG.addColorStop(1, 'rgba(48,50,58,0.48)');
+        fgCtx.fillStyle = bodyG;
+        fgCtx.fill();
+
         const specG = fgCtx.createLinearGradient(islandCx, top, islandCx, top + pillH);
-        specG.addColorStop(0, 'rgba(255,255,255,0.28)');
-        specG.addColorStop(0.28, 'rgba(255,255,255,0.03)');
+        specG.addColorStop(0, 'rgba(255,255,255,0.34)');
+        specG.addColorStop(0.28, 'rgba(255,255,255,0.05)');
         specG.addColorStop(0.75, 'rgba(255,255,255,0.02)');
-        specG.addColorStop(1, 'rgba(180,210,245,0.16)');
+        specG.addColorStop(1, 'rgba(200,218,240,0.16)');
         fgCtx.strokeStyle = specG;
         fgCtx.lineWidth = 1.2 * S;
         fgCtx.stroke();
         fgCtx.restore();
+
+        // Satin charcoal-obsidian sheen on separated satellite orb
+        if (sp > 0.22 && ex < 0.55) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.smoothstep(0.22, 0.78, sp) * FORMA.clamp(1 - ex * 2.2, 0, 1);
+          fgCtx.beginPath();
+          fgCtx.arc(satX, cy, satR - 1.2 * S, 0, Math.PI * 2);
+          const orbG = fgCtx.createLinearGradient(satX, cy - satR, satX, cy + satR);
+          orbG.addColorStop(0, 'rgba(62,64,72,0.52)');
+          orbG.addColorStop(1, 'rgba(34,36,42,0.46)');
+          fgCtx.fillStyle = orbG;
+          fgCtx.fill();
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.26)';
+          fgCtx.lineWidth = 1.1 * S;
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
 
         // Compact state content: ● SFO → TYO + satellite blue plane orb
         if (ex < 0.45) {
@@ -3044,11 +3278,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       function getLayout(w, h) {
         const S = Math.min(w / 580, h / 380);
-        const dockW = 356 * S;
-        const dockH = 68 * S;
+        const dockW = 340 * S;
+        const dockH = 62 * S;
         const cx = w * 0.5;
         const cy = h * 0.52;
-        const pad = 18 * S;
+        const pad = 16 * S;
         const slot = (dockW - pad * 2) / APPS.length;
         const startX = cx - dockW * 0.5 + pad + slot * 0.5;
         return { S, dockW, dockH, cx, cy, pad, slot, startX };
@@ -3166,7 +3400,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = lay.S;
 
         // Smooth choreographed sweep across all 5 apps in idle
-        const sweepIdx = (0.5 - 0.5 * Math.cos(elapsed * 1.15)) * (APPS.length - 1);
+        const sweepIdx = (0.5 - 0.5 * Math.cos(elapsed * 1.65 + 0.35)) * (APPS.length - 1);
         const virtualX = lay.startX + sweepIdx * lay.slot;
         const px = idle.idle ? virtualX : (cursorActive ? cursorX : lay.cx);
 
@@ -3201,15 +3435,15 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Local focused-app reactive bottom ambient aura directly beneath the focused icon
+          // Tight local focused-app ambient glow directly beneath the magnified icon
           const fx = FORMA.clamp(auraX.value, lay.startX, lay.startX + (APPS.length - 1) * lay.slot);
           const rgb = FORMA.hexToRgbNorm(focusedApp.aura);
           const rr = Math.round(rgb[0] * 255);
           const rg = Math.round(rgb[1] * 255);
           const rb = Math.round(rgb[2] * 255);
-          const ag = ctx.createRadialGradient(fx, lay.cy + 14 * S, 8 * S, fx, lay.cy + 14 * S, 96 * S);
-          ag.addColorStop(0, 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (dark ? 0.42 : 0.34) + ')');
-          ag.addColorStop(0.6, 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (dark ? 0.14 : 0.11) + ')');
+          const ag = ctx.createRadialGradient(fx, lay.cy + 10 * S, 4 * S, fx, lay.cy + 10 * S, 56 * S);
+          ag.addColorStop(0, 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (dark ? 0.34 : 0.24) + ')');
+          ag.addColorStop(0.55, 'rgba(' + rr + ',' + rg + ',' + rb + ',' + (dark ? 0.10 : 0.07) + ')');
           ag.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = ag;
           ctx.fillRect(0, 0, bw, bh);
@@ -3217,7 +3451,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         surface.render(
           [
-            { x: lay.cx, y: lay.cy, w: lay.dockW, h: lay.dockH, r: 24 * S },
+            { x: lay.cx, y: lay.cy, w: lay.dockW, h: lay.dockH, r: 22 * S },
           ],
           {
             time: elapsed,
@@ -3225,12 +3459,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             refract,
             smoothK: 0.022,
             bevelWidth: 0.032,
-            dispersion: 0.0045,
-            blurRadius: 2.2,
-            tintAlpha: dark ? 0.18 : 0.38,
+            dispersion: 0.004,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.18 : 0.32,
             accent: focusedApp.aura,
             glowColor: focusedApp.aura,
-            glowStrength: 0.24,
+            glowStrength: 0.035,
           }
         );
 
@@ -3350,8 +3584,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           [0.0, [0, 122, 255]],
           [0.28, [37, 130, 246]],
           [0.50, [168, 85, 247]],
-          [0.72, [224, 92, 92]],
-          [1.0, [245, 148, 22]],
+          [0.72, [226, 108, 78]],
+          [1.0, [245, 152, 18]],
         ];
         const t = FORMA.clamp(v, 0, 1);
         for (let i = 0; i < stops.length - 1; i++) {
@@ -3415,14 +3649,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = Math.min(w / 580, h / 380);
 
         if (idle.idle) {
-          // Choreographed thermal stops: 22° (violet) -> 23° (coral) -> 24° (orange) -> 20° (blue)
-          const ph = elapsed % 5.2;
-          let target = 0.52;
-          if (ph < 1.05) target = 0.52;
-          else if (ph < 1.9) target = 0.72;
-          else if (ph < 2.8) target = 0.92;
-          else if (ph < 4.5) target = 0.24;
-          else target = 0.52;
+          // Choreographed thermal stops matching REF cadence: 22° (violet) -> 23° (coral) -> 24° (amber) -> 20° (blue)
+          const ph = elapsed % 4.4;
+          let target = 0.54;
+          if (ph < 0.62) target = 0.54;
+          else if (ph < 1.42) target = 0.74;
+          else if (ph < 2.28) target = 0.94;
+          else if (ph < 3.72) target = 0.24;
+          else target = 0.54;
           valSpring.set(target);
         }
 
@@ -3439,7 +3673,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const tipY = cy + Math.sin(curA) * trackR;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f6f7fa';
+          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
           ctx.fillRect(0, 0, bw, bh);
         });
 
@@ -3453,12 +3687,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             refract,
             smoothK: 0.02,
             bevelWidth: 0.036,
-            dispersion: 0.0048,
-            blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.36,
+            dispersion: 0.0044,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.16 : 0.30,
             accent: thermalCol,
             glowColor: thermalCol,
-            glowStrength: 0.52,
+            glowStrength: 0.13,
           }
         );
 
@@ -3641,32 +3875,32 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
       .ti-wrap {
         position: relative;
-        width: min(334px, calc(100vw - 64px));
-        height: 202px;
+        width: min(444px, calc(100vw - 48px));
+        height: 266px;
         transform-style: preserve-3d;
         will-change: transform;
       }
       .ti-aura {
         position: absolute;
-        inset: -14px -10px -20px -10px;
-        border-radius: 36px;
+        inset: -16px -12px -24px -12px;
+        border-radius: 42px;
         pointer-events: none;
-        filter: blur(26px);
-        opacity: 0.55;
+        filter: blur(28px);
+        opacity: 0.62;
         transform: translateZ(-24px);
       }
       .ti-card {
         position: relative;
         width: 100%;
         height: 100%;
-        border-radius: 26px;
-        padding: 20px 22px 18px;
+        border-radius: 32px;
+        padding: 26px 28px 24px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(244,248,255,0.88) 46%, rgba(235,244,255,0.9) 100%);
-        border: 1.5px solid rgba(255,255,255,0.98);
-        box-shadow: 0 24px 48px -16px rgba(15,23,42,0.20), 0 8px 18px -8px rgba(15,23,42,0.08), inset 0 1px 0 #ffffff;
+        background: linear-gradient(135deg, rgba(255,255,255,0.97) 0%, rgba(248,251,255,0.94) 50%, rgba(244,250,255,0.95) 100%);
+        border: 1.8px solid rgba(255,255,255,0.98);
+        box-shadow: 0 32px 64px -16px rgba(15,23,42,0.22), 0 12px 26px -8px rgba(15,23,42,0.10), inset 0 1.5px 0 #ffffff, inset 0 -1px 0 rgba(148,163,184,0.24);
         color: #1d1d1f;
         overflow: hidden;
       }
@@ -3700,20 +3934,21 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       .ti-brand {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 14px;
       }
       .ti-logo {
-        width: 34px;
-        height: 34px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: rgba(59,130,246,0.12);
-        border: 1px solid rgba(255,255,255,0.85);
+        border: 1.2px solid rgba(255,255,255,0.9);
         color: #1d4ed8;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 3px 8px rgba(37,99,235,0.10);
+        box-shadow: 0 4px 10px rgba(37,99,235,0.12);
       }
+      .ti-logo svg { width: 21px; height: 21px; }
       [data-theme="dark"] .ti-logo {
         background: rgba(56,189,248,0.18);
         border-color: rgba(255,255,255,0.2);
@@ -3722,71 +3957,72 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       .ti-brand-txt {
         display: flex;
         flex-direction: column;
-        gap: 1px;
+        gap: 2px;
       }
       .ti-title {
-        font-size: 16px;
+        font-size: 21px;
         font-weight: 700;
-        letter-spacing: -0.015em;
+        letter-spacing: -0.02em;
         line-height: 1.15;
       }
       .ti-sub {
-        font-size: 11px;
+        font-size: 14px;
         font-weight: 500;
-        opacity: 0.52;
+        opacity: 0.54;
       }
       .ti-nfc {
         color: #475569;
         transition: color 360ms ease, transform 360ms ease;
       }
+      .ti-nfc svg { width: 26px; height: 26px; }
       [data-theme="dark"] .ti-nfc {
         color: rgba(248,250,252,0.72);
       }
       .ti-nfc.pulse {
         color: #22c55e;
-        transform: scale(1.1);
+        transform: scale(1.08);
       }
       .ti-chip {
-        width: 36px;
-        height: 25px;
-        border-radius: 6px;
-        background: linear-gradient(145deg, rgba(255,255,255,0.78), rgba(203,213,225,0.52) 55%, rgba(248,250,252,0.8));
-        border: 1px solid rgba(148,163,184,0.34);
+        width: 46px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(203,213,225,0.58) 55%, rgba(248,250,252,0.9));
+        border: 1px solid rgba(148,163,184,0.44);
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 2px;
-        padding: 3.5px;
+        gap: 2.5px;
+        padding: 4.5px;
       }
       [data-theme="dark"] .ti-chip {
         background: linear-gradient(145deg, rgba(148,163,184,0.35), rgba(71,85,105,0.35));
         border-color: rgba(255,255,255,0.2);
       }
       .ti-chip span {
-        border-radius: 2px;
-        border: 0.8px solid rgba(148,163,184,0.32);
+        border-radius: 2.5px;
+        border: 0.9px solid rgba(148,163,184,0.34);
       }
       .ti-serial {
-        font-size: 10px;
+        font-size: 12.5px;
         font-weight: 700;
         letter-spacing: 0.14em;
         opacity: 0.44;
       }
       .ti-pay {
         position: absolute;
-        right: -6px;
+        right: -12px;
         bottom: -10px;
         z-index: 6;
-        transform: translateZ(28px);
+        transform: translateZ(32px);
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
+        gap: 9px;
+        padding: 11px 19px;
         border-radius: 999px;
-        background: rgba(255,255,255,0.96);
-        border: 1px solid rgba(255,255,255,1);
-        box-shadow: 0 12px 26px -6px rgba(15,23,42,0.18), 0 3px 8px rgba(15,23,42,0.06);
+        background: rgba(255,255,255,0.97);
+        border: 1.2px solid rgba(255,255,255,1);
+        box-shadow: 0 14px 30px -6px rgba(15,23,42,0.18), 0 4px 10px rgba(15,23,42,0.06);
         color: #1d1d1f;
-        font-size: 11px;
+        font-size: 14px;
         font-weight: 600;
         letter-spacing: -0.01em;
       }
@@ -3797,11 +4033,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         box-shadow: 0 14px 28px -6px rgba(0,0,0,0.65);
       }
       .ti-pay-dot {
-        width: 7px;
-        height: 7px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         background: #30d158;
-        box-shadow: 0 0 8px rgba(48,209,88,0.65);
+        box-shadow: 0 0 9px rgba(48,209,88,0.65);
       }
     `,
     js: `
@@ -3874,25 +4110,26 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const nx = curRy / Math.max(1, maxDeg);
         const ny = -curRx / Math.max(1, maxDeg);
-        const gx1 = 30 + nx * 28;
-        const gy1 = 42 + ny * 24;
-        const gx2 = 72 - nx * 24;
-        const gy2 = 62 - ny * 22;
+        const gx1 = 18 + nx * 18;
+        const gy1 = 50 + ny * 18;
+        const gx2 = 76 - nx * 18;
+        const gy2 = 34 - ny * 16;
 
         holo.style.background =
-          'radial-gradient(circle at ' + gx1.toFixed(1) + '% ' + gy1.toFixed(1) + '%, rgba(96,165,250,0.42) 0%, transparent 48%),' +
-          'radial-gradient(circle at ' + gx2.toFixed(1) + '% ' + gy2.toFixed(1) + '%, rgba(52,211,153,0.34) 0%, transparent 46%),' +
-          'radial-gradient(circle at ' + (50 + nx * 20).toFixed(1) + '% ' + (25 + ny * 20).toFixed(1) + '%, ' + accent + '44 0%, transparent 50%)';
+          'radial-gradient(circle at ' + gx1.toFixed(1) + '% ' + gy1.toFixed(1) + '%, rgba(56,189,248,0.44) 0%, transparent 44%),' +
+          'radial-gradient(circle at ' + gx2.toFixed(1) + '% ' + gy2.toFixed(1) + '%, rgba(110,231,183,0.34) 0%, transparent 42%),' +
+          'linear-gradient(' + (118 + nx * 16).toFixed(1) + 'deg, transparent 26%, rgba(255,255,255,0.68) 46%, rgba(186,230,253,0.30) 54%, transparent 72%)';
 
         sheen.style.background =
-          'radial-gradient(circle at ' + (50 + nx * 36).toFixed(1) + '% ' + (50 + ny * 36).toFixed(1) + '%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.18) 28%, transparent 62%)';
+          'linear-gradient(' + (122 + nx * 20).toFixed(1) + 'deg, transparent 32%, rgba(255,255,255,0.78) 49%, rgba(255,255,255,0.16) 57%, transparent 70%),' +
+          'radial-gradient(circle at ' + (50 + nx * 36).toFixed(1) + '% ' + (50 + ny * 36).toFixed(1) + '%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.22) 28%, transparent 62%)';
 
         aura.style.background =
-          'radial-gradient(circle at ' + gx1.toFixed(1) + '% 50%, rgba(96,165,250,0.35), transparent 60%),' +
-          'radial-gradient(circle at ' + gx2.toFixed(1) + '% 65%, rgba(52,211,153,0.28), transparent 58%)';
+          'radial-gradient(circle at ' + gx1.toFixed(1) + '% 52%, rgba(96,165,250,0.38), transparent 58%),' +
+          'radial-gradient(circle at ' + gx2.toFixed(1) + '% 42%, rgba(56,189,248,0.24), transparent 56%)';
 
-        // Periodic subtle green contactless NFC readiness pulse
-        const nfcBeat = (elapsed % 3.4) > 2.65;
+        // Periodic green contactless NFC readiness pulse (active early like REF t=0.45-1.3s)
+        const nfcBeat = (elapsed % 3.6) < 1.55;
         nfc.classList.toggle('pulse', nfcBeat);
       });
     `,
@@ -4000,21 +4237,21 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #f5f7fb;
+        background: #f4f5f8;
       }
       [data-theme="dark"] .mac-stage {
         background: #050507;
       }
       .mac-shell {
-        width: min(464px, calc(100vw - 36px));
-        height: 268px;
-        padding: 10px;
-        border-radius: 28px;
+        width: min(532px, calc(100vw - 32px));
+        height: 304px;
+        padding: 13px;
+        border-radius: 32px;
         display: flex;
         align-items: stretch;
-        background: linear-gradient(180deg, rgba(240,245,254,0.88), rgba(229,237,249,0.84));
-        border: 1.5px solid rgba(255,255,255,0.96);
-        box-shadow: 0 24px 54px -18px rgba(37,99,235,0.18), 0 10px 24px -10px rgba(15,23,42,0.12), inset 0 1px 0 #ffffff;
+        background: linear-gradient(180deg, rgba(238,244,254,0.92), rgba(224,234,248,0.88));
+        border: 2px solid rgba(255,255,255,0.98);
+        box-shadow: 0 26px 56px -18px rgba(37,99,235,0.16), 0 12px 26px -10px rgba(15,23,42,0.14), inset 0 1.5px 2px #ffffff, inset 0 -2px 6px rgba(148,163,184,0.18);
         backdrop-filter: blur(20px) saturate(160%);
         -webkit-backdrop-filter: blur(20px) saturate(160%);
       }
@@ -4024,16 +4261,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         box-shadow: 0 28px 56px -16px rgba(0,0,0,0.75);
       }
       .mac-side {
-        width: 144px;
+        width: 162px;
         flex-shrink: 0;
-        padding: 14px 10px 12px;
-        border-radius: 20px;
+        padding: 16px 11px 14px;
+        border-radius: 22px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,250,254,0.92));
+        gap: 16px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(248,250,254,0.94));
         border: 1px solid rgba(255,255,255,0.98);
-        box-shadow: 0 8px 20px -8px rgba(15,23,42,0.09);
+        box-shadow: 0 8px 22px -8px rgba(15,23,42,0.10);
         overflow: hidden;
       }
       [data-theme="dark"] .mac-side {
@@ -4055,13 +4292,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         gap: 6px;
       }
       .nav-row {
-        height: 36px;
-        border-radius: 12px;
-        padding: 0 11px;
+        height: 41px;
+        border-radius: 13px;
+        padding: 0 12px;
         display: flex;
         align-items: center;
-        gap: 9px;
-        font-size: 12.5px;
+        gap: 10px;
+        font-size: 13.5px;
         font-weight: 500;
         color: #334155;
         white-space: nowrap;
@@ -4149,7 +4386,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         gap: 8px;
       }
       .main-title {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 700;
         color: #111827;
         white-space: nowrap;
@@ -4254,17 +4491,17 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const navRows = Array.from(winEl.querySelectorAll('.nav-row'));
       const idle = FORMA.createIdleController(winEl, 2500);
 
-      const DETENTS = [60, 144, 184];
+      const DETENTS = [68, 162, 198];
       let dragging = false;
       let startX = 0;
-      let startW = 144;
+      let startW = 162;
       let detentIdx = 1;
-      const wSpring = new FORMA.Spring(144, { stiffness: 260, damping: 24 });
+      const wSpring = new FORMA.Spring(162, { stiffness: 260, damping: 24 });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
           detentIdx = 1;
-          wSpring.snap(144);
+          wSpring.snap(162);
         }
       });
 
@@ -4317,17 +4554,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         winEl.style.webkitBackdropFilter = 'blur(' + blur + 'px) saturate(160%)';
 
         if (idle.idle) {
-          // Choreographed expand -> collapse to rail (3-col reflow) -> expand -> wide
-          const ph = elapsed % 4.4;
-          if (ph < 0.45) wSpring.set(144);
-          else if (ph < 1.75) wSpring.set(60);
-          else if (ph < 3.15) wSpring.set(144);
-          else wSpring.set(178);
+          // Choreographed expand -> collapse to icon rail (3-col reflow) -> expand
+          const ph = elapsed % 5.4;
+          if (ph < 1.15) wSpring.set(162);
+          else if (ph < 3.45) wSpring.set(68);
+          else wSpring.set(162);
         }
 
         const cw = wSpring.step(dt);
         sideEl.style.width = cw.toFixed(1) + 'px';
-        const isCollapsed = cw < 86;
+        const isCollapsed = cw < 118;
         sideEl.classList.toggle('collapsed', isCollapsed);
         gridEl.classList.toggle('three-col', isCollapsed);
       });
@@ -4370,7 +4606,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const VERSIONS = [
-        { id: 'v1', label: 'v1 · Wire', time: '42m ago', col: '#64748b' },
+        { id: 'v1', label: 'v1 · Wireframe', time: '42m ago', col: '#64748b' },
         { id: 'v2', label: 'v2 · Type', time: '26m ago', col: '#475569' },
         { id: 'v3', label: 'v3 · Color', time: '11m ago', col: '#f59e0b' },
         { id: 'v4', label: 'v4 · Glass', time: '2m ago', col: '#007aff' },
@@ -4379,11 +4615,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const STOPS = [0, 0.25, 0.5, 0.75, 1.0];
 
       let dragging = false;
-      const scrubSpring = new FORMA.Spring(0.25, { stiffness: 250, damping: 24 });
+      const scrubSpring = new FORMA.Spring(0.0, { stiffness: 250, damping: 24 });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          scrubSpring.snap(0.25);
+          scrubSpring.snap(0.0);
         }
       });
 
@@ -4437,6 +4673,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           ctx.lineWidth = 1.1 * S;
           ctx.stroke();
           ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(bx + 8 * S, by + 8 * S);
+          ctx.lineTo(bx + leftW - 8 * S, by + bh - 8 * S);
+          ctx.moveTo(bx + leftW - 8 * S, by + 8 * S);
+          ctx.lineTo(bx + 8 * S, by + bh - 8 * S);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(148,163,184,0.28)';
+          ctx.lineWidth = 0.9 * S;
+          ctx.stroke();
         } else if (idx === 1) {
           ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : '#f3f4f6';
           ctx.fill();
@@ -4581,13 +4825,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const S = Math.min(w / 580, h / 380);
 
         if (idle.idle) {
-          // Choreographed evolution: v2 (Type) -> v3 (Color) -> v4 (Glass) -> v5 (Final) -> v1 (Wire)
-          const ph = elapsed % 5.6;
-          if (ph < 1.05) scrubSpring.set(0.25);
-          else if (ph < 1.9) scrubSpring.set(0.5);
-          else if (ph < 3.4) scrubSpring.set(0.75);
-          else if (ph < 4.7) scrubSpring.set(1.0);
-          else scrubSpring.set(0.0);
+          // Choreographed evolution matching REF cadence: v1 -> v2 -> v3 -> v4 -> v5
+          const ph = elapsed % 4.6;
+          if (ph < 0.65) scrubSpring.set(0.0);
+          else if (ph < 1.65) scrubSpring.set(0.25);
+          else if (ph < 2.75) scrubSpring.set(0.5);
+          else if (ph < 3.75) scrubSpring.set(0.75);
+          else scrubSpring.set(1.0);
         }
 
         const p = FORMA.clamp(scrubSpring.step(dt), 0, 1);
@@ -4595,11 +4839,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const curV = VERSIONS[snapIdx];
 
         const cx = w * 0.5;
-        const cardW = 308 * S;
-        const cardH = 122 * S;
-        const cardY = h * 0.40;
-        const capW = 308 * S;
-        const capH = 38 * S;
+        const cardW = 316 * S;
+        const cardH = 124 * S;
+        const cardY = h * 0.39;
+        const capW = 316 * S;
+        const capH = 30 * S;
         const capY = cardY + cardH * 0.5 + 42 * S;
 
         const padX = 28 * S;
@@ -4608,31 +4852,38 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const playheadX = trackLeft + p * trackSpan;
         const stretchX = 1 + Math.min(0.24, Math.abs(scrubSpring.velocity) * 0.14);
         const knobW = 54 * S;
-        const knobH = 32 * S;
+        const knobH = 36 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Recessed neutral frosted gray timeline track pill
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(cx - capW * 0.5, capY - capH * 0.5, capW, capH, capH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(120,124,136,0.12)';
+          ctx.fill();
+          ctx.restore();
         });
 
         surface.render(
           [
             { x: cx, y: cardY, w: cardW, h: cardH, r: 22 * S },
-            { x: cx, y: capY, w: capW, h: capH, r: capH * 0.5 },
             { x: playheadX, y: capY, w: knobW, h: knobH, r: knobH * 0.5, stretchX },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK,
+            smoothK: 0.012,
             bevelWidth: 0.028,
-            dispersion: 0.0042,
-            blurRadius: 2.0,
-            tintAlpha: dark ? 0.16 : 0.36,
+            dispersion: 0.0038,
+            blurRadius: 1.9,
+            tintAlpha: dark ? 0.16 : 0.30,
             accent: curV.col,
             glowColor: curV.col,
-            glowStrength: snapIdx <= 1 ? 0.08 : 0.24,
+            glowStrength: snapIdx <= 1 ? 0.025 : 0.055,
           }
         );
 
@@ -4670,15 +4921,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // Live evolving mini artboard inside top card
         drawSnapshotArtboard(fgCtx, snapIdx, cLeft, cTop, cardW, cardH, S, dark);
 
-        // --- Bottom Timeline Scrub Pill ---
-        fgCtx.beginPath();
-        fgCtx.roundRect(cx - capW * 0.5 + 1 * S, capY - capH * 0.5 + 1 * S, capW - 2 * S, capH - 2 * S, capH * 0.5 - 1 * S);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)';
-        fgCtx.lineWidth = 1.2 * S;
-        fgCtx.stroke();
-
-        // Thin rail + active progress line
-        const railY = capY - 3 * S;
+        // --- Bottom Recessed Timeline Rail ---
+        const railY = capY - 2 * S;
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(148,163,184,0.28)';
         fgCtx.lineWidth = 2.2 * S;
         fgCtx.lineCap = 'round';

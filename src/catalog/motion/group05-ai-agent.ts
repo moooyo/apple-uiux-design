@@ -24,6 +24,7 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   <div class="tp-aura" id="tpAura"></div>
   <button class="tp-pill" id="tpPill" type="button">
     <span class="tp-caustic" id="tpCaustic"></span>
+    <span class="tp-blade" id="tpBlade"></span>
     <span class="tp-rim-beam" id="tpRimBeam"></span>
     <span class="tp-specular"></span>
     <span class="tp-content">
@@ -37,7 +38,7 @@ export const MOTION_GROUP_05: ComponentItem[] = [
       <span class="tp-meta">
         <span class="tp-top-line">
           <span class="tp-heading">Reasoning</span>
-          <span class="tp-sep">·</span>
+          <span class="tp-sep" aria-hidden="true"></span>
           <span class="tp-time mono" id="tpTime">1.6s</span>
         </span>
         <span class="tp-sub-wrap">
@@ -54,72 +55,102 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   position: relative;
   display: grid;
   place-items: center;
-  padding: 36px;
+  padding: 40px;
 }
 .tp-aura {
   position: absolute;
-  width: 220px;
-  height: 110px;
+  width: 210px;
+  height: 118px;
   border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, color-mix(in srgb, var(--accent) 14%, transparent) 48%, transparent 74%);
-  filter: blur(22px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, #60a5fa) 0%, color-mix(in srgb, var(--accent) 16%, transparent) 46%, transparent 74%);
+  filter: blur(24px);
   pointer-events: none;
   will-change: transform, opacity;
 }
 .tp-pill {
   position: relative;
-  width: 318px;
+  width: 316px;
   max-width: 88vw;
   height: 60px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, rgba(148, 163, 184, 0.35));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 249, 255, 0.88) 100%);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, rgba(148, 163, 184, 0.34));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 248, 255, 0.88) 100%);
   box-shadow:
-    0 12px 30px rgba(15, 23, 42, 0.08),
-    0 4px 14px color-mix(in srgb, var(--accent) 16%, transparent),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px color-mix(in srgb, var(--accent) 16%, transparent);
+    0 14px 32px rgba(15, 23, 42, 0.08),
+    0 6px 18px color-mix(in srgb, var(--accent) 20%, transparent),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 3px color-mix(in srgb, var(--accent) 20%, transparent);
   padding: 0 16px 0 14px;
   overflow: hidden;
   cursor: pointer;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 [data-theme="dark"] .tp-pill {
   background: linear-gradient(180deg, rgba(24, 30, 44, 0.92) 0%, rgba(14, 19, 30, 0.9) 100%);
-  border-color: color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.12));
+  border-color: color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, 0.14));
   box-shadow:
     0 16px 40px rgba(0, 0, 0, 0.55),
     0 4px 18px color-mix(in srgb, var(--accent) 24%, transparent),
-    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
 }
 .tp-pill:active { transform: scale(0.975); }
 .tp-caustic {
   position: absolute;
-  inset: -14px;
+  inset: -16px;
   background:
-    radial-gradient(105px 52px at 50% 56%, color-mix(in srgb, var(--accent) 50%, #93c5fd) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 52%, transparent 78%),
-    linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.82) 48%, color-mix(in srgb, var(--accent) 35%, transparent) 58%, transparent 78%);
+    radial-gradient(112px 58px at 50% 58%, color-mix(in srgb, var(--accent) 56%, #60a5fa) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 48%, transparent 76%);
   pointer-events: none;
-  mix-blend-mode: normal;
   will-change: transform, opacity;
 }
 [data-theme="dark"] .tp-caustic {
   background:
-    radial-gradient(110px 52px at 50% 56%, color-mix(in srgb, var(--accent) 42%, transparent) 0%, color-mix(in srgb, var(--accent) 16%, transparent) 52%, transparent 78%),
-    linear-gradient(108deg, transparent 26%, rgba(255, 255, 255, 0.2) 50%, transparent 74%);
+    radial-gradient(116px 56px at 50% 56%, color-mix(in srgb, var(--accent) 46%, transparent) 0%, color-mix(in srgb, var(--accent) 18%, transparent) 52%, transparent 78%);
+}
+.tp-blade {
+  position: absolute;
+  top: -18px;
+  bottom: -18px;
+  left: 50%;
+  width: 88px;
+  margin-left: -44px;
+  background: linear-gradient(
+    114deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.32) 34%,
+    rgba(255, 255, 255, 0.96) 48%,
+    rgba(255, 255, 255, 0.92) 53%,
+    color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.5)) 61%,
+    transparent 76%
+  );
+  filter: blur(0.6px);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+[data-theme="dark"] .tp-blade {
+  background: linear-gradient(
+    114deg,
+    transparent 20%,
+    rgba(224, 242, 254, 0.14) 36%,
+    rgba(255, 255, 255, 0.44) 49%,
+    rgba(224, 242, 254, 0.22) 57%,
+    transparent 74%
+  );
 }
 .tp-rim-beam {
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 96px;
-  height: 2px;
+  left: 50%;
+  width: 118px;
+  margin-left: -59px;
+  height: 2.5px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent, var(--accent), #ffffff, var(--accent), transparent);
-  filter: blur(0.4px);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 85%, #2563eb), #ffffff, var(--accent), transparent);
+  filter: blur(0.45px);
   pointer-events: none;
+  z-index: 2;
   will-change: transform, opacity;
 }
 .tp-specular {
@@ -127,17 +158,18 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   top: 2px;
   left: 18px;
   right: 18px;
-  height: 16px;
+  height: 17px;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
   pointer-events: none;
+  z-index: 2;
 }
 [data-theme="dark"] .tp-specular {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
 }
 .tp-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -152,9 +184,9 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   place-items: center;
   flex-shrink: 0;
 }
-.tp-ring-track { stroke: color-mix(in srgb, var(--accent) 18%, rgba(148, 163, 184, 0.25)); }
+.tp-ring-track { stroke: color-mix(in srgb, var(--accent) 22%, rgba(148, 163, 184, 0.28)); }
 .tp-ring-arc {
-  stroke: color-mix(in srgb, var(--accent) 88%, #0284c7);
+  stroke: color-mix(in srgb, var(--accent) 92%, #0284c7);
   transform-origin: 16px 16px;
 }
 .tp-core-dot {
@@ -176,7 +208,7 @@ export const MOTION_GROUP_05: ComponentItem[] = [
 }
 .tp-top-line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
   line-height: 1.2;
 }
@@ -186,7 +218,15 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-.tp-sep { font-size: 12px; color: var(--ink-3); }
+.tp-sep {
+  display: inline-block;
+  width: 2.8px;
+  height: 2.8px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  opacity: 0.68;
+  flex-shrink: 0;
+}
 .tp-time {
   font-size: 12px;
   font-weight: 500;
@@ -214,9 +254,9 @@ export const MOTION_GROUP_05: ComponentItem[] = [
   font-size: 10.5px;
   font-weight: 650;
   letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--accent) 85%, #0369a1);
-  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.72));
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  color: color-mix(in srgb, var(--accent) 88%, #0369a1);
+  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.76));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
 }
 [data-theme="dark"] .tp-step {
   color: color-mix(in srgb, var(--accent) 92%, #e0f2fe);
@@ -227,11 +267,12 @@ export const MOTION_GROUP_05: ComponentItem[] = [
 const phases = [
   'Analyzing layout',
   'Refining optics',
-  'Verifying 60fps',
+  'Synthesizing motion',
 ];
 const pill = document.getElementById('tpPill');
 const aura = document.getElementById('tpAura');
 const caustic = document.getElementById('tpCaustic');
+const blade = document.getElementById('tpBlade');
 const rimBeam = document.getElementById('tpRimBeam');
 const arcEl = document.getElementById('tpArc');
 const dotEl = document.getElementById('tpDot');
@@ -247,13 +288,13 @@ const subY = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
 const pulseS = new FORMA.Spring(0, { stiffness: 220, damping: 18 });
 let idx = 0;
 let phaseClock = 0;
-let totalTimer = 1.2;
+let totalTimer = 1.15;
 
 function setPhase(next) {
   idx = ((next % phases.length) + phases.length) % phases.length;
   subEl.textContent = phases[idx];
   stepEl.textContent = (idx + 1) + ' / ' + phases.length;
-  subY.snap(11);
+  subY.snap(12);
   subY.set(0);
   pulseS.snap(1);
   pulseS.set(0);
@@ -271,24 +312,26 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   phaseClock += dt;
   totalTimer = (totalTimer + dt) % 9.9;
-  if (idle.idle && phaseClock > 1.85) {
+  if (idle.idle && phaseClock > 1.95) {
     phaseClock = 0;
     setPhase(idx + 1);
   }
 
-  const wave = Math.sin(elapsed * 1.45 * spd);
-  const sweepX = wave * 124;
+  const wave = Math.sin(elapsed * 1.65 * spd + 0.35);
+  const sweepX = wave * 122;
   const pulse = pulseS.step(dt);
 
   caustic.style.transform = 'translate3d(' + sweepX.toFixed(1) + 'px, 0, 0)';
-  caustic.style.opacity = String(FORMA.clamp((0.68 + pulse * 0.3) * glow, 0.25, 1).toFixed(2));
+  caustic.style.opacity = String(FORMA.clamp((0.76 + pulse * 0.24) * glow, 0.28, 1).toFixed(2));
 
-  aura.style.transform = 'translate3d(' + (sweepX * 0.72).toFixed(1) + 'px, 4px, 0) scale(' + (0.95 + pulse * 0.18).toFixed(3) + ')';
-  aura.style.opacity = String(FORMA.clamp((0.72 + pulse * 0.25) * glow, 0.2, 1).toFixed(2));
+  blade.style.transform = 'translate3d(' + (sweepX * 1.06).toFixed(1) + 'px, 0, 0)';
+  blade.style.opacity = String(FORMA.clamp((0.88 + pulse * 0.14) * glow, 0.3, 1).toFixed(2));
 
-  const rimX = ((elapsed * 145 * spd) % 410) - 96;
-  rimBeam.style.transform = 'translate3d(' + rimX.toFixed(1) + 'px, 0, 0)';
-  rimBeam.style.opacity = String(FORMA.clamp(0.85 * glow, 0.25, 1).toFixed(2));
+  aura.style.transform = 'translate3d(' + (sweepX * 0.78).toFixed(1) + 'px, 4px, 0) scale(' + (0.98 + pulse * 0.18).toFixed(3) + ')';
+  aura.style.opacity = String(FORMA.clamp((0.78 + pulse * 0.22) * glow, 0.2, 1).toFixed(2));
+
+  rimBeam.style.transform = 'translate3d(' + (sweepX * 0.96).toFixed(1) + 'px, 0, 0)';
+  rimBeam.style.opacity = String(FORMA.clamp(0.92 * glow, 0.3, 1).toFixed(2));
 
   arcEl.style.transform = 'rotate(' + ((elapsed * 220 * spd) % 360).toFixed(1) + 'deg)';
   const dScale = 0.84 + 0.24 * Math.sin(elapsed * 4.2);
@@ -296,7 +339,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const y = subY.step(dt);
   subEl.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0)';
-  subEl.style.opacity = String(FORMA.clamp(1 - Math.abs(y) / 12, 0.15, 1).toFixed(2));
+  subEl.style.opacity = String(FORMA.clamp(1 - Math.abs(y) / 13, 0.15, 1).toFixed(2));
   timeEl.textContent = totalTimer.toFixed(1) + 's';
 });
 `,
@@ -327,14 +370,24 @@ const canvas = document.getElementById('orbCv');
 const ctx = canvas.getContext('2d');
 let W = 540, H = 338, DPR = 1;
 
-// Offscreen procedural liquid-caustic field buffer (crisp, fast 60fps)
-const TEX = 112;
+// Offscreen procedural 3D liquid-glass sphere buffer (velvety depth + 3D normal speculars)
+const TEX = 128;
 const off = document.createElement('canvas');
 off.width = TEX;
 off.height = TEX;
 const octx = off.getContext('2d');
 const img = octx.createImageData(TEX, TEX);
 const data = img.data;
+
+function liquidHeight(sx, sy, tt) {
+  const qx = sx + 0.24 * Math.sin(sy * 4.4 + tt * 1.15) + 0.18 * Math.cos((sx - sy) * 5.2 - tt * 0.92);
+  const qy = sy + 0.24 * Math.cos(sx * 4.2 - tt * 1.08) + 0.18 * Math.sin((sx + sy) * 5.0 + tt * 1.24);
+  const h1 = Math.sin(qx * 6.2 + tt * 1.35) * Math.cos(qy * 5.8 - tt * 1.1);
+  const h2 = Math.sin((qx + qy) * 5.4 - tt * 1.45) * 0.82;
+  const h3 = Math.cos((qx - qy) * 6.6 + tt * 1.05) * 0.78;
+  const h4 = Math.sin(qx * 9.2 - qy * 7.4 + tt * 1.75) * 0.44;
+  return (h1 * 1.25 + h2 + h3 + h4) * 0.28;
+}
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -386,8 +439,8 @@ function contourRadius(a, baseR, t, turb, energy) {
 FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
   const accent = hexRgb(params.accent, [56, 189, 248]);
-  const deep = [Math.round(accent[0] * 0.08), Math.round(accent[1] * 0.14), Math.min(255, Math.round(accent[2] * 0.34 + 18))];
-  const mid = [Math.round(accent[0] * 0.35), Math.round(accent[1] * 0.56), Math.min(255, Math.round(accent[2] * 0.94 + 14))];
+  const deep = [Math.round(accent[0] * 0.05), Math.round(accent[1] * 0.11), Math.min(255, Math.round(accent[2] * 0.28 + 14))];
+  const mid = [Math.round(accent[0] * 0.24), Math.round(accent[1] * 0.44), Math.min(255, Math.round(accent[2] * 0.82 + 12))];
   const amp = Number(params.amplitude) || 1.1;
   const turb = Number(params.turbulence) || 1.0;
 
@@ -455,9 +508,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   ctx.restore();
 
-  // Procedural 3D domain-warped liquid caustic sphere texture (dense silky folds)
-  const tt = elapsed * 1.4 * turb;
+  // Procedural 3D displaced liquid-glass sphere with normal-based speculars & velvety valleys
+  const tt = elapsed * 1.35 * turb;
   const half = TEX * 0.5;
+  const eps = 0.045;
   let ptr = 0;
   for (let pyi = 0; pyi < TEX; pyi++) {
     const ny = (pyi - half) / half;
@@ -471,29 +525,41 @@ FORMA.createLoop(({ dt, elapsed }) => {
       }
       const r = Math.sqrt(r2);
       const z = Math.sqrt(Math.max(0.001, 1.26 - r2));
-      const sx = nx / (z + 0.48);
-      const sy = ny / (z + 0.48);
-      // Two-stage domain warp for intricate crystalline liquid ripples
-      const qx = sx + 0.34 * Math.sin(sy * 4.6 + tt * 1.2) + 0.24 * Math.cos((sx - sy) * 5.2 - tt * 0.95);
-      const qy = sy + 0.34 * Math.cos(sx * 4.4 - tt * 1.1) + 0.24 * Math.sin((sx + sy) * 5.0 + tt * 1.3);
-      const wx = qx + 0.22 * Math.sin(qy * 6.2 - tt * 1.5);
-      const wy = qy + 0.22 * Math.cos(qx * 6.0 + tt * 1.35);
+      const invZ = 1 / (z + 0.42);
+      const sx = nx * invZ;
+      const sy = ny * invZ;
 
-      const f1 = Math.sin(wx * 5.8 + wy * 3.1 + tt * 1.6);
-      const f2 = Math.cos(wy * 6.4 - wx * 3.4 - tt * 1.35);
-      const f3 = Math.sin((wx - wy) * 5.2 + tt * 1.05);
-      const fold = (f1 + f2 + f3 * 0.85) / 2.85;
+      const h0 = liquidHeight(sx, sy, tt);
+      const hx = liquidHeight(sx + eps, sy, tt);
+      const hy = liquidHeight(sx, sy + eps, tt);
+      const gx = (hx - h0) / eps;
+      const gy = (hy - h0) / eps;
 
-      const ridgeA = Math.pow(Math.max(0, 1 - Math.abs(fold) * 2.9), 2.1);
-      const ridgeB = Math.pow(Math.max(0, 1 - Math.abs(f1 * f2) * 3.2), 2.6) * 0.55;
-      const ridge = Math.min(1.25, ridgeA + ridgeB);
-      const hotCore = Math.pow(Math.max(0, 1 - Math.hypot(nx + 0.14, ny + 0.22) * 1.45), 2.0) * (0.35 + ridge * 0.95);
-      const fresnel = Math.pow(Math.min(1, r / 0.98), 2.4);
-      const baseShade = 0.16 + 0.58 * (0.5 + 0.5 * fold);
+      // Perturbed 3D liquid surface normal
+      let snx = nx - gx * 0.38;
+      let sny = ny - gy * 0.38;
+      let snz = z;
+      const invLen = 1 / Math.sqrt(snx * snx + sny * sny + snz * snz);
+      snx *= invLen; sny *= invLen; snz *= invLen;
 
-      let rr = deep[0] + (mid[0] - deep[0]) * baseShade + accent[0] * (ridge * 0.72 + fresnel * 0.75) + 255 * (ridgeA * ridgeA * 0.58 + hotCore * 0.65);
-      let gg = deep[1] + (mid[1] - deep[1]) * baseShade + accent[1] * (ridge * 0.78 + fresnel * 0.82) + 255 * (ridgeA * ridgeA * 0.62 + hotCore * 0.7);
-      let bb = deep[2] + (mid[2] - deep[2]) * baseShade + accent[2] * (ridge * 0.88 + fresnel * 0.9) + 255 * (ridgeA * ridgeA * 0.65 + hotCore * 0.76);
+      // Primary top-left key light + secondary lower-right caustic fill
+      const diff1 = Math.max(0, snx * -0.44 + sny * -0.52 + snz * 0.73);
+      const diff2 = Math.max(0, snx * 0.54 + sny * 0.42 + snz * 0.72);
+
+      // Blinn-Phong glossy liquid specular highlights (crisp caustic facets)
+      const ndh1 = Math.max(0, snx * -0.25 + sny * -0.3 + snz * 0.92);
+      const spec1 = Math.pow(ndh1, 20) * 1.25 + Math.pow(ndh1, 6) * 0.38;
+      const ndh2 = Math.max(0, snx * 0.3 + sny * 0.24 + snz * 0.92);
+      const spec2 = Math.pow(ndh2, 16) * 0.62;
+
+      // Velvety dark-navy valleys + shimmering wave crest sheen + crisp Fresnel rim
+      const crest = Math.pow(Math.max(0, 0.5 + 0.5 * h0), 2.8);
+      const fresnel = Math.pow(Math.min(1, r / 1.01), 2.8) * (0.62 + 0.38 * (1 - snz));
+      const shade = 0.03 + 0.48 * Math.pow(diff1, 1.9) + 0.2 * Math.pow(diff2, 1.6) + 0.24 * crest;
+
+      let rr = deep[0] + (mid[0] - deep[0]) * shade + accent[0] * (spec1 * 0.55 + spec2 * 0.54 + fresnel * 0.88) + 255 * (spec1 * 0.76 + spec2 * 0.32 + fresnel * 0.42);
+      let gg = deep[1] + (mid[1] - deep[1]) * shade + accent[1] * (spec1 * 0.64 + spec2 * 0.62 + fresnel * 0.94) + 255 * (spec1 * 0.82 + spec2 * 0.36 + fresnel * 0.48);
+      let bb = deep[2] + (mid[2] - deep[2]) * shade + accent[2] * (spec1 * 0.74 + spec2 * 0.7 + fresnel * 0.98) + 255 * (spec1 * 0.86 + spec2 * 0.4 + fresnel * 0.54);
 
       data[ptr] = rr > 255 ? 255 : rr;
       data[ptr + 1] = gg > 255 ? 255 : gg;
@@ -605,13 +671,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .mp-halo {
   position: absolute;
-  top: -26px;
+  top: -36px;
   left: 0;
-  width: 144px;
-  height: 92px;
+  width: 176px;
+  height: 112px;
   border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 52%, transparent 74%);
-  filter: blur(18px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, #60a5fa) 0%, color-mix(in srgb, var(--accent) 16%, transparent) 48%, transparent 74%);
+  filter: blur(22px);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -691,13 +757,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .mp-prompt-row {
   position: relative;
-  min-height: 26px;
-  font-size: 13.5px;
+  min-height: 24px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
   line-height: 1.45;
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
 .mp-caret {
   display: inline-block;
@@ -775,7 +841,7 @@ const springs = chips.map(() => ({
 
 let activeIdx = 0;
 let ptrX = 0, ptrY = 0;
-let cycleClock = 0;
+let cycleClock = 0.72;
 let targetText = chips[0].dataset.prompt;
 let typedLen = targetText.length;
 
@@ -803,13 +869,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const glowStr = Number(params.glowStrength) || 1.0;
 
   cycleClock += dt;
-  if (idle.idle && cycleClock > 1.75) {
+  if (idle.idle && cycleClock > 1.65) {
     cycleClock = 0;
     selectChip(activeIdx + 1);
   }
 
   if (typedLen < targetText.length) {
-    typedLen = Math.min(targetText.length, typedLen + dt * 62);
+    typedLen = Math.min(targetText.length, typedLen + dt * 76);
     queryEl.textContent = targetText.slice(0, Math.ceil(typedLen));
   }
   caret.style.opacity = String((0.25 + 0.75 * Math.abs(Math.sin(elapsed * 4.2))).toFixed(2));
@@ -817,13 +883,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const sr = shell.getBoundingClientRect();
   const activeChip = chips[activeIdx];
   const ar = activeChip.getBoundingClientRect();
-  const targetHaloX = (ar.left - sr.left) + ar.width * 0.5 - 72;
+  const targetHaloX = (ar.left - sr.left) + ar.width * 0.5 - 88;
   haloX.set(targetHaloX);
   const hx = haloX.step(dt);
   halo.style.transform = 'translate3d(' + hx.toFixed(1) + 'px, 0, 0)';
-  halo.style.opacity = String(FORMA.clamp(0.85 * glowStr, 0.2, 1).toFixed(2));
+  halo.style.opacity = String(FORMA.clamp(0.92 * glowStr, 0.25, 1).toFixed(2));
 
-  const gx = FORMA.clamp(((hx + 72) / Math.max(1, sr.width)) * 100, 5, 95);
+  const gx = FORMA.clamp(((hx + 88) / Math.max(1, sr.width)) * 100, 5, 95);
   cardGlow.style.background = 'radial-gradient(240px 90px at ' + gx.toFixed(1) + '% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 72%)';
   cardGlow.style.opacity = String(FORMA.clamp(0.85 * glowStr, 0.15, 1).toFixed(2));
 
@@ -883,23 +949,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
     </div>
     <div class="st-badge mono"><span class="st-bdot"></span><span id="stTok">STREAMING · 142 tok/s</span></div>
   </div>
-  <div class="st-body mono" id="stBody"></div>
+  <div class="st-body mono" id="stBody">
+    <div class="st-cursor-bloom" id="stBloom"></div>
+  </div>
   <div class="st-prog"><div class="st-prog-fill" id="stProg"></div></div>
   <div class="st-foot mono">
-    <span id="stLn">LN 04 · GLSL 300 ES</span>
+    <span id="stLn">LN 05 · GLSL 300 ES</span>
     <span id="stPct">UTF-8 · 52%</span>
   </div>
 </div>
 `,
     css: `
 .st-term {
-  width: 438px;
+  width: 408px;
   max-width: 92%;
   border-radius: 16px;
-  background: linear-gradient(180deg, #0d121d 0%, #090d16 100%);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: linear-gradient(180deg, #0b101b 0%, #070b13 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 24px 60px rgba(0, 0, 0, 0.72),
     0 0 0 1px rgba(56, 189, 248, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
   overflow: hidden;
@@ -912,30 +980,30 @@ FORMA.createLoop(({ dt, elapsed }) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.09);
   background: rgba(255, 255, 255, 0.02);
 }
 .st-left { display: flex; align-items: center; gap: 10px; }
 .st-dots { display: flex; gap: 5px; }
 .st-dots span {
-  width: 7px;
-  height: 7px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
-  background: rgba(148, 163, 184, 0.32);
+  background: rgba(148, 163, 184, 0.3);
 }
-.st-file { font-size: 11px; color: rgba(226, 232, 240, 0.62); }
+.st-file { font-size: 10.5px; color: rgba(226, 232, 240, 0.56); }
 .st-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--accent) 88%, #e0f2fe);
-  padding: 4px 10px;
+  padding: 3.5px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.7));
+  background: color-mix(in srgb, var(--accent) 12%, rgba(15, 23, 42, 0.72));
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
 }
 .st-bdot {
@@ -946,68 +1014,93 @@ FORMA.createLoop(({ dt, elapsed }) => {
   box-shadow: 0 0 8px var(--accent);
 }
 .st-body {
-  padding: 12px 0 10px;
+  position: relative;
+  padding: 10px 0 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-height: 158px;
+  min-height: 150px;
+  overflow: hidden;
+}
+.st-cursor-bloom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 168px;
+  height: 68px;
+  margin-left: -94px;
+  margin-top: -22px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse 58% 48% at 58% 50%,
+    color-mix(in srgb, var(--accent) 62%, #e0f2fe) 0%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 38%,
+    transparent 74%
+  );
+  filter: blur(11px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
 }
 .st-line {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  height: 23px;
+  height: 22px;
   padding: 0 14px;
-  font-size: 11.5px;
-  line-height: 23px;
-  color: rgba(226, 232, 240, 0.86);
+  font-size: 11px;
+  line-height: 22px;
+  color: rgba(226, 232, 240, 0.88);
   white-space: pre;
   overflow: hidden;
 }
 .st-line.active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 72%, transparent 100%);
-  border-left: 2px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent) 0%, color-mix(in srgb, var(--accent) 7%, transparent) 58%, transparent 94%);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 90%, #e0f2fe);
   padding-left: 12px;
 }
 .st-ln {
-  width: 26px;
+  width: 24px;
   flex-shrink: 0;
-  font-size: 10.5px;
-  color: rgba(148, 163, 184, 0.36);
+  font-size: 10px;
+  color: rgba(148, 163, 184, 0.32);
   user-select: none;
 }
-.st-line.active .st-ln { color: color-mix(in srgb, var(--accent) 72%, rgba(226, 232, 240, 0.7)); }
+.st-line.active .st-ln { color: color-mix(in srgb, var(--accent) 82%, #e0f2fe); }
 .st-code { position: relative; z-index: 1; }
 .st-kw { color: #7dd3fc; }
 .st-num { color: #38bdf8; }
 .st-fn { color: #e2e8f0; }
 .st-caret {
   position: relative;
+  z-index: 2;
   display: inline-block;
   width: 6.5px;
-  height: 13px;
-  margin-left: 1px;
+  height: 12.5px;
+  margin-left: 1.5px;
   vertical-align: -2px;
   border-radius: 1.5px;
-  background: #e0f2fe;
+  background: #f0f9ff;
 }
 .st-prog {
   height: 1.5px;
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(148, 163, 184, 0.08);
   overflow: hidden;
 }
 .st-prog-fill {
   height: 100%;
   width: 50%;
   background: linear-gradient(90deg, transparent, var(--accent), #e0f2fe);
+  box-shadow: 0 0 10px var(--accent);
 }
 .st-foot {
   display: flex;
   justify-content: space-between;
-  padding: 7px 14px 9px;
-  font-size: 9.5px;
+  padding: 6px 14px 8px;
+  font-size: 9px;
   letter-spacing: 0.05em;
-  color: rgba(148, 163, 184, 0.48);
+  color: rgba(148, 163, 184, 0.44);
 }
 `,
     js: `
@@ -1025,6 +1118,7 @@ const VISIBLE = 6;
 
 const term = document.getElementById('stTerm');
 const bodyEl = document.getElementById('stBody');
+const bloomEl = document.getElementById('stBloom');
 const tokEl = document.getElementById('stTok');
 const progEl = document.getElementById('stProg');
 const lnEl = document.getElementById('stLn');
@@ -1043,8 +1137,8 @@ function highlightGlsl(src) {
 }
 
 // Rolling line index starting mid-way so all 6 rows are populated immediately
-let lineCounter = 3; // 0-based index into glslLines (displaying 04 active initially)
-let charCursor = 10;
+let lineCounter = 4; // 0-based index into glslLines (displaying 05 active initially)
+let charCursor = 4;
 
 term.addEventListener('click', () => {
   lineCounter = (lineCounter + 1) % glslLines.length;
@@ -1078,7 +1172,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const glow = Number(params.caretGlow) || 1.2;
 
   const activeText = glslLines[lineCounter];
-  charCursor += dt * (tps * 0.2);
+  charCursor += dt * (tps * 0.21);
   if (charCursor >= activeText.length + 5) {
     charCursor = 0;
     lineCounter = (lineCounter + 1) % glslLines.length;
@@ -1091,7 +1185,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     rowEls[i].ln.textContent = lineNum;
     if (i < VISIBLE - 1) {
       rowEls[i].code.innerHTML = highlightGlsl(glslLines[idx]);
-      rowEls[i].row.style.opacity = String((0.46 + (i / (VISIBLE - 1)) * 0.42).toFixed(2));
+      rowEls[i].row.style.opacity = String((0.32 + (i / (VISIBLE - 1)) * 0.5).toFixed(2));
     } else {
       const sliced = glslLines[idx].slice(0, Math.min(glslLines[idx].length, Math.floor(charCursor)));
       rowEls[i].code.innerHTML = highlightGlsl(sliced);
@@ -1108,11 +1202,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const jitter = Math.round(tps + Math.sin(elapsed * 4.8) * 6);
   tokEl.textContent = 'STREAMING · ' + jitter + ' tok/s';
 
-  const pulse = 0.65 + 0.35 * Math.sin(elapsed * 8.0);
+  const pulse = 0.72 + 0.28 * Math.sin(elapsed * 8.0);
   caretEl.style.opacity = String(pulse.toFixed(2));
   caretEl.style.boxShadow =
-    '0 0 ' + Math.round(14 * glow) + 'px var(--accent), ' +
-    '-14px 0 ' + Math.round(24 * glow) + 'px color-mix(in srgb, var(--accent) 68%, transparent)';
+    '0 0 ' + Math.round(16 * glow) + 'px var(--accent), ' +
+    '-16px 0 ' + Math.round(28 * glow) + 'px color-mix(in srgb, var(--accent) 78%, transparent), ' +
+    '0 0 ' + Math.round(6 * glow) + 'px #ffffff';
+
+  const br = bodyEl.getBoundingClientRect();
+  const cr = caretEl.getBoundingClientRect();
+  const bx = cr.left - br.left + cr.width * 0.5;
+  const by = cr.top - br.top + cr.height * 0.5;
+  bloomEl.style.transform = 'translate3d(' + bx.toFixed(1) + 'px, ' + by.toFixed(1) + 'px, 0)';
+  bloomEl.style.opacity = String(FORMA.clamp((0.72 + 0.22 * pulse) * glow, 0.25, 1).toFixed(2));
 });
 `,
   },
@@ -1166,14 +1268,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .pr-aura {
   position: absolute;
-  left: 36px;
+  left: 24px;
   top: 50%;
-  width: 124px;
-  height: 76px;
-  margin-top: -32px;
+  width: 148px;
+  height: 92px;
+  margin-top: -38px;
   border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 46%, transparent) 0%, color-mix(in srgb, #60a5fa 18%, transparent) 52%, transparent 76%);
-  filter: blur(18px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 52%, #60a5fa) 0%, color-mix(in srgb, #60a5fa 22%, transparent) 48%, transparent 76%);
+  filter: blur(22px);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -1199,27 +1301,40 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .pr-lens {
   position: absolute;
-  top: 4px;
+  top: 3px;
   left: 4px;
-  height: calc(100% - 8px);
+  height: calc(100% - 6px);
   width: calc((100% - 8px) / 3);
   border-radius: 999px;
   z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    color-mix(in srgb, var(--accent) 22%, rgba(240, 249, 255, 0.92)) 55%,
-    color-mix(in srgb, var(--accent) 36%, rgba(224, 242, 254, 0.94)) 100%
-  );
-  border: 1.25px solid color-mix(in srgb, var(--accent) 68%, #ffffff);
+  background:
+    radial-gradient(64% 52% at 50% 18%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.45) 58%, transparent 100%),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      color-mix(in srgb, var(--accent) 24%, rgba(236, 248, 255, 0.9)) 54%,
+      color-mix(in srgb, var(--accent) 46%, rgba(212, 238, 255, 0.94)) 100%
+    );
+  border: 1.4px solid color-mix(in srgb, var(--accent) 74%, #ffffff);
   box-shadow:
-    0 8px 24px color-mix(in srgb, var(--accent) 36%, transparent),
-    0 2px 8px rgba(14, 165, 233, 0.2),
-    inset 0 2px 2px rgba(255, 255, 255, 0.95),
-    inset 0 -3px 6px color-mix(in srgb, var(--accent) 30%, transparent);
+    0 10px 28px color-mix(in srgb, var(--accent) 42%, transparent),
+    0 3px 10px rgba(14, 165, 233, 0.24),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -4px 8px color-mix(in srgb, var(--accent) 36%, transparent);
   overflow: hidden;
   pointer-events: none;
   will-change: transform;
+}
+.pr-lens::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 12px;
+  right: 12px;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 [data-theme="dark"] .pr-lens {
   background: linear-gradient(
@@ -1296,7 +1411,7 @@ FORMA.onUpdate((u) => {
 
 const idle = FORMA.createIdleController(stage, 2400);
 let idx = 0;
-let clock = 0.65;
+let clock = 0.0;
 
 function pick(i) {
   idx = ((i % 3) + 3) % 3;
@@ -1308,7 +1423,7 @@ segs.forEach((s, i) => s.addEventListener('click', () => { idle.markInput(); clo
 
 FORMA.createLoop(({ dt, elapsed }) => {
   clock += dt;
-  if (idle.idle && clock > 1.75) {
+  if (idle.idle && clock > 1.95) {
     clock = 0;
     pick(idx + 1);
   }
@@ -1381,7 +1496,7 @@ const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
 
 let params = Object.assign({}, FORMA.params);
 const idle = FORMA.createIdleController(stage, 2600);
-const levelS = new FORMA.Spring(0.54, { stiffness: 100, damping: 16 });
+const levelS = new FORMA.Spring(0.51, { stiffness: 90, damping: 16 });
 let customTarget = null;
 FORMA.onUpdate((u) => {
   params = Object.assign({}, u.params);
@@ -1395,24 +1510,25 @@ stage.addEventListener('pointerdown', (e) => {
   levelS.set(norm);
 });
 
-const bubbles = Array.from({ length: 14 }, (_, i) => ({
+const bubbles = Array.from({ length: 16 }, (_, i) => ({
   x: Math.sin(i * 7.3) * 0.72,
   phase: (i * 0.17) % 1,
-  r: 1.0 + (i % 3) * 0.65,
-  spd: 0.18 + (i % 4) * 0.06,
+  r: 0.95 + (i % 3) * 0.55,
+  spd: 0.16 + (i % 4) * 0.05,
 }));
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
   const baseCol = hexRgb(params.accent, [56, 189, 248]);
-  const deepCol = [Math.round(baseCol[0] * 0.25), Math.round(baseCol[1] * 0.35), Math.min(255, Math.round(baseCol[2] * 0.72 + 40))];
+  const midCol = [Math.round(baseCol[0] * 0.36), Math.round(baseCol[1] * 0.52), Math.min(255, Math.round(baseCol[2] * 0.88 + 26))];
+  const deepCol = [Math.round(baseCol[0] * 0.14), Math.round(baseCol[1] * 0.22), Math.min(255, Math.round(baseCol[2] * 0.56 + 34))];
   const warnCol = [245, 158, 11];
   const alertCol = [239, 68, 68];
   const wSpd = Number(params.waveSpeed) || 1.0;
 
   if (idle.idle) {
     const baseU = (Number(params.usage) || 64) / 100;
-    levelS.set(FORMA.clamp(baseU + Math.sin(elapsed * 0.75 - 0.6) * 0.18, 0.2, 0.92));
+    levelS.set(FORMA.clamp(baseU + Math.sin(elapsed * 0.62 - 1.55) * 0.16, 0.2, 0.92));
   } else if (customTarget !== null) {
     levelS.set(customTarget);
   }
@@ -1441,12 +1557,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const cx = W * 0.5;
   const cy = H * 0.5;
-  const R = Math.min(Math.min(W, H) * 0.37, 134);
-  const bezelW = R * 0.16;
+  const R = Math.min(Math.min(W, H) * 0.36, 128);
+  const bezelW = R * 0.19;
 
   // Soft outer ambient halo
-  const glow = ctx.createRadialGradient(cx, cy, R * 0.65, cx, cy, R * 1.55);
-  glow.addColorStop(0, rgba(col, dark ? 0.24 : 0.14));
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.62, cx, cy, R * 1.55);
+  glow.addColorStop(0, rgba(col, dark ? 0.22 : 0.14));
   glow.addColorStop(1, rgba(col, 0));
   ctx.fillStyle = glow;
   ctx.beginPath();
@@ -1455,11 +1571,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Outer metallic bezel
   ctx.save();
-  ctx.fillStyle = dark ? '#0b1019' : '#e8eef7';
+  const bezGrad = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+  bezGrad.addColorStop(0, dark ? '#111824' : '#edf2f9');
+  bezGrad.addColorStop(1, dark ? '#070b12' : '#dde6f2');
+  ctx.fillStyle = bezGrad;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.24)' : 'rgba(15, 23, 42, 0.12)';
+  ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.12)';
   ctx.lineWidth = 1.25;
   ctx.stroke();
   ctx.restore();
@@ -1469,7 +1588,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const endA = startA + lv * Math.PI * 2;
   const tickCount = 60;
   const tickIn = R - bezelW * 0.78;
-  const tickOut = R - bezelW * 0.26;
+  const tickOut = R - bezelW * 0.22;
   for (let i = 0; i < tickCount; i++) {
     const frac = i / tickCount;
     const a = startA + frac * Math.PI * 2;
@@ -1477,8 +1596,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const isMajor = i % 5 === 0;
     const r0 = isMajor ? tickIn - 2.5 : tickIn;
     ctx.strokeStyle = active
-      ? rgba(col, isMajor ? 0.95 : 0.65)
-      : (dark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.16)');
+      ? rgba(col, isMajor ? 0.92 : 0.58)
+      : (dark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.15)');
     ctx.lineWidth = isMajor ? 1.5 : 1;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
@@ -1486,22 +1605,29 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.stroke();
   }
 
-  // Thin glowing outer progress stroke & orbital head dot
+  // Thin glowing progress arc & bright cyan-white orbital head bead
   ctx.save();
-  ctx.strokeStyle = rgba(col, 0.85);
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = rgba(col, 0.65);
+  ctx.lineWidth = 1.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, R - 2.5, startA, endA);
+  ctx.arc(cx, cy, R - bezelW * 0.5, startA, endA);
   ctx.stroke();
 
-  const hx = cx + Math.cos(endA) * (R - bezelW * 0.52);
-  const hy = cy + Math.sin(endA) * (R - bezelW * 0.52);
-  ctx.shadowColor = rgba(col, 1);
-  ctx.shadowBlur = 12;
-  ctx.fillStyle = '#e0f2fe';
+  const hx = cx + Math.cos(endA) * (R - bezelW * 0.5);
+  const hy = cy + Math.sin(endA) * (R - bezelW * 0.5);
+  const beadHalo = ctx.createRadialGradient(hx, hy, 1, hx, hy, 14);
+  beadHalo.addColorStop(0, 'rgba(224, 242, 254, 0.95)');
+  beadHalo.addColorStop(0.32, rgba(col, 0.72));
+  beadHalo.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = beadHalo;
   ctx.beginPath();
-  ctx.arc(hx, hy, 3.4, 0, Math.PI * 2);
+  ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -1509,8 +1635,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const innerR = R - bezelW;
   ctx.save();
   const bg = ctx.createRadialGradient(cx, cy - innerR * 0.35, innerR * 0.1, cx, cy, innerR);
-  bg.addColorStop(0, dark ? '#141c2c' : '#f8fbff');
-  bg.addColorStop(1, dark ? '#060a12' : '#e2ebf6');
+  bg.addColorStop(0, dark ? '#161e2e' : '#f8fbff');
+  bg.addColorStop(1, dark ? '#050810' : '#e2ebf6');
   ctx.fillStyle = bg;
   ctx.beginPath();
   ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
@@ -1519,7 +1645,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clip();
 
   const surfaceY = cy + innerR - lv * innerR * 2;
-  const ampW = 5.5 + Math.abs(levelS.velocity) * 14;
+  const ampW = 4.0 + Math.abs(levelS.velocity) * 12;
 
   // Back wave
   ctx.beginPath();
@@ -1530,36 +1656,41 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   ctx.lineTo(cx + innerR + 4, cy + innerR + 4);
   ctx.closePath();
-  ctx.fillStyle = rgba(col, dark ? 0.34 : 0.28);
+  ctx.fillStyle = rgba(midCol, dark ? 0.42 : 0.3);
   ctx.fill();
 
-  // Front deep-to-luminous liquid wave
+  // Front deep cobalt-to-luminous liquid wave
   ctx.beginPath();
   ctx.moveTo(cx - innerR - 4, cy + innerR + 4);
   const pts = [];
   for (let x = -innerR; x <= innerR; x += 3) {
-    const wy = surfaceY + Math.sin(x * 0.036 + elapsed * 2.8 * wSpd + 1.2) * ampW + Math.cos(x * 0.075 - elapsed * 1.9) * 1.8;
+    const wy = surfaceY + Math.sin(x * 0.036 + elapsed * 2.7 * wSpd + 1.2) * ampW + Math.cos(x * 0.075 - elapsed * 1.9) * 1.4;
     ctx.lineTo(cx + x, wy);
     pts.push([cx + x, wy]);
   }
   ctx.lineTo(cx + innerR + 4, cy + innerR + 4);
   ctx.closePath();
-  const fg = ctx.createLinearGradient(0, surfaceY - 8, 0, cy + innerR);
-  fg.addColorStop(0, rgba(col, dark ? 0.78 : 0.72));
-  fg.addColorStop(0.45, rgba(deepCol, dark ? 0.88 : 0.78));
-  fg.addColorStop(1, dark ? 'rgba(10, 26, 74, 0.96)' : rgba(deepCol, 0.92));
+  const fg = ctx.createLinearGradient(0, surfaceY - 6, 0, cy + innerR);
+  fg.addColorStop(0, rgba(col, dark ? 0.72 : 0.68));
+  fg.addColorStop(0.32, rgba(midCol, dark ? 0.86 : 0.78));
+  fg.addColorStop(0.75, rgba(deepCol, dark ? 0.94 : 0.88));
+  fg.addColorStop(1, dark ? 'rgba(6, 16, 48, 0.98)' : rgba(deepCol, 0.95));
   ctx.fillStyle = fg;
   ctx.fill();
 
   // Bright cyan meniscus highlight crest
+  ctx.save();
+  ctx.shadowColor = rgba(col, 0.8);
+  ctx.shadowBlur = 8;
   ctx.beginPath();
   for (let i = 0; i < pts.length; i++) {
     if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
     else ctx.lineTo(pts[i][0], pts[i][1]);
   }
-  ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(205, 240, 255, 0.92)';
+  ctx.lineWidth = 2.1;
   ctx.stroke();
+  ctx.restore();
 
   // Subtle rising micro-bubbles inside fluid
   for (let i = 0; i < bubbles.length; i++) {
@@ -1568,25 +1699,33 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const bx = cx + b.x * innerR * 0.85 + Math.sin(elapsed * 2 + i) * 3;
     const by = (cy + innerR) - p * (cy + innerR - surfaceY - 4);
     if (by > surfaceY + 4) {
-      ctx.fillStyle = 'rgba(224, 242, 254, ' + ((1 - p) * 0.42).toFixed(2) + ')';
+      ctx.fillStyle = 'rgba(224, 242, 254, ' + ((1 - p) * 0.48).toFixed(2) + ')';
       ctx.beginPath();
       ctx.arc(bx, by, b.r, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  // Top dome glass reflection
-  const dome = ctx.createLinearGradient(cx, cy - innerR, cx, cy - innerR * 0.15);
-  dome.addColorStop(0, dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.65)');
+  // Subtle top glass dome sheen + inner edge depth vignette
+  const dome = ctx.createLinearGradient(cx, cy - innerR, cx, cy - innerR * 0.22);
+  dome.addColorStop(0, dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.58)');
   dome.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = dome;
   ctx.beginPath();
-  ctx.ellipse(cx, cy - innerR * 0.56, innerR * 0.72, innerR * 0.36, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy - innerR * 0.58, innerR * 0.68, innerR * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const innerShadow = ctx.createRadialGradient(cx, cy, innerR * 0.58, cx, cy, innerR);
+  innerShadow.addColorStop(0, 'rgba(0,0,0,0)');
+  innerShadow.addColorStop(1, dark ? 'rgba(2, 6, 18, 0.52)' : 'rgba(15, 23, 42, 0.08)');
+  ctx.fillStyle = innerShadow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   // Inner glass rim
-  ctx.strokeStyle = dark ? 'rgba(186, 230, 253, 0.28)' : 'rgba(15, 23, 42, 0.12)';
+  ctx.strokeStyle = dark ? 'rgba(186, 230, 253, 0.24)' : 'rgba(15, 23, 42, 0.12)';
   ctx.lineWidth = 1.25;
   ctx.beginPath();
   ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
@@ -1596,10 +1735,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const kTokens = (lv * 128).toFixed(1);
   const pctStr = (lv * 100).toFixed(1) + '% CONTEXT';
   const inkMain = dark ? '#ffffff' : (lv > 0.52 ? '#ffffff' : '#0f172a');
-  const inkSub = dark ? 'rgba(186, 230, 253, 0.76)' : (lv > 0.45 ? 'rgba(224, 242, 254, 0.88)' : 'rgba(15, 23, 42, 0.52)');
-  const fHero = Math.max(20, Math.round(R * 0.23));
-  const fCap = Math.max(12, Math.round(R * 0.125));
-  const fTiny = Math.max(9, Math.round(R * 0.082));
+  const inkSub = dark ? 'rgba(186, 230, 253, 0.72)' : (lv > 0.45 ? 'rgba(224, 242, 254, 0.88)' : 'rgba(15, 23, 42, 0.52)');
+  const fHero = Math.max(19, Math.round(R * 0.22));
+  const fCap = Math.max(11, Math.round(R * 0.115));
+  const fTiny = Math.max(8.5, Math.round(R * 0.074));
 
   ctx.textAlign = 'center';
   ctx.font = '600 ' + fTiny + 'px "SF Mono", Menlo, monospace';

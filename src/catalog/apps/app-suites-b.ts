@@ -293,11 +293,20 @@ ${COMMON_IOS_BASE}
 .vela-tab.active {
   color: var(--app-ink);
 }
+.vela-home-bar {
+  width: 78px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--app-ink);
+  opacity: 0.22;
+  margin: 6px auto 0;
+  flex-shrink: 0;
+}
 `;
 
 const VELA_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.2"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"/><circle cx="12" cy="12" r="2.2"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M5 11v2M9 7.5v9M13 4.5v15M17 8v8M21 11v2"/></svg>',
   '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h9"/></svg>',
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>',
 ];
@@ -305,7 +314,7 @@ const VELA_ICONS: [string, string, string, string] = [
 function buildVelaDock(activeIndex: number): string {
   return `<nav class="vela-dock" aria-label="Vela Navigation">${VELA_ICONS.map(
     (ico, i) => `<div class="vela-tab${i === activeIndex ? ' active' : ''}">${ico}</div>`
-  ).join('')}</nav>`;
+  ).join('')}</nav><div class="vela-home-bar"></div>`;
 }
 
 const AURUM_THEME_CSS = `
@@ -402,153 +411,159 @@ function buildAurumDock(activeIndex: number): string {
 }
 
 const DRAW_BULLION_COIN_JS = `
-function drawBullionCoin(ctx, cx, cy, R, angle, luster, showShadow) {
+function drawBullionCoin(ctx, cx, cy, R, angle, luster, showShadow, shadeMul) {
+  const sm = shadeMul == null ? 1 : shadeMul;
   const cosA = Math.cos(angle);
   const sinA = Math.sin(angle);
-  const rx = Math.max(4, Math.abs(cosA) * R);
-  const edgeShift = sinA * Math.max(4, R * 0.21);
+  const rx = Math.max(5, Math.abs(cosA) * R);
+  const edgeShift = sinA * Math.max(6, R * 0.27);
   const dark = FORMA.theme === 'dark';
 
   if (showShadow) {
-    const sh = ctx.createRadialGradient(cx, cy + R + 16, 2, cx, cy + R + 16, rx * 0.92 + 12);
-    sh.addColorStop(0, dark ? 'rgba(0,0,0,0.55)' : 'rgba(20,18,14,0.16)');
-    sh.addColorStop(0.55, dark ? 'rgba(0,0,0,0.22)' : 'rgba(20,18,14,0.06)');
+    const sh = ctx.createRadialGradient(cx - edgeShift * 0.35, cy + R + 16, 2, cx - edgeShift * 0.35, cy + R + 16, rx * 0.88 + 10);
+    sh.addColorStop(0, dark ? 'rgba(0,0,0,0.58)' : 'rgba(26,22,16,0.19)');
+    sh.addColorStop(0.5, dark ? 'rgba(0,0,0,0.22)' : 'rgba(26,22,16,0.07)');
     sh.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = sh;
     ctx.beginPath();
-    ctx.ellipse(cx, cy + R + 16, rx * 0.92 + 12, 6.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - edgeShift * 0.35, cy + R + 16, rx * 0.88 + 10, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Sculpted milled coin edge extrusion (layered slices for smooth 3D metallic cylinder)
-  const slices = 9;
+  // Sculpted 3D milled coin edge extrusion (14 slices for photoreal brushed cylinder)
+  const slices = 14;
   for (let s = slices; s >= 1; s--) {
     const t = s / slices;
     const ox = cx - edgeShift * t;
     const rimG = ctx.createLinearGradient(ox, cy - R, ox, cy + R);
-    rimG.addColorStop(0, '#cfc4ad');
-    rimG.addColorStop(0.24, '#8d8069');
-    rimG.addColorStop(0.5, '#dfd4be');
-    rimG.addColorStop(0.76, '#7b6e57');
-    rimG.addColorStop(1, '#a99b83');
+    rimG.addColorStop(0, '#c2b49a');
+    rimG.addColorStop(0.18, '#7e7058');
+    rimG.addColorStop(0.42, '#ded2ba');
+    rimG.addColorStop(0.58, '#a4957b');
+    rimG.addColorStop(0.82, '#6c5f48');
+    rimG.addColorStop(1, '#9d8e74');
     ctx.fillStyle = rimG;
     ctx.beginPath();
     ctx.ellipse(ox, cy, rx, R, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Milled ridges along exposed rim
-  if (Math.abs(edgeShift) > 2.2) {
+  // Fine milled reeding grooves along the exposed 3D rim
+  if (Math.abs(edgeShift) > 2.0) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(72, 62, 46, 0.26)';
-    ctx.lineWidth = 0.7;
     const sign = edgeShift >= 0 ? -1 : 1;
-    for (let k = -8; k <= 8; k++) {
-      const a = (k / 10) * (Math.PI * 0.45);
-      const y = cy + Math.sin(a) * (R - 2);
+    for (let k = -13; k <= 13; k++) {
+      const a = (k / 15) * (Math.PI * 0.47);
+      const y = cy + Math.sin(a) * (R - 1.5);
       const xEdge = cx + sign * Math.cos(a) * rx;
+      ctx.strokeStyle = k % 2 === 0 ? 'rgba(54, 45, 32, 0.30)' : 'rgba(255, 248, 232, 0.22)';
+      ctx.lineWidth = 0.75;
       ctx.beginPath();
       ctx.moveTo(xEdge, y);
-      ctx.lineTo(xEdge - edgeShift * 0.88, y);
+      ctx.lineTo(xEdge - edgeShift * 0.92, y);
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Main front bullion face — champagne titanium gold
+  // Stepped outer bullion rim face
   const faceG = ctx.createLinearGradient(cx - rx, cy - R, cx + rx, cy + R);
-  faceG.addColorStop(0, '#f3ecdc');
-  faceG.addColorStop(0.32, '#d5c9b2');
-  faceG.addColorStop(0.58, '#e8dfcd');
-  faceG.addColorStop(0.84, '#b8aa90');
-  faceG.addColorStop(1, '#9c8f76');
+  faceG.addColorStop(0, '#f4ede0');
+  faceG.addColorStop(0.28, '#cfc2a9');
+  faceG.addColorStop(0.52, '#e6dcc8');
+  faceG.addColorStop(0.78, '#a89a80');
+  faceG.addColorStop(1, '#8b7d64');
   ctx.fillStyle = faceG;
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, R, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Outer specular bevel ring
-  ctx.strokeStyle = 'rgba(255, 252, 244, ' + Math.min(0.85, 0.58 * luster).toFixed(2) + ')';
-  ctx.lineWidth = 1.1;
+  // Outer specular bevel highlight
+  ctx.strokeStyle = 'rgba(255, 252, 244, ' + Math.min(0.88, 0.65 * luster).toFixed(2) + ')';
+  ctx.lineWidth = 1.15;
   ctx.beginPath();
   ctx.ellipse(cx, cy, Math.max(1, rx - 0.8), R - 0.8, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   if (rx > 8) {
-    // Anisotropic radial brushed champagne starburst inside recessed plate
+    // Seamless conic-gradient anisotropic lathe-brushed champagne starburst
     ctx.save();
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 0.88, R * 0.88, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx * 0.87, R * 0.87, 0, 0, Math.PI * 2);
     ctx.clip();
 
     ctx.translate(cx, cy);
     ctx.scale(rx / R, 1);
 
-    // Conic-style anisotropic light wedges rotating subtly with angle
-    const wedgeRot = angle * 0.65 - 0.6;
-    for (let w = 0; w < 2; w++) {
-      ctx.save();
-      ctx.rotate(wedgeRot + w * Math.PI);
-      const wg = ctx.createLinearGradient(-R, -R * 0.3, R, R * 0.3);
-      wg.addColorStop(0, 'rgba(255,252,244,0)');
-      wg.addColorStop(0.38, 'rgba(255,252,244,0.08)');
-      wg.addColorStop(0.5, 'rgba(255,252,244,' + Math.min(0.58, 0.36 * luster).toFixed(2) + ')');
-      wg.addColorStop(0.62, 'rgba(130,115,90,0.16)');
-      wg.addColorStop(1, 'rgba(130,115,90,0)');
-      ctx.fillStyle = wg;
+    const rot = angle * 0.7 - 0.85;
+    if (typeof ctx.createConicGradient === 'function') {
+      const cg = ctx.createConicGradient(rot, 0, 0);
+      cg.addColorStop(0.00, '#c8bba1');
+      cg.addColorStop(0.11, '#f4eee1');
+      cg.addColorStop(0.22, '#b9aa8f');
+      cg.addColorStop(0.34, '#92836a');
+      cg.addColorStop(0.46, '#d9ceb8');
+      cg.addColorStop(0.58, '#f6f0e4');
+      cg.addColorStop(0.70, '#c2b499');
+      cg.addColorStop(0.84, '#8f8067');
+      cg.addColorStop(0.94, '#d3c7b0');
+      cg.addColorStop(1.00, '#c8bba1');
+      ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, R, -0.58, 0.58);
-      ctx.closePath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
 
-    // Subtle dark opposite counter-sheen for photoreal machined metal
-    for (let w = 0; w < 2; w++) {
-      ctx.save();
-      ctx.rotate(wedgeRot + Math.PI * 0.5 + w * Math.PI);
-      ctx.fillStyle = 'rgba(92, 80, 60, 0.14)';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, R, -0.42, 0.42);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
+    // Subtle soft directional studio keylight
+    const keyG = ctx.createLinearGradient(-R, -R, R, R);
+    keyG.addColorStop(0, 'rgba(255,253,247,' + Math.min(0.32, 0.22 * luster).toFixed(2) + ')');
+    keyG.addColorStop(0.55, 'rgba(255,253,247,0)');
+    keyG.addColorStop(1, 'rgba(62,52,36,' + (0.20 / Math.max(0.6, sm)).toFixed(2) + ')');
+    ctx.fillStyle = keyG;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Fine lathe concentric micro-grooves
-    for (let gr = R * 0.16; gr < R * 0.87; gr += 4.2) {
+    // Fine concentric lathe micro-grooves
+    for (let gr = R * 0.14; gr < R * 0.86; gr += 3.6) {
       ctx.strokeStyle = 'rgba(255,252,244,0.08)';
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = 0.55;
       ctx.beginPath();
       ctx.arc(0, 0, gr, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Subtle center lathe dimple
-    const cd = ctx.createRadialGradient(-1, -1, 0.5, 0, 0, 4.5);
-    cd.addColorStop(0, 'rgba(255,253,248,0.6)');
-    cd.addColorStop(1, 'rgba(120,108,86,0.22)');
+    const cd = ctx.createRadialGradient(-0.8, -0.8, 0.4, 0, 0, 3.8);
+    cd.addColorStop(0, 'rgba(255,253,248,0.62)');
+    cd.addColorStop(1, 'rgba(102,90,70,0.28)');
     ctx.fillStyle = cd;
     ctx.beginPath();
-    ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
 
-    // Recessed inner bevel ring (two-tone light/shadow)
-    ctx.strokeStyle = 'rgba(96, 84, 66, 0.34)';
-    ctx.lineWidth = 1.25;
+    // Recessed inner bevel ring (crisp shadow + bright catchlight)
+    ctx.strokeStyle = 'rgba(78, 66, 48, 0.42)';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 0.86, R * 0.86, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx * 0.87, R * 0.87, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 252, 245, 0.55)';
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = 'rgba(255, 252, 246, 0.62)';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
-    ctx.ellipse(cx + 0.6, cy + 0.6, rx * 0.83, R * 0.83, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 0.65, cy + 0.65, rx * 0.84, R * 0.84, 0, 0, Math.PI * 2);
     ctx.stroke();
+  }
+
+  // Optional rear-coin depth shading
+  if (sm < 0.99) {
+    ctx.fillStyle = 'rgba(42, 34, 22, ' + ((1 - sm) * 0.65).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, R, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 `;
@@ -709,7 +724,7 @@ export const APP_SUITES_B: AppSuiteItem[] = [
     <div class="st-top-r">
       <div class="st-streak"><i class="st-bdot"></i><span>14d streak</span></div>
       <button class="still-circle-btn tactile" aria-label="Sound">
-        <svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg>
+        <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke-width:1.9"><path d="M5 11v2M9 7.5v9M13 4.5v15M17 8v8M21 11v2"/></svg>
       </button>
     </div>
   </header>
@@ -804,14 +819,15 @@ ${STILL_THEME_CSS}
   box-shadow: 0 2px 6px rgba(15,23,42,0.07);
 }
 .st-hero {
-  position: relative; flex: 1.38; min-height: 252px;
+  position: relative; flex: 0 0 auto; height: 244px;
   border-radius: 22px; overflow: hidden; padding: 11px;
   display: flex; flex-direction: column; justify-content: space-between;
   background:
-    radial-gradient(circle at 18% 24%, #2580ee 0%, rgba(37,128,238,0) 62%),
-    radial-gradient(circle at 88% 28%, #2eb89b 0%, rgba(46,184,155,0) 58%),
-    radial-gradient(circle at 72% 94%, #e5ccb3 0%, rgba(229,204,179,0) 56%),
-    linear-gradient(155deg, #2d88f0 0%, #52b7b6 54%, #c6c9be 100%);
+    radial-gradient(circle at 16% 22%, #1f7ce8 0%, rgba(31,124,232,0) 60%),
+    radial-gradient(circle at 90% 28%, #2bb89c 0%, rgba(43,184,156,0) 56%),
+    radial-gradient(circle at 82% 94%, #ecc9a7 0%, rgba(236,201,167,0) 56%),
+    radial-gradient(circle at 22% 96%, #749bd0 0%, rgba(116,155,208,0) 52%),
+    linear-gradient(150deg, #2784ee 0%, #4db4b4 54%, #cbbca8 100%);
   box-shadow: 0 12px 28px rgba(37, 128, 238, 0.2);
   color: #ffffff; margin-bottom: 9px;
 }
@@ -912,23 +928,23 @@ ${STILL_THEME_CSS}
   display: inline-flex; align-items: center; justify-content: center; font-size: 9px;
 }
 #miniFlowCanvas { width: 100%; height: 24px; margin: 3px 0; }
-.st-c-val { font-size: 14px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-.st-c-sub { font-size: 8px; color: var(--app-muted); margin-top: 2px; }
+.st-c-val { font-size: 13.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.st-c-sub { font-size: 7.4px; color: var(--app-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-eq-mini { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
 .st-eq-mini i { width: 2.2px; height: 6px; border-radius: 2px; background: var(--still-accent); }
-.st-mix-body { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.st-mix-body { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .st-mini-pad {
-  position: relative; width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  position: relative; width: 25px; height: 25px; border-radius: 8px; flex-shrink: 0;
   background:
     radial-gradient(circle at 25% 25%, rgba(37,128,238,0.34), transparent 65%),
     radial-gradient(circle at 80% 30%, rgba(46,184,155,0.28), transparent 65%),
-    radial-gradient(circle at 30% 80%, rgba(236,168,120,0.28), transparent 65%),
+    radial-gradient(circle at 30% 80%, rgba(236,168,120,0.32), transparent 65%),
     var(--app-surface-2);
   border: 0.75px solid var(--app-line);
 }
 .st-mini-orb {
-  position: absolute; left: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--still-accent); box-shadow: 0 0 0 3px rgba(255,255,255,0.85);
+  position: absolute; left: 8px; top: 8px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--still-accent); box-shadow: 0 0 0 2.5px rgba(255,255,255,0.88);
 }
 .st-mix-meta { min-width: 0; }
 `,
@@ -1028,37 +1044,51 @@ FORMA.createLoop(({ dt, elapsed }) => {
   hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h * 0.44;
-  const baseR = Math.min(w, h) * 0.31 * ps;
+  const cx = w / 2, cy = h * 0.43;
+  const baseR = Math.min(w, h) * 0.275 * ps;
 
   // Soft outer luminous halo rings
   for (let i = 0; i < 3; i++) {
-    const rr = baseR * (0.94 + i * 0.14) + wave * (2.5 + i * 1.8);
-    hctx.strokeStyle = 'rgba(255,255,255,' + (0.28 - i * 0.08).toFixed(3) + ')';
-    hctx.lineWidth = i === 0 ? 1.5 : 1;
+    const rr = baseR * (0.94 + i * 0.16) + wave * (1.8 + i * 1.4);
+    hctx.strokeStyle = 'rgba(255,255,255,' + (0.28 - i * 0.085).toFixed(3) + ')';
+    hctx.lineWidth = i === 0 ? 1.4 : 0.9;
     hctx.beginPath();
     hctx.arc(cx, cy, rr, 0, Math.PI * 2);
     hctx.stroke();
   }
 
   // Luminous radial bloom behind clock
-  const bloom = hctx.createRadialGradient(cx, cy, 10, cx, cy, baseR * 1.35);
+  const bloom = hctx.createRadialGradient(cx, cy, 8, cx, cy, baseR * 1.3);
   bloom.addColorStop(0, 'rgba(255,255,255,0.16)');
   bloom.addColorStop(0.6, 'rgba(255,255,255,0.05)');
   bloom.addColorStop(1, 'rgba(255,255,255,0)');
   hctx.fillStyle = bloom;
   hctx.beginPath();
-  hctx.arc(cx, cy, baseR * 1.35, 0, Math.PI * 2);
+  hctx.arc(cx, cy, baseR * 1.3, 0, Math.PI * 2);
   hctx.fill();
 
-  // Crisp active arc
-  const frac = running ? (remaining / Math.max(60, totalSec)) : (0.72 + Math.sin(elapsed * 0.5) * 0.04);
+  // Crisp active arc with luminous bottom progress bead
+  const ringR = baseR * 0.94 + wave * 1.8;
+  const frac = running ? (remaining / Math.max(60, totalSec)) : (0.50 + Math.sin(elapsed * 0.65) * 0.025);
+  const startA = -Math.PI / 2;
+  const endA = startA + Math.PI * 2 * frac;
   hctx.strokeStyle = 'rgba(255,255,255,0.92)';
   hctx.lineWidth = 2;
   hctx.lineCap = 'round';
   hctx.beginPath();
-  hctx.arc(cx, cy, baseR * 0.94 + wave * 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+  hctx.arc(cx, cy, ringR, startA, endA);
   hctx.stroke();
+
+  const bx = cx + Math.cos(endA) * ringR;
+  const by = cy + Math.sin(endA) * ringR;
+  hctx.fillStyle = 'rgba(255,255,255,0.34)';
+  hctx.beginPath();
+  hctx.arc(bx, by, 6.8, 0, Math.PI * 2);
+  hctx.fill();
+  hctx.fillStyle = '#ffffff';
+  hctx.beginPath();
+  hctx.arc(bx, by, 3.1, 0, Math.PI * 2);
+  hctx.fill();
 
   // Mini flow sparkline canvas
   const mr = miniC.getBoundingClientRect();
@@ -1231,7 +1261,7 @@ ${STILL_THEME_CSS}
 }
 .ins-days b { color: var(--app-ink); font-weight: 700; }
 .ins-bento {
-  flex: 1; min-height: 162px;
+  flex: 0 0 auto; height: 158px;
   display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 8px;
   margin-bottom: 8px;
 }
@@ -1245,10 +1275,10 @@ ${STILL_THEME_CSS}
   box-shadow: var(--app-shadow);
   display: flex; flex-direction: column; justify-content: space-between;
 }
-.ins-ratio-mid { display: flex; align-items: flex-end; justify-content: space-between; margin: 6px 0; }
-.ins-pct { font-size: 25px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.ins-ratio-mid { display: flex; align-items: flex-end; justify-content: space-between; margin: 4px 0; }
+.ins-pct { font-size: 24px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .ins-meter {
-  width: 11px; height: 52px; border-radius: 999px; padding: 2px;
+  width: 12px; height: 48px; border-radius: 999px; padding: 2px;
   background: rgba(46,184,114,0.16); display: flex; align-items: flex-end;
 }
 .ins-meter i {
@@ -1345,7 +1375,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 FORMA.createLoop(({ elapsed }) => {
   const d = DATA[period];
-  const floatIdx = idle.idle ? (3 + Math.sin(elapsed * 0.55) * 1.4) : activeIdx;
+  const floatIdx = idle.idle ? (3 + Math.sin(elapsed * 0.42) * 0.42) : activeIdx;
   const hi = FORMA.clamp(Math.round(floatIdx), 0, 6);
   dayFocus.textContent = d.names[hi] + ' · ' + d.pts[hi].toFixed(1) + 'h';
 
@@ -1362,7 +1392,7 @@ FORMA.createLoop(({ elapsed }) => {
   const minV = 1.0, maxV = 4.8;
   const coords = d.pts.map((v, i) => ({
     x: 6 + (i / (d.pts.length - 1)) * (w - 12),
-    y: h - 10 - ((v - minV) / (maxV - minV)) * (h - 22)
+    y: h - 10 - ((v + Math.sin(elapsed * 1.4 + i * 0.7) * 0.06 - minV) / (maxV - minV)) * (h - 22)
   }));
 
   // Soft vertical fill under smooth spline
@@ -1474,18 +1504,19 @@ ${STILL_THEME_CSS}
 .rev-backdrop {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(circle at 82% 28%, rgba(56,148,255,0.22), transparent 52%),
-    radial-gradient(circle at 22% 42%, rgba(46,184,155,0.16), transparent 50%),
-    radial-gradient(circle at 65% 48%, rgba(242,190,145,0.26), transparent 46%),
+    radial-gradient(ellipse 85% 42% at 62% 24%, rgba(82,164,255,0.24), transparent 64%),
+    radial-gradient(ellipse 75% 32% at 30% 18%, rgba(168,208,248,0.22), transparent 62%),
+    radial-gradient(ellipse 80% 34% at 64% 44%, rgba(246,192,150,0.34), transparent 58%),
+    radial-gradient(ellipse 65% 30% at 22% 45%, rgba(112,208,192,0.16), transparent 60%),
     var(--app-bg);
 }
-.rev-spacer { flex: 0.44; min-height: 92px; position: relative; z-index: 1; }
+.rev-spacer { flex: 0.78; min-height: 146px; position: relative; z-index: 1; }
 .rev-header-pill {
   position: relative; z-index: 2;
   display: flex; align-items: center; gap: 9px;
   padding: 10px 11px; border-radius: 18px;
-  background: rgba(255,255,255,0.88); backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.8);
   box-shadow: 0 8px 24px rgba(15,23,42,0.06);
   flex-shrink: 0;
 }
@@ -1507,14 +1538,14 @@ ${STILL_THEME_CSS}
   background: rgba(37,128,238,0.12); color: var(--still-accent); flex-shrink: 0;
 }
 .rev-hero {
-  position: relative; z-index: 2; flex: 1; min-height: 335px;
-  border-radius: 24px; padding: 15px 13px 12px;
+  position: relative; z-index: 2; flex: 1; min-height: 294px;
+  border-radius: 24px; padding: 14px 13px 11px;
   display: flex; flex-direction: column;
   background:
-    radial-gradient(circle at 18% 12%, #247ee8 0%, rgba(36,126,232,0) 60%),
-    radial-gradient(circle at 86% 24%, #38b5a1 0%, rgba(56,181,161,0) 56%),
-    radial-gradient(circle at 26% 88%, #d7bf9e 0%, rgba(215,191,158,0) 58%),
-    linear-gradient(165deg, #2780e6 0%, #4da7b2 55%, #8cb1a8 100%);
+    radial-gradient(circle at 18% 12%, #227de8 0%, rgba(34,125,232,0) 60%),
+    radial-gradient(circle at 86% 24%, #35b49f 0%, rgba(53,180,159,0) 56%),
+    radial-gradient(circle at 26% 90%, #e0c19d 0%, rgba(224,193,157,0) 58%),
+    linear-gradient(165deg, #257ee6 0%, #4ba7b2 55%, #8bb0a6 100%);
   box-shadow: 0 18px 38px rgba(24, 65, 118, 0.24);
   color: #ffffff;
 }
@@ -1567,10 +1598,10 @@ let down = false;
 
 function sampleFlow(t) {
   return (
-    0.34 +
-    0.36 * Math.sin(t * Math.PI * 0.92) +
-    0.16 * Math.exp(-Math.pow((t - 0.62) / 0.17, 2)) +
-    0.05 * Math.sin(t * Math.PI * 3.2)
+    0.26 +
+    0.28 * Math.sin(t * Math.PI * 0.88) +
+    0.13 * Math.exp(-Math.pow((t - 0.63) / 0.22, 2)) +
+    0.045 * Math.sin(t * Math.PI * 2.8)
   );
 }
 
@@ -1585,15 +1616,15 @@ revReset.addEventListener('click', () => { idle.markInput(); scrubS.set(0.62); }
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    scrubS.set(0.58 + Math.sin(elapsed * 0.45) * 0.24);
+    scrubS.set(0.62 + Math.sin(elapsed * 0.55) * 0.05);
   }
   const sc = FORMA.clamp(scrubS.step(dt), 0.04, 0.96);
   const fVal = sampleFlow(sc);
-  const idx = Math.round(FORMA.clamp(68 + fVal * 31, 70, 98));
+  const idx = Math.round(FORMA.clamp(68 + fVal * 39.5, 70, 98));
   const mins = Math.round(sc * 45);
   revScore.textContent = String(idx);
-  revMeta.textContent = 'flow index · ' + mins + 'm mark';
-  revHr.textContent = String(Math.round(64 - fVal * 7)) + ' bpm';
+  revMeta.textContent = 'flow index · ' + mins + (Math.abs(mins - 28) <= 2 ? 'm peak' : 'm mark');
+  revHr.textContent = String(Math.round(63 - fVal * 7.5)) + ' bpm';
 
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1704,7 +1735,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   <div class="sp-player">
     <div class="sp-pl-l"><i class="st-bdot" id="plDot"></i><span id="plTxt">Spatial Mix · Playing</span></div>
-    <button id="plBtn" class="sp-pl-btn tactile" aria-label="Toggle playback">❚❚</button>
+    <button id="plBtn" class="sp-pl-btn tactile" aria-label="Toggle playback">
+      <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><rect x="3.5" y="3" width="2.8" height="10" rx="1"/><rect x="9.7" y="3" width="2.8" height="10" rx="1"/></svg>
+    </button>
   </div>
 
   ${buildStillDock(3)}
@@ -1725,17 +1758,17 @@ ${STILL_THEME_CSS}
   color: var(--app-ink); font-size: 8.5px; font-weight: 700;
 }
 .sp-pad {
-  position: relative; flex: 1; min-height: 215px;
+  position: relative; flex: 0 0 auto; height: 218px;
   border-radius: 22px; overflow: hidden;
   border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
   background:
-    radial-gradient(circle at 14% 14%, rgba(56,144,248,0.34), transparent 56%),
-    radial-gradient(circle at 86% 14%, rgba(56,196,154,0.30), transparent 56%),
-    radial-gradient(circle at 14% 88%, rgba(242,174,120,0.32), transparent 56%),
-    radial-gradient(circle at 86% 88%, rgba(164,174,198,0.28), transparent 56%),
+    radial-gradient(circle at 16% 16%, rgba(56,144,248,0.36), transparent 56%),
+    radial-gradient(circle at 86% 16%, rgba(56,196,154,0.32), transparent 56%),
+    radial-gradient(circle at 16% 86%, rgba(242,174,120,0.36), transparent 56%),
+    radial-gradient(circle at 86% 86%, rgba(188,180,174,0.30), transparent 56%),
     var(--app-surface);
-  margin-bottom: 8px; touch-action: none; cursor: grab;
+  margin-bottom: 9px; touch-action: none; cursor: grab;
 }
 #spCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sp-corner {
@@ -1785,6 +1818,10 @@ ${STILL_THEME_CSS}
   margin-bottom: 8px; flex-shrink: 0;
 }
 .sp-pl-l { display: flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 600; }
+.st-bdot {
+  width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--still-accent);
+  box-shadow: 0 0 6px var(--still-accent); flex-shrink: 0;
+}
 .sp-pl-btn {
   width: 24px; height: 24px; border-radius: 50%; border: none;
   background: var(--still-pill-bg); color: var(--still-pill-fg);
@@ -1802,13 +1839,15 @@ const plTxt = document.getElementById('plTxt');
 const plDot = document.getElementById('plDot');
 const timerPill = document.getElementById('timerPill');
 
-const oxS = new FORMA.Spring(0.36, { stiffness: 210, damping: 22 });
-const oyS = new FORMA.Spring(0.34, { stiffness: 210, damping: 22 });
+const oxS = new FORMA.Spring(0.32, { stiffness: 210, damping: 22 });
+const oyS = new FORMA.Spring(0.30, { stiffness: 210, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3800);
 let playing = true;
 let down = false;
 const TIMERS = ['15m', '25m', '45m', '60m'];
 let tIdx = 1;
+const PAUSE_SVG = '<svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><rect x="3.5" y="3" width="2.8" height="10" rx="1"/><rect x="9.7" y="3" width="2.8" height="10" rx="1"/></svg>';
+const PLAY_SVG = '<svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M4.5 3.2L12.8 8 4.5 12.8z"/></svg>';
 
 timerPill.addEventListener('click', () => {
   tIdx = (tIdx + 1) % TIMERS.length;
@@ -1817,7 +1856,7 @@ timerPill.addEventListener('click', () => {
 
 plBtn.addEventListener('click', () => {
   playing = !playing;
-  plBtn.textContent = playing ? '❚❚' : '▶';
+  plBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
   plTxt.textContent = playing ? 'Spatial Mix · Playing' : 'Spatial Mix · Paused';
   plDot.style.opacity = playing ? '1' : '0.28';
 });
@@ -1842,8 +1881,8 @@ pad.addEventListener('pointerup', () => { down = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle && playing) {
-    oxS.set(0.38 + Math.sin(elapsed * 0.55) * 0.12);
-    oyS.set(0.36 + Math.cos(elapsed * 0.42) * 0.10);
+    oxS.set(0.35 + Math.sin(elapsed * 0.55) * 0.045);
+    oyS.set(0.31 + Math.cos(elapsed * 0.42) * 0.04);
   }
   const ox = FORMA.clamp(oxS.step(dt), 0.08, 0.92);
   const oy = FORMA.clamp(oyS.step(dt), 0.08, 0.92);
@@ -2000,16 +2039,16 @@ ${VELA_THEME_CSS}
   padding-bottom: 18px; min-height: 0;
 }
 .vh-title {
-  font-size: 19.5px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2;
-  color: var(--app-ink);
+  font-size: 20.5px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2;
+  color: var(--app-ink); position: relative; z-index: 2;
 }
 .vh-sub {
-  font-size: 9.5px; line-height: 1.48; color: var(--app-muted);
-  margin-top: 7px; max-width: 82%;
+  font-size: 9.8px; line-height: 1.48; color: var(--app-muted);
+  margin-top: 7px; max-width: 84%; position: relative; z-index: 2;
 }
 .vh-horizon-wrap {
-  position: relative; height: 64px; margin: 18px -15px 14px;
-  pointer-events: none;
+  position: relative; height: 146px; margin: -24px -15px -26px;
+  pointer-events: none; z-index: 1;
 }
 #horizonCanvas { width: 100%; height: 100%; display: block; }
 .vh-reply {
@@ -2118,25 +2157,32 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, w, h);
 
   const midY = h * 0.5;
-  const breath = 0.72 + Math.sin(elapsed * 1.1) * 0.22;
+  const breath = 0.78 + Math.sin(elapsed * 1.1) * 0.18;
   const dark = FORMA.theme !== 'light';
-  const col = dark ? '228,232,240' : '25,28,34';
+  const col = dark ? '228,234,244' : '25,28,34';
 
-  // Soft vertical horizon bloom
-  const rad = ctx.createRadialGradient(w * 0.5, midY, 2, w * 0.5, midY, w * 0.36);
-  rad.addColorStop(0, 'rgba(' + col + ',' + (0.20 * breath * gMul).toFixed(3) + ')');
-  rad.addColorStop(0.45, 'rgba(' + col + ',' + (0.06 * breath).toFixed(3) + ')');
+  // Seamless wide elliptical horizon mist (fades to 0 well inside canvas bounds)
+  ctx.save();
+  ctx.translate(w * 0.5, midY);
+  ctx.scale(1, 0.42);
+  const rad = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.52);
+  rad.addColorStop(0, 'rgba(' + col + ',' + (0.16 * breath * gMul).toFixed(3) + ')');
+  rad.addColorStop(0.42, 'rgba(' + col + ',' + (0.055 * breath).toFixed(3) + ')');
+  rad.addColorStop(0.78, 'rgba(' + col + ',' + (0.014 * breath).toFixed(3) + ')');
   rad.addColorStop(1, 'rgba(' + col + ',0)');
   ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.52, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   // Razor-thin luminous horizontal line
   const lg = ctx.createLinearGradient(0, midY, w, midY);
-  lg.addColorStop(0, 'rgba(' + col + ',0.03)');
-  lg.addColorStop(0.5, 'rgba(' + col + ',' + (0.42 * breath).toFixed(3) + ')');
-  lg.addColorStop(1, 'rgba(' + col + ',0.03)');
+  lg.addColorStop(0, 'rgba(' + col + ',0.02)');
+  lg.addColorStop(0.5, 'rgba(' + col + ',' + (0.40 * breath).toFixed(3) + ')');
+  lg.addColorStop(1, 'rgba(' + col + ',0.02)');
   ctx.strokeStyle = lg;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
   ctx.moveTo(0, midY);
   ctx.lineTo(w, midY);
@@ -2185,10 +2231,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 </div>`,
         css: `
 ${VELA_THEME_CSS}
-.v-voice { justify-content: space-between; padding-bottom: 14px; }
+.v-voice { justify-content: space-between; padding-bottom: 10px; }
 .vv-mist {
   position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 24%, rgba(255,255,255,0.065), transparent 58%);
+  background:
+    radial-gradient(ellipse 92% 38% at 50% 15%, rgba(232,238,248,0.10), transparent 66%),
+    radial-gradient(ellipse 70% 24% at 50% 62%, rgba(232,238,248,0.035), transparent 62%);
 }
 .vv-top {
   position: relative; z-index: 2;
@@ -2206,21 +2254,21 @@ ${VELA_THEME_CSS}
 .vv-lyrics {
   position: relative; z-index: 2;
   flex: 1; display: flex; flex-direction: column; justify-content: center;
-  gap: 13px; padding: 8px 2px;
+  gap: 14px; padding: 8px 2px;
 }
-.vv-quote { font-size: 11px; line-height: 1.48; color: var(--app-subtle); }
+.vv-quote { font-size: 12.2px; line-height: 1.44; color: #5b606c; }
 .vv-active {
-  font-size: 14.5px; font-weight: 600; line-height: 1.42;
-  letter-spacing: -0.02em; color: var(--app-ink);
+  font-size: 15.8px; font-weight: 500; line-height: 1.38;
+  letter-spacing: -0.025em; color: var(--app-ink);
 }
-.vv-follow { font-size: 10px; line-height: 1.5; color: var(--app-muted); }
+.vv-follow { font-size: 10.5px; line-height: 1.48; color: var(--app-muted); }
 .vv-save {
   align-self: flex-start; border: none; background: transparent; padding: 2px 0;
-  color: var(--app-muted); font-size: 8.5px; font-weight: 500;
+  color: var(--app-muted); font-size: 8.8px; font-weight: 500;
 }
 .vv-save.saved { color: var(--app-ink); }
-.vv-wave-sec { position: relative; z-index: 2; flex-shrink: 0; margin-bottom: 14px; }
-#voiceWave { width: 100%; height: 54px; display: block; cursor: pointer; }
+.vv-wave-sec { position: relative; z-index: 2; flex-shrink: 0; margin-bottom: 12px; }
+#voiceWave { width: 100%; height: 60px; display: block; cursor: pointer; }
 .vv-meta {
   display: flex; justify-content: space-between;
   font-size: 8px; color: var(--app-subtle); margin-top: 10px;
@@ -2399,13 +2447,17 @@ ${VELA_THEME_CSS}
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
   height: 1.5px; background: var(--app-ink);
 }
-.vt-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.vt-list {
+  flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+}
 .vt-sec {
   font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em;
   color: var(--app-subtle); margin: 6px 0 4px;
 }
 .vt-item {
-  padding: 6.5px 0; border-bottom: 1px solid var(--app-line);
+  padding: 7px 0; border-bottom: 1px solid var(--app-line);
 }
 .vt-item.hidden { display: none; }
 .vt-row-h {
@@ -2413,14 +2465,14 @@ ${VELA_THEME_CSS}
 }
 .vt-row-h b {
   display: inline-flex; align-items: center; gap: 5px;
-  font-size: 10px; font-weight: 600; color: var(--app-ink);
+  font-size: 10.4px; font-weight: 600; color: var(--app-ink);
 }
 .vt-dot {
   width: 4px; height: 4px; border-radius: 50%; background: var(--app-ink); display: inline-block;
 }
 .vt-row-h time { font-size: 8px; color: var(--app-subtle); flex-shrink: 0; }
 .vt-item p {
-  margin: 3px 0 3px; font-size: 8.2px; line-height: 1.38; color: var(--app-muted);
+  margin: 3px 0 3.5px; font-size: 8.5px; line-height: 1.4; color: #8c919e;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .vt-item small { display: block; font-size: 7.5px; color: var(--app-subtle); }
@@ -2561,7 +2613,7 @@ ${VELA_THEME_CSS}
 }
 .vp-s-fill {
   position: absolute; left: 0; height: 3px; border-radius: 999px;
-  background: rgba(255,255,255,0.45);
+  background: var(--vela-inv-bg);
 }
 .vp-s-thumb {
   position: absolute; width: 11px; height: 11px; border-radius: 50%;
@@ -2579,7 +2631,7 @@ ${VELA_THEME_CSS}
   border-bottom: 1px solid var(--app-line);
 }
 .vp-vrow:last-child, .vp-trow:last-child { border-bottom: none; }
-.vp-vrow b, .vp-trow b { display: block; font-size: 9.5px; font-weight: 600; line-height: 1.2; }
+.vp-vrow b, .vp-trow b { display: block; font-size: 9.6px; font-weight: 600; line-height: 1.2; }
 .vp-vrow small, .vp-trow small { display: block; font-size: 7.5px; color: var(--app-muted); margin-top: 1.5px; }
 .vp-vr { display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity 180ms ease; }
 .vp-vrow.active .vp-vr { opacity: 1; }
@@ -2587,16 +2639,17 @@ ${VELA_THEME_CSS}
 .vp-eq i { width: 1.6px; height: 4px; border-radius: 1px; background: var(--app-ink); }
 .vp-chk { font-size: 9.5px; font-weight: 700; color: var(--app-ink); }
 .vp-sw {
-  width: 30px; height: 16px; border-radius: 999px; padding: 2px; flex-shrink: 0;
-  background: #282c34; display: inline-flex; align-items: center;
-  transition: background-color 200ms ease;
+  width: 31px; height: 17px; border-radius: 999px; padding: 2px; flex-shrink: 0;
+  background: #23262e; border: 1.25px solid rgba(255,255,255,0.12);
+  display: inline-flex; align-items: center;
+  transition: background-color 200ms ease, border-color 200ms ease;
 }
 .vp-sw b {
-  width: 12px; height: 12px; border-radius: 50%; background: #7b808b;
+  width: 11px; height: 11px; border-radius: 50%; background: #7b808b;
   transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1), background-color 200ms ease;
 }
-.vp-trow.on .vp-sw { background: var(--vela-inv-bg); }
-.vp-trow.on .vp-sw b { transform: translateX(14px); background: var(--vela-inv-fg); }
+.vp-trow.on .vp-sw { background: var(--app-bg); border-color: var(--vela-inv-bg); }
+.vp-trow.on .vp-sw b { transform: translateX(13.5px); background: var(--vela-inv-bg); }
 `,
         js: `
 const depthTrack = document.getElementById('depthTrack');
@@ -2619,7 +2672,7 @@ document.querySelectorAll('.vp-trow').forEach((r) => {
   r.addEventListener('click', () => r.classList.toggle('on'));
 });
 
-const depthS = new FORMA.Spring(0.56, { stiffness: 220, damping: 24 });
+const depthS = new FORMA.Spring(0.50, { stiffness: 220, damping: 24 });
 const idle = FORMA.createIdleController(stage, 3600);
 let down = false;
 function setD(e) {
@@ -2631,7 +2684,7 @@ depthTrack.addEventListener('pointermove', (e) => { if (down) setD(e); });
 depthTrack.addEventListener('pointerup', () => { down = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) depthS.set(0.56 + Math.sin(elapsed * 0.55) * 0.16);
+  if (idle.idle) depthS.set(0.50 + Math.sin(elapsed * 0.52) * 0.07);
   const v = FORMA.clamp(depthS.step(dt), 0.05, 0.95);
   depthFill.style.width = (v * 100).toFixed(1) + '%';
   depthThumb.style.left = (v * 100).toFixed(1) + '%';
@@ -2764,16 +2817,16 @@ ${AURUM_THEME_CSS}
 #vaultCoin { width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .au-bal-block { text-align: center; margin-bottom: 10px; flex-shrink: 0; }
 .au-bal {
-  font-size: 27px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05;
+  font-size: 28.5px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.04;
 }
 .au-cents { font-size: 16px; font-weight: 500; color: var(--app-muted); }
-.au-delta { font-size: 8.5px; margin-top: 4px; color: var(--app-muted); }
+.au-delta { font-size: 8.6px; margin-top: 4px; color: var(--app-muted); }
 .au-delta b { color: var(--au-green); font-weight: 700; }
 .au-spark-wrap {
-  flex: 1; min-height: 98px; display: flex; flex-direction: column;
+  flex: 1; min-height: 102px; display: flex; flex-direction: column;
   justify-content: flex-end; margin-bottom: 12px;
 }
-#vaultSpark { width: 100%; height: 68px; cursor: ew-resize; touch-action: none; }
+#vaultSpark { width: 100%; height: 76px; cursor: ew-resize; touch-action: none; }
 .au-tf-row {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: 6px;
@@ -2828,7 +2881,7 @@ const SERIES = [
   [38200, 39800, 41200, 42400, 43900, 45800, 47100, 48920.4]
 ];
 let curIdx = 0, tfIdx = 2, hidden = false;
-let coinAngle = -0.34, coinVel = 0, draggingCoin = false, lastX = 0;
+let coinAngle = 0.50, coinVel = 0, draggingCoin = false, lastX = 0;
 
 function renderBalance(val) {
   if (hidden) {
@@ -2891,7 +2944,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     coinVel *= Math.exp(-dt * 2.6);
     coinAngle += coinVel * dt;
     if (Math.abs(coinVel) < 0.08) {
-      const target = -0.34 + Math.sin(elapsed * 0.85) * 0.24;
+      const target = 0.50 + Math.sin(elapsed * 0.72) * 0.14;
       coinAngle = FORMA.lerp(coinAngle, target, 1 - Math.exp(-dt * 2.4));
     }
   }
@@ -2928,7 +2981,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const ink = FORMA.theme === 'dark' ? '#f6f6f8' : '#111113';
   const fillG = sctx.createLinearGradient(0, 0, 0, sh);
-  fillG.addColorStop(0, FORMA.theme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(17,17,19,0.065)');
+  fillG.addColorStop(0, FORMA.theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,19,0.095)');
   fillG.addColorStop(1, 'rgba(0,0,0,0)');
   sctx.fillStyle = fillG;
   sctx.beginPath();
@@ -3098,7 +3151,7 @@ const BILLS = [
 let idx = 0;
 let balance = 48920;
 let extra = 0;
-let coinAngle = -0.32, coinVel = 0;
+let coinAngle = 0.48, coinVel = 0;
 const xS = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
 let down = false, startX = 0;
 
@@ -3163,7 +3216,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   coinVel *= Math.exp(-dt * 2.8);
   coinAngle += coinVel * dt;
   if (Math.abs(coinVel) < 0.08) {
-    coinAngle = FORMA.lerp(coinAngle, -0.32 + Math.sin(elapsed * 0.9) * 0.22, 1 - Math.exp(-dt * 2.5));
+    coinAngle = FORMA.lerp(coinAngle, 0.48 + Math.sin(elapsed * 0.78) * 0.14, 1 - Math.exp(-dt * 2.5));
   }
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3441,7 +3494,7 @@ limTrack.addEventListener('pointermove', (e) => { if (down) setLim(e); });
 limTrack.addEventListener('pointerup', () => { down = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) limS.set(0.46 + Math.sin(elapsed * 0.5) * 0.1);
+  if (idle.idle) limS.set(0.46 + Math.sin(elapsed * 0.45) * 0.035);
   const v = FORMA.clamp(limS.step(dt), 0.1, 0.95);
   const limit = Math.round((4000 + v * 8700) / 500) * 500;
   const pct = Math.min(100, Math.round((3420 / limit) * 100));
@@ -3583,14 +3636,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const luster = Number(FORMA.params.luster || 1);
   const cy = h * 0.50;
   const R = Math.min(w, h) * 0.31;
-  const sway = Math.sin(elapsed * 0.9) * 0.16;
+  const sway = Math.sin(elapsed * 0.85) * 0.12;
 
-  // Left rear coin
-  drawBullionCoin(ctx, w * 0.27, cy + 4 + Math.sin(elapsed * 1.2 + 1) * 1.8, R * 0.80, -0.46 + sway + burst * 0.5, luster * 0.92, false);
-  // Right rear coin
-  drawBullionCoin(ctx, w * 0.72, cy + 1 + Math.sin(elapsed * 1.2 + 2.2) * 1.8, R * 0.88, 0.32 + sway + burst * 0.6, luster * 0.96, false);
-  // Center hero front coin
-  drawBullionCoin(ctx, w * 0.49, cy - 2 + Math.sin(elapsed * 1.2) * 2.2, R * 1.04, -0.24 + sway + burst * 0.8, luster * 1.05, false);
+  // Left rear coin (deeper warm antique champagne)
+  drawBullionCoin(ctx, w * 0.27, cy + 4 + Math.sin(elapsed * 1.2 + 1) * 1.8, R * 0.82, 0.44 + sway + burst * 0.5, luster * 0.90, false, 0.82);
+  // Right rear coin (sculpted warm champagne)
+  drawBullionCoin(ctx, w * 0.73, cy + 1 + Math.sin(elapsed * 1.2 + 2.2) * 1.8, R * 0.88, -0.36 + sway + burst * 0.6, luster * 0.94, false, 0.84);
+  // Soft separation shadow behind center hero coin
+  ctx.save();
+  ctx.shadowColor = 'rgba(24, 18, 10, 0.24)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetX = -3;
+  ctx.shadowOffsetY = 3;
+  drawBullionCoin(ctx, w * 0.50, cy - 2 + Math.sin(elapsed * 1.2) * 2.2, R * 1.06, 0.30 + sway + burst * 0.8, luster * 1.08, false, 1.0);
+  ctx.restore();
 });
 `,
       },
@@ -3658,9 +3717,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   <div class="kd-trans">
     <div class="kd-tr-l">
-      <button id="prevBtn" class="kd-sm-btn tactile" aria-label="Previous">⏮</button>
-      <button id="playBtn" class="kd-play tactile" aria-label="Play Pause">❚❚</button>
-      <button id="nextBtn" class="kd-sm-btn tactile" aria-label="Next">⏭</button>
+      <button id="prevBtn" class="kd-sm-btn tactile" aria-label="Previous">
+        <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><rect x="3" y="3.5" width="1.8" height="9" rx="0.6"/><path d="M12.5 3.8L6.2 8l6.3 4.2z"/></svg>
+      </button>
+      <button id="playBtn" class="kd-play tactile" aria-label="Play Pause">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><rect x="3.5" y="2.8" width="3" height="10.4" rx="1"/><rect x="9.5" y="2.8" width="3" height="10.4" rx="1"/></svg>
+      </button>
+      <button id="nextBtn" class="kd-sm-btn tactile" aria-label="Next">
+        <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><rect x="11.2" y="3.5" width="1.8" height="9" rx="0.6"/><path d="M3.5 3.8L9.8 8l-6.3 4.2z"/></svg>
+      </button>
     </div>
     <div class="kd-vol">
       <span class="mono" id="volTxt">74%</span>
@@ -3753,13 +3818,16 @@ let dragging = false, lastX = 0;
 const armS = new FORMA.Spring(1, { stiffness: 120, damping: 18 });
 const volS = new FORMA.Spring(0.74, { stiffness: 220, damping: 24 });
 
+const KL_PAUSE = '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><rect x="3.5" y="2.8" width="3" height="10.4" rx="1"/><rect x="9.5" y="2.8" width="3" height="10.4" rx="1"/></svg>';
+const KL_PLAY = '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M4.5 2.8L13 8l-8.5 5.2z"/></svg>';
+
 rpmBtn.addEventListener('click', () => {
   rpm = rpm < 40 ? 45.0 : 33.3;
   rpmTxt.textContent = rpm.toFixed(1) + ' RPM';
 });
 playBtn.addEventListener('click', () => {
   playing = !playing;
-  playBtn.textContent = playing ? '❚❚' : '▶';
+  playBtn.innerHTML = playing ? KL_PAUSE : KL_PLAY;
   armS.set(playing ? 1 : 0);
 });
 favBtn.addEventListener('click', () => favBtn.classList.toggle('on'));
@@ -3816,82 +3884,108 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const cx = w * 0.48, cy = h * 0.51;
   const R = Math.min(w, h) * 0.42;
 
-  // Recessed platter shadow well
-  ctx.fillStyle = '#070709';
-  ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.fill();
+  // Subtle machined corner plinth rivets
+  const rivets = [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]];
+  rivets.forEach(([rx, ry]) => {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.arc(rx, ry, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath(); ctx.arc(rx, ry, 1.1, 0, Math.PI * 2); ctx.fill();
+  });
 
-  // Subtle orange progress arc around outer platter bevel
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.lineWidth = 1.4;
+  // Recessed platter shadow well
+  ctx.fillStyle = '#060608';
+  ctx.beginPath(); ctx.arc(cx, cy, R + 7.5, 0, Math.PI * 2); ctx.fill();
+
+  // Subtle dark outer platter ring + restrained warm top-rim glow reflection
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(cx, cy, R + 5.5, 0, Math.PI * 2); ctx.stroke();
 
-  ctx.strokeStyle = acc;
-  ctx.lineWidth = 1.6;
+  const rimGlow = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.8, cy + R * 0.1);
+  rimGlow.addColorStop(0, 'rgba(242,92,25,0)');
+  rimGlow.addColorStop(0.45, 'rgba(242,92,25,0.52)');
+  rimGlow.addColorStop(0.8, 'rgba(242,92,25,0.18)');
+  rimGlow.addColorStop(1, 'rgba(242,92,25,0)');
+  ctx.strokeStyle = rimGlow;
+  ctx.lineWidth = 1.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, R + 5.5, -Math.PI * 0.42, -Math.PI * 0.42 + Math.PI * 2 * (0.28 + (trackSec / 278) * 0.3));
+  ctx.arc(cx, cy, R + 5.5, -Math.PI * 0.72, -Math.PI * 0.08);
   ctx.stroke();
 
-  // 180g Deep black vinyl disc
-  const discG = ctx.createRadialGradient(cx, cy, R * 0.28, cx, cy, R);
-  discG.addColorStop(0, '#141518');
-  discG.addColorStop(0.5, '#0b0c0e');
-  discG.addColorStop(1, '#121317');
-  ctx.fillStyle = discG;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-
-  // Dramatic diagonal studio anisotropic reflection wedges (top-left & bottom-right)
+  // 180g Deep black vinyl disc with seamless photoreal conic specular sheen
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, R - 1, 0, Math.PI * 2); ctx.clip();
-  ctx.translate(cx, cy);
-  for (let side = 0; side < 2; side++) {
-    ctx.save();
-    ctx.rotate(-2.15 + side * Math.PI);
-    const wg = ctx.createLinearGradient(0, -R, 0, R);
-    wg.addColorStop(0, 'rgba(255,255,255,0)');
-    wg.addColorStop(0.35, 'rgba(255,255,255,0.06)');
-    wg.addColorStop(0.5, 'rgba(255,255,255,0.28)');
-    wg.addColorStop(0.65, 'rgba(255,255,255,0.06)');
-    wg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = wg;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, R, -0.52, 0.52);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  if (typeof ctx.createConicGradient === 'function') {
+    const cg = ctx.createConicGradient(-1.35, cx, cy);
+    cg.addColorStop(0.00, '#0a0b0d');
+    cg.addColorStop(0.09, '#3e4249');
+    cg.addColorStop(0.15, '#595e66');
+    cg.addColorStop(0.22, '#222429');
+    cg.addColorStop(0.32, '#08090b');
+    cg.addColorStop(0.48, '#0b0c0e');
+    cg.addColorStop(0.58, '#3a3e45');
+    cg.addColorStop(0.64, '#50555d');
+    cg.addColorStop(0.71, '#1e2024');
+    cg.addColorStop(0.83, '#08090b');
+    cg.addColorStop(1.00, '#0a0b0d');
+    ctx.fillStyle = cg;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+  } else {
+    ctx.fillStyle = '#0c0d10';
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
   }
+  // Soft radial vignette to deepen inner & outer edges of vinyl
+  const vig = ctx.createRadialGradient(cx, cy, R * 0.30, cx, cy, R);
+  vig.addColorStop(0, 'rgba(6,7,9,0.72)');
+  vig.addColorStop(0.22, 'rgba(6,7,9,0.18)');
+  vig.addColorStop(0.78, 'rgba(6,7,9,0.10)');
+  vig.addColorStop(1, 'rgba(4,5,7,0.75)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
   ctx.restore();
 
-  // Concentric fine micro-grooves
-  for (let gr = R * 0.39; gr < R - 2; gr += 2.6) {
-    ctx.strokeStyle = gr % 7.8 < 2.6 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.032)';
-    ctx.lineWidth = 0.65;
+  // Crisp fine concentric micro-grooves
+  for (let gr = R * 0.37; gr < R - 2; gr += 2.2) {
+    ctx.strokeStyle = gr % 6.6 < 2.2 ? 'rgba(255,255,255,0.085)' : 'rgba(0,0,0,0.34)';
+    ctx.lineWidth = 0.6;
     ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI * 2); ctx.stroke();
   }
+  // Lead-out groove ring
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.37, 0, Math.PI * 2); ctx.stroke();
 
   // Signature Braun two-tone spinning center label
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
-  const lr = R * 0.33;
-  ctx.fillStyle = '#18181b';
+  const lr = R * 0.31;
+  ctx.fillStyle = '#1b1b1f';
   ctx.beginPath(); ctx.arc(0, 0, lr, 0, Math.PI * 2); ctx.fill();
 
-  // Two opposing signal-orange quadrants
-  ctx.fillStyle = acc;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, -Math.PI * 0.95, -Math.PI * 0.35); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, Math.PI * 0.05, Math.PI * 0.65); ctx.closePath(); ctx.fill();
+  // Clean opposing signal-orange quadrants with warm brushed tone
+  const lblG = ctx.createLinearGradient(-lr, -lr, lr, lr);
+  lblG.addColorStop(0, '#f46a22');
+  lblG.addColorStop(1, '#c9430c');
+  ctx.fillStyle = lblG;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, -Math.PI * 0.85, -Math.PI * 0.25); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, Math.PI * 0.15, Math.PI * 0.75); ctx.closePath(); ctx.fill();
 
-  // Dark inner ring + steel spindle
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(0, 0, lr * 0.45, 0, Math.PI * 2); ctx.stroke();
+  // Concentric label detail ring + dark center boss + steel spindle
+  ctx.strokeStyle = 'rgba(0,0,0,0.48)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 0, lr * 0.56, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 0.75;
+  ctx.beginPath(); ctx.arc(0, 0, lr - 0.5, 0, Math.PI * 2); ctx.stroke();
 
   ctx.fillStyle = '#09090b';
   ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#a1a1aa';
-  ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b4b4bc';
+  ctx.beginPath(); ctx.arc(0, 0, 2.0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
   // Machined aluminum tonearm gimbal & straight tube (top-right)
@@ -4097,31 +4191,32 @@ ${KLANG_THEME_CSS}
   -webkit-mask-image: linear-gradient(90deg, #000 0 6px, transparent 6px 18px, #000 18px 100%);
 }
 .ke-glow {
-  position: absolute; width: 3px; border-radius: 999px;
-  background: var(--kl-orange); box-shadow: 0 0 7px var(--kl-orange);
+  position: absolute; width: 2px; border-radius: 999px;
+  background: var(--kl-orange); box-shadow: 0 0 3px rgba(242,92,25,0.45);
   pointer-events: none;
 }
 .ke-cap {
-  position: absolute; left: 50%; width: 22px; height: 11px; border-radius: 3.5px;
+  position: absolute; left: 50%; width: 24px; height: 13px; border-radius: 3.5px;
   transform: translate(-50%, 50%);
-  background: linear-gradient(180deg, #353740 0%, #1d1f26 55%, #121318 100%);
-  border: 0.75px solid rgba(255,255,255,0.18);
-  box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, #3a3d46 0%, #202229 48%, #131419 100%);
+  border: 0.75px solid rgba(255,255,255,0.16);
+  border-top-color: rgba(255,255,255,0.28);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.12);
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
 }
 .ke-cap i {
-  width: 12px; height: 1.6px; border-radius: 1px;
-  background: var(--kl-orange); box-shadow: 0 0 4px var(--kl-orange);
+  width: 13px; height: 1.5px; border-radius: 1px;
+  background: var(--kl-orange); box-shadow: 0 0 3px rgba(242,92,25,0.75);
 }
 .ke-foot {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 11px; border-radius: 15px;
+  padding: 10px 12px; border-radius: 16px;
   background: var(--app-surface); border: 1px solid var(--app-line);
   margin-bottom: 10px; flex-shrink: 0;
 }
-.ke-f-l { display: flex; align-items: center; gap: 9px; }
-#eqKnob { width: 34px; height: 34px; cursor: ns-resize; touch-action: none; }
+.ke-f-l { display: flex; align-items: center; gap: 10px; }
+#eqKnob { width: 38px; height: 38px; cursor: ns-resize; touch-action: none; }
 .ke-f-pct { font-size: 13px; font-weight: 700; line-height: 1.1; }
 .ke-f-sub { font-size: 8px; color: var(--app-muted); margin-top: 1px; }
 .ke-spin {
@@ -4214,24 +4309,24 @@ FORMA.createLoop(({ dt, elapsed }) => {
   eqPct.textContent = Math.round(gv * 100) + '%';
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const acc = FORMA.params.accent || '#f25c19';
-  const kw = 34, kh = 34;
+  const kw = 38, kh = 38;
   if (eqKnob.width !== Math.round(kw * dpr) || eqKnob.height !== Math.round(kh * dpr)) {
     eqKnob.width = Math.round(kw * dpr); eqKnob.height = Math.round(kh * dpr);
   }
   kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   kctx.clearRect(0, 0, kw, kh);
-  const cx = 17, cy = 17, st = Math.PI * 0.75, sp = Math.PI * 1.5;
+  const cx = 19, cy = 19, st = Math.PI * 0.75, sp = Math.PI * 1.5;
   kctx.strokeStyle = 'rgba(255,255,255,0.1)'; kctx.lineWidth = 2;
-  kctx.beginPath(); kctx.arc(cx, cy, 14, st, st + sp); kctx.stroke();
+  kctx.beginPath(); kctx.arc(cx, cy, 16, st, st + sp); kctx.stroke();
   kctx.strokeStyle = acc; kctx.lineCap = 'round';
-  kctx.beginPath(); kctx.arc(cx, cy, 14, st, st + gv * sp); kctx.stroke();
+  kctx.beginPath(); kctx.arc(cx, cy, 16, st, st + gv * sp); kctx.stroke();
   kctx.fillStyle = '#1b1c22';
-  kctx.beginPath(); kctx.arc(cx, cy, 11, 0, Math.PI * 2); kctx.fill();
+  kctx.beginPath(); kctx.arc(cx, cy, 12.5, 0, Math.PI * 2); kctx.fill();
   const a = st + gv * sp;
   kctx.strokeStyle = acc; kctx.lineWidth = 1.6;
   kctx.beginPath();
-  kctx.moveTo(cx + Math.cos(a) * 4, cy + Math.sin(a) * 4);
-  kctx.lineTo(cx + Math.cos(a) * 9, cy + Math.sin(a) * 9);
+  kctx.moveTo(cx + Math.cos(a) * 4.5, cy + Math.sin(a) * 4.5);
+  kctx.lineTo(cx + Math.cos(a) * 10, cy + Math.sin(a) * 10);
   kctx.stroke();
 });
 `,
@@ -4327,10 +4422,10 @@ ${KLANG_THEME_CSS}
   width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
   border: 0.75px solid rgba(255,255,255,0.12);
 }
-.th-0 { background: linear-gradient(135deg, #252b30 0%, #3d515b 48%, #d96b27 100%); }
-.th-1 { background: linear-gradient(135deg, #1b242c 0%, #324a5e 60%, #7aa5c2 100%); }
-.th-2 { background: linear-gradient(135deg, #2b211a 0%, #634935 55%, #e59956 100%); }
-.th-3 { background: linear-gradient(135deg, #171c22 0%, #4b5c6e 60%, #a8c0d6 100%); }
+.th-0 { background: radial-gradient(circle at 68% 66%, rgba(226,118,46,0.72), transparent 52%), linear-gradient(135deg, #272b2f 0%, #1d282e 55%, #111417 100%); }
+.th-1 { background: radial-gradient(circle at 60% 45%, rgba(122,165,194,0.35), transparent 56%), linear-gradient(135deg, #1b2026 0%, #242f38 58%, #0e1114 100%); }
+.th-2 { background: radial-gradient(circle at 48% 58%, rgba(210,140,78,0.42), transparent 54%), linear-gradient(135deg, #241e19 0%, #332922 55%, #12100e 100%); }
+.th-3 { background: radial-gradient(circle at 52% 40%, rgba(168,192,214,0.35), transparent 55%), linear-gradient(135deg, #171a1f 0%, #28313a 58%, #0d0f12 100%); }
 .kc-rmeta { flex: 1; min-width: 0; }
 .kc-rmeta b { display: block; font-size: 9.5px; font-weight: 600; line-height: 1.2; }
 .kc-rmeta small { display: block; font-size: 7.5px; color: var(--app-muted); margin-top: 1.5px; }
@@ -4394,26 +4489,31 @@ FORMA.createLoop(({ dt }) => {
 
   // Peeking spinning vinyl disc behind right edge of sleeve
   const vR = sq * 0.48;
-  const vcx = sx + sq * (0.64 + 0.34 * peek);
+  const vcx = sx + sq * (0.66 + 0.34 * peek);
   const vcy = sy + sq / 2;
 
-  ctx.fillStyle = '#0d0e11';
-  ctx.beginPath(); ctx.arc(vcx, vcy, vR, 0, Math.PI * 2); ctx.fill();
-
-  // Sheen on exposed vinyl
   ctx.save();
-  ctx.beginPath(); ctx.arc(vcx, vcy, vR - 1, 0, Math.PI * 2); ctx.clip();
-  const sh = ctx.createLinearGradient(vcx - vR, vcy - vR, vcx + vR, vcy + vR);
-  sh.addColorStop(0, 'rgba(255,255,255,0)');
-  sh.addColorStop(0.5, 'rgba(255,255,255,0.20)');
-  sh.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sh;
-  ctx.fillRect(vcx - vR, vcy - vR, vR * 2, vR * 2);
+  ctx.beginPath(); ctx.arc(vcx, vcy, vR, 0, Math.PI * 2); ctx.clip();
+  if (typeof ctx.createConicGradient === 'function') {
+    const vcg = ctx.createConicGradient(-1.1, vcx, vcy);
+    vcg.addColorStop(0.0, '#0a0b0d');
+    vcg.addColorStop(0.14, '#454951');
+    vcg.addColorStop(0.24, '#181a1e');
+    vcg.addColorStop(0.50, '#090a0c');
+    vcg.addColorStop(0.64, '#3a3e46');
+    vcg.addColorStop(0.76, '#141519');
+    vcg.addColorStop(1.0, '#0a0b0d');
+    ctx.fillStyle = vcg;
+    ctx.fillRect(vcx - vR, vcy - vR, vR * 2, vR * 2);
+  } else {
+    ctx.fillStyle = '#0d0e11';
+    ctx.fillRect(vcx - vR, vcy - vR, vR * 2, vR * 2);
+  }
   ctx.restore();
 
-  for (let gr = vR * 0.4; gr < vR - 2; gr += 3.2) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.065)';
-    ctx.lineWidth = 0.7;
+  for (let gr = vR * 0.38; gr < vR - 2; gr += 2.6) {
+    ctx.strokeStyle = gr % 5.2 < 2.6 ? 'rgba(255,255,255,0.085)' : 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 0.6;
     ctx.beginPath(); ctx.arc(vcx, vcy, gr, 0, Math.PI * 2); ctx.stroke();
   }
 
@@ -4428,83 +4528,138 @@ FORMA.createLoop(({ dt }) => {
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, vR * 0.34, Math.PI - 0.7, Math.PI + 0.9); ctx.closePath(); ctx.fill();
   ctx.restore();
 
-  // Architectural square album sleeve (Brutalist concrete + glass pavilion + amber sunbeam)
+  // Architectural photographic album sleeve (Brutalist concrete monolith + smoked glass + golden sunset corridor)
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetX = 6;
+  ctx.shadowColor = 'rgba(0,0,0,0.72)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetX = 8;
   ctx.beginPath();
-  ctx.roundRect(sx, sy, sq, sq, 10);
-  ctx.fillStyle = '#141619';
+  ctx.roundRect(sx, sy, sq, sq, 9);
+  ctx.fillStyle = '#121417';
   ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(sx, sy, sq, sq, 10);
+  ctx.roundRect(sx, sy, sq, sq, 9);
   ctx.clip();
 
-  // Ambient twilight concrete backdrop
+  // Base deep twilight studio sky & courtyard
   const bg = ctx.createLinearGradient(sx, sy, sx + sq, sy + sq);
-  bg.addColorStop(0, rec.wall);
-  bg.addColorStop(0.55, '#191d22');
-  bg.addColorStop(1, '#0c0d10');
+  bg.addColorStop(0, '#2a2d30');
+  bg.addColorStop(0.55, '#191d21');
+  bg.addColorStop(1, '#0b0c0e');
   ctx.fillStyle = bg;
   ctx.fillRect(sx, sy, sq, sq);
 
-  // Brutalist left concrete monolith
-  const monG = ctx.createLinearGradient(sx, sy, sx + sq * 0.56, sy);
-  monG.addColorStop(0, '#3a3e42');
-  monG.addColorStop(1, '#1d2024');
-  ctx.fillStyle = monG;
-  ctx.fillRect(sx + sq * 0.08, sy + sq * 0.22, sq * 0.44, sq * 0.60);
-
-  // Glass pavilion facade right
-  const glG = ctx.createLinearGradient(sx + sq * 0.52, sy + sq * 0.14, sx + sq, sy + sq * 0.85);
-  glG.addColorStop(0, rec.glass);
-  glG.addColorStop(0.52, '#24343c');
-  glG.addColorStop(1, '#12181c');
-  ctx.fillStyle = glG;
+  // Tall weathered board-formed concrete wall (left 54%)
+  const wallG = ctx.createLinearGradient(sx, sy, sx + sq * 0.56, sy + sq * 0.78);
+  wallG.addColorStop(0, '#3a3d40');
+  wallG.addColorStop(0.42, '#2b2e31');
+  wallG.addColorStop(0.78, '#1d2023');
+  wallG.addColorStop(1, '#121417');
+  ctx.fillStyle = wallG;
   ctx.beginPath();
-  ctx.moveTo(sx + sq * 0.52, sy + sq * 0.18);
-  ctx.lineTo(sx + sq, sy + sq * 0.08);
-  ctx.lineTo(sx + sq, sy + sq * 0.88);
-  ctx.lineTo(sx + sq * 0.52, sy + sq * 0.80);
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(sx + sq * 0.54, sy);
+  ctx.lineTo(sx + sq * 0.54, sy + sq * 0.80);
+  ctx.lineTo(sx, sy + sq * 0.86);
   ctx.closePath();
   ctx.fill();
 
-  // Warm interior architectural glow inside glass
-  const inG = ctx.createRadialGradient(sx + sq * 0.68, sy + sq * 0.58, 2, sx + sq * 0.68, sy + sq * 0.58, sq * 0.34);
-  inG.addColorStop(0, rec.beam + 'aa');
-  inG.addColorStop(0.5, rec.beam + '28');
-  inG.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = inG;
-  ctx.fillRect(sx + sq * 0.5, sy + sq * 0.12, sq * 0.5, sq * 0.78);
-
-  // Crisp steel glass mullions
-  ctx.strokeStyle = 'rgba(10,12,15,0.65)';
-  ctx.lineWidth = 1.4;
+  // Architectural concrete panel joints & tie-rod dots
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+  ctx.lineWidth = 0.8;
+  for (let row = 1; row <= 3; row++) {
+    const ry = sy + sq * (row * 0.21);
+    ctx.beginPath();
+    ctx.moveTo(sx, ry + 3);
+    ctx.lineTo(sx + sq * 0.54, ry - 1);
+    ctx.stroke();
+  }
   ctx.beginPath();
-  ctx.moveTo(sx + sq * 0.52, sy + sq * 0.18); ctx.lineTo(sx + sq * 0.52, sy + sq * 0.80);
-  ctx.moveTo(sx + sq * 0.76, sy + sq * 0.13); ctx.lineTo(sx + sq * 0.76, sy + sq * 0.84);
+  ctx.moveTo(sx + sq * 0.27, sy);
+  ctx.lineTo(sx + sq * 0.27, sy + sq * 0.83);
   ctx.stroke();
 
-  // Dramatic warm afternoon sunbeam across concrete courtyard floor
-  const bm = ctx.createLinearGradient(sx, sy + sq * 0.94, sx + sq * 0.78, sy + sq * 0.76);
-  bm.addColorStop(0, rec.beam);
-  bm.addColorStop(0.65, rec.beam + 'cc');
+  // Smoked architectural glass pavilion corridor (right 46%)
+  const glG = ctx.createLinearGradient(sx + sq * 0.54, sy, sx + sq, sy + sq * 0.85);
+  glG.addColorStop(0, rec.glass);
+  glG.addColorStop(0.45, '#22353d');
+  glG.addColorStop(0.85, '#131b20');
+  glG.addColorStop(1, '#0c1013');
+  ctx.fillStyle = glG;
+  ctx.beginPath();
+  ctx.moveTo(sx + sq * 0.54, sy);
+  ctx.lineTo(sx + sq, sy);
+  ctx.lineTo(sx + sq, sy + sq * 0.88);
+  ctx.lineTo(sx + sq * 0.54, sy + sq * 0.80);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft vertical volumetric amber sunlight inside the glass doorway
+  const shaft = ctx.createLinearGradient(sx + sq * 0.62, sy + sq * 0.24, sx + sq * 0.62, sy + sq * 0.83);
+  shaft.addColorStop(0, 'rgba(0,0,0,0)');
+  shaft.addColorStop(0.28, rec.beam + '44');
+  shaft.addColorStop(0.72, rec.beam + 'aa');
+  shaft.addColorStop(1, rec.beam + 'dd');
+  ctx.fillStyle = shaft;
+  ctx.fillRect(sx + sq * 0.56, sy + sq * 0.20, sq * 0.14, sq * 0.62);
+
+  // Wide atmospheric amber bounce glow across glass & concrete corner
+  const glow = ctx.createRadialGradient(sx + sq * 0.63, sy + sq * 0.72, 2, sx + sq * 0.63, sy + sq * 0.68, sq * 0.44);
+  glow.addColorStop(0, rec.beam + 'cc');
+  glow.addColorStop(0.35, rec.beam + '48');
+  glow.addColorStop(0.72, rec.beam + '14');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(sx + sq * 0.22, sy + sq * 0.18, sq * 0.78, sq * 0.82);
+
+  // Dark steel mullions framing the glass pavilion
+  ctx.strokeStyle = 'rgba(8,10,12,0.78)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(sx + sq * 0.54, sy); ctx.lineTo(sx + sq * 0.54, sy + sq * 0.80);
+  ctx.moveTo(sx + sq * 0.77, sy); ctx.lineTo(sx + sq * 0.77, sy + sq * 0.84);
+  ctx.stroke();
+
+  // Wet slate courtyard floor
+  const flG = ctx.createLinearGradient(sx, sy + sq * 0.78, sx, sy + sq);
+  flG.addColorStop(0, '#14171a');
+  flG.addColorStop(1, '#090a0c');
+  ctx.fillStyle = flG;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy + sq * 0.86);
+  ctx.lineTo(sx + sq * 0.54, sy + sq * 0.80);
+  ctx.lineTo(sx + sq, sy + sq * 0.88);
+  ctx.lineTo(sx + sq, sy + sq);
+  ctx.lineTo(sx, sy + sq);
+  ctx.closePath();
+  ctx.fill();
+
+  // Soft feathered perspective sunlight spill on courtyard floor
+  const bm = ctx.createLinearGradient(sx + sq * 0.68, sy + sq * 0.79, sx + sq * 0.04, sy + sq * 0.98);
+  bm.addColorStop(0, rec.beam + 'd8');
+  bm.addColorStop(0.45, rec.beam + '92');
+  bm.addColorStop(0.85, rec.beam + '35');
   bm.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = bm;
   ctx.beginPath();
-  ctx.moveTo(sx, sy + sq * 0.90);
-  ctx.lineTo(sx + sq * 0.68, sy + sq * 0.76);
-  ctx.lineTo(sx + sq * 0.78, sy + sq * 0.80);
-  ctx.lineTo(sx, sy + sq * 0.97);
+  ctx.moveTo(sx + sq * 0.54, sy + sq * 0.80);
+  ctx.lineTo(sx + sq * 0.74, sy + sq * 0.82);
+  ctx.lineTo(sx + sq * 0.22, sy + sq);
+  ctx.lineTo(sx, sy + sq * 0.94);
   ctx.closePath();
   ctx.fill();
 
-  // Paper sleeve specular top/left hairline
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  // Subtle photographic vignette + paper sleeve specular hairline
+  const sv = ctx.createRadialGradient(sx + sq * 0.5, sy + sq * 0.5, sq * 0.34, sx + sq * 0.5, sy + sq * 0.5, sq * 0.78);
+  sv.addColorStop(0, 'rgba(0,0,0,0)');
+  sv.addColorStop(1, 'rgba(0,0,0,0.42)');
+  ctx.fillStyle = sv;
+  ctx.fillRect(sx, sy, sq, sq);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
   ctx.lineWidth = 1;
   ctx.strokeRect(sx + 0.5, sy + 0.5, sq - 1, sq - 1);
   ctx.restore();
@@ -4528,7 +4683,9 @@ FORMA.createLoop(({ dt }) => {
         <div class="kl-mb-s">Nils Frahm &amp; Co.</div>
       </div>
     </div>
-    <button id="lqPlay" class="kl-mb-btn tactile" aria-label="Play Pause">❚❚</button>
+    <button id="lqPlay" class="kl-mb-btn tactile" aria-label="Play Pause">
+      <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><rect x="3.5" y="3" width="2.8" height="10" rx="1"/><rect x="9.7" y="3" width="2.8" height="10" rx="1"/></svg>
+    </button>
   </div>
 
   <div class="kl-seg">
@@ -4605,18 +4762,18 @@ ${KLANG_THEME_CSS}
 }
 .kl-seg-b.active { background: var(--app-surface-2); color: var(--app-ink); }
 .kl-lyrics {
-  flex: 1; display: flex; flex-direction: column; justify-content: flex-start;
-  gap: 14px; padding: 6px 2px 0; min-height: 0;
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  gap: 10px; padding: 8px 2px 10px; min-height: 0;
 }
 .kl-line {
-  font-size: 12.2px; font-weight: 500; line-height: 1.38;
-  color: var(--app-subtle); transition: color 220ms ease;
+  font-size: 13.6px; font-weight: 500; line-height: 1.38; letter-spacing: -0.015em;
+  color: #5b5f6a; transition: color 220ms ease;
 }
 .kl-line.active {
-  color: var(--app-ink); font-weight: 700;
+  color: var(--app-ink); font-weight: 600;
   display: flex; align-items: flex-start; gap: 6px;
 }
-.kl-line.active .kl-led { margin-top: 5px; }
+.kl-line.active .kl-led { margin-top: 6px; }
 .kl-line:not(.active) .kl-led { display: none; }
 .kl-queue { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .kl-queue.hidden, .kl-lyrics.hidden { display: none; }
@@ -4628,22 +4785,22 @@ ${KLANG_THEME_CSS}
   font-size: 10px;
 }
 .kl-q-row span { font-size: 8.5px; color: var(--app-muted); }
-.kl-prog-sec { margin: 12px 0 12px; flex-shrink: 0; }
+.kl-prog-sec { margin: 8px 0 10px; flex-shrink: 0; }
 .kl-ptrack {
   position: relative; height: 12px; display: flex; align-items: center; touch-action: none;
 }
 .kl-ptrack::before {
-  content: ""; position: absolute; left: 0; right: 0; height: 2.5px;
-  border-radius: 999px; background: rgba(255,255,255,0.12);
+  content: ""; position: absolute; left: 0; right: 0; height: 2px;
+  border-radius: 999px; background: rgba(255,255,255,0.14);
 }
 .kl-pfill {
-  position: absolute; left: 0; height: 2.5px; border-radius: 999px;
-  background: var(--kl-orange); box-shadow: 0 0 6px var(--kl-orange);
+  position: absolute; left: 0; height: 2px; border-radius: 999px;
+  background: var(--kl-orange); box-shadow: 0 0 3px rgba(242,92,25,0.5);
 }
 .kl-pthumb {
-  position: absolute; width: 7.5px; height: 7.5px; border-radius: 50%;
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
   background: #ffffff; transform: translateX(-50%);
-  box-shadow: 0 0 6px rgba(255,255,255,0.6);
+  box-shadow: 0 0 4px rgba(255,255,255,0.5);
 }
 .kl-ptimes {
   display: flex; justify-content: space-between;
@@ -4666,9 +4823,12 @@ let sec = 94;
 const total = 278;
 let discDeg = 0;
 
+const LQ_PAUSE = '<svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><rect x="3.5" y="3" width="2.8" height="10" rx="1"/><rect x="9.7" y="3" width="2.8" height="10" rx="1"/></svg>';
+const LQ_PLAY = '<svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M4.5 3.2L12.8 8 4.5 12.8z"/></svg>';
+
 lqPlay.addEventListener('click', () => {
   playing = !playing;
-  lqPlay.textContent = playing ? '❚❚' : '▶';
+  lqPlay.innerHTML = playing ? LQ_PAUSE : LQ_PLAY;
 });
 
 document.querySelectorAll('.kl-seg-b').forEach((b) => {

@@ -62,11 +62,6 @@ export const MOTION_GROUP_04: ComponentItem[] = [
           <div class="lens-spec" id="lensSpec"></div>
         </div>
       </div>
-      <div class="v-cursor" id="vCursor">
-        <svg viewBox="0 0 16 18" width="12" height="14">
-          <path d="M1.5 1.5L1.5 14.5L5.2 11.2L8.2 16.5L10.4 15.3L7.4 10.1L12.5 9.8Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
-        </svg>
-      </div>
     </div>
     <div class="win-foot mono">
       <span>1280 × 800</span>
@@ -123,6 +118,11 @@ export const MOTION_GROUP_04: ComponentItem[] = [
       <svg viewBox="0 0 24 24"><path d="M8.2 6.5h7.8v2.2h-5.2v2.9h4.4v2.1h-4.4V18H8.2V6.5z" fill="#1e293b"/></svg>
     </button>
   </div>
+  <div class="v-cursor" id="vCursor">
+    <svg viewBox="0 0 16 18" width="12" height="14">
+      <path d="M1.5 1.5L1.5 14.5L5.2 11.2L8.2 16.5L10.4 15.3L7.4 10.1L12.5 9.8Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+  </div>
 </div>`,
     css: `
 .os-frame {
@@ -149,8 +149,8 @@ export const MOTION_GROUP_04: ComponentItem[] = [
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(59, 130, 246, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 130, 246, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 130, 246, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.038) 1px, transparent 1px);
   background-size: 20px 20px;
   pointer-events: none;
 }
@@ -306,9 +306,9 @@ export const MOTION_GROUP_04: ComponentItem[] = [
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 6;
+  z-index: 36;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.38));
   will-change: transform;
 }
 .win-foot {
@@ -556,7 +556,9 @@ frame.querySelectorAll('.os-window').forEach((win) => {
   };
   winStates.set(win.id, { win, state });
   const bar = win.querySelector('[data-drag]');
-  win.addEventListener('pointerdown', () => { zTop += 1; win.style.zIndex = String(zTop); });
+  win.addEventListener('pointerdown', () => {
+    if (win.id === 'winSpec') { zTop += 1; win.style.zIndex = String(Math.max(20, zTop)); }
+  });
   bar.addEventListener('pointerdown', (e) => {
     state.dragging = true;
     state.startX = e.clientX; state.startY = e.clientY;
@@ -574,9 +576,69 @@ frame.querySelectorAll('.os-window').forEach((win) => {
 });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  // Optical caustic sphere motion + sliders
-  const px = pointerLens.active ? pointerLens.x : Math.sin(elapsed * 1.15) * 0.24;
-  const py = pointerLens.active ? pointerLens.y : Math.cos(elapsed * 0.85) * 0.18;
+  // Choreographed desktop cursor: explores lens viewport, then visits dock smoothly
+  const cycle = elapsed % 6.2;
+  let curX = 172;
+  let curY = 148;
+  let idleDockX = null;
+  let px = pointerLens.active ? pointerLens.x : 0;
+  let py = pointerLens.active ? pointerLens.y : 0;
+
+  const dockRect = dock.getBoundingClientRect();
+  const frameRect = frame.getBoundingClientRect();
+  const dockLeft = dockRect.left - frameRect.left;
+  const dockTop = dockRect.top - frameRect.top;
+
+  if (idle.idle && !pointerLens.active) {
+    if (cycle < 0.85) {
+      // Explore lens viewport, then descend toward dock
+      px = Math.sin(cycle * 1.6) * 0.22;
+      py = Math.cos(cycle * 1.4) * 0.16;
+      curX = 166 + px * 105;
+      curY = 148 + py * 70;
+    } else if (cycle < 1.25) {
+      // Smooth glide down from lens viewport to dock
+      const u = (cycle - 0.85) / 0.4;
+      const e = u * u * (3 - 2 * u);
+      const sx = 166 + Math.sin(0.85 * 1.6) * 0.22 * 105;
+      const sy = 148 + Math.cos(0.85 * 1.4) * 0.16 * 70;
+      const tx = dockLeft + dockRect.width * 0.26;
+      const ty = dockTop + 17;
+      curX = sx + (tx - sx) * e;
+      curY = sy + (ty - sy) * e;
+      px = Math.sin(0.85 * 1.6) * 0.22 * (1 - e);
+      py = Math.cos(0.85 * 1.4) * 0.16 * (1 - e);
+      if (u > 0.65) idleDockX = curX - dockLeft;
+    } else if (cycle < 2.65) {
+      // Sweep across dock icons triggering proximity magnification + tooltip
+      const u = (cycle - 1.25) / 1.4;
+      const e = u * u * (3 - 2 * u);
+      const localX = dockRect.width * (0.26 + e * 0.6);
+      curX = dockLeft + localX;
+      curY = dockTop + 17;
+      idleDockX = localX;
+    } else if (cycle < 3.15) {
+      // Glide smoothly up toward Spec Inspector / lens
+      const u = (cycle - 2.65) / 0.5;
+      const e = u * u * (3 - 2 * u);
+      const sx = dockLeft + dockRect.width * 0.86;
+      const sy = dockTop + 17;
+      curX = sx + (342 - sx) * e;
+      curY = sy + (182 - sy) * e;
+      if (u < 0.2) idleDockX = sx - dockLeft;
+    } else {
+      // Calm exploration across lens & inspector while dock rests flat
+      const u = (cycle - 3.15) / 3.05;
+      px = Math.sin(u * Math.PI * 2) * 0.24;
+      py = Math.cos(u * Math.PI * 2) * 0.18;
+      curX = 248 + Math.cos(u * Math.PI * 2) * 94;
+      curY = 168 + Math.sin(u * Math.PI * 2) * 28;
+    }
+  } else {
+    curX = 166 + px * 105;
+    curY = 148 + py * 70;
+  }
+
   const ior = userIor !== null ? userIor : (1.46 + Math.sin(elapsed * 0.95) * 0.1);
   const blurVal = userBlur !== null ? userBlur : (Number(FORMA.params.blur) || 20);
   const parDeg = px * 22;
@@ -585,10 +647,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   lensSpec.style.transform = 'translate3d(' + (-px * 14).toFixed(2) + 'px,' + (-py * 12).toFixed(2) + 'px,0)';
   lensArc.style.transform = 'rotate(' + (elapsed * 22 + px * 45).toFixed(1) + 'deg)';
 
-  // Virtual cursor glides across lens in idle mode
-  const curX = 132 + px * 110;
-  const curY = 74 + py * 75;
-  vCursor.style.opacity = pointerLens.active ? '0' : '0.92';
+  vCursor.style.opacity = (pointerLens.active || pointerDockX !== null) ? '0' : '0.94';
   vCursor.style.transform = 'translate3d(' + curX.toFixed(1) + 'px,' + curY.toFixed(1) + 'px,0)';
 
   const iorPct = FORMA.clamp((ior - 1.2) / 0.6, 0.08, 0.95) * 100;
@@ -618,19 +677,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
   specDot.setAttribute('cx', dx.toFixed(1));
   specDot.setAttribute('cy', dy.toFixed(1));
 
-  // Dock magnetic magnification + floating tooltip
-  const dockRect = dock.getBoundingClientRect();
+  // Dock magnetic magnification + floating tooltip (only when cursor is over dock)
   const maxScale = Number(FORMA.params.dockScale) || 1.44;
-  const virtualX = idle.idle ? (0.5 + 0.44 * Math.sin(elapsed * 1.18)) * dockRect.width : pointerDockX;
+  const virtualX = pointerDockX !== null ? pointerDockX : idleDockX;
   let bestIdx = -1;
-  let bestScale = 1.08;
+  let bestScale = 1.1;
 
   dockBtns.forEach((btn, i) => {
     const btnCenter = (i + 0.5) * (dockRect.width / dockBtns.length);
     let targetScale = 1;
     if (virtualX !== null) {
       const dist = Math.abs(virtualX - btnCenter);
-      const inf = Math.max(0, 1 - dist / 64);
+      const inf = Math.max(0, 1 - dist / 60);
       targetScale = 1 + (maxScale - 1) * (inf * inf);
     }
     dockSprings[i].set(targetScale);
@@ -641,7 +699,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     if (sc > bestScale) { bestScale = sc; bestIdx = i; }
   });
 
-  if (bestIdx >= 0) {
+  if (bestIdx >= 0 && virtualX !== null) {
     const btnCenter = (bestIdx + 0.5) * (dockRect.width / dockBtns.length);
     dockTip.textContent = dockBtns[bestIdx].dataset.label;
     dockTip.style.left = btnCenter.toFixed(1) + 'px';
@@ -832,11 +890,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .ai-node:active { cursor: grabbing; }
 .ai-node.is-lit {
-  border-color: rgba(56, 189, 248, 0.65);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.32), 0 14px 36px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255,255,255,0.2);
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 12px 32px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255,255,255,0.22);
 }
-.node-sm { width: 124px; }
-.node-mid { width: 152px; }
+.node-sm { width: 118px; }
+.node-mid { width: 146px; }
 .n-head { display: flex; justify-content: space-between; align-items: flex-start; }
 .n-tag { display: block; font-size: 7.5px; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 1.5px; }
 .n-head strong { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; }
@@ -945,9 +1003,9 @@ const passFill = document.getElementById('passFill');
 const idle = FORMA.createIdleController(board, 2500);
 
 const nodes = [
-  { el: document.getElementById('n0'), x: 24, y: 74, w: 124, h: 112 },
-  { el: document.getElementById('n1'), x: 170, y: 108, w: 152, h: 118 },
-  { el: document.getElementById('n2'), x: 344, y: 74, w: 124, h: 112 },
+  { el: document.getElementById('n0'), x: 18, y: 52, hx: 18, hy: 52, w: 118, h: 110, minX: 8, maxX: 52 },
+  { el: document.getElementById('n1'), x: 173, y: 122, hx: 173, hy: 122, w: 146, h: 118, minX: 152, maxX: 194 },
+  { el: document.getElementById('n2'), x: 356, y: 52, hx: 356, hy: 52, w: 118, h: 110, minX: 326, maxX: 366 },
 ];
 const edges = [[0, 1], [1, 2]];
 
@@ -958,8 +1016,8 @@ const edgeEls = edges.map(() => {
   const laser = document.createElementNS(NS, 'path');
   laser.setAttribute('class', 'w-laser');
   const halo = document.createElementNS(NS, 'circle');
-  halo.setAttribute('r', '5.5');
-  halo.setAttribute('opacity', '0.5');
+  halo.setAttribute('r', '7.2');
+  halo.setAttribute('opacity', '0.68');
   const dot = document.createElementNS(NS, 'circle');
   dot.setAttribute('r', '2.8');
   dot.setAttribute('fill', '#ffffff');
@@ -981,7 +1039,7 @@ function layoutNodes() {
     const y1 = a.y + a.h * 0.52;
     const x2 = b.x;
     const y2 = b.y + b.h * 0.52;
-    const dx = Math.max(24, Math.abs(x2 - x1) * 0.62);
+    const dx = Math.max(26, Math.abs(x2 - x1) * 0.68);
     const d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C ' + (x1 + dx).toFixed(1) + ' ' + y1.toFixed(1) + ', ' + (x2 - dx).toFixed(1) + ' ' + y2.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
     edgeEls[i].base.setAttribute('d', d);
     edgeEls[i].laser.setAttribute('d', d);
@@ -1000,8 +1058,8 @@ nodes.forEach((n) => {
   });
   n.el.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    n.x = FORMA.clamp(ox + (e.clientX - sx), 8, 492 - n.w - 8);
-    n.y = FORMA.clamp(oy + (e.clientY - sy), 12, 296 - n.h - 12);
+    n.x = FORMA.clamp(ox + (e.clientX - sx), n.minX, n.maxX);
+    n.y = FORMA.clamp(oy + (e.clientY - sy), 18, 296 - n.h - 18);
     layoutNodes();
     idle.markInput();
   });
@@ -1201,13 +1259,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: relative;
   width: 480px;
   height: 296px;
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.11);
+  border: 1px solid transparent;
   cursor: ew-resize;
   touch-action: none;
-  background: #f5f9ff;
+  background: transparent;
 }
 [data-theme="dark"] .curtain-box {
   border-color: rgba(255, 255, 255, 0.12);
@@ -1215,7 +1272,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .scene { position: absolute; inset: 0; }
 .scene-render {
-  background: linear-gradient(145deg, #f8fbff 0%, #eef5ff 58%, #e4f0ff 100%);
+  background: linear-gradient(145deg, #fbfdff 0%, #f3f8ff 62%, #eaf3ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1289,9 +1346,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #38bdf8 0%, #0369a1 28%, #091326 68%, #030712 100%);
-  border: 2px solid #0f172a;
-  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.5);
+  background: radial-gradient(circle at 38% 34%, rgba(56, 189, 248, 0.65) 0%, #0b2a5b 32%, #050b18 68%, #02040a 100%);
+  border: 2px solid #09101d;
+  box-shadow: inset 0 0 16px rgba(56, 189, 248, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1430,7 +1487,7 @@ const oledFill = document.getElementById('oledFill');
 const cadLine = document.getElementById('cadLine');
 const oledPct = document.getElementById('oledPct');
 const idle = FORMA.createIdleController(box, 2200);
-const pos = new FORMA.Spring(0.46, { stiffness: 260, damping: 26 });
+const pos = new FORMA.Spring(0.24, { stiffness: 240, damping: 26 });
 
 function syncParams() {
   pos.damping = Number(FORMA.params.damping) || 26;
@@ -1457,7 +1514,7 @@ box.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle && FORMA.params.autoSweep !== false) {
-    pos.set(0.5 + 0.35 * Math.sin(elapsed * 1.05 - 0.6));
+    pos.set(0.5 + 0.34 * Math.sin(elapsed * 0.85 - 1.35));
   }
   const v = pos.step(dt);
   wireLayer.style.clipPath = 'inset(0 ' + ((1 - v) * 100).toFixed(2) + '% 0 0)';
@@ -1530,7 +1587,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <circle class="td-anchor" data-idx="1" cx="298" cy="106" r="2.6"/>
       <circle class="td-anchor" data-idx="2" cx="234" cy="156" r="2.6"/>
       <circle class="td-anchor" data-idx="3" cx="284" cy="180" r="2.6"/>
-      <circle id="tdTravel" cx="214" cy="114" r="3.2" fill="#ffffff"/>
+      <circle id="tdTravel" cx="214" cy="114" r="2.4" fill="#ffffff"/>
     </g>
   </svg>
 
@@ -1608,8 +1665,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .td-leader.active {
   stroke: var(--accent);
-  stroke-width: 1.8;
-  filter: drop-shadow(0 0 6px var(--accent));
+  stroke-width: 1.45;
+  filter: drop-shadow(0 0 5px var(--accent));
 }
 .td-anchor {
   fill: rgba(148, 163, 184, 0.45);
@@ -1718,17 +1775,17 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .ring-sapphire.active {
   border-color: #7dd3fc;
-  background: radial-gradient(circle at 36% 32%, rgba(125, 211, 252, 0.78) 0%, rgba(14, 165, 233, 0.55) 42%, rgba(12, 26, 56, 0.9) 85%);
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.65), inset 0 0 26px rgba(186, 230, 253, 0.52);
+  background: radial-gradient(circle at 36% 32%, rgba(56, 189, 248, 0.44) 0%, rgba(29, 78, 216, 0.36) 44%, rgba(6, 15, 36, 0.94) 84%);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.5), inset 0 0 20px rgba(125, 211, 252, 0.42);
 }
 
 .ring-sensor {
   width: 44px;
   height: 44px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #1b2d4d 0%, #0b1324 100%);
-  border: 1.2px solid rgba(125, 211, 252, 0.38);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 10px rgba(56, 189, 248, 0.25);
+  background: linear-gradient(135deg, #162642 0%, #09101f 100%);
+  border: 1.2px solid rgba(125, 211, 252, 0.32);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.2);
   overflow: hidden;
 }
 .sensor-grid {
@@ -1740,14 +1797,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   background-size: 5.5px 5.5px;
 }
 .ring-sensor.active {
-  border-color: #e0f2fe;
-  background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5);
+  border-color: #bae6fd;
+  background: linear-gradient(135deg, #1b3868 0%, #0b1833 100%);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.62), inset 0 0 10px rgba(125, 211, 252, 0.38);
 }
 .ring-sensor.active .sensor-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+    linear-gradient(to right, rgba(186, 230, 253, 0.56) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(186, 230, 253, 0.56) 1px, transparent 1px);
 }
 
 .td-card {
@@ -2048,9 +2105,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   height: 222px;
   border-radius: 16px;
   padding: 5px;
-  background: linear-gradient(155deg, #f1f5f9 0%, #dde6f2 100%);
-  border: 1px solid rgba(148, 163, 184, 0.42);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff;
+  background: linear-gradient(155deg, #f8fbff 0%, #e6eef8 100%);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
   display: flex;
   flex-direction: column;
   cursor: pointer;
@@ -2262,11 +2319,11 @@ device.addEventListener('click', () => {
   idle.markInput();
 });
 
-let cycleTimer = 1.25;
+let cycleTimer = 0.25;
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle && FORMA.params.autoCycle !== false) {
     cycleTimer += dt;
-    if (cycleTimer > 1.85) {
+    if (cycleTimer > 1.75) {
       cycleTimer = 0;
       selectMode(order[(order.indexOf(mode) + 1) % order.length]);
     }

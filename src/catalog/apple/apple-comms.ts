@@ -40,7 +40,7 @@ export const APPLE_COMMS: ComponentItem[] = [
       const ACTIONS = [
         { id: 'copy', label: 'Copy', toast: 'Link Copied', check: true, color: '#22c55e' },
         { id: 'airdrop', label: 'AirDrop', toast: 'AirDrop Ready', check: false, color: '#007aff' },
-        { id: 'messages', label: 'Messages', toast: 'Sent via Messages', check: true, color: '#34c759' },
+        { id: 'messages', label: 'Messages', toast: 'Messages Sent', check: true, color: '#34c759' },
         { id: 'mail', label: 'Mail', toast: 'Mail Draft Ready', check: false, color: '#5856d6' },
       ];
 
@@ -183,7 +183,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = lay.S;
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.15) % ACTIONS.length;
+          const step = Math.floor(Math.max(0, elapsed + 0.12) / 0.82) % ACTIONS.length;
           if (step !== idleStep) {
             idleStep = step;
             selectIndex(step);
@@ -209,21 +209,38 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         const speedRatio = Math.min(0.28, Math.abs(lensX.velocity) * 0.00042 / Math.max(S, 0.5));
         const stretchX = 1 + speedRatio;
-        const lw = (lay.slotW + 4 * S) * FORMA.clamp(lensScale.value, 0.95, 1.09);
+        const lw = (lay.slotW - 4 * S) * FORMA.clamp(lensScale.value, 0.95, 1.09);
         const lh = (lay.trayH - 12 * S) / Math.sqrt(stretchX);
         const tp = FORMA.clamp(toastPop.value, 0.72, 1.08);
         const tw = lay.toastW * (0.94 + 0.06 * tp);
         const th = lay.toastH * (0.94 + 0.06 * tp);
 
-        // Background texture for WebGL2 refraction (pure gallery stage + faint icons for subtle bevel refraction)
+        // Background texture for WebGL2 refraction (pure gallery stage + tight localized aura + faint moving icons)
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Tight localized colored glow strictly beneath active lens & toast
+          const rgbA = FORMA.hexToRgbNorm(activeCol);
+          const r8 = Math.round(rgbA[0] * 255);
+          const g8 = Math.round(rgbA[1] * 255);
+          const b8 = Math.round(rgbA[2] * 255);
+          const gLens = ctx.createRadialGradient(lensX.value, lay.cy + 6 * S, 4 * S, lensX.value, lay.cy + 6 * S, 70 * S);
+          gLens.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.24 : 0.14) + ')');
+          gLens.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gLens;
+          ctx.fillRect(0, 0, bw, bh);
+
+          const gToast = ctx.createRadialGradient(lay.cx, lay.toastY + 4 * S, 4 * S, lay.cx, lay.toastY + 4 * S, 78 * S);
+          gToast.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.20 : 0.11) + ')');
+          gToast.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gToast;
           ctx.fillRect(0, 0, bw, bh);
 
           // Faint icon refraction ghosts strictly while lens is moving
           if (speedRatio > 0.015) {
             ctx.save();
-            ctx.globalAlpha = Math.min(0.24, speedRatio * 1.1);
+            ctx.globalAlpha = Math.min(0.28, speedRatio * 1.25);
             for (let i = 0; i < ACTIONS.length; i++) {
               const ax = lay.startX + i * lay.slotW;
               const col = i === activeIdx ? activeCol : (dark ? '#94a3b8' : '#64748b');
@@ -244,13 +261,13 @@ export const APPLE_COMMS: ComponentItem[] = [
             dark,
             refract,
             smoothK,
-            bevelWidth: 0.028,
-            dispersion: 0.0042,
+            bevelWidth: 0.032,
+            dispersion: 0.0046,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.32,
+            tintAlpha: dark ? 0.16 : 0.36,
             accent: activeCol,
             glowColor: activeCol,
-            glowStrength: 0.62,
+            glowStrength: dark ? 0.22 : 0.10,
           }
         );
 
@@ -259,26 +276,52 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Elevated sliding glass lens pill rim & soft interior sheen
-        const lDrawW = lw * stretchX;
+        // Crisp subtle glass outer rim definition for main tray and toast pill
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(lensX.value - lDrawW * 0.5, lay.cy - lh * 0.5, lDrawW, lh, lh * 0.5);
-        const lg = fgCtx.createLinearGradient(lensX.value, lay.cy - lh * 0.5, lensX.value, lay.cy + lh * 0.5);
+        fgCtx.roundRect(lay.cx - lay.trayW * 0.5, lay.cy - lay.trayH * 0.5, lay.trayW, lay.trayH, lay.trayH * 0.5);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - tw * 0.5, lay.toastY - th * 0.5, tw, th, th * 0.5);
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Elevated sliding glass lens pill with crisp raised bevel, inner highlight & subtle chromatic rim
+        const lDrawW = lw * stretchX;
+        const lLeft = lensX.value - lDrawW * 0.5;
+        const lTop = lay.cy - lh * 0.5;
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lLeft, lTop, lDrawW, lh, lh * 0.5);
+        const lg = fgCtx.createLinearGradient(lensX.value, lTop, lensX.value, lTop + lh);
         if (dark) {
-          lg.addColorStop(0, 'rgba(255,255,255,0.16)');
-          lg.addColorStop(1, 'rgba(255,255,255,0.05)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.22)');
+          lg.addColorStop(0.55, 'rgba(255,255,255,0.09)');
+          lg.addColorStop(1, 'rgba(255,255,255,0.14)');
         } else {
-          lg.addColorStop(0, 'rgba(255,255,255,0.92)');
-          lg.addColorStop(1, 'rgba(248,250,252,0.58)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.97)');
+          lg.addColorStop(0.58, 'rgba(246,249,253,0.82)');
+          lg.addColorStop(1, 'rgba(232,238,247,0.92)');
         }
         fgCtx.fillStyle = lg;
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.09)';
-        fgCtx.shadowBlur = 12 * S;
-        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.15)';
+        fgCtx.shadowBlur = 13 * S;
+        fgCtx.shadowOffsetY = 3.5 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 1.2;
+
+        // Crisp outer glass bevel edge
+        fgCtx.lineWidth = 1.25 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.12)';
+        fgCtx.stroke();
+
+        // Inner bright specular highlight rim
+        fgCtx.beginPath();
+        fgCtx.roundRect(lLeft + 1.2 * S, lTop + 1.2 * S, lDrawW - 2.4 * S, lh - 2.4 * S, Math.max(2, lh * 0.5 - 1.2 * S));
+        fgCtx.lineWidth = 1.4 * S;
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
         fgCtx.stroke();
         fgCtx.restore();
@@ -428,7 +471,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const refract = Number(FORMA.params.refract ?? 0.036);
         const customTitle = String(FORMA.params.promptText || '');
 
-        if (idle.idle && elapsed - lastAutoSwitch > 1.75) {
+        if (idle.idle && elapsed - lastAutoSwitch > 0.78) {
           lastAutoSwitch = elapsed;
           nextState();
         }
@@ -449,24 +492,24 @@ export const APPLE_COMMS: ComponentItem[] = [
         const pillH = (86 + Math.abs(pulseSpring.value) * 2.2) * S;
         const orbX = cx - pillW * 0.5 + 45 * S;
         const orbY = cy;
-        const orbR = (28 + breathe * 1.8 + Math.max(0, pulseSpring.value) * 2.8) * S;
+        const orbR = (27.5 + breathe * 1.6 + Math.max(0, pulseSpring.value) * 2.4) * S;
         const st = STATES[stateIdx];
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Multi-chromatic Apple Intelligence aura strictly behind left orb end
-          const gBlue = ctx.createRadialGradient(orbX - 8 * S, orbY - 12 * S, 4 * S, orbX, orbY, 108 * S);
+          // Tight multi-chromatic Apple Intelligence aura strictly behind left orb end
+          const gBlue = ctx.createRadialGradient(orbX - 10 * S, orbY - 12 * S, 3 * S, orbX - 6 * S, orbY - 8 * S, 68 * S);
           gBlue.addColorStop(0, dark ? 'rgba(56,189,248,0.44)' : 'rgba(56,189,248,0.34)');
-          gBlue.addColorStop(0.5, dark ? 'rgba(139,92,246,0.22)' : 'rgba(139,92,246,0.16)');
+          gBlue.addColorStop(0.52, dark ? 'rgba(99,102,241,0.18)' : 'rgba(99,102,241,0.12)');
           gBlue.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gBlue;
           ctx.fillRect(0, 0, bw, bh);
 
-          const gWarm = ctx.createRadialGradient(orbX + 12 * S, orbY + 18 * S, 4 * S, orbX + 14 * S, orbY + 16 * S, 96 * S);
-          gWarm.addColorStop(0, dark ? 'rgba(251,146,60,0.30)' : 'rgba(251,146,60,0.26)');
-          gWarm.addColorStop(0.55, dark ? 'rgba(236,72,153,0.16)' : 'rgba(236,72,153,0.12)');
+          const gWarm = ctx.createRadialGradient(orbX + 8 * S, orbY + 14 * S, 3 * S, orbX + 10 * S, orbY + 14 * S, 58 * S);
+          gWarm.addColorStop(0, dark ? 'rgba(251,146,60,0.34)' : 'rgba(251,146,60,0.28)');
+          gWarm.addColorStop(0.55, dark ? 'rgba(236,72,153,0.14)' : 'rgba(236,72,153,0.10)');
           gWarm.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gWarm;
           ctx.fillRect(0, 0, bw, bh);
@@ -474,9 +517,9 @@ export const APPLE_COMMS: ComponentItem[] = [
           if (ripple > 0.01) {
             ctx.save();
             ctx.beginPath();
-            ctx.arc(orbX, orbY, orbR + (1 - ripple) * 70 * S, 0, Math.PI * 2);
+            ctx.arc(orbX, orbY, orbR + (1 - ripple) * 54 * S, 0, Math.PI * 2);
             ctx.strokeStyle = accent;
-            ctx.globalAlpha = ripple * 0.32;
+            ctx.globalAlpha = ripple * 0.28;
             ctx.lineWidth = 2 * S;
             ctx.stroke();
             ctx.restore();
@@ -493,41 +536,66 @@ export const APPLE_COMMS: ComponentItem[] = [
             dark,
             refract,
             smoothK: 0.024,
-            bevelWidth: 0.03,
-            dispersion: 0.0055,
+            bevelWidth: 0.032,
+            dispersion: 0.006,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.14 : 0.30,
+            tintAlpha: dark ? 0.14 : 0.34,
             accent,
-            glowColor: stateIdx === 0 ? accent : st.glow,
-            glowStrength: 0.38,
+            glowColor: stateIdx === 0 ? '#60a5fa' : st.glow,
+            glowStrength: dark ? 0.16 : 0.04,
           }
         );
 
-        // Foreground crisp swirling crystal orb + typography + 5-bar chromatic equalizer
+        // Foreground crisp swirling crystal orb + chromatic glass bezel + typography + 5-bar chromatic equalizer
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Glowing fluid Siri / Apple Intelligence Orb
+        // Subtle crisp capsule rim + left-end iridescent chromatic glass bezel
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.clip();
+        const bezelGrad = fgCtx.createLinearGradient(orbX - orbR * 1.4, orbY - orbR * 1.4, orbX + orbR * 1.4, orbY + orbR * 1.4);
+        bezelGrad.addColorStop(0, 'rgba(56,189,248,0.42)');
+        bezelGrad.addColorStop(0.42, 'rgba(168,85,247,0.34)');
+        bezelGrad.addColorStop(0.74, 'rgba(236,72,153,0.36)');
+        bezelGrad.addColorStop(1, 'rgba(251,146,60,0.40)');
+        fgCtx.beginPath();
+        fgCtx.arc(orbX, orbY, orbR + 7.5 * S, 0, Math.PI * 2);
+        fgCtx.strokeStyle = bezelGrad;
+        fgCtx.lineWidth = 6.5 * S;
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Glowing fluid Siri / Apple Intelligence Orb (deep sapphire core + vivid chromatic ribbons)
         fgCtx.save();
         fgCtx.beginPath();
         fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
         fgCtx.clip();
 
-        const coreBg = fgCtx.createRadialGradient(orbX - 5 * S, orbY - 6 * S, 2 * S, orbX, orbY, orbR * 1.05);
-        coreBg.addColorStop(0, '#eef2ff');
-        coreBg.addColorStop(0.35, '#818cf8');
-        coreBg.addColorStop(0.72, '#4f46e5');
-        coreBg.addColorStop(1, '#312e81');
+        const coreBg = fgCtx.createRadialGradient(orbX - 4 * S, orbY - 5 * S, 2 * S, orbX, orbY, orbR * 1.05);
+        coreBg.addColorStop(0, '#3b82f6');
+        coreBg.addColorStop(0.45, '#1d4ed8');
+        coreBg.addColorStop(0.82, '#1e3a8a');
+        coreBg.addColorStop(1, '#172554');
         fgCtx.fillStyle = coreBg;
         fgCtx.fillRect(orbX - orbR, orbY - orbR, orbR * 2, orbR * 2);
 
-        // Soft moving plasma lobes
+        // Saturated moving plasma lobes
         const lobes = [
-          { col: 'rgba(56,189,248,0.92)', ang: elapsed * 1.9, dist: 9 * S, r: 19 * S },
-          { col: 'rgba(236,72,153,0.88)', ang: -elapsed * 1.45 + 2.0, dist: 10 * S, r: 18 * S },
-          { col: 'rgba(251,146,60,0.82)', ang: elapsed * 1.25 + 4.2, dist: 11 * S, r: 16 * S },
-          { col: 'rgba(167,139,250,0.85)', ang: -elapsed * 2.1 + 0.8, dist: 7 * S, r: 15 * S },
+          { col: 'rgba(56,189,248,0.88)', ang: elapsed * 1.9, dist: 10 * S, r: 17 * S },
+          { col: 'rgba(236,72,153,0.84)', ang: -elapsed * 1.45 + 2.0, dist: 10 * S, r: 16 * S },
+          { col: 'rgba(251,146,60,0.86)', ang: elapsed * 1.25 + 4.2, dist: 11 * S, r: 15 * S },
+          { col: 'rgba(167,139,250,0.72)', ang: -elapsed * 2.1 + 0.8, dist: 7 * S, r: 13 * S },
         ];
         fgCtx.globalCompositeOperation = 'screen';
         for (let i = 0; i < lobes.length; i++) {
@@ -545,9 +613,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         // 3 interlocking luminous plasma ribbon rings inside the orb
         const ribbons = [
-          { rot: elapsed * 1.35, rx: orbR * 0.86, ry: orbR * 0.44, col: 'rgba(125,211,252,0.92)', lw: 2.6 * S },
-          { rot: -elapsed * 1.1 + 1.05, rx: orbR * 0.82, ry: orbR * 0.48, col: 'rgba(244,114,182,0.92)', lw: 2.4 * S },
-          { rot: elapsed * 0.85 + 2.15, rx: orbR * 0.78, ry: orbR * 0.40, col: 'rgba(253,186,116,0.88)', lw: 2.2 * S },
+          { rot: elapsed * 1.35, rx: orbR * 0.84, ry: orbR * 0.42, col: 'rgba(125,211,252,0.96)', lw: 2.8 * S },
+          { rot: -elapsed * 1.1 + 1.05, rx: orbR * 0.80, ry: orbR * 0.46, col: 'rgba(244,114,182,0.96)', lw: 2.6 * S },
+          { rot: elapsed * 0.85 + 2.15, rx: orbR * 0.76, ry: orbR * 0.38, col: 'rgba(253,186,116,0.94)', lw: 2.4 * S },
         ];
         for (let i = 0; i < ribbons.length; i++) {
           const rb = ribbons[i];
@@ -562,11 +630,11 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.restore();
         }
 
-        // Inner bright crystal specular highlight
+        // Tight top-left crystal specular highlight (keeps core rich & deep)
         fgCtx.globalCompositeOperation = 'source-over';
-        const spec = fgCtx.createRadialGradient(orbX - orbR * 0.34, orbY - orbR * 0.38, 1 * S, orbX - orbR * 0.25, orbY - orbR * 0.28, orbR * 0.62);
-        spec.addColorStop(0, 'rgba(255,255,255,0.92)');
-        spec.addColorStop(0.45, 'rgba(255,255,255,0.28)');
+        const spec = fgCtx.createRadialGradient(orbX - orbR * 0.38, orbY - orbR * 0.42, 0.8 * S, orbX - orbR * 0.30, orbY - orbR * 0.32, orbR * 0.44);
+        spec.addColorStop(0, 'rgba(255,255,255,0.95)');
+        spec.addColorStop(0.45, 'rgba(255,255,255,0.22)');
         spec.addColorStop(1, 'rgba(255,255,255,0)');
         fgCtx.fillStyle = spec;
         fgCtx.beginPath();
@@ -577,8 +645,8 @@ export const APPLE_COMMS: ComponentItem[] = [
         // Outer glass rim on orb
         fgCtx.beginPath();
         fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.92)';
-        fgCtx.lineWidth = 1.6 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.48)' : 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.8 * S;
         fgCtx.stroke();
 
         // Text stack
@@ -606,16 +674,16 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         // 5-bar chromatic voice equalizer on right
         const barsRight = cx + pillW * 0.5 - 24 * S;
-        const barStep = 7.2 * S;
+        const barStep = 7.4 * S;
         const barsStart = barsRight - 4 * barStep;
-        const barSpeed = stateIdx === 1 ? 4.8 : 7.4;
+        const barSpeed = stateIdx === 1 ? 5.2 : 7.6;
         for (let b = 0; b < 5; b++) {
           const wave = Math.sin(elapsed * barSpeed + b * 1.15) * 0.5 + 0.5;
           const secondary = Math.cos(elapsed * (barSpeed * 0.58) - b * 0.8) * 0.5 + 0.5;
-          const bhBar = (6 + (wave * 0.65 + secondary * 0.35) * (15 + energy * 9)) * S;
+          const bhBar = (8 + (wave * 0.65 + secondary * 0.35) * (17 + energy * 10)) * S;
           fgCtx.fillStyle = BAR_COLORS[b];
           fgCtx.beginPath();
-          fgCtx.roundRect(barsStart + b * barStep - 1.8 * S, cy - bhBar * 0.5, 3.6 * S, bhBar, 1.8 * S);
+          fgCtx.roundRect(barsStart + b * barStep - 2.1 * S, cy - bhBar * 0.5, 4.2 * S, bhBar, 2.1 * S);
           fgCtx.fill();
         }
 
@@ -773,17 +841,19 @@ export const APPLE_COMMS: ComponentItem[] = [
           ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Left crimson ambient aura behind Decline button
-          const gRed = ctx.createRadialGradient(lay.declineX, lay.cy, 6 * S, lay.declineX, lay.cy, 96 * S);
-          gRed.addColorStop(0, dark ? 'rgba(255,59,48,0.34)' : 'rgba(255,59,48,0.26)');
-          gRed.addColorStop(1, 'rgba(0,0,0,0)');
+          // Left crimson ambient aura behind Decline button (same-color alpha=0 stop for pure luminous halo)
+          const gRed = ctx.createRadialGradient(lay.declineX, lay.cy + 2 * S, 4 * S, lay.declineX, lay.cy + 2 * S, 68 * S);
+          gRed.addColorStop(0, dark ? 'rgba(255,59,48,0.34)' : 'rgba(255,59,48,0.24)');
+          gRed.addColorStop(0.55, dark ? 'rgba(255,59,48,0.12)' : 'rgba(255,59,48,0.08)');
+          gRed.addColorStop(1, 'rgba(255,59,48,0)');
           ctx.fillStyle = gRed;
           ctx.fillRect(0, 0, bw, bh);
 
           // Right emerald ambient aura behind Accept button / active call
-          const gGreen = ctx.createRadialGradient(lay.acceptX, lay.cy, 6 * S, lay.acceptX, lay.cy, (108 + ringPulse * 14) * S);
-          gGreen.addColorStop(0, dark ? 'rgba(52,199,89,0.36)' : 'rgba(52,199,89,0.28)');
-          gGreen.addColorStop(1, 'rgba(0,0,0,0)');
+          const gGreen = ctx.createRadialGradient(lay.acceptX, lay.cy + 2 * S, 4 * S, lay.acceptX, lay.cy + 2 * S, (74 + ringPulse * 10) * S);
+          gGreen.addColorStop(0, dark ? 'rgba(52,199,89,0.36)' : 'rgba(52,199,89,0.26)');
+          gGreen.addColorStop(0.55, dark ? 'rgba(52,199,89,0.12)' : 'rgba(52,199,89,0.09)');
+          gGreen.addColorStop(1, 'rgba(52,199,89,0)');
           ctx.fillStyle = gGreen;
           ctx.fillRect(0, 0, bw, bh);
 
@@ -791,7 +861,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           if (1 - m > 0.05) {
             for (let k = 0; k < 2; k++) {
               const p = (elapsed * 0.72 + k * 0.5) % 1;
-              const rr = lay.btnR + (6 + p * 36) * S;
+              const rr = lay.btnR + (6 + p * 32) * S;
               ctx.save();
               ctx.beginPath();
               ctx.arc(lay.acceptX, lay.cy, rr, 0, Math.PI * 2);
@@ -817,13 +887,13 @@ export const APPLE_COMMS: ComponentItem[] = [
           dark,
           refract,
           smoothK: 0.02,
-          bevelWidth: 0.028,
-          dispersion: 0.0042,
+          bevelWidth: 0.032,
+          dispersion: 0.0046,
           blurRadius: 2.2,
-          tintAlpha: dark ? 0.16 : 0.30,
+          tintAlpha: dark ? 0.16 : 0.34,
           accent: inCall ? accent : '#ff3b30',
           glowColor: inCall ? accent : '#94a3b8',
-          glowStrength: inCall ? 0.42 : 0.12,
+          glowStrength: inCall ? 0.24 : 0.04,
         });
 
         // Foreground crisp buttons & caller identity
@@ -832,6 +902,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.clearRect(0, 0, w, h);
 
         const ox = bVal * S;
+
+        // Crisp subtle outer glass rim on call pill
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx + ox - lay.pillW * 0.5, lay.cy - lay.pillH * 0.5, lay.pillW, lay.pillH, lay.pillH * 0.5);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+        fgCtx.restore();
 
         // Red Decline / Hang-up button
         const redGrad = fgCtx.createLinearGradient(lay.declineX + ox, lay.cy - lay.btnR, lay.declineX + ox, lay.cy + lay.btnR);
@@ -1020,7 +1099,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const refract = Number(FORMA.params.refract ?? 0.032);
         const autoCycle = FORMA.params.autoCycle !== false;
 
-        if (idle.idle && autoCycle && elapsed - lastAuto > 1.7) {
+        if (idle.idle && autoCycle && elapsed - lastAuto > 0.85) {
           lastAuto = elapsed;
           triggerNext();
         }
@@ -1034,21 +1113,22 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const cardW = 382 * S;
-        const cardH = 74 * S;
-        const gapY = 16 * S;
+        const cardW = 372 * S;
+        const cardH = 72 * S;
+        const gapY = 12 * S;
         const topCy = cy - (cardH + gapY) * 0.5;
         const botCy = cy + (cardH + gapY) * 0.5;
-        const micR = 23 * S * mp;
+        const micR = 22.5 * S * mp;
         const dst = TARGETS[targetIdx];
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft azure ambient halo concentrated behind bottom card & central mic orb
-          const ag = ctx.createRadialGradient(cx, cy + 20 * S, 10 * S, cx, cy + 16 * S, 195 * S);
-          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.28)' : 'rgba(56,189,248,0.22)');
+          // Tight azure ambient halo strictly behind the central mic orb & seam
+          const ag = ctx.createRadialGradient(cx, cy + 4 * S, 6 * S, cx, cy + 4 * S, 86 * S);
+          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.34)' : 'rgba(56,189,248,0.24)');
+          ag.addColorStop(0.55, dark ? 'rgba(10,132,255,0.12)' : 'rgba(56,189,248,0.08)');
           ag.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = ag;
           ctx.fillRect(0, 0, bw, bh);
@@ -1058,20 +1138,20 @@ export const APPLE_COMMS: ComponentItem[] = [
           [
             { x: cx, y: topCy, w: cardW, h: cardH, r: 22 * S },
             { x: cx, y: botCy, w: cardW, h: cardH, r: 22 * S },
-            { x: cx, y: cy, r: micR + 4 * S, circle: true },
+            { x: cx, y: cy, r: micR + 6 * S, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK: 0.02,
-            bevelWidth: 0.028,
-            dispersion: 0.0042,
+            bevelWidth: 0.032,
+            dispersion: 0.0046,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.30,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent,
             glowColor: accent,
-            glowStrength: 0.42,
+            glowStrength: dark ? 0.16 : 0.07,
           }
         );
 
@@ -1079,6 +1159,18 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
+
+        // Crisp subtle glass edge rim on both cards
+        fgCtx.save();
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.085)';
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - cardW * 0.5, topCy - cardH * 0.5, cardW, cardH, 22 * S);
+        fgCtx.stroke();
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - cardW * 0.5, botCy - cardH * 0.5, cardW, cardH, 22 * S);
+        fgCtx.stroke();
+        fgCtx.restore();
 
         const padLeft = cx - cardW * 0.5 + 22 * S;
         const padRight = cx + cardW * 0.5 - 24 * S;
@@ -1147,6 +1239,19 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
         fgCtx.globalAlpha = 1;
 
+        // Outer frosted glass bezel halo around mic orb
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, micR + 4.5 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.78)';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(0,122,255,0.16)';
+        fgCtx.shadowBlur = 10 * S;
+        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 1.2 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.96)';
+        fgCtx.stroke();
+
         // Center glossy Apple-blue Microphone Orb
         const mg = fgCtx.createLinearGradient(cx, cy - micR, cx, cy + micR);
         mg.addColorStop(0, '#38bdf8');
@@ -1154,13 +1259,13 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, micR, 0, Math.PI * 2);
         fgCtx.fillStyle = mg;
-        fgCtx.shadowColor = 'rgba(0,122,255,0.36)';
-        fgCtx.shadowBlur = 14 * S;
-        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.shadowColor = 'rgba(0,122,255,0.34)';
+        fgCtx.shadowBlur = 12 * S;
+        fgCtx.shadowOffsetY = 3 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 2.0 * S;
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.92)';
+        fgCtx.lineWidth = 1.8 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.95)';
         fgCtx.stroke();
 
         // Crisp white microphone glyph
@@ -1259,22 +1364,22 @@ export const APPLE_COMMS: ComponentItem[] = [
         const bVal = bounce.step(dt);
 
         const S = Math.min(w / 560, h / 360);
-        const cx = w * 0.5 + 10 * S;
+        const cx = w * 0.5 + 8 * S;
         const cy = h * 0.48;
-        const bubW = 216 * S;
-        const bubH = 98 * S;
+        const bubW = 184 * S;
+        const bubH = 80 * S;
 
-        const tail1X = cx - bubW * 0.5 + 14 * S;
-        const tail1Y = cy + bubH * 0.5 - 6 * S;
-        const tail1R = 20 * S;
+        const tail1X = cx - bubW * 0.5 + 12 * S;
+        const tail1Y = cy + bubH * 0.5 - 5 * S;
+        const tail1R = 16.5 * S;
 
-        const tailBob = Math.sin(elapsed * 3.2 - 1.4) * 2.2 * S;
-        const tail2X = cx - bubW * 0.5 - 16 * S;
-        const tail2Y = cy + bubH * 0.5 + 20 * S + tailBob;
-        const tail2R = 11.5 * S;
+        const tailBob = Math.sin(elapsed * 3.2 - 1.4) * 2.0 * S;
+        const tail2X = cx - bubW * 0.5 - 15 * S;
+        const tail2Y = cy + bubH * 0.5 + 18 * S + tailBob;
+        const tail2R = 9.2 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f6f7fb';
+          ctx.fillStyle = dark ? '#050507' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
         });
 
@@ -1295,7 +1400,7 @@ export const APPLE_COMMS: ComponentItem[] = [
             tintAlpha: dark ? 0.16 : 0.34,
             accent,
             glowColor: '#93a8d8',
-            glowStrength: dark ? 0.36 : 0.42,
+            glowStrength: dark ? 0.32 : 0.34,
           }
         );
 
@@ -1305,28 +1410,28 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.clearRect(0, 0, w, h);
 
         for (let i = 0; i < 3; i++) {
-          const baseX = cx + (i - 1) * 44 * S;
+          const baseX = cx + (i - 1) * 36 * S;
           const phase = elapsed * 4.6 - i * 0.85;
           const wave = Math.sin(phase);
           let dx = baseX;
-          let dy = cy + wave * 9.5 * S - bVal * (i === 1 ? 1.2 : 0.7) * S;
+          let dy = cy + wave * 7.5 * S - bVal * (i === 1 ? 1.2 : 0.7) * S;
 
           if (ptrIn) {
             const ox = ptrX - dx;
             const oy = ptrY - dy;
             const dist = Math.hypot(ox, oy) + 1;
-            const pull = Math.min(10 * S, (220 * S) / dist);
+            const pull = Math.min(9 * S, (200 * S) / dist);
             dx += (ox / dist) * pull * 0.45;
             dy += (oy / dist) * pull * 0.45;
           }
 
-          const r = (13.8 + wave * 1.4) * S;
+          const r = (11.2 + wave * 1.1) * S;
 
           // Grounded soft shadow inside the glass bubble
           const shadowScale = 1 - wave * 0.14;
           fgCtx.save();
           fgCtx.beginPath();
-          fgCtx.ellipse(dx, cy + 20 * S, r * 0.82 * shadowScale, r * 0.28 * shadowScale, 0, 0, Math.PI * 2);
+          fgCtx.ellipse(dx, cy + 16.5 * S, r * 0.82 * shadowScale, r * 0.28 * shadowScale, 0, 0, Math.PI * 2);
           fgCtx.fillStyle = dark ? 'rgba(0,0,0,0.42)' : 'rgba(29,78,216,0.16)';
           fgCtx.fill();
           fgCtx.restore();
@@ -1814,10 +1919,10 @@ export const APPLE_COMMS: ComponentItem[] = [
             bevelWidth: 0.028,
             dispersion: 0.0042,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.30,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent,
             glowColor: accent,
-            glowStrength: 0.42,
+            glowStrength: dark ? 0.14 : 0.04,
           }
         );
 
@@ -1825,6 +1930,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
+
+        // Crisp subtle outer glass card rim
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - lay.cardW * 0.5, lay.cy - lay.cardH * 0.5, lay.cardW, lay.cardH, 26 * S);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+        fgCtx.restore();
 
         // Subtle row hairlines
         for (let i = 1; i < DISPLAYS.length; i++) {
@@ -1837,26 +1951,35 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.stroke();
         }
 
-        // Elevated sliding glass pill
+        // Elevated sliding glass pill with crisp raised bevel
+        const pLeft = lay.cx - pillW * 0.5;
+        const pTop = lensY.value - pillH * 0.5;
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(lay.cx - pillW * 0.5, lensY.value - pillH * 0.5, pillW, pillH, 17 * S);
-        const pg = fgCtx.createLinearGradient(lay.cx, lensY.value - pillH * 0.5, lay.cx, lensY.value + pillH * 0.5);
+        fgCtx.roundRect(pLeft, pTop, pillW, pillH, 17 * S);
+        const pg = fgCtx.createLinearGradient(lay.cx, pTop, lay.cx, pTop + pillH);
         if (dark) {
-          pg.addColorStop(0, 'rgba(255,255,255,0.16)');
-          pg.addColorStop(1, 'rgba(255,255,255,0.06)');
+          pg.addColorStop(0, 'rgba(255,255,255,0.20)');
+          pg.addColorStop(1, 'rgba(255,255,255,0.08)');
         } else {
-          pg.addColorStop(0, 'rgba(255,255,255,0.94)');
-          pg.addColorStop(1, 'rgba(241,246,255,0.68)');
+          pg.addColorStop(0, 'rgba(255,255,255,0.97)');
+          pg.addColorStop(0.6, 'rgba(246,249,254,0.86)');
+          pg.addColorStop(1, 'rgba(235,241,249,0.92)');
         }
         fgCtx.fillStyle = pg;
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,122,255,0.10)';
-        fgCtx.shadowBlur = 14 * S;
-        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.14)';
+        fgCtx.shadowBlur = 13 * S;
+        fgCtx.shadowOffsetY = 3.5 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 1.2;
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.2 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(15,23,42,0.11)';
+        fgCtx.stroke();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(pLeft + 1.2 * S, pTop + 1.2 * S, pillW - 2.4 * S, pillH - 2.4 * S, 15.8 * S);
+        fgCtx.lineWidth = 1.35 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.98)';
         fgCtx.stroke();
         fgCtx.restore();
 
@@ -1867,12 +1990,14 @@ export const APPLE_COMMS: ComponentItem[] = [
           const isAct = i === focusIdx;
           const ix = lay.cx - lay.cardW * 0.5 + 38 * S;
 
-          // Circular icon badge
+          // Circular translucent icon badge (light-blue tint + crisp blue glyph when active)
           fgCtx.beginPath();
           fgCtx.arc(ix, ry, 17 * S, 0, Math.PI * 2);
-          fgCtx.fillStyle = isAct ? accent : (dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.06)');
+          fgCtx.fillStyle = isAct
+            ? (dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)')
+            : (dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.055)');
           fgCtx.fill();
-          drawDeviceGlyph(fgCtx, d.icon, ix, ry, S, isAct ? '#ffffff' : (dark ? 'rgba(245,245,247,0.72)' : '#6e6e73'));
+          drawDeviceGlyph(fgCtx, d.icon, ix, ry, S, isAct ? accent : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73'));
 
           // Name + subtext
           const tx = ix + 27 * S;
@@ -1966,15 +2091,15 @@ export const APPLE_COMMS: ComponentItem[] = [
       function getLayout(w, h) {
         const S = Math.min(w / 560, h / 360);
         const pillW = 296 * S;
-        const pillH = 60 * S;
+        const pillH = 58 * S;
         const cx = w * 0.5;
-        const cy = h * 0.40;
+        const cy = h * 0.42;
         const pad = 14 * S;
         const slotW = (pillW - pad * 2) / ITEMS.length;
         const startX = cx - pillW * 0.5 + pad + slotW * 0.5;
-        const msgW = 236 * S;
-        const msgH = 54 * S;
-        const msgY = cy + 82 * S;
+        const msgW = 232 * S;
+        const msgH = 50 * S;
+        const msgY = cy + 68 * S;
         return { S, pillW, pillH, cx, cy, pad, slotW, startX, msgW, msgH, msgY };
       }
 
@@ -2145,10 +2270,10 @@ export const APPLE_COMMS: ComponentItem[] = [
             bevelWidth: 0.028,
             dispersion: 0.0048,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.34,
+            tintAlpha: dark ? 0.16 : 0.36,
             accent: activeCol,
             glowColor: activeCol,
-            glowStrength: dark ? 0.36 : 0.18,
+            glowStrength: dark ? 0.18 : 0.03,
           }
         );
 
@@ -2157,18 +2282,27 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Active floating circular highlight inside reaction pill
-        const bubbleR = 23 * S * Math.min(1.14, pScale);
+        // Crisp subtle glass rim on reaction pill
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - lay.pillW * 0.5 * be, lay.cy - lay.pillH * 0.5 * be, lay.pillW * be, lay.pillH * be, lay.pillH * 0.5 * be);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Active floating circular raised glass lens inside reaction pill
+        const bubbleR = 22 * S * Math.min(1.14, pScale);
         fgCtx.beginPath();
         fgCtx.arc(lensX.value, lay.cy, bubbleR, 0, Math.PI * 2);
-        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)';
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.08)';
-        fgCtx.shadowBlur = 10 * S;
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.94)';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.13)';
+        fgCtx.shadowBlur = 11 * S;
         fgCtx.shadowOffsetY = 3 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 1.2;
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(15,23,42,0.11)';
         fgCtx.stroke();
 
         // 5 Tapback icons
@@ -2176,7 +2310,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           const ix = lay.startX + i * lay.slotW;
           const isAct = i === focusIdx;
           const col = i === 0 ? accent : ITEMS[i].col;
-          const sc = S * (isAct ? 1.18 * Math.min(1.18, pScale) : 0.94);
+          const sc = S * (isAct ? 1.16 * Math.min(1.16, pScale) : 0.94);
           drawGlyph(fgCtx, ITEMS[i].id, ix, lay.cy, col, sc, false);
         }
 
@@ -2187,36 +2321,36 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.roundRect(lay.cx - lay.msgW * 0.5, lay.msgY - lay.msgH * 0.5, lay.msgW, lay.msgH, lay.msgH * 0.5);
         fgCtx.fillStyle = bgGrad;
-        fgCtx.shadowColor = 'rgba(0,122,255,0.32)';
-        fgCtx.shadowBlur = 18 * S;
-        fgCtx.shadowOffsetY = 7 * S;
+        fgCtx.shadowColor = 'rgba(0,122,255,0.28)';
+        fgCtx.shadowBlur = 16 * S;
+        fgCtx.shadowOffsetY = 6 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
 
         fgCtx.fillStyle = '#ffffff';
-        fgCtx.font = '600 ' + (16.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.font = '600 ' + (16 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillText('Looks amazing', lay.cx, lay.msgY + 0.5 * S);
 
-        // Attached reaction badge on top-right corner of the message bubble
+        // Attached crisp white frosted reaction badge with colored glyph on top-right corner
         const bx = lay.cx + lay.msgW * 0.5 - 6 * S;
         const by = lay.msgY - lay.msgH * 0.5 + 3 * S;
         fgCtx.save();
         fgCtx.translate(bx, by);
         fgCtx.scale(pScale, pScale);
         fgCtx.beginPath();
-        fgCtx.arc(0, 0, 15.5 * S, 0, Math.PI * 2);
-        fgCtx.fillStyle = activeCol;
-        fgCtx.shadowColor = 'rgba(0,0,0,0.16)';
-        fgCtx.shadowBlur = 8 * S;
-        fgCtx.shadowOffsetY = 2 * S;
+        fgCtx.arc(0, 0, 15 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = dark ? '#24242b' : '#ffffff';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.16)';
+        fgCtx.shadowBlur = 9 * S;
+        fgCtx.shadowOffsetY = 2.5 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 2.4 * S;
-        fgCtx.strokeStyle = dark ? '#050507' : '#f5f6fa';
+        fgCtx.lineWidth = 1.4 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.08)';
         fgCtx.stroke();
-        drawGlyph(fgCtx, ITEMS[focusIdx].id, 0, 0, '#ffffff', 0.68 * S, true);
+        drawGlyph(fgCtx, ITEMS[focusIdx].id, 0, 0, activeCol, 0.72 * S, false);
         fgCtx.restore();
 
         fgCtx.restore();
@@ -2260,22 +2394,24 @@ export const APPLE_COMMS: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2700);
 
       // mode: 0 = compact mic orb, 1 = recording, 2 = recorded + send orb
-      let mode = 2;
+      let mode = 0;
       let dragging = false;
       let dragStartX = 0;
       let rawDragX = 0;
-      let recTime = 3.0;
+      let recTime = 0;
       let idleT = 0;
 
-      const expand = new FORMA.Spring(1, { stiffness: 250, damping: 22 });
-      const sendPop = new FORMA.Spring(1, { stiffness: 280, damping: 20 });
+      const expand = new FORMA.Spring(0, { stiffness: 250, damping: 22 });
+      const sendPop = new FORMA.Spring(0, { stiffness: 280, damping: 20 });
       const slideX = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          mode = 2;
-          recTime = 3.0;
+          mode = 0;
+          recTime = 0;
           idleT = 0;
+          expand.snap(0);
+          sendPop.snap(0);
         }
       });
 
@@ -2322,19 +2458,17 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         if (idle.idle) {
           idleT += dt;
-          const cyc = idleT % 4.6;
-          if (cyc < 1.0) {
-            mode = 2;
-            recTime = 3.0;
-          } else if (cyc < 1.75) {
+          const cyc = idleT % 3.2;
+          if (cyc < 0.62) {
             mode = 0;
             recTime = 0;
-          } else if (cyc < 3.45) {
+          } else if (cyc < 1.85) {
             if (mode !== 1) recTime = 1.0;
             mode = 1;
             recTime += dt;
           } else {
             mode = 2;
+            if (recTime < 2.0) recTime = 3.0;
           }
         } else if (mode === 1) {
           recTime += dt;
@@ -2349,29 +2483,29 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillH = FORMA.lerp(66, 74, ex) * S;
-        const pillW = FORMA.lerp(66, 344, ex) * S;
-        const pillCx = cx - sp * 42 * S + sx * 0.5;
-        const sendR = 34 * S * Math.max(0.01, sp);
-        const sendX = pillCx + pillW * 0.5 + 16 * S + sendR;
+        const pillH = FORMA.lerp(64, 72, ex) * S;
+        const pillW = FORMA.lerp(64, 336, ex) * S;
+        const pillCx = cx - sp * 40 * S + sx * 0.5;
+        const sendR = 32 * S * Math.max(0.01, sp);
+        const sendX = pillCx + pillW * 0.5 + 14 * S + sendR;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft red recording glow behind left side of pill
-          if (ex > 0.15) {
-            const gRed = ctx.createRadialGradient(pillCx - pillW * 0.42, cy, 4 * S, pillCx - pillW * 0.36, cy, 98 * S);
-            gRed.addColorStop(0, dark ? 'rgba(255,69,58,' + (0.30 * ex) + ')' : 'rgba(255,72,64,' + (0.24 * ex) + ')');
+          // Tight clean red recording aura strictly behind left side of pill
+          if (ex > 0.2) {
+            const gRed = ctx.createRadialGradient(pillCx - pillW * 0.38, cy + 3 * S, 4 * S, pillCx - pillW * 0.34, cy + 3 * S, 58 * S);
+            gRed.addColorStop(0, dark ? 'rgba(255,69,58,' + (0.28 * ex) + ')' : 'rgba(255,59,48,' + (0.18 * ex) + ')');
             gRed.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = gRed;
             ctx.fillRect(0, 0, bw, bh);
           }
 
-          // Soft blue ambient glow behind Send button
+          // Tight airy sky-blue glow behind Send button
           if (sp > 0.1) {
-            const gBlue = ctx.createRadialGradient(sendX, cy, 6 * S, sendX, cy, 110 * S);
-            gBlue.addColorStop(0, dark ? 'rgba(10,132,255,' + (0.38 * sp) + ')' : 'rgba(56,189,248,' + (0.34 * sp) + ')');
+            const gBlue = ctx.createRadialGradient(sendX, cy + 3 * S, 4 * S, sendX, cy + 3 * S, 62 * S);
+            gBlue.addColorStop(0, dark ? 'rgba(10,132,255,' + (0.34 * sp) + ')' : 'rgba(56,189,248,' + (0.24 * sp) + ')');
             gBlue.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = gBlue;
             ctx.fillRect(0, 0, bw, bh);
@@ -2387,14 +2521,14 @@ export const APPLE_COMMS: ComponentItem[] = [
           time: elapsed,
           dark,
           refract,
-          smoothK: 0.026,
-          bevelWidth: 0.03,
-          dispersion: 0.0045,
+          smoothK: 0.024,
+          bevelWidth: 0.032,
+          dispersion: 0.0046,
           blurRadius: 2.2,
-          tintAlpha: dark ? 0.16 : 0.34,
+          tintAlpha: dark ? 0.16 : 0.36,
           accent,
           glowColor: sp > 0.3 ? '#38bdf8' : '#cbd5e1',
-          glowStrength: sp > 0.3 ? 0.24 : 0.08,
+          glowStrength: dark ? 0.16 : (sp > 0.3 ? 0.08 : 0.03),
         });
 
         // Foreground crisp mic / timer + 17-bar blue waveform + blue Send orb
@@ -2402,12 +2536,21 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
+        // Crisp subtle outer glass rim on main pill / mic orb
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(pillCx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.09)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
         // Compact mic icon when collapsed
-        if (ex < 0.65) {
+        if (ex < 0.55) {
           fgCtx.save();
-          fgCtx.globalAlpha = FORMA.clamp(1 - ex * 1.8, 0, 1);
+          fgCtx.globalAlpha = FORMA.clamp(1 - ex * 2.1, 0, 1);
           fgCtx.translate(pillCx, cy);
-          fgCtx.scale(S * 1.15, S * 1.15);
+          fgCtx.scale(S * 1.12, S * 1.12);
           fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
           fgCtx.strokeStyle = dark ? '#f5f5f7' : '#111111';
           fgCtx.lineWidth = 2.0;
@@ -2427,17 +2570,20 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.restore();
         }
 
-        // Expanded recording contents
-        if (ex > 0.3) {
+        // Expanded recording contents (clipped cleanly inside the expanding pill so bars never squish!)
+        if (ex > 0.35) {
           const left = pillCx - pillW * 0.5;
-          const alpha = FORMA.smoothstep(0.3, 0.85, ex);
+          const alpha = FORMA.smoothstep(0.35, 0.85, ex);
           fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(left + 4 * S, cy - pillH * 0.5, Math.max(1, pillW - 8 * S), pillH, pillH * 0.5);
+          fgCtx.clip();
           fgCtx.globalAlpha = alpha;
 
           // Pulsing red recording dot
           const dotPulse = 0.55 + 0.45 * Math.sin(elapsed * 6.2);
           fgCtx.beginPath();
-          fgCtx.arc(left + 32 * S, cy, 5.8 * S, 0, Math.PI * 2);
+          fgCtx.arc(left + 30 * S, cy, 5.5 * S, 0, Math.PI * 2);
           fgCtx.fillStyle = '#ff3b30';
           fgCtx.globalAlpha = alpha * (mode === 1 ? dotPulse : 0.92);
           fgCtx.fill();
@@ -2446,14 +2592,14 @@ export const APPLE_COMMS: ComponentItem[] = [
           // Tabular-nums timer
           const secs = Math.max(0, Math.floor(recTime));
           fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          fgCtx.font = '600 ' + (17 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", monospace';
+          fgCtx.font = '600 ' + (16.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", monospace';
           fgCtx.textAlign = 'left';
           fgCtx.textBaseline = 'middle';
-          fgCtx.fillText('0:' + (secs < 10 ? '0' : '') + secs, left + 50 * S, cy + 0.5 * S);
+          fgCtx.fillText('0:' + (secs < 10 ? '0' : '') + secs, left + 47 * S, cy + 0.5 * S);
 
-          // 17-bar blue audio waveform
-          const waveStart = left + 124 * S;
-          const waveEnd = pillCx + pillW * 0.5 - 30 * S;
+          // 17-bar blue audio waveform laid out at constant full spacing (clipped cleanly by pill)
+          const waveStart = left + 118 * S;
+          const waveEnd = left + 306 * S;
           const bars = 17;
           for (let i = 0; i < bars; i++) {
             const u = i / (bars - 1);
@@ -2461,10 +2607,10 @@ export const APPLE_COMMS: ComponentItem[] = [
             const env = Math.pow(Math.sin(u * Math.PI), 1.35);
             const motion = mode === 1 ? elapsed * 9.0 : elapsed * 3.8;
             const amp = (Math.sin(motion + i * 0.85) * 0.5 + 0.5) * 0.65 + (Math.cos(motion * 0.55 - i * 1.2) * 0.5 + 0.5) * 0.35;
-            const bhBar = (5.0 + env * (6 + amp * 26 * sens)) * S;
+            const bhBar = (5.0 + env * (6 + amp * 25 * sens)) * S;
             fgCtx.fillStyle = u > 0.68 ? (dark ? 'rgba(125,211,252,0.65)' : '#93c5fd') : accent;
             fgCtx.beginPath();
-            fgCtx.roundRect(bx - 2.0 * S, cy - bhBar * 0.5, 4.0 * S, bhBar, 2.0 * S);
+            fgCtx.roundRect(bx - 1.9 * S, cy - bhBar * 0.5, 3.8 * S, bhBar, 1.9 * S);
             fgCtx.fill();
           }
           fgCtx.restore();
@@ -2545,9 +2691,9 @@ export const APPLE_COMMS: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2500);
 
-      let silent = false;
+      let silent = true;
       let lastIdle = 0;
-      const stateSpring = new FORMA.Spring(0, { stiffness: 250, damping: 23 });
+      const stateSpring = new FORMA.Spring(1, { stiffness: 250, damping: 23 });
       const bellAngle = new FORMA.Spring(0, { stiffness: 260, damping: 8 });
       const pillPop = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
 
@@ -2559,8 +2705,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          silent = false;
+          silent = true;
           lastIdle = 0;
+          stateSpring.snap(1);
         }
       });
 
@@ -2584,7 +2731,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const refract = Number(FORMA.params.refract ?? 0.032);
         bellAngle.damping = Number(FORMA.params.swingDamping ?? 8);
 
-        if (idle.idle && elapsed - lastIdle > 1.25) {
+        if (idle.idle && elapsed - lastIdle > 1.05) {
           lastIdle = elapsed;
           toggleState();
         }
@@ -2599,14 +2746,22 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = 330 * S * sc;
-        const pillH = 88 * S * sc;
-        const iconX = cx - pillW * 0.5 + 46 * S;
+        const pillW = 336 * S * sc;
+        const pillH = 78 * S * sc;
+        const iconX = cx - pillW * 0.5 + 42 * S;
         const activeCol = st > 0.5 ? silentCol : ringCol;
         const ambientBellRock = st < 0.5 ? Math.sin(elapsed * 5.2) * 0.08 : 0;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#f6f7fa';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Tight localized semantic aura biased toward bell icon end
+          const rgbS = FORMA.hexToRgbNorm(activeCol);
+          const gBell = ctx.createRadialGradient(iconX + 14 * S, cy + 3 * S, 6 * S, iconX + 18 * S, cy + 3 * S, 86 * S);
+          gBell.addColorStop(0, 'rgba(' + Math.round(rgbS[0] * 255) + ',' + Math.round(rgbS[1] * 255) + ',' + Math.round(rgbS[2] * 255) + ',' + (dark ? 0.30 : 0.22) + ')');
+          gBell.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gBell;
           ctx.fillRect(0, 0, bw, bh);
         });
 
@@ -2620,12 +2775,12 @@ export const APPLE_COMMS: ComponentItem[] = [
             refract,
             smoothK: 0.02,
             bevelWidth: 0.032,
-            dispersion: 0.0045,
+            dispersion: 0.0046,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.32,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent: activeCol,
             glowColor: activeCol,
-            glowStrength: 0.72,
+            glowStrength: dark ? 0.32 : 0.22,
           }
         );
 
@@ -2634,9 +2789,18 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
+        // Crisp subtle outer glass rim
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.085)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
         // Soft tinted circle behind bell
         fgCtx.beginPath();
-        fgCtx.arc(iconX, cy, 28 * S, 0, Math.PI * 2);
+        fgCtx.arc(iconX, cy, 24 * S, 0, Math.PI * 2);
         fgCtx.fillStyle = st > 0.5
           ? (dark ? 'rgba(255,59,48,0.22)' : 'rgba(255,59,48,0.14)')
           : (dark ? 'rgba(255,149,0,0.22)' : 'rgba(255,149,0,0.14)');
@@ -2720,7 +2884,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         // Right status dot
         fgCtx.beginPath();
-        fgCtx.arc(cx + pillW * 0.5 - 32 * S, cy, 5.5 * S, 0, Math.PI * 2);
+        fgCtx.arc(cx + pillW * 0.5 - 28 * S, cy, 4.4 * S, 0, Math.PI * 2);
         fgCtx.fillStyle = activeCol;
         fgCtx.fill();
 
@@ -2805,11 +2969,12 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = 376 * S;
+        const pillW = 374 * S;
         const pillH = 88 * S;
+        const cardR = 24 * S;
 
-        const badgeX = cx - pillW * 0.5 + 48 * S;
-        const gap = FORMA.lerp(11.5, 5.2, lk) * S;
+        const badgeX = cx - pillW * 0.5 + 52 * S;
+        const gap = FORMA.lerp(13.5, 6.2, lk) * S;
         const ringAX = badgeX - gap;
         const ringBX = badgeX + gap;
 
@@ -2823,24 +2988,35 @@ export const APPLE_COMMS: ComponentItem[] = [
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Focused Apple-green aura concentrated behind the left chain-link icon when active
+          if (lk > 0.05) {
+            const rgbH = FORMA.hexToRgbNorm(accent);
+            const gHot = ctx.createRadialGradient(badgeX + 6 * S, cy + 4 * S, 6 * S, badgeX + 6 * S, cy + 4 * S, 86 * S);
+            gHot.addColorStop(0, 'rgba(' + Math.round(rgbH[0] * 255) + ',' + Math.round(rgbH[1] * 255) + ',' + Math.round(rgbH[2] * 255) + ',' + ((dark ? 0.34 : 0.28) * lk) + ')');
+            gHot.addColorStop(0.6, 'rgba(' + Math.round(rgbH[0] * 255) + ',' + Math.round(rgbH[1] * 255) + ',' + Math.round(rgbH[2] * 255) + ',' + ((dark ? 0.12 : 0.10) * lk) + ')');
+            gHot.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gHot;
+            ctx.fillRect(0, 0, bw, bh);
+          }
         });
 
         surface.render(
           [
-            { x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 },
+            { x: cx, y: cy, w: pillW, h: pillH, r: cardR },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            bevelWidth: 0.03,
-            dispersion: 0.0042,
+            bevelWidth: 0.032,
+            dispersion: 0.0046,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.32,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent: lk > 0.5 ? accent : '#8e8e93',
             glowColor: accent,
-            glowStrength: lk * 0.68,
+            glowStrength: lk * (dark ? 0.28 : 0.16),
           }
         );
 
@@ -2849,35 +3025,49 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Left chain-ring oval badge
-        const bwPill = 58 * S;
-        const bhPill = 44 * S;
+        // Crisp subtle glass rim on rounded-rect tile
+        fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(badgeX - bwPill * 0.5, cy - bhPill * 0.5, bwPill, bhPill, bhPill * 0.5);
+        fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, cardR);
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.09)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Left chain-link translucent capsule badge
+        const bwPill = 62 * S;
+        const bhPill = 42 * S;
+        fgCtx.beginPath();
+        fgCtx.roundRect(badgeX - bwPill * 0.5, cy - bhPill * 0.5, bwPill, bhPill, 14 * S);
         fgCtx.fillStyle = lk > 0.5
-          ? (dark ? 'rgba(52,199,89,0.22)' : 'rgba(52,199,89,0.15)')
-          : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)');
+          ? (dark ? 'rgba(52,199,89,0.22)' : 'rgba(52,199,89,0.14)')
+          : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.055)');
         fgCtx.fill();
 
-        // Twin interlocking rings
+        // Authentic horizontal interlocking iOS Personal Hotspot chain-link capsules
         const ringCol = lk > 0.5 ? accent : (dark ? 'rgba(245,245,247,0.48)' : '#8e8e93');
+        const linkW = 22 * S;
+        const linkH = 12 * S;
         fgCtx.strokeStyle = ringCol;
-        fgCtx.lineWidth = 2.6 * S;
+        fgCtx.lineWidth = 2.8 * S;
+        fgCtx.lineCap = 'round';
         fgCtx.beginPath();
-        fgCtx.arc(ringAX, cy, 8.2 * S, 0, Math.PI * 2);
+        fgCtx.roundRect(ringAX - linkW * 0.5, cy - linkH * 0.5, linkW, linkH, linkH * 0.5);
         fgCtx.stroke();
         fgCtx.beginPath();
-        fgCtx.arc(ringBX, cy, 8.2 * S, 0, Math.PI * 2);
+        fgCtx.roundRect(ringBX - linkW * 0.5, cy - linkH * 0.5, linkW, linkH, linkH * 0.5);
         fgCtx.stroke();
 
-        // Subtle pulse spark at intersection when linked
+        // Subtle crisp white highlight across interlocked chain center when active
         if (lk > 0.55) {
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5.0);
           fgCtx.beginPath();
-          fgCtx.arc(badgeX, cy, (2.4 + pulse * 1.4) * S, 0, Math.PI * 2);
-          fgCtx.fillStyle = accent;
-          fgCtx.globalAlpha = FORMA.clamp((lk - 0.55) * 1.8, 0, 0.9);
-          fgCtx.fill();
+          fgCtx.moveTo(badgeX - 4.5 * S, cy);
+          fgCtx.lineTo(badgeX + 4.5 * S, cy);
+          fgCtx.strokeStyle = dark ? '#86efac' : '#ffffff';
+          fgCtx.lineWidth = (2.0 + pulse * 0.8) * S;
+          fgCtx.globalAlpha = FORMA.clamp((lk - 0.55) * 1.9, 0, 0.92);
+          fgCtx.stroke();
           fgCtx.globalAlpha = 1;
         }
 
@@ -3141,32 +3331,51 @@ export const APPLE_COMMS: ComponentItem[] = [
         const activeCol = focusIdx === 0 ? accent : MODES[focusIdx].col;
         const speedRatio = Math.min(0.32, Math.abs(lensX.velocity) * 0.0005 / Math.max(S, 0.5));
         const stretchX = 1 + speedRatio;
-        const lw = 76 * S;
+        const lw = 64 * S;
         const lh = (lay.barH - 14 * S) / Math.sqrt(stretchX);
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
+
+          // Tight localized semantic aura under the active icon lens & status pill
+          const rgbF = FORMA.hexToRgbNorm(activeCol);
+          const r8 = Math.round(rgbF[0] * 255);
+          const g8 = Math.round(rgbF[1] * 255);
+          const b8 = Math.round(rgbF[2] * 255);
+          const gIcon = ctx.createRadialGradient(lensX.value, lay.cy + 4 * S, 4 * S, lensX.value, lay.cy + 4 * S, 68 * S);
+          gIcon.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.30 : 0.22) + ')');
+          gIcon.addColorStop(1, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',0)');
+          ctx.fillStyle = gIcon;
+          ctx.fillRect(0, 0, bw, bh);
+
+          const gSt = ctx.createRadialGradient(lay.cx, lay.statusY + 4 * S, 4 * S, lay.cx, lay.statusY + 4 * S, 76 * S);
+          gSt.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.20 : 0.12) + ')');
+          gSt.addColorStop(1, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',0)');
+          ctx.fillStyle = gSt;
+          ctx.fillRect(0, 0, bw, bh);
         });
 
+        const stW = lay.statusW * (0.94 + 0.06 * sp);
+        const stH = lay.statusH * (0.94 + 0.06 * sp);
         surface.render(
           [
             { x: lay.cx, y: lay.cy, w: lay.barW, h: lay.barH, r: lay.barH * 0.5 },
             { x: lensX.value, y: lay.cy, w: lw, h: lh, r: lh * 0.5, stretchX },
-            { x: lay.cx, y: lay.statusY, w: lay.statusW * (0.94 + 0.06 * sp), h: lay.statusH * (0.94 + 0.06 * sp), r: lay.statusH * 0.5 },
+            { x: lay.cx, y: lay.statusY, w: stW, h: stH, r: stH * 0.5 },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            bevelWidth: 0.03,
+            bevelWidth: 0.032,
             dispersion: 0.0048,
             blurRadius: 2.2,
-            tintAlpha: dark ? 0.16 : 0.34,
+            tintAlpha: dark ? 0.16 : 0.36,
             accent: activeCol,
             glowColor: activeCol,
-            glowStrength: 0.58,
+            glowStrength: dark ? 0.24 : 0.12,
           }
         );
 
@@ -3175,27 +3384,48 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Elevated sliding glass pill
+        // Crisp subtle outer glass rims for main bar & status capsule
+        fgCtx.save();
+        fgCtx.lineWidth = 1.15 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.085)';
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - lay.barW * 0.5, lay.cy - lay.barH * 0.5, lay.barW, lay.barH, lay.barH * 0.5);
+        fgCtx.stroke();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - stW * 0.5, lay.statusY - stH * 0.5, stW, stH, stH * 0.5);
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Elevated sliding glass pill with crisp sculpted bevel
         const lDrawW = lw * stretchX;
+        const lLeft = lensX.value - lDrawW * 0.5;
+        const lTop = lay.cy - lh * 0.5;
         fgCtx.save();
         fgCtx.beginPath();
-        fgCtx.roundRect(lensX.value - lDrawW * 0.5, lay.cy - lh * 0.5, lDrawW, lh, lh * 0.5);
-        const lg = fgCtx.createLinearGradient(lensX.value, lay.cy - lh * 0.5, lensX.value, lay.cy + lh * 0.5);
+        fgCtx.roundRect(lLeft, lTop, lDrawW, lh, lh * 0.5);
+        const lg = fgCtx.createLinearGradient(lensX.value, lTop, lensX.value, lTop + lh);
         if (dark) {
-          lg.addColorStop(0, 'rgba(255,255,255,0.18)');
-          lg.addColorStop(1, 'rgba(255,255,255,0.06)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.22)');
+          lg.addColorStop(1, 'rgba(255,255,255,0.08)');
         } else {
-          lg.addColorStop(0, 'rgba(255,255,255,0.96)');
-          lg.addColorStop(1, 'rgba(244,247,255,0.72)');
+          lg.addColorStop(0, 'rgba(255,255,255,0.98)');
+          lg.addColorStop(0.58, 'rgba(246,249,254,0.85)');
+          lg.addColorStop(1, 'rgba(234,240,250,0.92)');
         }
         fgCtx.fillStyle = lg;
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
-        fgCtx.shadowBlur = 12 * S;
-        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.50)' : 'rgba(15,23,42,0.15)';
+        fgCtx.shadowBlur = 13 * S;
+        fgCtx.shadowOffsetY = 3.5 * S;
         fgCtx.fill();
         fgCtx.shadowColor = 'transparent';
-        fgCtx.lineWidth = 1.3;
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.98)';
+        fgCtx.lineWidth = 1.2 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.12)';
+        fgCtx.stroke();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(lLeft + 1.2 * S, lTop + 1.2 * S, lDrawW - 2.4 * S, lh - 2.4 * S, Math.max(2, lh * 0.5 - 1.2 * S));
+        fgCtx.lineWidth = 1.35 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.98)';
         fgCtx.stroke();
         fgCtx.restore();
 

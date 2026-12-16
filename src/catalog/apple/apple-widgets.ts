@@ -65,8 +65,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       function getGeom(w, h) {
         const s = Math.min(w / 620, h / 420);
-        const cw = 416 * s;
-        const ch = 172 * s;
+        const cw = 438 * s;
+        const ch = 184 * s;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cw * 0.5;
@@ -74,8 +74,36 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const padX = 28 * s;
         const barX = left + padX;
         const barW = cw - padX * 2;
-        const barY = top + ch * 0.665;
-        return { s, cw, ch, cx, cy, left, top, padX, barX, barW, barY, cr: 28 * s };
+        const barY = top + ch * 0.67;
+        return { s, cw, ch, cx, cy, left, top, padX, barX, barW, barY, cr: 30 * s };
+      }
+
+      function hexRgb(hex) {
+        const c = String(hex || '#ff9500').replace('#', '');
+        const n = parseInt(c, 16) || 0xff9500;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      const specStops = [
+        [0.0, '#34c759'],
+        [0.24, '#facc15'],
+        [0.50, '#ff9500'],
+        [0.75, '#ff3b30'],
+        [1.0, '#af52de'],
+      ];
+
+      function sampleSpectrum(norm) {
+        const t = FORMA.clamp(norm, 0, 1);
+        for (let i = 0; i < specStops.length - 1; i++) {
+          const [t0, c0] = specStops[i];
+          const [t1, c1] = specStops[i + 1];
+          if (t >= t0 && t <= t1) {
+            const f = (t - t0) / Math.max(1e-5, t1 - t0);
+            const a = hexRgb(c0), b = hexRgb(c1);
+            return '#' + [0, 1, 2].map((k) => Math.round(FORMA.lerp(a[k], b[k], f)).toString(16).padStart(2, '0')).join('');
+          }
+        }
+        return '#af52de';
       }
 
       function setFromClientX(clientX) {
@@ -100,7 +128,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       glCanvas.addEventListener('pointercancel', () => { dragging = false; });
 
       function drawSpectrumBar(ctx, g) {
-        const bh = 12 * g.s;
+        const bh = 14 * g.s;
         const grad = ctx.createLinearGradient(g.barX, 0, g.barX + g.barW, 0);
         grad.addColorStop(0.0, '#34c759');
         grad.addColorStop(0.24, '#facc15');
@@ -121,12 +149,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
 
         if (idle.idle) {
-          const cyc = (Math.max(0, elapsed) * 0.62) % idleStops.length;
+          const cyc = (Math.max(0, elapsed) / 1.85) % idleStops.length;
           const idx = Math.floor(cyc);
           const frac = cyc - idx;
-          const holdTarget = frac < 0.72
+          const holdTarget = frac < 0.78
             ? idleStops[idx]
-            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.72) / 0.28);
+            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.78) / 0.22);
           uvSpring.set(holdTarget);
         }
 
@@ -134,8 +162,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const uvInt = Math.round(uv);
         const norm = uv / 11;
         const meta = getUvMeta(uvInt);
+        const beadColor = sampleSpectrum(norm);
         const beadX = g.barX + norm * g.barW;
-        const beadR = 20.5 * g.s;
+        const beadR = 22 * g.s;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#090b10' : '#ffffff';
@@ -151,14 +180,14 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           dark,
           glassDark: dark,
           smoothK: 0.004,
-          bevelWidth: 0.026,
+          bevelWidth: 0.025,
           refract: Number(FORMA.params.refract ?? 0.024),
           dispersion: Number(FORMA.params.dispersion ?? 0.004),
-          blurRadius: 2.2,
-          tintAlpha: dark ? 0.2 : 0.68,
-          accent: meta.color,
-          glowColor: meta.color,
-          glowStrength: dark ? 0.48 : 0.44,
+          blurRadius: 2.0,
+          tintAlpha: dark ? 0.2 : 0.76,
+          accent: beadColor,
+          glowColor: beadColor,
+          glowStrength: dark ? 0.34 : 0.16,
         });
 
         const ctx = fgCtx;
@@ -166,66 +195,78 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.setTransform(dims.dpr, 0, 0, dims.dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
+        // Localized soft warm glow beneath bead inside card
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(g.left, g.top, g.cw, g.ch, g.cr);
+        ctx.clip();
+        const localGlow = ctx.createRadialGradient(beadX, g.barY + 6 * g.s, 4 * g.s, beadX, g.barY + 6 * g.s, 96 * g.s);
+        localGlow.addColorStop(0, beadColor + (dark ? '30' : '24'));
+        localGlow.addColorStop(1, beadColor + '00');
+        ctx.fillStyle = localGlow;
+        ctx.fillRect(g.left, g.top, g.cw, g.ch);
+        ctx.restore();
+
         // Crisp subtle card inner highlight
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = 1.2 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.4 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
         ctx.stroke();
 
         // Sun icon inside soft circular tint badge
-        const sunX = g.barX + 18 * g.s;
-        const sunY = g.top + 48 * g.s;
-        ctx.fillStyle = meta.color + (dark ? '2c' : '1c');
+        const sunX = g.barX + 20 * g.s;
+        const sunY = g.top + 52 * g.s;
+        ctx.fillStyle = meta.color + (dark ? '2c' : '1a');
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 17 * g.s, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 19 * g.s, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = meta.color;
         ctx.strokeStyle = meta.color;
-        ctx.lineWidth = 1.8 * g.s;
+        ctx.lineWidth = 2.0 * g.s;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 5.2 * g.s, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 5.6 * g.s, 0, Math.PI * 2);
         ctx.fill();
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2 + elapsed * 0.22;
           ctx.beginPath();
-          ctx.moveTo(sunX + Math.cos(a) * 8.2 * g.s, sunY + Math.sin(a) * 8.2 * g.s);
-          ctx.lineTo(sunX + Math.cos(a) * 11.4 * g.s, sunY + Math.sin(a) * 11.4 * g.s);
+          ctx.moveTo(sunX + Math.cos(a) * 8.6 * g.s, sunY + Math.sin(a) * 8.6 * g.s);
+          ctx.lineTo(sunX + Math.cos(a) * 12.2 * g.s, sunY + Math.sin(a) * 12.2 * g.s);
           ctx.stroke();
         }
 
         // Title: "UV 6 · High" + subtitle
-        const tx = sunX + 27 * g.s;
+        const tx = sunX + 30 * g.s;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-        ctx.font = '700 ' + (23 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.font = '700 ' + (25.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
         const uvStr = 'UV ' + uvInt;
-        ctx.fillText(uvStr, tx, g.top + 40 * g.s);
+        ctx.fillText(uvStr, tx, g.top + 43 * g.s);
         const uvW = ctx.measureText(uvStr).width;
 
-        ctx.fillStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.28)';
-        ctx.font = '600 ' + (18 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText('·', tx + uvW + 7 * g.s, g.top + 40 * g.s);
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.3)' : 'rgba(15,23,42,0.22)';
+        ctx.font = '500 ' + (18 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText('·', tx + uvW + 7 * g.s, g.top + 43 * g.s);
 
         ctx.fillStyle = meta.color;
-        ctx.font = '700 ' + (18.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-        ctx.fillText(meta.level, tx + uvW + 17 * g.s, g.top + 41 * g.s);
+        ctx.font = '700 ' + (20.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.fillText(meta.level, tx + uvW + 18 * g.s, g.top + 44 * g.s);
 
         ctx.fillStyle = dark ? 'rgba(226,232,240,0.68)' : '#64748b';
-        ctx.font = '500 ' + (12.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText(meta.tip, tx, g.top + 62 * g.s);
+        ctx.font = '500 ' + (13 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(meta.tip, tx, g.top + 66 * g.s);
 
         // Top-right score pill "6 / 11"
         const pillText = uvInt + ' / 11';
-        ctx.font = '700 ' + (12 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-        const pillW = Math.max(54 * g.s, ctx.measureText(pillText).width + 20 * g.s);
-        const pillH = 25 * g.s;
+        ctx.font = '700 ' + (12.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const pillW = Math.max(58 * g.s, ctx.measureText(pillText).width + 22 * g.s);
+        const pillH = 26 * g.s;
         const pillX = g.barX + g.barW - pillW;
-        const pillY = g.top + 28 * g.s;
-        ctx.fillStyle = meta.color + (dark ? '2b' : '1d');
+        const pillY = g.top + 30 * g.s;
+        ctx.fillStyle = meta.color + (dark ? '2b' : '1a');
         ctx.beginPath();
         ctx.roundRect(pillX, pillY, pillW, pillH, pillH * 0.5);
         ctx.fill();
@@ -237,46 +278,55 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         // Crisp spectrum bar on foreground
         drawSpectrumBar(ctx, g);
 
-        // Glowing glass indicator bead
+        // Glowing glass indicator bead matching exact spectrum color
         ctx.save();
-        ctx.shadowColor = meta.color + '66';
-        ctx.shadowBlur = 14 * g.s;
-        ctx.shadowOffsetY = 3 * g.s;
-        const beadGrad = ctx.createRadialGradient(beadX - 4 * g.s, g.barY - 5 * g.s, 2 * g.s, beadX, g.barY, beadR);
-        beadGrad.addColorStop(0, '#fff9db');
-        beadGrad.addColorStop(0.42, meta.color);
-        beadGrad.addColorStop(1, meta.color);
+        ctx.shadowColor = beadColor + '7a';
+        ctx.shadowBlur = 16 * g.s;
+        ctx.shadowOffsetY = 4 * g.s;
+        const beadGrad = ctx.createRadialGradient(beadX - 5 * g.s, g.barY - 6 * g.s, 2 * g.s, beadX, g.barY, beadR);
+        beadGrad.addColorStop(0, '#fffef2');
+        beadGrad.addColorStop(0.32, beadColor + 'ee');
+        beadGrad.addColorStop(0.82, beadColor);
+        beadGrad.addColorStop(1, beadColor);
         ctx.fillStyle = beadGrad;
         ctx.beginPath();
-        ctx.arc(beadX, g.barY, beadR - 2.5 * g.s, 0, Math.PI * 2);
+        ctx.arc(beadX, g.barY, beadR - 2.2 * g.s, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = '#ffffff';
+        // Crisp white liquid-glass outer ring on bead
+        ctx.strokeStyle = 'rgba(255,255,255,0.96)';
         ctx.lineWidth = 3.2 * g.s;
         ctx.beginPath();
         ctx.arc(beadX, g.barY, beadR - 2 * g.s, 0, Math.PI * 2);
         ctx.stroke();
 
+        // Subtle inner crystal rim
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.2 * g.s;
+        ctx.beginPath();
+        ctx.arc(beadX, g.barY, beadR - 5.2 * g.s, 0, Math.PI * 2);
+        ctx.stroke();
+
         // Top specular crescent on bead
-        const spec = ctx.createLinearGradient(beadX, g.barY - beadR, beadX, g.barY);
-        spec.addColorStop(0, 'rgba(255,255,255,0.72)');
+        const spec = ctx.createLinearGradient(beadX, g.barY - beadR, beadX, g.barY + 2 * g.s);
+        spec.addColorStop(0, 'rgba(255,255,255,0.78)');
         spec.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = spec;
         ctx.beginPath();
-        ctx.ellipse(beadX, g.barY - beadR * 0.34, beadR * 0.52, beadR * 0.28, 0, 0, Math.PI * 2);
+        ctx.ellipse(beadX, g.barY - beadR * 0.34, beadR * 0.56, beadR * 0.28, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Scale labels: 0, 3, 6, 9, 11
         const ticks = [0, 3, 6, 9, 11];
-        const tickY = g.barY + 26 * g.s;
+        const tickY = g.barY + 29 * g.s;
         ctx.textAlign = 'center';
         for (let i = 0; i < ticks.length; i++) {
           const tv = ticks[i];
           const txPos = g.barX + (tv / 11) * g.barW;
           const isNear = Math.abs(uv - tv) < 1.35;
           ctx.fillStyle = isNear ? (dark ? '#f8fafc' : '#0f172a') : (dark ? 'rgba(226,232,240,0.42)' : '#94a3b8');
-          ctx.font = (isNear ? '700 ' : '500 ') + (11 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.font = (isNear ? '700 ' : '500 ') + (11.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.fillText(String(tv), txPos, tickY);
         }
 
@@ -339,9 +389,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       const ro = new ResizeObserver(syncFg);
       ro.observe(glCanvas);
 
-      // Alpine elevation profile (meters, 1580..2160)
-      const ridge = [1660, 1742, 1720, 1786, 1848, 1922, 1966, 1845];
-      const backRidge = [1810, 1895, 1960, 1880, 1995, 2060, 1940, 1890];
+      // Alpine elevation profile (meters, 1580..2180)
+      const ridge = [1690, 1742, 1726, 1796, 1852, 1938, 1978, 1842];
+      const backRidge = [1845, 1945, 2060, 1955, 2085, 2145, 1990, 1920];
 
       function catmull(arr, t) {
         const s = FORMA.clamp(t, 0, 1) * (arr.length - 1);
@@ -357,28 +407,28 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       function getGeom(w, h) {
         const s = Math.min(w / 620, h / 440);
-        const cw = 408 * s;
-        const ch = 236 * s;
+        const cw = 438 * s;
+        const ch = 252 * s;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cw * 0.5;
         const top = cy - ch * 0.5;
-        const plotL = left + 12 * s;
-        const plotR = left + cw - 58 * s;
-        const plotT = top + 54 * s;
-        const plotB = top + ch - 14 * s;
-        return { s, cw, ch, cx, cy, left, top, cr: 28 * s, plotL, plotR, plotW: plotR - plotL, plotT, plotB };
+        const plotL = left + 4 * s;
+        const plotR = left + cw - 62 * s;
+        const plotT = top + 52 * s;
+        const plotB = top + ch - 12 * s;
+        return { s, cw, ch, cx, cy, left, top, cr: 30 * s, plotL, plotR, plotW: plotR - plotL, plotT, plotB };
       }
 
       function altToY(m, g) {
-        const norm = (m - 1540) / 720;
+        const norm = (m - 1520) / 760;
         return FORMA.lerp(g.plotB, g.plotT, FORMA.clamp(norm, 0, 1));
       }
 
       function setFromClientX(clientX) {
         const rect = glCanvas.getBoundingClientRect();
         const g = getGeom(dims.width, dims.height);
-        const norm = FORMA.clamp((clientX - rect.left - g.plotL) / g.plotW, 0.06, 0.94);
+        const norm = FORMA.clamp((clientX - rect.left - g.plotL) / g.plotW, 0.08, 0.94);
         scrubSpring.set(norm);
       }
 
@@ -400,42 +450,44 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       function drawTerrain(ctx, g, accent, dark) {
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(g.left + 6 * g.s, g.top + 6 * g.s, g.cw - 12 * g.s, g.ch - 12 * g.s, g.cr - 5 * g.s);
+        ctx.roundRect(g.left + 3 * g.s, g.top + 3 * g.s, g.cw - 6 * g.s, g.ch - 6 * g.s, g.cr - 3 * g.s);
         ctx.clip();
 
-        // Distant mountain silhouette
-        const steps = 64;
+        // Distant misty alpine mountain silhouette
+        const steps = 72;
         ctx.beginPath();
-        ctx.moveTo(g.plotL - 8 * g.s, g.plotB + 12 * g.s);
+        ctx.moveTo(g.plotL - 4 * g.s, g.plotB + 16 * g.s);
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
-          ctx.lineTo(g.plotL + u * (g.plotW + 14 * g.s), altToY(catmull(backRidge, u), g));
+          ctx.lineTo(g.plotL + u * (g.plotW + 8 * g.s), altToY(catmull(backRidge, u), g));
         }
-        ctx.lineTo(g.plotR + 16 * g.s, g.plotB + 12 * g.s);
+        ctx.lineTo(g.plotR + 8 * g.s, g.plotB + 16 * g.s);
         ctx.closePath();
         const bgRidgeGrad = ctx.createLinearGradient(0, g.plotT, 0, g.plotB);
-        bgRidgeGrad.addColorStop(0, dark ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.22)');
-        bgRidgeGrad.addColorStop(1, 'rgba(148,163,184,0.02)');
+        bgRidgeGrad.addColorStop(0, dark ? 'rgba(148,163,184,0.22)' : 'rgba(154,173,204,0.34)');
+        bgRidgeGrad.addColorStop(0.7, dark ? 'rgba(148,163,184,0.08)' : 'rgba(186,204,228,0.16)');
+        bgRidgeGrad.addColorStop(1, 'rgba(186,204,228,0.02)');
         ctx.fillStyle = bgRidgeGrad;
         ctx.fill();
 
-        // Main alpine ridge fill
+        // Main alpine ridge fill (ice-blue valley wash)
         ctx.beginPath();
-        ctx.moveTo(g.plotL - 8 * g.s, g.plotB + 12 * g.s);
+        ctx.moveTo(g.plotL - 4 * g.s, g.plotB + 16 * g.s);
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
           ctx.lineTo(g.plotL + u * g.plotW, altToY(catmull(ridge, u), g));
         }
-        ctx.lineTo(g.plotR, g.plotB + 12 * g.s);
+        ctx.lineTo(g.plotR, g.plotB + 16 * g.s);
         ctx.closePath();
-        const areaGrad = ctx.createLinearGradient(0, g.plotT + 20 * g.s, 0, g.plotB);
-        areaGrad.addColorStop(0, accent + (dark ? '52' : '46'));
-        areaGrad.addColorStop(0.7, accent + (dark ? '1c' : '1f'));
-        areaGrad.addColorStop(1, accent + '06');
+        const areaGrad = ctx.createLinearGradient(0, g.plotT + 20 * g.s, 0, g.plotB + 8 * g.s);
+        areaGrad.addColorStop(0, dark ? 'rgba(59,130,246,0.44)' : 'rgba(96,165,250,0.48)');
+        areaGrad.addColorStop(0.55, dark ? 'rgba(59,130,246,0.18)' : 'rgba(147,197,253,0.30)');
+        areaGrad.addColorStop(1, dark ? 'rgba(59,130,246,0.04)' : 'rgba(219,234,254,0.18)');
         ctx.fillStyle = areaGrad;
         ctx.fill();
 
-        // Main spline stroke
+        // Soft glowing ridge stroke + crisp core line
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
@@ -443,10 +495,13 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           const y = altToY(catmull(ridge, u), g);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.shadowColor = accent + '55';
+        ctx.shadowBlur = 8 * g.s;
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2.6 * g.s;
+        ctx.lineWidth = 2.8 * g.s;
         ctx.lineCap = 'round';
         ctx.stroke();
+        ctx.restore();
 
         ctx.restore();
       }
@@ -458,27 +513,29 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const accent = String(FORMA.params.accent || '#3b82f6');
 
         if (idle.idle) {
-          const wave = 0.5 + 0.5 * Math.sin(elapsed * 0.72 - 1.0);
-          scrubSpring.set(0.22 + wave * 0.58);
+          // Hold near iconic 1,842m peak slope initially, then cruise smoothly
+          const phase = Math.max(0, elapsed - 0.35);
+          const wave = 0.56 - 0.28 * Math.sin(phase * 0.78);
+          scrubSpring.set(FORMA.clamp(wave, 0.22, 0.84));
         }
 
-        const t = FORMA.clamp(scrubSpring.step(dt), 0.06, 0.94);
+        const t = FORMA.clamp(scrubSpring.step(dt), 0.08, 0.94);
         const elev = catmull(ridge, t);
-        const elevPrev = catmull(ridge, Math.max(0, t - 0.03));
-        const elevNext = catmull(ridge, Math.min(1, t + 0.03));
-        const slopeDeg = FORMA.clamp(((elevNext - elevPrev) / 48) * 10, -14, 18);
+        const elevPrev = catmull(ridge, Math.max(0, t - 0.035));
+        const elevNext = catmull(ridge, Math.min(1, t + 0.035));
+        const slopeDeg = FORMA.clamp(((elevNext - elevPrev) / 36) * 10, -14, 18);
         const gain = Math.max(0, Math.round(elev - 1718));
 
         const ptX = g.plotL + t * g.plotW;
         const ptY = altToY(elev, g);
 
-        const pillW = 186 * g.s;
-        const pillH = 38 * g.s;
-        const pillX = FORMA.clamp(ptX, g.left + pillW * 0.5 + 16 * g.s, g.plotR - pillW * 0.5 + 10 * g.s);
-        const pillY = Math.max(g.top + 74 * g.s, ptY - 34 * g.s);
+        const pillW = 204 * g.s;
+        const pillH = 42 * g.s;
+        const pillX = FORMA.clamp(ptX - 6 * g.s, g.left + pillW * 0.5 + 16 * g.s, g.plotR - pillW * 0.5 + 4 * g.s);
+        const pillY = Math.max(g.top + 78 * g.s, ptY - 36 * g.s);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#090b10' : '#f5f6fa';
+          ctx.fillStyle = dark ? '#090b10' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
           drawTerrain(ctx, g, accent, dark);
         });
@@ -490,15 +547,15 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           time: elapsed,
           dark,
           glassDark: dark,
-          smoothK: 0.005,
+          smoothK: 0.004,
           bevelWidth: 0.025,
           refract: Number(FORMA.params.refract ?? 0.022),
           dispersion: Number(FORMA.params.dispersion ?? 0.003),
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.18 : 0.66,
+          tintAlpha: dark ? 0.18 : 0.72,
           accent,
           glowColor: '#60a5fa',
-          glowStrength: dark ? 0.42 : 0.36,
+          glowStrength: dark ? 0.30 : 0.16,
         });
 
         const ctx = fgCtx;
@@ -506,17 +563,20 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.setTransform(dims.dpr, 0, 0, dims.dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        // Subtle card rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = 1.2 * g.s;
+        // Crisp foreground terrain
+        drawTerrain(ctx, g, accent, dark);
+
+        // Right Y-axis spine + tick marks + labels (2,200m .. 1,600m)
+        const levels = [2200, 2000, 1800, 1600];
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+        ctx.lineWidth = 1.1 * g.s;
         ctx.beginPath();
-        ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
+        ctx.moveTo(g.plotR, g.plotT - 4 * g.s);
+        ctx.lineTo(g.plotR, g.plotB + 2 * g.s);
         ctx.stroke();
 
-        // Horizontal Y-axis guides + right labels (2,200m .. 1,600m)
-        const levels = [2200, 2000, 1800, 1600];
-        ctx.font = '600 ' + (9.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-        ctx.textAlign = 'right';
+        ctx.font = '600 ' + (10.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         for (let i = 0; i < levels.length; i++) {
           const ly = altToY(levels[i], g);
@@ -527,94 +587,122 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           ctx.lineTo(g.plotR, ly);
           ctx.stroke();
 
-          ctx.fillStyle = dark ? 'rgba(226,232,240,0.46)' : '#94a3b8';
-          ctx.fillText(levels[i].toLocaleString('en-US') + 'm', g.left + g.cw - 14 * g.s, ly);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.18)';
+          ctx.lineWidth = 1.1 * g.s;
+          ctx.beginPath();
+          ctx.moveTo(g.plotR, ly);
+          ctx.lineTo(g.plotR + 5 * g.s, ly);
+          ctx.stroke();
+
+          ctx.fillStyle = dark ? 'rgba(226,232,240,0.58)' : '#64748b';
+          ctx.fillText(levels[i].toLocaleString('en-US') + 'm', g.plotR + 9 * g.s, ly);
         }
 
-        // Crisp foreground terrain
-        drawTerrain(ctx, g, accent, dark);
-
-        // Header: Mountain icon + ELEVATION + +10.3° GRADE
-        const hx = g.left + 22 * g.s;
-        const hy = g.top + 28 * g.s;
-        ctx.fillStyle = accent;
+        // Subtle card rim
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 1.6 * g.s;
         ctx.beginPath();
-        ctx.moveTo(hx, hy + 4.5 * g.s);
-        ctx.lineTo(hx + 5.2 * g.s, hy - 4.2 * g.s);
-        ctx.lineTo(hx + 9.2 * g.s, hy + 1.2 * g.s);
-        ctx.lineTo(hx + 12.2 * g.s, hy - 2.6 * g.s);
-        ctx.lineTo(hx + 16.5 * g.s, hy + 4.5 * g.s);
+        ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
+        ctx.stroke();
+
+        // Header: Indigo mountain icon + ELEVATION + +10.3° GRADE
+        const hx = g.left + 24 * g.s;
+        const hy = g.top + 30 * g.s;
+        ctx.fillStyle = '#5856d6';
+        ctx.beginPath();
+        ctx.moveTo(hx, hy + 5 * g.s);
+        ctx.lineTo(hx + 5.8 * g.s, hy - 4.6 * g.s);
+        ctx.lineTo(hx + 10.2 * g.s, hy + 1.4 * g.s);
+        ctx.lineTo(hx + 13.5 * g.s, hy - 2.8 * g.s);
+        ctx.lineTo(hx + 18.2 * g.s, hy + 5 * g.s);
         ctx.closePath();
         ctx.fill();
 
         ctx.textAlign = 'left';
-        ctx.fillStyle = dark ? 'rgba(226,232,240,0.62)' : '#64748b';
-        ctx.font = '700 ' + (10 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText('ELEVATION', hx + 22 * g.s, hy + 0.5 * g.s);
+        ctx.fillStyle = dark ? 'rgba(226,232,240,0.74)' : '#475569';
+        ctx.font = '700 ' + (11 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        ctx.fillText('ELEVATION', hx + 24 * g.s, hy + 0.5 * g.s);
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#f59e0b';
-        ctx.font = '700 ' + (10.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '700 ' + (11.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const sign = slopeDeg >= 0 ? '+' : '';
-        ctx.fillText(sign + slopeDeg.toFixed(1) + '° GRADE', g.left + g.cw - 18 * g.s, hy + 0.5 * g.s);
+        ctx.fillText(sign + slopeDeg.toFixed(1) + '° GRADE', g.plotR - 4 * g.s, hy + 0.5 * g.s);
 
-        // Active vertical dashed drop line + amber point marker
+        // Horizontal dashed orange elevation guide line across plot
         ctx.save();
-        ctx.setLineDash([3 * g.s, 3 * g.s]);
-        ctx.strokeStyle = dark ? 'rgba(245,158,11,0.45)' : 'rgba(245,158,11,0.42)';
-        ctx.lineWidth = 1.2 * g.s;
+        ctx.setLineDash([4 * g.s, 4 * g.s]);
+        ctx.strokeStyle = dark ? 'rgba(245,158,11,0.42)' : 'rgba(245,158,11,0.36)';
+        ctx.lineWidth = 1.15 * g.s;
         ctx.beginPath();
-        ctx.moveTo(ptX, pillY + pillH * 0.5);
-        ctx.lineTo(ptX, ptY);
+        ctx.moveTo(g.plotL + 6 * g.s, ptY);
+        ctx.lineTo(g.plotR, ptY);
         ctx.stroke();
         ctx.restore();
 
+        // Active glowing amber marker on ridge curve
+        const dotHalo = ctx.createRadialGradient(ptX, ptY, 2 * g.s, ptX, ptY, 16 * g.s);
+        dotHalo.addColorStop(0, 'rgba(245,158,11,0.45)');
+        dotHalo.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = dotHalo;
+        ctx.beginPath();
+        ctx.arc(ptX, ptY, 16 * g.s, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.fillStyle = '#f59e0b';
         ctx.beginPath();
-        ctx.arc(ptX, ptY, 5.2 * g.s, 0, Math.PI * 2);
+        ctx.arc(ptX, ptY, 6 * g.s, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4 * g.s;
+        ctx.lineWidth = 2.6 * g.s;
         ctx.stroke();
 
         // Floating liquid glass callout pill foreground
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.12)';
-        ctx.shadowBlur = 14 * g.s;
-        ctx.shadowOffsetY = 4 * g.s;
-        ctx.fillStyle = dark ? 'rgba(26,31,44,0.88)' : 'rgba(255,255,255,0.92)';
+        ctx.shadowColor = 'rgba(15,23,42,0.16)';
+        ctx.shadowBlur = 18 * g.s;
+        ctx.shadowOffsetY = 6 * g.s;
+        const pillGrad = ctx.createLinearGradient(0, pillY - pillH * 0.5, 0, pillY + pillH * 0.5);
+        if (dark) {
+          pillGrad.addColorStop(0, 'rgba(34,42,58,0.88)');
+          pillGrad.addColorStop(1, 'rgba(22,28,40,0.82)');
+        } else {
+          pillGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+          pillGrad.addColorStop(1, 'rgba(246,249,255,0.86)');
+        }
+        ctx.fillStyle = pillGrad;
         ctx.beginPath();
         ctx.roundRect(pillX - pillW * 0.5, pillY - pillH * 0.5, pillW, pillH, pillH * 0.5);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)';
-        ctx.lineWidth = 1.2 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.5 * g.s;
         ctx.beginPath();
         ctx.roundRect(pillX - pillW * 0.5, pillY - pillH * 0.5, pillW, pillH, pillH * 0.5);
         ctx.stroke();
 
         // Small orange up-triangle + "1,842 m" + "+124 m Gain"
-        const px0 = pillX - pillW * 0.5 + 15 * g.s;
+        const px0 = pillX - pillW * 0.5 + 17 * g.s;
         ctx.fillStyle = '#f59e0b';
         ctx.beginPath();
-        ctx.moveTo(px0 + 4 * g.s, pillY - 3.5 * g.s);
-        ctx.lineTo(px0 + 8 * g.s, pillY + 3.5 * g.s);
-        ctx.lineTo(px0, pillY + 3.5 * g.s);
+        ctx.moveTo(px0 + 4.5 * g.s, pillY - 4 * g.s);
+        ctx.lineTo(px0 + 9 * g.s, pillY + 4 * g.s);
+        ctx.lineTo(px0, pillY + 4 * g.s);
         ctx.closePath();
         ctx.fill();
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-        ctx.font = '700 ' + (13.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.font = '700 ' + (15 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
         const elevStr = Math.round(elev).toLocaleString('en-US') + ' m';
-        ctx.fillText(elevStr, px0 + 13 * g.s, pillY + 0.5 * g.s);
+        ctx.fillText(elevStr, px0 + 15 * g.s, pillY + 0.5 * g.s);
         const ew = ctx.measureText(elevStr).width;
 
         ctx.fillStyle = '#f59e0b';
-        ctx.font = '600 ' + (11.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText('+' + gain + ' m Gain', px0 + 19 * g.s + ew, pillY + 0.5 * g.s);
+        ctx.font = '700 ' + (12.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        ctx.fillText('+' + gain + ' m Gain', px0 + 22 * g.s + ew, pillY + 0.5 * g.s);
 
         ctx.restore();
       });
@@ -636,7 +724,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '暖色温峰值', labelEn: 'Warm Accent', type: 'color', defaultValue: '#f59e0b' },
+      { key: 'accent', labelZh: '暖色温峰值', labelEn: 'Warm Accent', type: 'color', defaultValue: '#ff8a00' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.022, min: 0.01, max: 0.055, step: 0.002 },
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.003, min: 0.001, max: 0.012, step: 0.001 },
     ],
@@ -662,9 +750,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(glCanvas);
       const idle = FORMA.createIdleController(stage, 2600);
 
-      let targetTemp = 22;
+      let targetTemp = 21;
       let modeIdx = 0; // 0: Cool, 1: Heat, 2: Auto
-      const tempSpring = new FORMA.Spring(22.4, { stiffness: 190, damping: 22 });
+      const tempSpring = new FORMA.Spring(21.0, { stiffness: 190, damping: 22 });
       const segSpring = new FORMA.Spring(0, { stiffness: 220, damping: 23 });
       const minusPulse = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
       const plusPulse = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
@@ -683,20 +771,20 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       const modes = [
         { name: 'Cool', color: '#0ea5e9' },
-        { name: 'Heat', color: '#f59e0b' },
+        { name: 'Heat', color: '#ff8a00' },
         { name: 'Auto', color: '#10b981' },
       ];
 
       function getGeom(w, h) {
         const s = Math.min(w / 620, h / 430);
-        const cw = 320 * s;
-        const ch = 196 * s;
+        const cw = 328 * s;
+        const ch = 200 * s;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cw * 0.5;
         const top = cy - ch * 0.5;
-        const orbR = 24 * s;
-        const orbGap = 44 * s;
+        const orbR = 22 * s;
+        const orbGap = 34 * s;
         const minusX = left - orbGap;
         const plusX = left + cw + orbGap;
         const segW = cw - 44 * s;
@@ -768,9 +856,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       }
 
       const idleSeq = [
-        { mode: 0, temp: 22 },
         { mode: 0, temp: 21 },
-        { mode: 1, temp: 23 },
+        { mode: 0, temp: 21 },
+        { mode: 0, temp: 22 },
         { mode: 1, temp: 24 },
         { mode: 2, temp: 22 },
       ];
@@ -780,11 +868,11 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const w = dims.width, h = dims.height;
         const g = getGeom(w, h);
         const dark = FORMA.theme === 'dark';
-        const warmHex = String(FORMA.params.accent || '#f59e0b');
+        const warmHex = String(FORMA.params.accent || '#ff8a00');
         modes[1].color = warmHex;
 
         if (idle.idle) {
-          const step = Math.floor((Math.max(0, elapsed) + 0.55) / 0.95) % idleSeq.length;
+          const step = Math.floor(Math.max(0, elapsed) / 1.15) % idleSeq.length;
           if (step !== lastIdleStep) {
             const prevTemp = targetTemp;
             modeIdx = idleSeq[step].mode;
@@ -793,7 +881,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
             if (targetTemp > prevTemp) { plusPulse.snap(0.88); plusPulse.set(1); }
             lastIdleStep = step;
           }
-          tempSpring.set(targetTemp + Math.sin(elapsed * 2.2) * 0.18);
+          tempSpring.set(targetTemp + Math.sin(elapsed * 2.0) * 0.14);
           segSpring.set(modeIdx);
         } else {
           lastIdleStep = -1;
@@ -828,10 +916,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: Number(FORMA.params.refract ?? 0.022),
           dispersion: Number(FORMA.params.dispersion ?? 0.003),
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.18 : 0.72,
+          tintAlpha: dark ? 0.18 : 0.78,
           accent: activeCol,
           glowColor: activeCol,
-          glowStrength: dark ? 0.48 : 0.44,
+          glowStrength: dark ? 0.36 : 0.22,
         });
 
         const ctx = fgCtx;
@@ -950,17 +1038,17 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const cellW = (g.segW - pad * 2) / 3;
         const pillX = g.segX + pad + segPos * cellW;
         ctx.save();
-        ctx.shadowColor = activeCol + '33';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.35)' : 'rgba(15,23,42,0.10)';
         ctx.shadowBlur = 10 * g.s;
-        ctx.shadowOffsetY = 2 * g.s;
-        ctx.fillStyle = dark ? 'rgba(30,36,48,0.94)' : '#ffffff';
+        ctx.shadowOffsetY = 2.5 * g.s;
+        ctx.fillStyle = dark ? 'rgba(30,36,48,0.94)' : 'rgba(255,255,255,0.98)';
         ctx.beginPath();
         ctx.roundRect(pillX, g.segY + pad, cellW, g.segH - pad * 2, (g.segH - pad * 2) * 0.5);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = activeCol + '40';
-        ctx.lineWidth = 1.1 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.0 * g.s;
         ctx.beginPath();
         ctx.roundRect(pillX, g.segY + pad, cellW, g.segH - pad * 2, (g.segH - pad * 2) * 0.5);
         ctx.stroke();
@@ -1036,7 +1124,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       function getGeom(w, h) {
         const s = Math.min(w / 540, h / 420);
-        const size = 258 * s;
+        const size = 274 * s;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - size * 0.5;
@@ -1045,8 +1133,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const winX = left + winPad;
         const winY = top + winPad;
         const winW = size - winPad * 2;
-        const winH = size - winPad * 2 - 42 * s;
-        return { s, size, cx, cy, left, top, cr: 34 * s, winX, winY, winW, winH, winR: 22 * s };
+        const winH = size - winPad * 2 - 44 * s;
+        return { s, size, cx, cy, left, top, cr: 36 * s, winX, winY, winW, winH, winR: 22 * s };
       }
 
       function setFromClientY(clientY) {
@@ -1078,103 +1166,124 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
         // Daylight sky-to-golden-sunlight gradient
         const sky = ctx.createLinearGradient(0, g.winY, 0, g.winY + g.winH);
-        const warmth = FORMA.clamp((open - 0.15) / 0.7, 0, 1);
+        const warmth = FORMA.clamp((open - 0.18) / 0.58, 0, 1);
         if (dark) {
           sky.addColorStop(0, '#1e3a5f');
           sky.addColorStop(0.55, '#3b5c7e');
           sky.addColorStop(1, warmth > 0.3 ? '#b4783e' : '#334155');
         } else {
-          sky.addColorStop(0, warmth > 0.25 ? '#7cc4fa' : '#cbd5e1');
-          sky.addColorStop(0.45, warmth > 0.25 ? '#d9eefc' : '#e2e8f0');
-          sky.addColorStop(0.76, warmth > 0.25 ? '#fce3b4' : '#e7dfd4');
-          sky.addColorStop(1, warmth > 0.25 ? '#f5b969' : '#d6cbbd');
+          sky.addColorStop(0, warmth > 0.25 ? '#6dbcf8' : '#c8d2de');
+          sky.addColorStop(0.38, warmth > 0.25 ? '#cce8fb' : '#dde4ec');
+          sky.addColorStop(0.72, warmth > 0.25 ? '#fae0b2' : '#e4dbd0');
+          sky.addColorStop(1, warmth > 0.25 ? '#f2ba70' : '#d2c6b8');
         }
         ctx.fillStyle = sky;
         ctx.fillRect(g.winX, g.winY, g.winW, g.winH);
 
-        // Soft sunlit bloom when open
-        if (warmth > 0.1) {
+        // Soft warm sunlit bloom streaming behind slats when open
+        if (warmth > 0.08) {
           const sunGlow = ctx.createRadialGradient(
-            g.winX + g.winW * 0.5, g.winY + g.winH * 0.72, 10 * g.s,
-            g.winX + g.winW * 0.5, g.winY + g.winH * 0.72, g.winW * 0.65
+            g.winX + g.winW * 0.56, g.winY + g.winH * 0.44, 6 * g.s,
+            g.winX + g.winW * 0.56, g.winY + g.winH * 0.44, g.winW * 0.62
           );
-          sunGlow.addColorStop(0, 'rgba(255, 248, 220, ' + (0.45 * warmth).toFixed(2) + ')');
-          sunGlow.addColorStop(1, 'rgba(255, 230, 160, 0)');
+          sunGlow.addColorStop(0, 'rgba(255, 252, 232, ' + (0.72 * warmth).toFixed(2) + ')');
+          sunGlow.addColorStop(0.55, 'rgba(255, 238, 188, ' + (0.34 * warmth).toFixed(2) + ')');
+          sunGlow.addColorStop(1, 'rgba(255, 224, 150, 0)');
           ctx.fillStyle = sunGlow;
           ctx.fillRect(g.winX, g.winY, g.winW, g.winH);
         }
 
-        // Covered height for louver blinds
-        const coveredH = Math.max(26 * g.s, (1 - open) * (g.winH - 8 * g.s));
-        const railH = 14 * g.s;
-        const slatAreaH = Math.max(12 * g.s, coveredH - railH);
+        // Covered height for louver blinds (matches architectural 65% open proportion)
+        const coveredH = FORMA.lerp(0.24, 0.88, 1 - open) * (g.winH - 8 * g.s);
+        const railH = 19 * g.s;
+        const slatAreaH = Math.max(24 * g.s, coveredH - railH - 4 * g.s);
 
         // Subtle vertical lift cords
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.34)';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(100,116,139,0.28)';
         ctx.lineWidth = 1.2 * g.s;
         for (const cxRatio of [0.22, 0.78]) {
           const lx = g.winX + g.winW * cxRatio;
           ctx.beginPath();
           ctx.moveTo(lx, g.winY);
-          ctx.lineTo(lx, g.winY + coveredH - railH * 0.4);
+          ctx.lineTo(lx, g.winY + coveredH - railH * 0.5);
           ctx.stroke();
         }
 
-        // Architectural horizontal louver slats
+        // Architectural horizontal louver slats with crisp shadow grooves
         const step = slatAreaH / slatCount;
-        const bladeH = Math.max(4.5 * g.s, Math.min(13 * g.s, step * 0.72));
+        const bladeH = Math.max(4.6 * g.s, Math.min(10.5 * g.s, step * 0.60));
         for (let i = 0; i < slatCount; i++) {
-          const sy = g.winY + 4 * g.s + i * step;
+          const sy = g.winY + 5 * g.s + i * step;
+          // Crisp shadow groove beneath slat
+          ctx.fillStyle = dark ? 'rgba(0,0,0,0.34)' : 'rgba(71,85,105,0.26)';
+          ctx.beginPath();
+          ctx.roundRect(g.winX + 5 * g.s, sy + 1.6 * g.s, g.winW - 10 * g.s, bladeH, 2.8 * g.s);
+          ctx.fill();
+
           const sg = ctx.createLinearGradient(0, sy, 0, sy + bladeH);
           if (dark) {
-            sg.addColorStop(0, 'rgba(226,232,240,0.52)');
-            sg.addColorStop(1, 'rgba(148,163,184,0.36)');
+            sg.addColorStop(0, 'rgba(241,245,249,0.58)');
+            sg.addColorStop(1, 'rgba(148,163,184,0.34)');
           } else {
-            sg.addColorStop(0, 'rgba(255,255,255,0.92)');
-            sg.addColorStop(1, 'rgba(232,238,246,0.74)');
+            sg.addColorStop(0, 'rgba(255,255,255,0.94)');
+            sg.addColorStop(0.62, 'rgba(232,239,248,0.80)');
+            sg.addColorStop(1, 'rgba(182,196,214,0.72)');
           }
           ctx.fillStyle = sg;
           ctx.beginPath();
-          ctx.roundRect(g.winX + 5 * g.s, sy, g.winW - 10 * g.s, bladeH, 3.5 * g.s);
+          ctx.roundRect(g.winX + 5 * g.s, sy, g.winW - 10 * g.s, bladeH, 2.8 * g.s);
           ctx.fill();
 
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 0.8 * g.s;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.96)';
+          ctx.lineWidth = 0.85 * g.s;
           ctx.stroke();
         }
 
-        // Bottom frosted weighted pull-bar rail
+        // Bottom frosted 3D liquid-glass weighted pull-bar rail
         const railY = g.winY + coveredH - railH;
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.16)';
-        ctx.shadowBlur = 8 * g.s;
-        ctx.shadowOffsetY = 3 * g.s;
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.24)';
+        ctx.shadowBlur = 12 * g.s;
+        ctx.shadowOffsetY = 5 * g.s;
         const rg = ctx.createLinearGradient(0, railY, 0, railY + railH);
-        rg.addColorStop(0, dark ? 'rgba(241,245,249,0.88)' : '#ffffff');
-        rg.addColorStop(1, dark ? 'rgba(203,213,225,0.78)' : '#eef2f7');
+        if (dark) {
+          rg.addColorStop(0, 'rgba(241,245,249,0.82)');
+          rg.addColorStop(1, 'rgba(186,198,214,0.68)');
+        } else {
+          rg.addColorStop(0, 'rgba(255,255,255,0.94)');
+          rg.addColorStop(0.55, warmth > 0.25 ? 'rgba(255,250,235,0.78)' : 'rgba(240,244,249,0.84)');
+          rg.addColorStop(1, warmth > 0.25 ? 'rgba(254,240,205,0.86)' : 'rgba(222,229,238,0.88)');
+        }
         ctx.fillStyle = rg;
         ctx.beginPath();
-        ctx.roundRect(g.winX + 4 * g.s, railY, g.winW - 8 * g.s, railH, 7 * g.s);
+        ctx.roundRect(g.winX + 7 * g.s, railY, g.winW - 14 * g.s, railH, railH * 0.5);
         ctx.fill();
         ctx.restore();
 
-        // Center pull-pill notch on bottom rail
-        ctx.fillStyle = dark ? 'rgba(15,23,42,0.35)' : 'rgba(148,163,184,0.48)';
+        // Crisp liquid-glass bevel rim on pull-bar
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.6 * g.s;
         ctx.beginPath();
-        ctx.roundRect(g.cx - 18 * g.s, railY + railH * 0.5 - 1.6 * g.s, 36 * g.s, 3.2 * g.s, 2 * g.s);
+        ctx.roundRect(g.winX + 7 * g.s, railY, g.winW - 14 * g.s, railH, railH * 0.5);
+        ctx.stroke();
+
+        // Center pull-pill notch on bottom rail
+        ctx.fillStyle = dark ? 'rgba(15,23,42,0.45)' : 'rgba(100,116,139,0.55)';
+        ctx.beginPath();
+        ctx.roundRect(g.cx - 20 * g.s, railY + railH * 0.5 - 1.6 * g.s, 40 * g.s, 3.2 * g.s, 2 * g.s);
         ctx.fill();
 
         ctx.restore();
 
         // Crisp inner window frame border
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.08)';
         ctx.lineWidth = 1.2 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.winX, g.winY, g.winW, g.winH, g.winR);
         ctx.stroke();
       }
 
-      const idleStops = [0.22, 0.65, 0.84, 0.36];
+      const idleStops = [0.65, 0.22, 0.22, 0.65];
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const w = dims.width, h = dims.height;
@@ -1183,27 +1292,31 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const slatCount = Math.round(Number(FORMA.params.slatCount ?? 9));
 
         if (idle.idle) {
-          const cyc = (Math.max(0, elapsed) * 0.58) % idleStops.length;
+          const cyc = (Math.max(0, elapsed) / 1.05) % idleStops.length;
           const idx = Math.floor(cyc);
           const frac = cyc - idx;
-          const target = frac < 0.72
+          const target = frac < 0.55
             ? idleStops[idx]
-            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.72) / 0.28);
+            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.55) / 0.45);
           openSpring.set(target);
         }
 
         const open = FORMA.clamp(openSpring.step(dt), 0.1, 0.9);
         const openPct = Math.round(open * 100);
-        const glowHex = open > 0.45 ? String(FORMA.params.accent || '#60a5fa') : '#94a3b8';
+        const glowHex = open > 0.42 ? String(FORMA.params.accent || '#60a5fa') : '#94a3b8';
+        const coveredH = FORMA.lerp(0.24, 0.88, 1 - open) * (g.winH - 8 * g.s);
+        const railH = 19 * g.s;
+        const railCy = g.winY + coveredH - railH * 0.5;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#090b10' : '#f5f6fa';
+          ctx.fillStyle = dark ? '#090b10' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
           drawWindowAndBlinds(ctx, g, open, slatCount, dark);
         });
 
         surface.render([
           { x: g.cx, y: g.cy, w: g.size, h: g.size, r: g.cr },
+          { x: g.cx, y: railCy, w: g.winW - 14 * g.s, h: railH, r: railH * 0.5 },
         ], {
           time: elapsed,
           dark,
@@ -1211,12 +1324,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           smoothK: 0.004,
           bevelWidth: 0.026,
           refract: Number(FORMA.params.refract ?? 0.022),
-          dispersion: 0.003,
+          dispersion: 0.004,
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.2 : 0.74,
+          tintAlpha: dark ? 0.2 : 0.78,
           accent: glowHex,
           glowColor: glowHex,
-          glowStrength: dark ? 0.42 : 0.38,
+          glowStrength: dark ? 0.32 : 0.20,
         });
 
         const ctx = fgCtx;
@@ -1309,8 +1422,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(glCanvas);
       const idle = FORMA.createIdleController(stage, 2800);
 
-      let currentMl = 1400;
-      const levelSpring = new FORMA.Spring(0.56, { stiffness: 135, damping: 16 });
+      let currentMl = 1250;
+      const levelSpring = new FORMA.Spring(0.50, { stiffness: 135, damping: 16 });
       const sloshSpring = new FORMA.Spring(0, { stiffness: 120, damping: 9 });
       const btnPulse = new FORMA.Spring(1, { stiffness: 300, damping: 18 });
       let dims = surface.resize();
@@ -1376,78 +1489,78 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       function drawWater(ctx, g, fill, slosh, energy, accent, elapsed, dt, updateBubbles) {
         ctx.save();
-        const inset = 6 * g.s;
+        const inset = 3.2 * g.s;
         ctx.beginPath();
-        ctx.roundRect(g.left + inset, g.top + inset, g.cw - inset * 2, g.ch - inset * 2, g.cr - 4 * g.s);
+        ctx.roundRect(g.left + inset, g.top + inset, g.cw - inset * 2, g.ch - inset * 2, g.cr - 2.5 * g.s);
         ctx.clip();
 
         const innerH = g.ch - inset * 2;
-        const waterY = g.top + inset + innerH * (1 - FORMA.clamp(fill * 0.72, 0.16, 0.76));
-        const amp = 5.5 * g.s * energy;
+        const waterY = g.top + inset + innerH * (1 - FORMA.clamp(fill * 0.74, 0.16, 0.78));
+        const amp = 4.2 * g.s * energy;
 
-        // Back translucent cyan wave
+        // Back translucent luminous cyan wave
         ctx.beginPath();
         ctx.moveTo(g.left, g.top + g.ch + 8);
         for (let x = g.left; x <= g.left + g.cw + 4; x += 4) {
           const nx = (x - g.cx) / (g.cw * 0.5);
-          const wy = waterY - 3 * g.s
-            + Math.sin((x - g.left) * 0.042 - elapsed * 2.8) * amp * 0.85
-            + Math.cos((x - g.left) * 0.025 + elapsed * 1.7) * amp * 0.45
+          const wy = waterY - 3.5 * g.s
+            + Math.sin((x - g.left) * 0.028 - elapsed * 2.4) * amp * 0.85
+            + Math.cos((x - g.left) * 0.018 + elapsed * 1.5) * amp * 0.4
             + nx * slosh * 12 * g.s;
           ctx.lineTo(x, wy);
         }
         ctx.lineTo(g.left + g.cw + 4, g.top + g.ch + 8);
         ctx.closePath();
-        ctx.fillStyle = '#7dd3fc78';
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
         ctx.fill();
 
-        // Front main sky-to-ocean wave
+        // Front main diagonal sky-cyan to deep Apple cobalt blue wave
         ctx.beginPath();
         ctx.moveTo(g.left, g.top + g.ch + 8);
         for (let x = g.left; x <= g.left + g.cw + 4; x += 4) {
           const nx = (x - g.cx) / (g.cw * 0.5);
           const wy = waterY
-            + Math.sin((x - g.left) * 0.036 + elapsed * 3.3) * amp
-            + Math.sin((x - g.left) * 0.075 - elapsed * 2.1) * amp * 0.35
-            + nx * slosh * 16 * g.s;
+            + Math.sin((x - g.left) * 0.026 + elapsed * 2.8) * amp
+            + Math.sin((x - g.left) * 0.052 - elapsed * 1.8) * amp * 0.28
+            + nx * slosh * 15 * g.s;
           ctx.lineTo(x, wy);
         }
         ctx.lineTo(g.left + g.cw + 4, g.top + g.ch + 8);
         ctx.closePath();
-        const wg = ctx.createLinearGradient(0, waterY - 12 * g.s, 0, g.top + g.ch);
-        wg.addColorStop(0, '#56ccf2');
+        const wg = ctx.createLinearGradient(g.left, waterY - 14 * g.s, g.left + g.cw, g.top + g.ch);
+        wg.addColorStop(0, '#67d4f6');
         wg.addColorStop(0.45, accent);
-        wg.addColorStop(1, '#0284c7');
+        wg.addColorStop(1, '#0066e6');
         ctx.fillStyle = wg;
         ctx.fill();
 
         // Subtle meniscus sheen
-        ctx.strokeStyle = 'rgba(255,255,255,0.52)';
-        ctx.lineWidth = 1.6 * g.s;
+        ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+        ctx.lineWidth = 1.4 * g.s;
         ctx.beginPath();
         for (let x = g.left; x <= g.left + g.cw + 4; x += 4) {
           const nx = (x - g.cx) / (g.cw * 0.5);
           const wy = waterY
-            + Math.sin((x - g.left) * 0.036 + elapsed * 3.3) * amp
-            + Math.sin((x - g.left) * 0.075 - elapsed * 2.1) * amp * 0.35
-            + nx * slosh * 16 * g.s;
+            + Math.sin((x - g.left) * 0.026 + elapsed * 2.8) * amp
+            + Math.sin((x - g.left) * 0.052 - elapsed * 1.8) * amp * 0.28
+            + nx * slosh * 15 * g.s;
           if (x === g.left) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
         }
         ctx.stroke();
 
-        // Rising effervescent micro-bubbles
-        ctx.fillStyle = 'rgba(255,255,255,0.52)';
+        // Delicate rising effervescent micro-bubbles
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
         for (let i = 0; i < bubbles.length; i++) {
           const b = bubbles[i];
           if (updateBubbles) {
             b.v += b.sp * dt;
             if (b.v > 1) b.v -= 1;
           }
-          const by = g.top + g.ch - inset - b.v * (g.top + g.ch - inset - waterY - 8 * g.s);
-          const bx = g.left + inset + b.u * (g.cw - inset * 2) + Math.sin(elapsed * 2 + i) * 3 * g.s;
+          const by = g.top + g.ch - inset - b.v * (g.top + g.ch - inset - waterY - 10 * g.s);
+          const bx = g.left + inset + b.u * (g.cw - inset * 2) + Math.sin(elapsed * 2 + i) * 2.5 * g.s;
           if (by > waterY + 8 * g.s) {
             ctx.beginPath();
-            ctx.arc(bx, by, b.r * g.s, 0, Math.PI * 2);
+            ctx.arc(bx, by, b.r * 0.85 * g.s, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -1455,7 +1568,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.restore();
       }
 
-      let lastPourAt = 0.25;
+      let lastPourAt = -0.15;
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const w = dims.width, h = dims.height;
@@ -1465,7 +1578,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const energy = Number(FORMA.params.waveEnergy ?? 1.0);
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && elapsed - lastPourAt > 1.15) {
+        if (idle.idle && elapsed - lastPourAt > 1.05) {
           lastPourAt = elapsed;
           pourWater();
         } else if (!idle.idle) {
@@ -1494,13 +1607,13 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           glassDark: dark,
           smoothK: 0.004,
           bevelWidth: 0.026,
-          refract: 0.024,
+          refract: 0.026,
           dispersion: 0.004,
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.16 : 0.62,
+          tintAlpha: dark ? 0.16 : 0.68,
           accent,
           glowColor: '#38bdf8',
-          glowStrength: dark ? 0.44 : 0.36,
+          glowStrength: dark ? 0.34 : 0.20,
         });
 
         const ctx = fgCtx;
@@ -1512,8 +1625,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         drawWater(ctx, g, fill, slosh, energy, accent, elapsed, dt, true);
 
         // Crisp card specular edge
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = 1.4 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.6 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
         ctx.stroke();
@@ -1549,28 +1662,29 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.font = '500 ' + (11.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText(' Goal', hx + pctW + 2 * g.s, g.top + 82 * g.s);
 
-        // Overlapping bottom-right "+250ml" liquid glass pill
+        // Overlapping bottom-right "+250ml" translucent liquid-glass pill
         const pw = g.pillW * ps;
         const ph = g.pillH * ps;
         const pl = g.pillX - pw * 0.5;
         const pt = g.pillY - ph * 0.5;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(2, 132, 199, 0.22)';
-        ctx.shadowBlur = 12 * g.s;
-        ctx.shadowOffsetY = 3 * g.s;
+        ctx.shadowColor = 'rgba(0, 102, 230, 0.24)';
+        ctx.shadowBlur = 14 * g.s;
+        ctx.shadowOffsetY = 4 * g.s;
         const pg = ctx.createLinearGradient(pl, pt, pl + pw, pt + ph);
-        pg.addColorStop(0, dark ? 'rgba(14,165,233,0.42)' : 'rgba(255,255,255,0.55)');
-        pg.addColorStop(0.6, dark ? 'rgba(22,30,46,0.72)' : 'rgba(255,255,255,0.78)');
-        pg.addColorStop(1, dark ? 'rgba(26,34,52,0.88)' : 'rgba(255,255,255,0.92)');
+        pg.addColorStop(0, dark ? 'rgba(14,165,233,0.34)' : 'rgba(255,255,255,0.38)');
+        pg.addColorStop(0.55, dark ? 'rgba(22,30,46,0.58)' : 'rgba(255,255,255,0.62)');
+        pg.addColorStop(1, dark ? 'rgba(26,34,52,0.82)' : 'rgba(255,255,255,0.86)');
         ctx.fillStyle = pg;
         ctx.beginPath();
         ctx.roundRect(pl, pt, pw, ph, ph * 0.5);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.95)';
-        ctx.lineWidth = 1.4 * g.s;
+        // Top specular glass highlight on pill
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 1.6 * g.s;
         ctx.beginPath();
         ctx.roundRect(pl, pt, pw, ph, ph * 0.5);
         ctx.stroke();
@@ -1636,7 +1750,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(glCanvas);
       const idle = FORMA.createIdleController(stage, 2500);
 
-      const headingSpring = new FORMA.Spring(350, { stiffness: 105, damping: 17 });
+      const headingSpring = new FORMA.Spring(42, { stiffness: 105, damping: 17 });
       let dims = surface.resize();
       let dragging = false;
       let lastX = 0;
@@ -1675,22 +1789,31 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       glCanvas.addEventListener('pointercancel', endDrag);
 
       function drawRose(ctx, cx, cy, R, s, normDeg, accent, dark) {
-        // Soft radial dial face
-        const face = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.1, cx, cy, R);
+        // Horological pearlescent dial face with subtle outer bevel recess
+        const face = ctx.createRadialGradient(cx, cy - R * 0.22, R * 0.08, cx, cy, R);
         if (dark) {
-          face.addColorStop(0, '#191d28');
-          face.addColorStop(1, '#10131c');
+          face.addColorStop(0, '#1c212e');
+          face.addColorStop(0.74, '#141822');
+          face.addColorStop(1, '#0d1018');
         } else {
           face.addColorStop(0, '#ffffff');
-          face.addColorStop(0.75, '#f8fafc');
-          face.addColorStop(1, '#eef2f7');
+          face.addColorStop(0.68, '#f8fafc');
+          face.addColorStop(0.88, '#eef2f6');
+          face.addColorStop(1, '#e2e8f0');
         }
         ctx.fillStyle = face;
         ctx.beginPath();
-        ctx.arc(cx, cy, R - 3 * s, 0, Math.PI * 2);
+        ctx.arc(cx, cy, R - 2.5 * s, 0, Math.PI * 2);
         ctx.fill();
 
-        // Rotating 360° degree ticks & upright cardinal markers
+        // Recessed inner dial dish ring
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+        ctx.lineWidth = 1.2 * s;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 24 * s, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rotating 360° high-contrast degree ticks & upright cardinal markers
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate((-normDeg * Math.PI) / 180);
@@ -1700,18 +1823,18 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           const isNorth = d === 0;
           const isCard = d % 90 === 0;
           const isMajor = d % 30 === 0;
-          const rOut = R - 9 * s;
-          const tickLen = isCard ? 14 * s : (isMajor ? 10 * s : 5.5 * s);
+          const rOut = R - 7 * s;
+          const tickLen = isCard ? 19 * s : (isMajor ? 14 * s : 7.5 * s);
           const rIn = rOut - tickLen;
 
           ctx.strokeStyle = isNorth
             ? accent
             : (isCard
-              ? (dark ? 'rgba(255,255,255,0.85)' : '#1e293b')
+              ? (dark ? 'rgba(255,255,255,0.92)' : '#0f172a')
               : (isMajor
-                ? (dark ? 'rgba(255,255,255,0.45)' : '#64748b')
-                : (dark ? 'rgba(255,255,255,0.18)' : '#cbd5e1')));
-          ctx.lineWidth = (isNorth ? 2.8 : (isCard ? 2.0 : (isMajor ? 1.4 : 1.0))) * s;
+                ? (dark ? 'rgba(255,255,255,0.62)' : '#334155')
+                : (dark ? 'rgba(255,255,255,0.28)' : '#94a3b8')));
+          ctx.lineWidth = (isNorth ? 3.0 : (isCard ? 2.2 : (isMajor ? 1.6 : 1.05))) * s;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(Math.cos(rad) * rIn, Math.sin(rad) * rIn);
@@ -1719,7 +1842,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           ctx.stroke();
 
           if (isCard) {
-            const lblR = R - 36 * s;
+            const lblR = R - 43 * s;
             const lx = Math.cos(rad) * lblR;
             const ly = Math.sin(rad) * lblR;
             ctx.save();
@@ -1728,26 +1851,26 @@ export const APPLE_WIDGETS: ComponentItem[] = [
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             const lbl = d === 0 ? 'N' : (d === 90 ? 'E' : (d === 180 ? 'S' : 'W'));
-            ctx.fillStyle = isNorth ? accent : (dark ? '#e2e8f0' : '#334155');
-            ctx.font = '700 ' + (13.5 * s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+            ctx.fillStyle = isNorth ? accent : (dark ? '#f1f5f9' : '#0f172a');
+            ctx.font = '700 ' + (14.5 * s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
             ctx.fillText(lbl, 0, 0);
             ctx.restore();
           }
         }
 
-        // Small crimson north triangle pointer at outer rim
+        // Crisp crimson north pointer triangle at outer rim
         ctx.fillStyle = accent;
         ctx.beginPath();
         ctx.moveTo(0, -(R - 2 * s));
-        ctx.lineTo(-4.5 * s, -(R - 9 * s));
-        ctx.lineTo(4.5 * s, -(R - 9 * s));
+        ctx.lineTo(-4.8 * s, -(R - 10 * s));
+        ctx.lineTo(4.8 * s, -(R - 10 * s));
         ctx.closePath();
         ctx.fill();
 
         ctx.restore();
       }
 
-      const idleTargets = [350, 402, 498, 625, 710];
+      const idleTargets = [42, 350, 128, 240];
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const w = dims.width, h = dims.height;
@@ -1759,12 +1882,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const accent = String(FORMA.params.accent || '#ff3b30');
 
         if (idle.idle) {
-          const cyc = (Math.max(0, elapsed) * 0.62) % idleTargets.length;
+          const cyc = (Math.max(0, elapsed) / 1.15) % idleTargets.length;
           const idx = Math.floor(cyc);
           const frac = cyc - idx;
-          const target = frac < 0.72
+          const target = frac < 0.52
             ? idleTargets[idx]
-            : FORMA.lerp(idleTargets[idx], idleTargets[(idx + 1) % idleTargets.length], (frac - 0.72) / 0.28);
+            : FORMA.lerp(idleTargets[idx], idleTargets[(idx + 1) % idleTargets.length], (frac - 0.52) / 0.48);
           headingSpring.set(target);
         }
 
@@ -1773,12 +1896,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const dispDeg = Math.round(normDeg) % 360;
         const card = cardinals[Math.round(normDeg / 45) % 8];
 
-        const capW = 54 * s;
-        const capH = 22 * s;
-        const capY = cy - R + 17 * s;
+        const capW = 66 * s;
+        const capH = 27 * s;
+        const capY = cy - R + 13 * s;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#090b10' : '#f5f6fa';
+          ctx.fillStyle = dark ? '#090b10' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
           drawRose(ctx, cx, cy, R, s, normDeg, accent, dark);
         });
@@ -1795,10 +1918,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: Number(FORMA.params.refract ?? 0.024),
           dispersion: Number(FORMA.params.dispersion ?? 0.004),
           blurRadius: 1.8,
-          tintAlpha: dark ? 0.14 : 0.26,
+          tintAlpha: dark ? 0.14 : 0.28,
           accent,
           glowColor: accent,
-          glowStrength: dark ? 0.34 : 0.22,
+          glowStrength: dark ? 0.30 : 0.16,
         });
 
         const ctx = fgCtx;
@@ -1809,11 +1932,17 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         // Crisp compass face & rotating ticks
         drawRose(ctx, cx, cy, R, s, normDeg, accent, dark);
 
-        // Outer glass bezel ring
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.95)';
-        ctx.lineWidth = 2.2 * s;
+        // Outer metallic-glass bezel ring
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 2.8 * s;
         ctx.beginPath();
         ctx.arc(cx, cy, R - 1.5 * s, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.12)';
+        ctx.lineWidth = 1.0 * s;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
         ctx.stroke();
 
         // Subtle inner hair circle framing central heading
@@ -1823,31 +1952,58 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.arc(cx, cy, R * 0.44, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Top 12-o-clock liquid glass lubber pill overlay
+        // Top 12-o-clock elevated 3D liquid-glass lubber capsule
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.14)';
-        ctx.shadowBlur = 10 * s;
-        ctx.shadowOffsetY = 2 * s;
-        ctx.fillStyle = dark ? 'rgba(28,32,44,0.82)' : 'rgba(255,255,255,0.86)';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = 14 * s;
+        ctx.shadowOffsetY = 4 * s;
+        const capGrad = ctx.createLinearGradient(0, capY - capH * 0.5, 0, capY + capH * 0.5);
+        if (dark) {
+          capGrad.addColorStop(0, 'rgba(42,48,66,0.88)');
+          capGrad.addColorStop(1, 'rgba(22,26,38,0.80)');
+        } else {
+          capGrad.addColorStop(0, 'rgba(255,255,255,0.96)');
+          capGrad.addColorStop(0.55, 'rgba(248,250,252,0.84)');
+          capGrad.addColorStop(1, 'rgba(235,240,247,0.90)');
+        }
+        ctx.fillStyle = capGrad;
         ctx.beginPath();
         ctx.roundRect(cx - capW * 0.5, capY - capH * 0.5, capW, capH, capH * 0.5);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
-        ctx.lineWidth = 1.2 * s;
+        // Crisp bevel highlight on lubber capsule
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.6 * s;
         ctx.beginPath();
         ctx.roundRect(cx - capW * 0.5, capY - capH * 0.5, capW, capH, capH * 0.5);
         ctx.stroke();
 
-        // Crisp fixed red lubber index tick inside top pill
+        // Subtle magnified tick marks flanking center inside lubber capsule
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(100,116,139,0.26)';
+        ctx.lineWidth = 1.1 * s;
+        for (const ox of [-14, -7, 7, 14]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + ox * s, capY - 4.5 * s);
+          ctx.lineTo(cx + ox * s, capY + 4.5 * s);
+          ctx.stroke();
+        }
+
+        // Crisp fixed red upward arrow index inside top lubber pill
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2.4 * s;
+        ctx.fillStyle = accent;
+        ctx.lineWidth = 2.2 * s;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(cx, capY - 6 * s);
-        ctx.lineTo(cx, capY + 6 * s);
+        ctx.moveTo(cx, capY - 6.5 * s);
+        ctx.lineTo(cx, capY + 6.5 * s);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, capY - 8.5 * s);
+        ctx.lineTo(cx - 3.6 * s, capY - 3.5 * s);
+        ctx.lineTo(cx + 3.6 * s, capY - 3.5 * s);
+        ctx.closePath();
+        ctx.fill();
 
         // Center readout: "42° NE" / "350° N"
         ctx.textAlign = 'center';
@@ -1916,14 +2072,14 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       const modes = [
         { key: 'drive', label: 'Drive', min: 14, km: 6.4, badge: 'Fastest · I-280', color: '#007aff' },
-        { key: 'walk', label: 'Walk', min: 48, km: 3.9, badge: 'Scenic · Tantau', color: '#22c55e' },
+        { key: 'walk', label: 'Walk', min: 46, km: 4.1, badge: 'Scenic · Tantau', color: '#22c55e' },
         { key: 'transit', label: 'Transit', min: 26, km: 6.8, badge: 'Line 53 · 2 stops', color: '#007aff' },
       ];
 
-      let activeMode = 0;
-      const modeSpring = new FORMA.Spring(0, { stiffness: 220, damping: 23 });
-      const etaSpring = new FORMA.Spring(14, { stiffness: 180, damping: 22 });
-      const kmSpring = new FORMA.Spring(6.4, { stiffness: 180, damping: 22 });
+      let activeMode = 2;
+      const modeSpring = new FORMA.Spring(2, { stiffness: 220, damping: 23 });
+      const etaSpring = new FORMA.Spring(26, { stiffness: 180, damping: 22 });
+      const kmSpring = new FORMA.Spring(6.8, { stiffness: 180, damping: 22 });
       let dims = surface.resize();
 
       function syncFg() {
@@ -2026,7 +2182,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.restore();
       }
 
-      const idleModes = [2, 0, 1];
+      const idleModes = [2, 2, 1, 0];
       let lastIdleIdx = -1;
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -2035,7 +2191,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.15) % idleModes.length;
+          const step = Math.floor(Math.max(0, elapsed) / 0.92) % idleModes.length;
           if (step !== lastIdleIdx) {
             selectMode(idleModes[step]);
             lastIdleIdx = step;
@@ -2073,10 +2229,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: Number(FORMA.params.refract ?? 0.022),
           dispersion: Number(FORMA.params.dispersion ?? 0.003),
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.18 : 0.72,
+          tintAlpha: dark ? 0.18 : 0.78,
           accent,
-          glowColor: curMode.key === 'walk' ? '#4ade80' : '#38bdf8',
-          glowStrength: dark ? 0.42 : 0.34,
+          glowColor: curMode.key === 'walk' ? '#22c55e' : '#38bdf8',
+          glowStrength: dark ? 0.32 : 0.18,
         });
 
         const ctx = fgCtx;
@@ -2306,8 +2462,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
       function getGeom(w, h) {
         const s = Math.min(w / 620, h / 430);
-        const cw = 430 * s;
-        const ch = 228 * s;
+        const cw = 452 * s;
+        const ch = 236 * s;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cw * 0.5;
@@ -2315,8 +2471,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const padX = 36 * s;
         const plotL = left + padX;
         const plotW = cw - padX * 2;
-        const plotT = top + 68 * s;
-        const plotB = top + 148 * s;
+        const plotT = top + 72 * s;
+        const plotB = top + 150 * s;
         return { s, cw, ch, cx, cy, left, top, cr: 30 * s, plotL, plotW, plotT, plotB };
       }
 
@@ -2448,12 +2604,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const warmHex = String(FORMA.params.accent || '#f59e0b');
 
         if (idle.idle) {
-          const cyc = (Math.max(0, elapsed) * 0.62) % idleStops.length;
+          const cyc = (Math.max(0, elapsed) / 1.15) % idleStops.length;
           const idx = Math.floor(cyc);
           const frac = cyc - idx;
-          const target = frac < 0.72
+          const target = frac < 0.52
             ? idleStops[idx]
-            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.72) / 0.28);
+            : FORMA.lerp(idleStops[idx], idleStops[(idx + 1) % idleStops.length], (frac - 0.52) / 0.48);
           idxSpring.set(target);
         }
 
@@ -2465,10 +2621,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const activeY = tempToY(curTemp, g);
         const isWarm = u <= 3.6;
         const activeCol = isWarm ? warmHex : '#0ea5e9';
-        const loupeR = 23 * g.s;
+        const loupeR = 26 * g.s;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#090b10' : '#f5f6fa';
+          ctx.fillStyle = dark ? '#090b10' : '#f4f5f9';
           ctx.fillRect(0, 0, bw, bh);
           drawCurve(ctx, g, warmHex, dark);
         });
@@ -2481,14 +2637,14 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           dark,
           glassDark: dark,
           smoothK: 0.004,
-          bevelWidth: 0.028,
-          refract: Number(FORMA.params.refract ?? 0.04),
+          bevelWidth: 0.030,
+          refract: Number(FORMA.params.refract ?? 0.042),
           dispersion: Number(FORMA.params.dispersion ?? 0.008),
           blurRadius: 1.8,
-          tintAlpha: dark ? 0.16 : 0.68,
+          tintAlpha: dark ? 0.16 : 0.74,
           accent: activeCol,
-          glowColor: '#93c5fd',
-          glowStrength: dark ? 0.36 : 0.24,
+          glowColor: isWarm ? '#f59e0b' : '#38bdf8',
+          glowStrength: dark ? 0.34 : 0.22,
         });
 
         const ctx = fgCtx;
@@ -2497,32 +2653,32 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.clearRect(0, 0, w, h);
 
         // Card crisp glass specular rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.94)';
-        ctx.lineWidth = 1.2 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 1.6 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
         ctx.stroke();
 
         // Top header: "23°  Partly Cloudy · 3 PM" + right weather icon
-        const hy = g.top + 34 * g.s;
+        const hy = g.top + 36 * g.s;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
-        ctx.font = '700 ' + (23 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.font = '700 ' + (27 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
         const tempStr = Math.round(curTemp) + '°';
         ctx.fillText(tempStr, g.left + 28 * g.s, hy);
         const tw = ctx.measureText(tempStr).width;
 
         ctx.fillStyle = dark ? '#e2e8f0' : '#1e293b';
-        ctx.font = '600 ' + (13.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-        ctx.fillText(curSlot.cond, g.left + 28 * g.s + tw + 10 * g.s, hy + 1 * g.s);
+        ctx.font = '600 ' + (14.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        ctx.fillText(curSlot.cond, g.left + 28 * g.s + tw + 11 * g.s, hy + 1 * g.s);
         const cwTxt = ctx.measureText(curSlot.cond).width;
 
-        ctx.fillStyle = dark ? 'rgba(226,232,240,0.48)' : '#94a3b8';
-        ctx.font = '500 ' + (13 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText(' · ' + curSlot.full, g.left + 28 * g.s + tw + 12 * g.s + cwTxt, hy + 1 * g.s);
+        ctx.fillStyle = dark ? 'rgba(226,232,240,0.52)' : '#64748b';
+        ctx.font = '500 ' + (14 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(' · ' + curSlot.full, g.left + 28 * g.s + tw + 13 * g.s + cwTxt, hy + 1 * g.s);
 
-        drawWeatherIcon(ctx, g.left + g.cw - 36 * g.s, hy, 12 * g.s, curSlot.icon, dark);
+        drawWeatherIcon(ctx, g.left + g.cw - 38 * g.s, hy, 15 * g.s, curSlot.icon, dark);
 
         // Subtle horizontal dashed chart guides
         ctx.save();
@@ -2536,44 +2692,88 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           ctx.lineTo(g.plotL + g.plotW, gy);
           ctx.stroke();
         }
+        // Subtle vertical dotted drop-line from loupe to active hour
+        ctx.strokeStyle = activeCol + (dark ? '44' : '38');
+        ctx.lineWidth = 1.2 * g.s;
+        ctx.beginPath();
+        ctx.moveTo(activeX, activeY + loupeR);
+        ctx.lineTo(activeX, g.top + 164 * g.s);
+        ctx.stroke();
         ctx.restore();
 
         // Crisp foreground curve
         drawCurve(ctx, g, warmHex, dark);
 
-        // Glass loupe highlight ring + magnified center dot
+        // 3D Refractive Liquid-Glass Loupe Orb with magnified interior & chromatic rim
         ctx.save();
-        ctx.shadowColor = activeCol + '38';
-        ctx.shadowBlur = 12 * g.s;
-        ctx.shadowOffsetY = 3 * g.s;
-        const lg = ctx.createRadialGradient(activeX - 6 * g.s, activeY - 7 * g.s, 2 * g.s, activeX, activeY, loupeR);
-        lg.addColorStop(0, 'rgba(255,255,255,0.52)');
-        lg.addColorStop(0.65, 'rgba(255,255,255,0.12)');
-        lg.addColorStop(1, activeCol + '22');
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = 18 * g.s;
+        ctx.shadowOffsetY = 6 * g.s;
+        const lg = ctx.createRadialGradient(activeX - 7 * g.s, activeY - 8 * g.s, 2 * g.s, activeX, activeY, loupeR);
+        lg.addColorStop(0, dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.92)');
+        lg.addColorStop(0.58, dark ? 'rgba(30,36,52,0.62)' : 'rgba(255,252,246,0.72)');
+        lg.addColorStop(0.88, dark ? activeCol + '36' : 'rgba(255,244,224,0.82)');
+        lg.addColorStop(1, activeCol + '55');
         ctx.fillStyle = lg;
         ctx.beginPath();
         ctx.arc(activeX, activeY, loupeR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.96)';
-        ctx.lineWidth = 1.8 * g.s;
+        // Magnified curve & vivid luminous center node clipped inside loupe
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(activeX, activeY, loupeR - 0.5 * g.s, 0, Math.PI * 2);
+        ctx.arc(activeX, activeY, loupeR - 1.5 * g.s, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.translate(activeX, activeY);
+        ctx.scale(1.36, 1.36);
+        ctx.translate(-activeX, -activeY);
+        drawCurve(ctx, g, warmHex, dark);
+        ctx.restore();
+
+        // Chromatic dispersion edge arcs (warm amber-coral on right, bright white-cyan on top-left)
+        ctx.save();
+        const chromaR = ctx.createLinearGradient(activeX - loupeR, activeY - loupeR, activeX + loupeR, activeY + loupeR);
+        chromaR.addColorStop(0, 'rgba(255,255,255,0.98)');
+        chromaR.addColorStop(0.45, 'rgba(255,255,255,0.72)');
+        chromaR.addColorStop(0.75, isWarm ? 'rgba(249,115,22,0.68)' : 'rgba(14,165,233,0.68)');
+        chromaR.addColorStop(1, isWarm ? 'rgba(244,63,94,0.52)' : 'rgba(99,102,241,0.52)');
+        ctx.strokeStyle = chromaR;
+        ctx.lineWidth = 2.6 * g.s;
+        ctx.beginPath();
+        ctx.arc(activeX, activeY, loupeR - 1.2 * g.s, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Magnified active dot inside loupe
+        // Top specular glass crescent on loupe
+        const specG = ctx.createLinearGradient(activeX, activeY - loupeR, activeX, activeY);
+        specG.addColorStop(0, 'rgba(255,255,255,0.85)');
+        specG.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = specG;
+        ctx.beginPath();
+        ctx.ellipse(activeX, activeY - loupeR * 0.44, loupeR * 0.56, loupeR * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Glowing magnified active dot inside loupe
+        const dotGlow = ctx.createRadialGradient(activeX, activeY, 2 * g.s, activeX, activeY, 13 * g.s);
+        dotGlow.addColorStop(0, activeCol + '66');
+        dotGlow.addColorStop(1, activeCol + '00');
+        ctx.fillStyle = dotGlow;
+        ctx.beginPath();
+        ctx.arc(activeX, activeY, 13 * g.s, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.fillStyle = activeCol;
         ctx.beginPath();
-        ctx.arc(activeX, activeY, 5.5 * g.s, 0, Math.PI * 2);
+        ctx.arc(activeX, activeY, 6.6 * g.s, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.4 * g.s;
+        ctx.lineWidth = 2.6 * g.s;
         ctx.stroke();
 
         // Bottom 7-column hourly icons + time pills
-        const iconY = g.top + 178 * g.s;
-        const lblY = g.top + 202 * g.s;
+        const iconY = g.top + 184 * g.s;
+        const lblY = g.top + 209 * g.s;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let i = 0; i < slots.length; i++) {
@@ -2616,8 +2816,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '活动环色', labelEn: 'Move Ring Color', type: 'color', defaultValue: '#ff2d55' },
-      { key: 'moveGoal', labelZh: '活动达成率', labelEn: 'Move Progress', type: 'range', defaultValue: 82, min: 30, max: 110, step: 2, unit: '%' },
-      { key: 'glow', labelZh: '环境光晕', labelEn: 'Ambient Aura', type: 'range', defaultValue: 0.34, min: 0.05, max: 0.6, step: 0.05 },
+      { key: 'moveGoal', labelZh: '活动达成率', labelEn: 'Move Progress', type: 'range', defaultValue: 80, min: 30, max: 110, step: 2, unit: '%' },
+      { key: 'glow', labelZh: '环境光晕', labelEn: 'Ambient Aura', type: 'range', defaultValue: 0.16, min: 0.05, max: 0.6, step: 0.05 },
     ],
     designNotes: {
       intentZh: '在纯白画廊液态玻璃卡中融合苹果三色健身圆环与可滑动的指标聚焦玻璃胶囊，让每项运动数据获得独立的层次焦点。',
@@ -2678,8 +2878,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       function focusIdx(idx) {
         activeRow = ((idx % 3) + 3) % 3;
         focusSpring.set(activeRow);
-        const mBase = Number(FORMA.params.moveGoal ?? 82) / 100;
-        spMove.set(activeRow === 0 ? Math.min(1.06, mBase + 0.08) : mBase);
+        const mBase = Number(FORMA.params.moveGoal ?? 80) / 100;
+        spMove.set(activeRow === 0 ? mBase : mBase);
         spEx.set(activeRow === 1 ? 1.07 : 0.87);
         spStand.set(activeRow === 2 ? 0.96 : 0.83);
       }
@@ -2698,6 +2898,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         }
       });
 
+      const idleRowSeq = [0, 1, 2];
       let lastStep = -1;
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -2709,9 +2910,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const standCol = '#06b6d4';
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.3) % 3;
+          const step = Math.floor(Math.max(0, elapsed) / 1.05) % idleRowSeq.length;
           if (step !== lastStep) {
-            focusIdx(step);
+            focusIdx(idleRowSeq[step]);
             lastStep = step;
           }
         } else {
@@ -2748,10 +2949,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: 0.020,
           dispersion: 0.003,
           blurRadius: 2.0,
-          tintAlpha: dark ? 0.18 : 0.74,
+          tintAlpha: dark ? 0.18 : 0.78,
           accent: curGlow,
           glowColor: curGlow,
-          glowStrength: Number(FORMA.params.glow ?? 0.34),
+          glowStrength: Number(FORMA.params.glow ?? 0.16),
         });
 
         const ctx = fgCtx;
@@ -2760,22 +2961,22 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.clearRect(0, 0, w, h);
 
         // Card crisp glass specular rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.94)';
-        ctx.lineWidth = 1.2 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 1.4 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.left + 1, g.top + 1, g.cw - 2, g.ch - 2, g.cr);
         ctx.stroke();
 
-        // Draw 3 concentric luminous rings
+        // Draw 3 concentric luminous rings with authentic Apple Watch end-cap depth
         const ringDefs = [
-          { r: 64 * g.s, prog: pMove, c0: moveCol, c1: '#ff6482', w: 14 * g.s },
-          { r: 46 * g.s, prog: pEx, c0: '#84cc16', c1: exCol, w: 14 * g.s },
-          { r: 28 * g.s, prog: pStand, c0: '#22d3ee', c1: '#0284c7', w: 14 * g.s },
+          { r: 64 * g.s, prog: pMove, c0: moveCol, c1: '#ff6482', w: 14.5 * g.s },
+          { r: 46 * g.s, prog: pEx, c0: '#84cc16', c1: exCol, w: 14.5 * g.s },
+          { r: 28 * g.s, prog: pStand, c0: '#22d3ee', c1: '#0284c7', w: 14.5 * g.s },
         ];
         for (let i = 0; i < 3; i++) {
           const rd = ringDefs[i];
           const isFoc = Math.abs(fPos - i) < 0.5;
-          const sw = rd.w + (isFoc ? 1.2 * g.s : 0);
+          const sw = rd.w + (isFoc ? 1.0 * g.s : 0);
 
           // Track ring
           ctx.strokeStyle = rd.c0 + (dark ? '2c' : '24');
@@ -2793,7 +2994,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
           ctx.save();
           if (isFoc) {
-            ctx.shadowColor = rd.c0 + '55';
+            ctx.shadowColor = rd.c0 + '48';
             ctx.shadowBlur = 10 * g.s;
           }
           ctx.strokeStyle = grad;
@@ -2804,28 +3005,49 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           ctx.stroke();
           ctx.restore();
 
-          // Subtle crisp end-cap highlight dot
+          // Authentic Apple Watch subtle dark drop shadow behind rounded tip cap
           const ex = g.ringCx + Math.cos(endA) * rd.r;
           const ey = g.ringCy + Math.sin(endA) * rd.r;
-          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.24)';
+          ctx.shadowBlur = 5 * g.s;
+          ctx.shadowOffsetX = Math.cos(endA + Math.PI * 0.5) * 2.5 * g.s;
+          ctx.shadowOffsetY = Math.sin(endA + Math.PI * 0.5) * 2.5 * g.s;
+          ctx.fillStyle = rd.c1;
           ctx.beginPath();
-          ctx.arc(ex, ey, sw * 0.18, 0, Math.PI * 2);
+          ctx.arc(ex, ey, sw * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Crisp end-cap specular highlight dot
+          ctx.fillStyle = 'rgba(255,255,255,0.52)';
+          ctx.beginPath();
+          ctx.arc(ex, ey, sw * 0.16, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Elevated floating white highlight pill behind active metric row
+        // Elevated frosted liquid-glass highlight pill behind active metric row
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.09)';
-        ctx.shadowBlur = 14 * g.s;
-        ctx.shadowOffsetY = 3 * g.s;
-        ctx.fillStyle = dark ? 'rgba(30,36,48,0.88)' : 'rgba(255,255,255,0.92)';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.16)';
+        ctx.shadowBlur = 18 * g.s;
+        ctx.shadowOffsetY = 5 * g.s;
+        const pGrad = ctx.createLinearGradient(pillCx, pillCy - pillH * 0.5, pillCx, pillCy + pillH * 0.5);
+        if (dark) {
+          pGrad.addColorStop(0, 'rgba(38,45,60,0.92)');
+          pGrad.addColorStop(1, 'rgba(26,32,44,0.88)');
+        } else {
+          pGrad.addColorStop(0, 'rgba(255,255,255,0.99)');
+          pGrad.addColorStop(1, 'rgba(246,248,252,0.94)');
+        }
+        ctx.fillStyle = pGrad;
         ctx.beginPath();
         ctx.roundRect(pillCx - pillW * 0.5, pillCy - pillH * 0.5, pillW, pillH, 16 * g.s);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.98)';
-        ctx.lineWidth = 1.2 * g.s;
+        // Subtle inner crystal highlight rim on floating pill
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.5 * g.s;
         ctx.beginPath();
         ctx.roundRect(pillCx - pillW * 0.5, pillCy - pillH * 0.5, pillW, pillH, 16 * g.s);
         ctx.stroke();
@@ -2933,50 +3155,59 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       function drawLotus(ctx, cx, cy, R, eVal, rotRad, count, accent, dark) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
+        ctx.arc(cx, cy, R - 3, 0, Math.PI * 2);
         ctx.clip();
 
-        // Subtle cyan inner mist
-        const mist = ctx.createRadialGradient(cx, cy, 4, cx, cy, R * 0.92);
-        mist.addColorStop(0, accent + (dark ? '38' : '22'));
-        mist.addColorStop(1, accent + '00');
+        // Airy ice-aqua luminous inner mist
+        const mist = ctx.createRadialGradient(cx, cy, 4, cx, cy, R * 0.96);
+        mist.addColorStop(0, dark ? 'rgba(103, 232, 249, 0.24)' : 'rgba(165, 243, 252, 0.34)');
+        mist.addColorStop(0.65, dark ? 'rgba(56, 189, 248, 0.10)' : 'rgba(186, 230, 253, 0.14)');
+        mist.addColorStop(1, 'rgba(186, 230, 253, 0)');
         ctx.fillStyle = mist;
         ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
         const petalR = R * (0.24 + eVal * 0.25);
-        const orbitR = R * (0.08 + eVal * 0.30);
+        const orbitR = R * (0.06 + eVal * 0.31);
 
         ctx.translate(cx, cy);
         ctx.rotate(rotRad);
-        if (dark) ctx.globalCompositeOperation = 'screen';
+        ctx.globalCompositeOperation = dark ? 'screen' : 'source-over';
 
         for (let i = 0; i < count; i++) {
           const a = (i / count) * Math.PI * 2;
           const px = Math.cos(a) * orbitR;
           const py = Math.sin(a) * orbitR;
 
-          const pg = ctx.createRadialGradient(px - petalR * 0.2, py - petalR * 0.2, petalR * 0.1, px, py, petalR);
-          pg.addColorStop(0, 'rgba(186, 245, 255, 0.72)');
-          pg.addColorStop(0.55, accent + '66');
-          pg.addColorStop(1, '#0284c755');
+          // Ethereal watchOS Mindfulness seafoam-aqua to pastel sky-blue gradient
+          const pg = ctx.createRadialGradient(px - petalR * 0.18, py - petalR * 0.18, petalR * 0.08, px, py, petalR);
+          if (i % 2 === 0) {
+            pg.addColorStop(0, 'rgba(224, 253, 255, 0.74)');
+            pg.addColorStop(0.52, 'rgba(103, 232, 249, 0.46)');
+            pg.addColorStop(1, 'rgba(56, 189, 248, 0.30)');
+          } else {
+            pg.addColorStop(0, 'rgba(232, 255, 250, 0.72)');
+            pg.addColorStop(0.52, 'rgba(94, 234, 212, 0.42)');
+            pg.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
+          }
 
           ctx.fillStyle = pg;
           ctx.beginPath();
           ctx.arc(px, py, petalR, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          ctx.lineWidth = 1.0;
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 0.8;
           ctx.stroke();
         }
 
-        // Luminous pearlescent center core
-        const core = ctx.createRadialGradient(0, 0, 1, 0, 0, petalR * 0.65);
-        core.addColorStop(0, 'rgba(255,255,255,0.75)');
+        // Pearlescent glowing white-aqua center star
+        const core = ctx.createRadialGradient(0, 0, 1, 0, 0, petalR * 0.82);
+        core.addColorStop(0, 'rgba(255,255,255,0.92)');
+        core.addColorStop(0.45, 'rgba(207, 250, 254, 0.48)');
         core.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(0, 0, petalR * 0.65, 0, Math.PI * 2);
+        ctx.arc(0, 0, petalR * 0.82, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -2987,36 +3218,34 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const s = Math.min(w / 520, h / 420);
         const cx = w * 0.5;
         const cy = h * 0.46;
-        const R = 114 * s;
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#38bdf8');
         const cycle = Number(FORMA.params.cadenceSec ?? 5.4);
         const count = Math.round(Number(FORMA.params.petals ?? 6));
 
-        const phase = (Math.max(0, elapsed) % cycle) / cycle;
+        const phase = ((Math.max(0, elapsed) + 0.55) % cycle) / cycle;
         let targetExpand, phaseLabel;
         if (holding) {
           targetExpand = 1.0;
           phaseLabel = 'Inhale';
-        } else if (phase < 0.48) {
-          const t = phase / 0.48;
+        } else if (phase < 0.52) {
+          const t = phase / 0.52;
           targetExpand = 0.5 - 0.5 * Math.cos(t * Math.PI);
           phaseLabel = 'Inhale';
-        } else if (phase < 0.56) {
-          targetExpand = 1.0;
-          phaseLabel = 'Hold';
         } else {
-          const t = (phase - 0.56) / 0.44;
+          const t = (phase - 0.52) / 0.48;
           targetExpand = 0.5 + 0.5 * Math.cos(t * Math.PI);
           phaseLabel = 'Exhale';
         }
 
         expandSpring.set(targetExpand);
-        const eVal = FORMA.clamp(expandSpring.step(dt), 0.05, 1.05);
-        const rotRad = eVal * 1.25 + elapsed * 0.14;
+        const eVal = FORMA.clamp(expandSpring.step(dt), 0.06, 1.04);
+        // Crystal sphere breathes organically with the lotus
+        const R = (94 + eVal * 26) * s;
+        const rotRad = eVal * 1.35 + elapsed * 0.14;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#090b10' : '#f5f6fa';
+          ctx.fillStyle = dark ? '#090b10' : '#f4f6fa';
           ctx.fillRect(0, 0, bw, bh);
           drawLotus(ctx, cx, cy, R, eVal, rotRad, count, accent, dark);
         });
@@ -3028,14 +3257,14 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           dark,
           glassDark: dark,
           smoothK: 0.004,
-          bevelWidth: 0.032,
+          bevelWidth: 0.034,
           refract: 0.024,
-          dispersion: 0.004,
+          dispersion: 0.005,
           blurRadius: 1.6,
-          tintAlpha: dark ? 0.14 : 0.28,
-          accent,
-          glowColor: accent,
-          glowStrength: 0.26 + eVal * 0.26,
+          tintAlpha: dark ? 0.14 : 0.30,
+          accent: '#67e8f9',
+          glowColor: '#67e8f9',
+          glowStrength: 0.22 + eVal * 0.24,
         });
 
         const ctx = fgCtx;
@@ -3043,34 +3272,45 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.setTransform(dims.dpr, 0, 0, dims.dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        // Crisp translucent lotus petals inside sphere
+        // Crisp airy lotus petals inside crystal sphere
         drawLotus(ctx, cx, cy, R, eVal, rotRad, count, accent, dark);
 
+        // Luminous aqua chromatic inner glass rim when blooming
+        const rimGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        rimGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+        rimGrad.addColorStop(0.5, 'rgba(103, 232, 249, ' + (0.28 + eVal * 0.36).toFixed(2) + ')');
+        rimGrad.addColorStop(1, 'rgba(186, 230, 253, ' + (0.45 + eVal * 0.35).toFixed(2) + ')');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 3.2 * s;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 2.2 * s, 0, Math.PI * 2);
+        ctx.stroke();
+
         // Top curved crystal catchlight crescent
-        const topSpec = ctx.createLinearGradient(cx, cy - R, cx, cy - R * 0.1);
-        topSpec.addColorStop(0, 'rgba(255,255,255,0.62)');
+        const topSpec = ctx.createLinearGradient(cx, cy - R, cx, cy - R * 0.08);
+        topSpec.addColorStop(0, 'rgba(255,255,255,0.72)');
         topSpec.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = topSpec;
         ctx.beginPath();
-        ctx.ellipse(cx, cy - R * 0.48, R * 0.58, R * 0.28, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy - R * 0.48, R * 0.58, R * 0.27, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // Outer crisp glass rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)';
-        ctx.lineWidth = 2.0 * s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.8 * s;
         ctx.beginPath();
         ctx.arc(cx, cy, R - 1 * s, 0, Math.PI * 2);
         ctx.stroke();
 
         // Minimalist breath cadence caption below orb ("• Inhale" / "• Exhale")
-        const capY = cy + R + 32 * s;
-        ctx.font = '600 ' + (12 * s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const capY = cy + 124 * s + 28 * s;
+        ctx.font = '600 ' + (11.5 * s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const tw = ctx.measureText(phaseLabel).width;
         const startX = cx - (tw + 12 * s) * 0.5;
 
-        ctx.fillStyle = accent;
+        ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
-        ctx.arc(startX + 3 * s, capY, 2.8 * s, 0, Math.PI * 2);
+        ctx.arc(startX + 3 * s, capY, 2.6 * s, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.textAlign = 'left';
@@ -3205,52 +3445,52 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       function drawOrbFluid(ctx, cx, cy, R, s, fill, accent, elapsed, isRun) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, R - 4 * s, 0, Math.PI * 2);
+        ctx.arc(cx, cy, R - 2.4 * s, 0, Math.PI * 2);
         ctx.clip();
 
         const fluidTop = cy + R - (0.16 + fill * 0.72) * (R * 2);
-        const speed = isRun ? 2.9 : 0.8;
-        const amp = (isRun ? 6.2 : 2.2) * s;
+        const speed = isRun ? 2.6 : 0.8;
+        const amp = (isRun ? 4.8 : 1.8) * s;
 
-        // Back warm golden wave
+        // Back sunlit pastel gold wave
         ctx.beginPath();
         ctx.moveTo(cx - R - 4, cy + R + 4);
         for (let x = cx - R; x <= cx + R + 4; x += 4) {
-          const wy = fluidTop - 3 * s + Math.sin(x * 0.038 - elapsed * speed * 0.8) * amp;
+          const wy = fluidTop - 3.2 * s + Math.sin(x * 0.026 - elapsed * speed * 0.75) * amp;
           ctx.lineTo(x, wy);
         }
         ctx.lineTo(cx + R + 4, cy + R + 4);
         ctx.closePath();
-        ctx.fillStyle = '#fde04788';
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.58)';
         ctx.fill();
 
-        // Front golden-peach to coral gradient fluid
+        // Front luminous sunlit peach-gold to coral-rose gradient fluid
         ctx.beginPath();
         ctx.moveTo(cx - R - 4, cy + R + 4);
         for (let x = cx - R; x <= cx + R + 4; x += 4) {
           const wy = fluidTop
-            + Math.sin(x * 0.044 + elapsed * speed) * amp
-            + Math.cos(x * 0.08 - elapsed * 1.9) * (amp * 0.35);
+            + Math.sin(x * 0.028 + elapsed * speed) * amp
+            + Math.cos(x * 0.056 - elapsed * 1.6) * (amp * 0.28);
           ctx.lineTo(x, wy);
         }
         ctx.lineTo(cx + R + 4, cy + R + 4);
         ctx.closePath();
-        const fg = ctx.createLinearGradient(cx, fluidTop - 10 * s, cx, cy + R);
-        fg.addColorStop(0.0, '#fde047');
-        fg.addColorStop(0.28, '#fb923c');
-        fg.addColorStop(0.75, accent);
-        fg.addColorStop(1.0, '#ef4444');
+        const fg = ctx.createLinearGradient(cx - R * 0.35, fluidTop - 10 * s, cx + R * 0.35, cy + R);
+        fg.addColorStop(0.0, '#fef08a');
+        fg.addColorStop(0.32, '#fdba74');
+        fg.addColorStop(0.68, '#fb923c');
+        fg.addColorStop(1.0, '#ff5e3a');
         ctx.fillStyle = fg;
         ctx.fill();
 
         // Subtle luminous floating sparkles
-        ctx.fillStyle = 'rgba(255,255,255,0.58)';
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
         for (let i = 0; i < 8; i++) {
           const bx = cx + Math.sin(elapsed * 0.75 + i * 1.85) * (R * 0.52);
           const by = cy + R - (((elapsed * 14 + i * 27) % (R * 1.45)));
           if (by > fluidTop + 8 * s) {
             ctx.beginPath();
-            ctx.arc(bx, by, (1.4 + (i % 2) * 0.8) * s, 0, Math.PI * 2);
+            ctx.arc(bx, by, (1.2 + (i % 2) * 0.7) * s, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -3297,7 +3537,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           tintAlpha: dark ? 0.14 : 0.34,
           accent,
           glowColor: '#fb923c',
-          glowStrength: dark ? 0.44 : 0.38,
+          glowStrength: dark ? 0.34 : 0.22,
         });
 
         const ctx = fgCtx;
@@ -3386,12 +3626,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
         // Left Pause/Play coral icon circle
         const leftCx = g.cx - g.pillW * 0.25;
-        ctx.fillStyle = accent + '20';
+        ctx.fillStyle = '#ff453a1e';
         ctx.beginPath();
         ctx.arc(leftCx, g.pillY, 12.5 * g.s, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = accent;
+        ctx.fillStyle = '#ff453a';
         if (running) {
           ctx.beginPath();
           ctx.roundRect(leftCx - 4 * g.s, g.pillY - 4.8 * g.s, 2.8 * g.s, 9.6 * g.s, 1.2 * g.s);
@@ -3922,10 +4162,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       function getGeom(w, h) {
         const s = Math.min(w / 560, h / 430);
         const cx = w * 0.5;
-        const arcCy = h * 0.42;
-        const arcR = 90 * s;
-        const wheelCy = h * 0.61;
-        const pillW = 304 * s;
+        const arcCy = h * 0.46;
+        const arcR = 88 * s;
+        const wheelCy = h * 0.59;
+        const pillW = 308 * s;
         const pillH = 50 * s;
         const colH = cx - 76 * s;
         const colM = cx - 4 * s;
@@ -4031,10 +4271,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: Number(FORMA.params.refract ?? 0.022),
           dispersion: Number(FORMA.params.dispersion ?? 0.003),
           blurRadius: 1.8,
-          tintAlpha: dark ? 0.18 : 0.72,
+          tintAlpha: dark ? 0.18 : 0.80,
           accent: activeCol,
-          glowColor: activeCol,
-          glowStrength: dark ? 0.36 : 0.24,
+          glowColor: isNight ? moonHex : '#cbd5e1',
+          glowStrength: dark ? 0.32 : 0.14,
         });
 
         const ctx = fgCtx;
@@ -4132,9 +4372,19 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           }
         }
 
-        // Subtle glass lens crisp rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.96)';
-        ctx.lineWidth = 1.4 * g.s;
+        // Subtle floating glass lens shadow & crisp rim
+        ctx.save();
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.38)' : 'rgba(15,23,42,0.12)';
+        ctx.shadowBlur = 16 * g.s;
+        ctx.shadowOffsetY = 5 * g.s;
+        ctx.fillStyle = dark ? 'rgba(28,34,48,0.82)' : 'rgba(255,255,255,0.88)';
+        ctx.beginPath();
+        ctx.roundRect(g.cx - g.pillW * 0.5, g.wheelCy - g.pillH * 0.5, g.pillW, g.pillH, g.pillH * 0.5);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.5 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.cx - g.pillW * 0.5, g.wheelCy - g.pillH * 0.5, g.pillW, g.pillH, g.pillH * 0.5);
         ctx.stroke();
@@ -4302,8 +4552,8 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const cardCy = g.cardTop + cardH * 0.5;
         const lensX = g.stripL + (pos + 0.5) * g.cellW;
         const lensY = g.stripTop + g.stripH * 0.5;
-        const lensW = g.cellW + 4 * g.s;
         const lensH = g.stripH - 6 * g.s;
+        const lensW = lensH + 2 * g.s;
 
         const curDay = week[Math.round(pos)];
         const leadCol = curDay.events[0].col || accent;
@@ -4331,10 +4581,10 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           refract: Number(FORMA.params.refract ?? 0.026),
           dispersion: Number(FORMA.params.dispersion ?? 0.004),
           blurRadius: 1.8,
-          tintAlpha: dark ? 0.18 : 0.76,
+          tintAlpha: dark ? 0.18 : 0.82,
           accent: leadCol,
-          glowColor: leadCol,
-          glowStrength: dark ? 0.34 : 0.24,
+          glowColor: dark ? leadCol : '#cbd5e1',
+          glowStrength: dark ? 0.28 : 0.10,
         });
 
         const ctx = fgCtx;
@@ -4349,42 +4599,70 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         ctx.roundRect(g.stripL, g.stripTop, g.stripW, g.stripH, g.stripH * 0.5);
         ctx.stroke();
 
-        // Crisp sliding date magnifier lens rim
+        // 7 Base weekday cells on recessed track (MON 10 .. SUN 16)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < 7; i++) {
+          const cxCell = g.stripL + (i + 0.5) * g.cellW;
+          ctx.fillStyle = dark ? 'rgba(226,232,240,0.44)' : '#94a3b8';
+          ctx.font = '700 ' + (8.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          ctx.fillText(week[i].dow, cxCell, lensY - 10 * g.s);
+
+          ctx.fillStyle = dark ? 'rgba(226,232,240,0.68)' : '#475569';
+          ctx.font = '600 ' + (14.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(String(week[i].day), cxCell, lensY + 8 * g.s);
+        }
+
+        // Crisp sliding circular date magnifier lens above track
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.12)';
-        ctx.shadowBlur = 10 * g.s;
-        ctx.shadowOffsetY = 2 * g.s;
-        ctx.fillStyle = dark ? 'rgba(30,36,48,0.88)' : 'rgba(255,255,255,0.92)';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.16)';
+        ctx.shadowBlur = 12 * g.s;
+        ctx.shadowOffsetY = 3 * g.s;
+        ctx.fillStyle = dark ? 'rgba(32,38,52,0.92)' : 'rgba(255,255,255,0.96)';
         ctx.beginPath();
         ctx.roundRect(lensX - lensW * 0.5, lensY - lensH * 0.5, lensW, lensH, lensH * 0.5);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.98)';
-        ctx.lineWidth = 1.4 * g.s;
+        // Optically magnified active cells clipped cleanly inside sliding lens
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(lensX - lensW * 0.5 + 1.5 * g.s, lensY - lensH * 0.5 + 1.5 * g.s, lensW - 3 * g.s, lensH - 3 * g.s, (lensH - 3 * g.s) * 0.5);
+        ctx.clip();
+        for (let i = 0; i < 7; i++) {
+          const dist = Math.abs(pos - i);
+          if (dist > 1.05) continue;
+          const cxCell = g.stripL + (i + 0.5) * g.cellW;
+          const magX = lensX + (cxCell - lensX) * 1.12;
+          ctx.fillStyle = week[i].events[0].col || accent;
+          ctx.font = '700 ' + (9.2 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          ctx.fillText(week[i].dow, magX, lensY - 10.5 * g.s);
+
+          ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
+          ctx.font = '700 ' + (16.5 * g.s).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(String(week[i].day), magX, lensY + 8.5 * g.s);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.99)';
+        ctx.lineWidth = 1.6 * g.s;
+        ctx.beginPath();
+        ctx.roundRect(lensX - lensW * 0.5, lensY - lensH * 0.5, lensW, lensH, lensH * 0.5);
         ctx.stroke();
 
-        // 7 Weekday cells (MON 10 .. SUN 16)
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (let i = 0; i < 7; i++) {
-          const cxCell = g.stripL + (i + 0.5) * g.cellW;
-          const dist = Math.abs(pos - i);
-          const isAct = dist < 0.5;
-          const sc = isAct ? (1.0 + (0.5 - dist) * 0.14) : 1.0;
+        // Bottom agenda card soft drop shadow & crisp white glass rim
+        ctx.save();
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.40)' : 'rgba(15,23,42,0.10)';
+        ctx.shadowBlur = 18 * g.s;
+        ctx.shadowOffsetY = 6 * g.s;
+        ctx.fillStyle = dark ? 'rgba(24,30,42,0.88)' : 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.roundRect(g.stripL, g.cardTop, g.stripW, cardH, 26 * g.s);
+        ctx.fill();
+        ctx.restore();
 
-          ctx.fillStyle = isAct ? leadCol : (dark ? 'rgba(226,232,240,0.44)' : '#94a3b8');
-          ctx.font = '700 ' + (8.5 * g.s * sc).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(week[i].dow, cxCell, lensY - 10 * g.s);
-
-          ctx.fillStyle = isAct ? (dark ? '#ffffff' : '#0f172a') : (dark ? 'rgba(226,232,240,0.68)' : '#475569');
-          ctx.font = (isAct ? '700 ' : '600 ') + (15 * g.s * sc).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.fillText(String(week[i].day), cxCell, lensY + 8 * g.s);
-        }
-
-        // Bottom agenda card crisp white glass rim
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.95)';
-        ctx.lineWidth = 1.3 * g.s;
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.4 * g.s;
         ctx.beginPath();
         ctx.roundRect(g.stripL + 1, g.cardTop + 1, g.stripW - 2, cardH - 2, 26 * g.s);
         ctx.stroke();

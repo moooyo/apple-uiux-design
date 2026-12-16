@@ -180,19 +180,19 @@ const idle = FORMA.createIdleController(shell, 2200);
 
 const NS = 'http://www.w3.org/2000/svg';
 const tickEls = [];
-const TOTAL_TICKS = 48;
+const TOTAL_TICKS = 60;
 for (let i = 0; i <= TOTAL_TICKS; i++) {
   const deg = 135 + (i / TOTAL_TICKS) * 270;
   const rad = (deg * Math.PI) / 180;
-  const major = i % 4 === 0;
-  const r1 = 91;
-  const r2 = major ? 113 : 103;
+  const major = i % 5 === 0;
+  const r1 = 87.5;
+  const r2 = major ? 99.5 : 94;
   const line = document.createElementNS(NS, 'line');
   line.setAttribute('x1', (130 + Math.cos(rad) * r1).toFixed(2));
   line.setAttribute('y1', (130 + Math.sin(rad) * r1).toFixed(2));
   line.setAttribute('x2', (130 + Math.cos(rad) * r2).toFixed(2));
   line.setAttribute('y2', (130 + Math.sin(rad) * r2).toFixed(2));
-  line.setAttribute('stroke-width', major ? '1.6' : '1.05');
+  line.setAttribute('stroke-width', major ? '1.35' : '0.95');
   line.setAttribute('stroke-linecap', 'round');
   ticksG.appendChild(line);
   tickEls.push({ line, frac: i / TOTAL_TICKS, major });
@@ -293,67 +293,68 @@ FORMA.createLoop(({ dt, elapsed }) => {
 </div>`,
     css: `
 .vn-stage {
-  width: 440px;
+  width: 420px;
   max-width: 92vw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   user-select: none;
 }
 .vn-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 .vn-readout {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 7px;
   line-height: 1;
 }
 .vn-readout strong {
-  font-size: 32px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
 }
 [data-theme="light"] .vn-readout strong { color: #0f172a; }
 .vn-readout span {
-  font-size: 18px;
-  font-weight: 500;
-  color: rgba(248,250,252,0.88);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f1f5f9;
 }
-[data-theme="light"] .vn-readout span { color: rgba(15,23,42,0.72); }
+[data-theme="light"] .vn-readout span { color: rgba(15,23,42,0.86); }
 .vn-lbl {
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  color: rgba(255,255,255,0.34);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: rgba(255,255,255,0.3);
   font-weight: 500;
 }
 [data-theme="light"] .vn-lbl { color: rgba(15,23,42,0.42); }
 .vn-window {
   position: relative;
   width: 100%;
-  height: 92px;
+  height: 82px;
   overflow: hidden;
   cursor: ew-resize;
   touch-action: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
 }
 .vn-glow {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 132px;
-  height: 86px;
+  width: 140px;
+  height: 76px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 42%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 46%, transparent 74%);
-  filter: blur(12px);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 36%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 48%, transparent 76%);
+  filter: blur(14px);
   pointer-events: none;
 }
 .vn-ruler {
@@ -366,7 +367,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   will-change: transform;
 }
 .vn-tick {
-  width: 9px;
+  width: 8px;
   height: 100%;
   flex-shrink: 0;
   display: flex;
@@ -375,24 +376,24 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .vn-tick i {
   display: block;
-  width: 1.5px;
-  height: 18px;
+  width: 1.35px;
+  height: 16px;
   border-radius: 99px;
-  background: rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.2);
   will-change: transform, opacity, background-color;
 }
 [data-theme="light"] .vn-tick i { background: rgba(15,23,42,0.22); }
-.vn-tick.maj i { width: 1.8px; }
+.vn-tick.maj i { width: 1.65px; }
 .vn-reticle {
   position: absolute;
-  top: 17px;
-  bottom: 17px;
+  top: 15px;
+  bottom: 15px;
   left: 50%;
-  width: 2.2px;
-  margin-left: -1.1px;
+  width: 2px;
+  margin-left: -1px;
   border-radius: 99px;
-  background: linear-gradient(180deg, #e0f6ff 0%, var(--accent) 60%, color-mix(in srgb, var(--accent) 75%, transparent) 100%);
-  box-shadow: 0 0 12px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 65%, transparent);
+  background: linear-gradient(180deg, #e0f6ff 0%, var(--accent) 60%, color-mix(in srgb, var(--accent) 72%, transparent) 100%);
+  box-shadow: 0 0 10px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 55%, transparent);
   pointer-events: none;
 }
 .vn-reticle i {
@@ -416,7 +417,7 @@ const idle = FORMA.createIdleController(vnStage, 2300);
 
 const MIN_MM = 0;
 const MAX_MM = 100;
-const STEP_PX = 9;
+const STEP_PX = 8;
 const stops = [];
 const ticks = [];
 
@@ -970,14 +971,14 @@ FORMA.createLoop(({ dt }) => {
 .st-pill {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 13px;
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
-  border: 1px solid rgba(15,23,42,0.06);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
+  border: 1px solid rgba(15,23,42,0.055);
   box-shadow:
-    0 20px 44px rgba(15,23,42,0.09),
-    0 4px 12px rgba(15,23,42,0.05),
+    0 18px 38px rgba(15,23,42,0.085),
+    0 4px 10px rgba(15,23,42,0.045),
     inset 0 1px 0 #ffffff;
   will-change: transform;
 }
@@ -987,12 +988,12 @@ FORMA.createLoop(({ dt }) => {
   box-shadow: 0 20px 44px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .st-btn {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(15,23,42,0.05);
-  background: rgba(15,23,42,0.03);
-  color: #475569;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #64748b;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1000,33 +1001,33 @@ FORMA.createLoop(({ dt }) => {
   transition: transform 120ms cubic-bezier(0.22,1,0.36,1), background 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 [data-theme="dark"] .st-btn {
-  background: rgba(255,255,255,0.05);
-  border-color: rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.72);
+  background: rgba(255,255,255,0.04);
+  border-color: transparent;
+  color: rgba(255,255,255,0.68);
 }
 .st-btn:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
 }
 .st-btn:active,
 .st-btn.pulse {
   transform: scale(0.88);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 .st-badge {
   position: relative;
-  height: 44px;
-  min-width: 78px;
-  padding: 0 16px;
+  height: 40px;
+  min-width: 64px;
+  padding: 0 14px;
   border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #60b8ff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #003cb3) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 62%, #7cc4ff) 0%, color-mix(in srgb, var(--accent) 92%, #3b96ff) 52%, color-mix(in srgb, var(--accent) 88%, #0052cc) 100%);
   box-shadow:
-    0 10px 24px color-mix(in srgb, var(--accent) 44%, transparent),
-    0 3px 8px color-mix(in srgb, var(--accent) 30%, transparent),
-    inset 0 1px 1px rgba(255,255,255,0.55),
-    inset 0 -1px 2px rgba(0,25,80,0.22);
+    0 9px 22px color-mix(in srgb, var(--accent) 38%, transparent),
+    0 3px 8px color-mix(in srgb, var(--accent) 26%, transparent),
+    inset 0 1px 1px rgba(255,255,255,0.62),
+    inset 0 -1px 2px rgba(0,30,90,0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1220,16 +1221,16 @@ function hexToRgb(hex) {
 }
 
 const rings = [
-  { r: 102, speedX: 0.42, speedY: 0.64, speedZ: 0.25, phaseX: 0.55, phaseY: 0.4, phaseZ: 0.3, dotSpeed: 1.5, width: 1.5, tint: 'silver' },
-  { r: 74, speedX: -0.58, speedY: 0.48, speedZ: 0.42, phaseX: 1.15, phaseY: 1.45, phaseZ: -0.7, dotSpeed: -1.95, width: 1.65, tint: 'accent' },
-  { r: 50, speedX: 0.78, speedY: -0.66, speedZ: 0.55, phaseX: 0.32, phaseY: 2.35, phaseZ: 1.1, dotSpeed: 2.55, width: 1.4, tint: 'bright' },
+  { r: 94, baseX: 0.68, ampX: 0.34, freqX: 0.55, speedY: 0.52, speedZ: 0.28, phaseY: 0.4, phaseZ: 0.35, dotSpeed: 1.45, width: 1.15, tint: 'silver' },
+  { r: 70, baseX: 0.96, ampX: 0.28, freqX: -0.68, speedY: -0.58, speedZ: 0.38, phaseY: 1.55, phaseZ: -0.65, dotSpeed: -1.85, width: 1.25, tint: 'accent' },
+  { r: 48, baseX: 0.52, ampX: 0.32, freqX: 0.82, speedY: 0.72, speedZ: -0.45, phaseY: 2.4, phaseZ: 1.15, dotSpeed: 2.35, width: 1.1, tint: 'bright' },
 ];
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const maxT = (Number(FORMA.params.tilt) || 24) * Math.PI / 180;
   if (idle.idle) {
-    tiltX.set(Math.sin(elapsed * 0.75) * maxT * 0.45);
-    tiltY.set(Math.cos(elapsed * 0.62) * maxT * 0.5);
+    tiltX.set(Math.sin(elapsed * 0.75) * maxT * 0.42);
+    tiltY.set(Math.cos(elapsed * 0.62) * maxT * 0.48);
   }
   const gx = tiltX.step(dt);
   const gy = tiltY.step(dt);
@@ -1239,21 +1240,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, SIZE, SIZE);
   const cx = SIZE / 2;
   const cy = SIZE / 2;
-  const fov = 420;
+  const fov = 440;
 
   // Ambient halo behind core
-  const amb = ctx.createRadialGradient(cx, cy, 6, cx, cy, 86);
-  amb.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (isLight ? 0.34 : 0.42) + ')');
-  amb.addColorStop(0.45, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.11)');
+  const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, 82);
+  amb.addColorStop(0, 'rgba(' + Math.round(rgb.r * 0.55) + ',' + Math.round(rgb.g * 0.82) + ',255,' + (isLight ? 0.32 : 0.46) + ')');
+  amb.addColorStop(0.42, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.12)');
   amb.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
   ctx.fillStyle = amb;
   ctx.beginPath();
-  ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 82, 0, Math.PI * 2);
   ctx.fill();
 
   const segments = 96;
   const ringData = rings.map((rg) => {
-    const rx = rg.phaseX + elapsed * rg.speedX + gx;
+    const rx = rg.baseX + Math.sin(elapsed * rg.freqX + rg.phaseY) * rg.ampX + gx * 0.8;
     const ry = rg.phaseY + elapsed * rg.speedY + gy + pointerAngle * 0.15;
     const rz = rg.phaseZ + elapsed * rg.speedZ;
     const pts = [];
@@ -1277,31 +1278,31 @@ FORMA.createLoop(({ dt, elapsed }) => {
         const zm = (p0.z + p1.z) * 0.5;
         if (frontPass ? zm < 0 : zm >= 0) continue;
         const depthAlpha = FORMA.clamp((zm + rg.r) / (2 * rg.r), 0, 1);
-        const alpha = (frontPass ? 0.42 + depthAlpha * 0.55 : 0.16 + depthAlpha * 0.32);
+        const alpha = (frontPass ? 0.36 + depthAlpha * 0.52 : 0.14 + depthAlpha * 0.28);
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.lineWidth = rg.width * ((p0.sc + p1.sc) * 0.5);
         if (rg.tint === 'silver') {
           ctx.strokeStyle = isLight
-            ? 'rgba(30,41,59,' + (alpha * 0.72).toFixed(3) + ')'
-            : 'rgba(214,228,245,' + (alpha * 0.8).toFixed(3) + ')';
+            ? 'rgba(30,41,59,' + (alpha * 0.68).toFixed(3) + ')'
+            : 'rgba(218,232,248,' + (alpha * 0.78).toFixed(3) + ')';
         } else if (rg.tint === 'bright') {
-          ctx.strokeStyle = 'rgba(' + Math.min(255, rgb.r + 65) + ',' + Math.min(255, rgb.g + 45) + ',255,' + (alpha * 0.95).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + Math.min(255, rgb.r + 75) + ',' + Math.min(255, rgb.g + 55) + ',255,' + (alpha * 0.88).toFixed(3) + ')';
         } else {
-          ctx.strokeStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (alpha * 0.9).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (alpha * 0.85).toFixed(3) + ')';
         }
         ctx.stroke();
       }
       if ((frontPass && dot.z >= 0) || (!frontPass && dot.z < 0)) {
-        const rDot = (rg.tint === 'silver' ? 2.6 : 2.2) * dot.sc;
-        const dg = ctx.createRadialGradient(dot.x, dot.y, 0.4, dot.x, dot.y, rDot * 4.2);
+        const rDot = (rg.tint === 'silver' ? 1.85 : 1.65) * dot.sc;
+        const dg = ctx.createRadialGradient(dot.x, dot.y, 0.3, dot.x, dot.y, rDot * 4.0);
         dg.addColorStop(0, '#ffffff');
-        dg.addColorStop(0.35, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.9)');
+        dg.addColorStop(0.35, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.85)');
         dg.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
         ctx.fillStyle = dg;
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, rDot * 4.2, 0, Math.PI * 2);
+        ctx.arc(dot.x, dot.y, rDot * 4.0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -1315,21 +1316,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
   strokeArcs(false);
 
   // 2. Central glowing sapphire sphere
-  const coreR = 21;
-  const corona = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, coreR * 2.4);
-  corona.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.68)');
-  corona.addColorStop(0.55, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.16)');
-  corona.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
+  const coreR = 17.5;
+  const corona = ctx.createRadialGradient(cx, cy, coreR * 0.35, cx, cy, coreR * 2.5);
+  corona.addColorStop(0, 'rgba(56,162,255,0.72)');
+  corona.addColorStop(0.5, 'rgba(30,115,245,0.18)');
+  corona.addColorStop(1, 'rgba(30,115,245,0)');
   ctx.fillStyle = corona;
   ctx.beginPath();
-  ctx.arc(cx, cy, coreR * 2.4, 0, Math.PI * 2);
+  ctx.arc(cx, cy, coreR * 2.5, 0, Math.PI * 2);
   ctx.fill();
 
-  const sph = ctx.createRadialGradient(cx - 6, cy - 6, 1.5, cx, cy, coreR);
+  const sph = ctx.createRadialGradient(cx - 5, cy - 5, 1.2, cx, cy, coreR);
   sph.addColorStop(0, '#ffffff');
-  sph.addColorStop(0.28, 'rgba(' + Math.min(255, rgb.r + 95) + ',' + Math.min(255, rgb.g + 65) + ',255,1)');
-  sph.addColorStop(0.68, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.95)');
-  sph.addColorStop(1, 'rgba(' + Math.round(rgb.r * 0.25) + ',' + Math.round(rgb.g * 0.35) + ',' + Math.round(rgb.b * 0.65) + ',0.95)');
+  sph.addColorStop(0.24, '#bae6fd');
+  sph.addColorStop(0.62, '#2596ff');
+  sph.addColorStop(1, '#0b3b8c');
   ctx.fillStyle = sph;
   ctx.beginPath();
   ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
@@ -1805,16 +1806,22 @@ FORMA.createLoop(({ dt }) => {
   <div class="dw-ring" id="dwRing">
     <svg class="dw-svg" viewBox="0 0 240 240" width="240" height="240" id="dwSvg">
       <defs>
-        <filter id="dwGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="3.5" result="b"/>
+        <filter id="dwGlow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="4.5" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
+        <radialGradient id="dwAuraGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.48"/>
+          <stop offset="55%" stop-color="var(--accent)" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <g id="dwTicks"></g>
-      <g id="dwPinGroup" filter="url(#dwGlow)">
-        <line id="dwPinLine" x1="120" y1="30" x2="120" y2="48" stroke-width="2.2" stroke-linecap="round"/>
-        <circle id="dwPinDot" cx="120" cy="48" r="3.4"/>
+      <g id="dwPinGroup">
+        <circle id="dwAura" cx="120" cy="36" r="24" fill="url(#dwAuraGrad)"/>
+        <line id="dwPinLine" x1="120" y1="27" x2="120" y2="41" stroke-width="1.6" stroke-linecap="round" filter="url(#dwGlow)"/>
+        <circle id="dwPinDot" cx="120" cy="40" r="2.2" filter="url(#dwGlow)"/>
       </g>
+      <g id="dwTicks"></g>
     </svg>
     <div class="dw-wheel" id="dwWheel">
       <div class="dw-dish">
@@ -1913,20 +1920,20 @@ const wheel = document.getElementById('dwWheel');
 const idle = FORMA.createIdleController(wrap, 2200);
 
 const NS = 'http://www.w3.org/2000/svg';
-const TOTAL = 36;
+const TOTAL = 60;
 const tickEls = [];
 for (let i = 0; i < TOTAL; i++) {
   const deg = i * (360 / TOTAL) - 90;
   const rad = (deg * Math.PI) / 180;
-  const isMaj = i % 3 === 0;
-  const r1 = 81;
-  const r2 = isMaj ? 94 : 88;
+  const isMaj = i % 5 === 0;
+  const r1 = 80;
+  const r2 = isMaj ? 92 : 86.5;
   const l = document.createElementNS(NS, 'line');
   l.setAttribute('x1', (120 + Math.cos(rad) * r1).toFixed(2));
   l.setAttribute('y1', (120 + Math.sin(rad) * r1).toFixed(2));
   l.setAttribute('x2', (120 + Math.cos(rad) * r2).toFixed(2));
   l.setAttribute('y2', (120 + Math.sin(rad) * r2).toFixed(2));
-  l.setAttribute('stroke-width', isMaj ? '1.6' : '1.05');
+  l.setAttribute('stroke-width', isMaj ? '1.3' : '0.85');
   l.setAttribute('stroke-linecap', 'round');
   ticksG.appendChild(l);
   tickEls.push({ el: l, deg: i * (360 / TOTAL), isMaj });
@@ -2319,7 +2326,8 @@ pill.addEventListener('pointerdown', (e) => {
 pill.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   const dx = e.clientX - startX;
-  if (Math.abs(dx) > 4) moved = true;
+  if (Math.abs(dx) > 16) moved = true;
+  if (!moved) return;
   const raw = startPos + dx / 94;
   posS.set(FORMA.clamp(raw, 0, 1));
   const k = Number(FORMA.params.elasticity) || 0.55;
@@ -2340,10 +2348,11 @@ let demoT = 0;
 FORMA.createLoop(({ dt }) => {
   if (idle.idle) {
     demoT += dt;
-    if (demoT > 0.85 && !isOn && demoT < 3.6) {
+    if (demoT > 1.05 && demoT < 2.65 && !isOn) {
       setOn(true);
-    } else if (demoT >= 3.85) {
+    } else if (demoT >= 2.65 && isOn) {
       setOn(false);
+    } else if (demoT >= 3.6) {
       demoT = 0;
     }
   } else {
@@ -2411,8 +2420,8 @@ FORMA.createLoop(({ dt }) => {
     <line x1="230" y1="12" x2="230" y2="238" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
     <g id="psGroup"></g>
     <g id="psOrb" opacity="0.95">
-      <circle id="psOrbHalo" cx="230" cy="125" r="18" fill="url(#orbGrad)"/>
-      <circle id="psOrbCore" cx="230" cy="125" r="3.4" fill="#ffffff"/>
+      <circle id="psOrbHalo" cx="230" cy="125" r="13" fill="url(#orbGrad)"/>
+      <circle id="psOrbCore" cx="230" cy="125" r="2.2" fill="#ffffff"/>
     </g>
   </svg>
 </div>`,
@@ -2462,9 +2471,9 @@ for (let i = 0; i < COUNT; i++) {
   group.appendChild(corePath);
 
   const c1 = document.createElementNS(NS, 'circle');
-  c1.setAttribute('cx', String(X1)); c1.setAttribute('cy', String(y)); c1.setAttribute('r', '2.1');
+  c1.setAttribute('cx', String(X1)); c1.setAttribute('cy', String(y)); c1.setAttribute('r', '1.5');
   const c2 = document.createElementNS(NS, 'circle');
-  c2.setAttribute('cx', String(X2)); c2.setAttribute('cy', String(y)); c2.setAttribute('r', '2.1');
+  c2.setAttribute('cx', String(X2)); c2.setAttribute('cy', String(y)); c2.setAttribute('r', '1.5');
   group.appendChild(c1);
   group.appendChild(c2);
 
@@ -2546,7 +2555,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     if (visible) {
       strings.forEach((s) => {
         if ((prevOrbY < s.baseY && oy >= s.baseY) || (prevOrbY > s.baseY && oy <= s.baseY)) {
-          pluck(s, ox, oy > prevOrbY ? 1 : -1, 410);
+          pluck(s, ox, oy > prevOrbY ? 1 : -1, 330);
         }
       });
     }
@@ -2560,28 +2569,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const accent = FORMA.params.accent || '#38bdf8';
   const isLight = FORMA.theme === 'light';
-  const restCol = isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.16)';
-  const pinRest = isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.34)';
+  const restCol = isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.14)';
+  const pinRest = isLight ? 'rgba(15,23,42,0.26)' : 'rgba(255,255,255,0.28)';
 
   strings.forEach((s) => {
     const dy = s.amp.step(dt);
-    s.energy = Math.max(0, s.energy - dt * 0.82);
+    s.energy = Math.max(0, s.energy - dt * 0.85);
     const d = 'M' + X1 + ' ' + s.baseY + ' Q ' + s.cx.toFixed(1) + ' ' + (s.baseY + dy).toFixed(1) + ' ' + X2 + ' ' + s.baseY;
     s.glowEl.setAttribute('d', d);
     s.coreEl.setAttribute('d', d);
     if (s.energy > 0.04) {
       s.glowEl.setAttribute('stroke', accent);
-      s.glowEl.setAttribute('stroke-width', (1.2 + s.energy * 2.2).toFixed(2));
-      s.glowEl.setAttribute('stroke-opacity', (s.energy * 0.85).toFixed(2));
+      s.glowEl.setAttribute('stroke-width', (0.8 + s.energy * 1.4).toFixed(2));
+      s.glowEl.setAttribute('stroke-opacity', (s.energy * 0.58).toFixed(2));
       s.coreEl.setAttribute('stroke', accent);
-      s.coreEl.setAttribute('stroke-width', (1.1 + s.energy * 0.9).toFixed(2));
-      s.coreEl.setAttribute('stroke-opacity', (0.28 + s.energy * 0.72).toFixed(2));
+      s.coreEl.setAttribute('stroke-width', (0.85 + s.energy * 0.55).toFixed(2));
+      s.coreEl.setAttribute('stroke-opacity', (0.24 + s.energy * 0.72).toFixed(2));
       s.pinL.setAttribute('fill', accent);
       s.pinR.setAttribute('fill', accent);
     } else {
       s.glowEl.setAttribute('stroke-opacity', '0');
       s.coreEl.setAttribute('stroke', restCol);
-      s.coreEl.setAttribute('stroke-width', '1.05');
+      s.coreEl.setAttribute('stroke-width', '0.85');
       s.coreEl.setAttribute('stroke-opacity', '1');
       s.pinL.setAttribute('fill', pinRest);
       s.pinR.setAttribute('fill', pinRest);
