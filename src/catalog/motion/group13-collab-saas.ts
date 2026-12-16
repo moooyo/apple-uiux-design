@@ -981,6 +981,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
   cursor: pointer;
   transition: color 180ms ease;
 }
+.eqb-btn svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.eqb-btn:hover:not(.active) { color: #e2e8f0; }
+.eqb-btn:hover:not(.active) svg { transform: scale(1.14); }
 .eqb-btn.active { color: #ffffff; }
 .eqb-card {
   position: relative;
@@ -1053,31 +1058,35 @@ let activeIdx = 0;
 let pinned = false;
 let lastStep = -1;
 
-function selectIdx(idx) {
+function selectIdx(idx, autoPin) {
   activeIdx = ((idx % 4) + 4) % 4;
   slideS.set(activeIdx);
   btns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
-  if (activeIdx === 1) pinned = true;
-  if (activeIdx === 0) pinned = false;
-  card.classList.toggle('is-pinned', pinned);
+  if (autoPin) {
+    if (activeIdx === 1) pinned = true;
+    if (activeIdx === 0) pinned = false;
+    card.classList.toggle('is-pinned', pinned);
+  }
 }
 
 btns.forEach((b, idx) => {
-  b.addEventListener('pointerenter', () => { idle.markInput(); selectIdx(idx); });
+  b.addEventListener('pointerenter', () => { idle.markInput(); });
   b.addEventListener('click', () => {
     idle.markInput();
-    if (idx === 1) pinned = !pinned;
-    selectIdx(idx);
-    card.classList.toggle('is-pinned', pinned);
+    if (idx === 1) {
+      pinned = !pinned;
+      card.classList.toggle('is-pinned', pinned);
+    }
+    selectIdx(idx, false);
   });
 });
 
 card.addEventListener('click', () => {
   idle.markInput();
-  selectIdx(activeIdx + 1);
+  selectIdx(activeIdx + 1, true);
 });
 
-selectIdx(0);
+selectIdx(0, true);
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
@@ -1086,7 +1095,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const step = cyc < 0.62 ? 0 : cyc < 2.45 ? 1 : cyc < 3.6 ? 2 : 3;
     if (step !== lastStep) {
       lastStep = step;
-      selectIdx(step);
+      selectIdx(step, true);
     }
   }
   const pos = slideS.step(dt);
@@ -1708,7 +1717,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   align-items: center;
   gap: 11px;
   text-align: left;
+  transition: background-color 150ms ease;
 }
+.mp-row:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.045);
+}
+.mp-row:hover:not(.active) .mp-name { color: #cbd5e1; }
+.mp-row:hover:not(.active) .mp-handle { color: #94a3b8; }
 .mp-av {
   width: 28px;
   height: 28px;
@@ -1774,7 +1789,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
   font-size: 13.5px;
 }
 .mp-prefix { color: #94a3b8; }
-.mp-query { color: #60a5fa; font-weight: 600; }
+.mp-query {
+  display: inline-block;
+  color: #60a5fa;
+  font-weight: 600;
+  border-radius: 6px;
+  will-change: transform;
+  transition: background-color 180ms ease, color 180ms ease, padding 180ms ease;
+}
+.mp-query.committed {
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: #93c5fd;
+}
 .mp-caret {
   width: 2px;
   height: 16px;
@@ -1806,10 +1833,12 @@ const queryEl = document.getElementById('mpQuery');
 const caret = document.getElementById('mpCaret');
 const sendBtn = document.getElementById('mpSend');
 const queries = ['@va', '@al', '@ma'];
+const handles = ['@vane', '@alex', '@maya'];
 
 let params = Object.assign({}, FORMA.params);
 const hiS = new FORMA.Spring(0, { stiffness: Number(params.stiffness) || 320, damping: 26 });
 const popS = new FORMA.Spring(0.92, { stiffness: 260, damping: 24 });
+const queryPopS = new FORMA.Spring(1, { stiffness: 420, damping: 18 });
 FORMA.onUpdate((u) => {
   params = Object.assign({}, u.params);
   hiS.stiffness = Number(params.stiffness) || 320;
@@ -1818,30 +1847,43 @@ FORMA.onUpdate((u) => {
 const idle = FORMA.createIdleController(stage, 2800);
 let sel = 0;
 let lastPhase = -1;
+let commitTimer = 0;
 
 function selectRow(idx) {
   sel = ((idx % 3) + 3) % 3;
   hiS.set(sel * 46);
   rows.forEach((r, i) => r.classList.toggle('active', i === sel));
+  queryEl.classList.remove('committed');
   queryEl.textContent = queries[sel];
 }
 
+function commitRow(idx) {
+  selectRow(idx);
+  queryEl.textContent = handles[sel];
+  queryEl.classList.add('committed');
+  queryPopS.impulse(2.2);
+  clearTimeout(commitTimer);
+  commitTimer = setTimeout(() => {
+    queryEl.classList.remove('committed');
+  }, 1100);
+}
+
 rows.forEach((r, idx) => {
-  r.addEventListener('pointerenter', () => { idle.markInput(); popS.set(1); selectRow(idx); });
-  r.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); popS.set(1); selectRow(idx); });
+  r.addEventListener('pointerenter', () => { idle.markInput(); popS.set(1); });
+  r.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); popS.set(1); commitRow(idx); });
 });
 
 wrap.addEventListener('click', () => {
   idle.markInput();
   popS.set(1);
-  selectRow((sel + 1) % 3);
+  commitRow((sel + 1) % 3);
 });
 
 sendBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   idle.markInput();
   popS.set(1);
-  selectRow((sel + 1) % 3);
+  commitRow((sel + 1) % 3);
 });
 
 selectRow(0);
@@ -1869,6 +1911,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const y = hiS.step(dt);
   hi.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+  const qs = FORMA.clamp(queryPopS.step(dt), 0.9, 1.18);
+  queryEl.style.transform = 'scale(' + qs.toFixed(3) + ')';
   caret.style.opacity = Math.sin(t * 6.5) > -0.15 ? '1' : '0.15';
 });
 `,
@@ -4815,7 +4859,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
   gap: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 180ms ease;
+  will-change: transform;
+  transition: color 180ms ease, background-color 160ms ease;
+}
+.bsb-btn:hover:not(.active) {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.055);
 }
 .bsb-btn.active { color: #f8fafc; font-weight: 600; }
 .bsb-btn.active svg { color: #93c5fd; }
@@ -4846,6 +4895,8 @@ let params = Object.assign({}, FORMA.params);
 const xS = new FORMA.Spring(0, { stiffness: Number(params.stiffness) || 300, damping: 25 });
 const wS = new FORMA.Spring(82, { stiffness: Number(params.stiffness) || 300, damping: 25 });
 const opS = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+const hiScaleS = new FORMA.Spring(1, { stiffness: 400, damping: 20 });
+const btnPopS = btns.map(() => new FORMA.Spring(1, { stiffness: 420, damping: 18 }));
 
 FORMA.onUpdate((u) => {
   params = Object.assign({}, u.params);
@@ -4876,8 +4927,14 @@ function focusAct(idx, snap) {
 }
 
 btns.forEach((b, idx) => {
-  b.addEventListener('pointerenter', () => { idle.markInput(); focusAct(idx, false); });
-  b.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); focusAct(idx, false); });
+  b.addEventListener('pointerenter', () => { idle.markInput(); });
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    idle.markInput();
+    focusAct(idx, false);
+    btnPopS[idx].impulse(-1.4);
+    hiScaleS.impulse(1.1);
+  });
 });
 
 countBtn.addEventListener('click', (e) => {
@@ -4914,9 +4971,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const x = xS.step(dt);
   const w = wS.step(dt);
   const op = FORMA.clamp(opS.step(dt), 0, 1);
-  hi.style.transform = 'translateX(' + x.toFixed(2) + 'px)';
+  const hs = FORMA.clamp(hiScaleS.step(dt), 0.92, 1.08);
+  hi.style.transform = 'translateX(' + x.toFixed(2) + 'px) scale(' + hs.toFixed(3) + ')';
   hi.style.width = Math.max(40, w).toFixed(1) + 'px';
   hi.style.opacity = op.toFixed(3);
+  btns.forEach((b, i) => {
+    const bs = FORMA.clamp(btnPopS[i].step(dt), 0.9, 1.08);
+    b.style.transform = 'scale(' + bs.toFixed(3) + ')';
+  });
   glow.style.transform = 'translateX(' + ((activeIdx < 0 ? -40 : (activeIdx - 0.8) * 52)).toFixed(1) + 'px)';
 });
 `,
@@ -5497,6 +5559,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
   background: color-mix(in srgb, var(--accent) 8%, #ffffff);
   color: var(--accent);
 }
+.nps-btn.is-hover:not(.is-sel) {
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+[data-theme="dark"] .nps-btn.is-hover:not(.is-sel) {
+  background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.05));
+}
 .nps-btn.is-sel {
   background: linear-gradient(180deg, #3b82f6 0%, var(--accent) 100%);
   border-color: transparent;
@@ -5532,20 +5603,28 @@ let selected = 9;
 let hoverIdx = -1;
 let lastAuto = -1;
 
+function updateProximity() {
+  const focus = hoverIdx >= 0 ? hoverIdx : selected;
+  btns.forEach((b, i) => {
+    b.classList.toggle('is-hover', hoverIdx >= 0 && i === hoverIdx && i !== selected);
+    b.classList.toggle('is-near', i !== selected && i !== hoverIdx && Math.abs(i - focus) === 1);
+  });
+}
+
 function setSelected(score) {
   selected = Math.max(0, Math.min(10, score));
   badge.innerHTML = '<i class="nps-b-dot"></i>' + selected + ' / 10';
   btns.forEach((b, i) => {
     b.classList.toggle('is-sel', i === selected);
-    b.classList.toggle('is-near', Math.abs(i - selected) === 1);
   });
+  updateProximity();
 }
 
 btns.forEach((b, i) => {
-  b.addEventListener('pointerenter', () => { idle.markInput(); hoverIdx = i; setSelected(i); });
-  b.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); hoverIdx = i; setSelected(i); });
+  b.addEventListener('pointerenter', () => { idle.markInput(); hoverIdx = i; updateProximity(); });
+  b.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); hoverIdx = i; setSelected(i); liftS[i].impulse(1.6); });
 });
-strip.addEventListener('pointerleave', () => { hoverIdx = -1; });
+strip.addEventListener('pointerleave', () => { hoverIdx = -1; updateProximity(); });
 document.getElementById('npsCard').addEventListener('click', () => {
   idle.markInput();
   setSelected(2);
@@ -5559,6 +5638,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   let focus = hoverIdx >= 0 ? hoverIdx : selected;
   if (idle.idle) {
+    if (hoverIdx >= 0) {
+      hoverIdx = -1;
+      updateProximity();
+    }
     const cyc = t % 4.8;
     const step = cyc < 2.55 ? 9 : cyc < 3.85 ? 5 : 2;
     if (step !== lastAuto) {

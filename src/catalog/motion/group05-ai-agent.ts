@@ -759,6 +759,17 @@ FORMA.createLoop(({ dt, elapsed }) => {
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
 }
+.mp-chip:hover:not(.active) {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 34%, rgba(148, 163, 184, 0.36));
+  background: rgba(255, 255, 255, 0.99);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+}
+[data-theme="dark"] .mp-chip:hover:not(.active) {
+  background: rgba(32, 38, 52, 0.96);
+  border-color: color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
 .mp-dot {
   width: 0;
   height: 5px;
@@ -901,7 +912,7 @@ function selectChip(i) {
 
 chips.forEach((c, i) => {
   c.addEventListener('click', () => { idle.markInput(); cycleClock = 0; selectChip(i); });
-  c.addEventListener('pointerenter', () => { if (!idle.idle) { cycleClock = 0; selectChip(i); } });
+  c.addEventListener('pointerenter', () => { idle.markInput(); });
 });
 sendBtn.addEventListener('click', () => { idle.markInput(); cycleClock = 0; selectChip(activeIdx + 1); });
 
@@ -2728,6 +2739,16 @@ FORMA.createLoop(({ dt }) => {
   border-color: rgba(148, 163, 184, 0.28);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
+.mm-pill:hover:not(.active) {
+  border-color: rgba(148, 163, 184, 0.36);
+  color: #f1f5f9;
+  background: linear-gradient(180deg, rgba(30, 39, 58, 0.96) 0%, rgba(19, 25, 40, 0.96) 100%);
+}
+[data-theme="light"] .mm-pill:hover:not(.active) {
+  border-color: rgba(148, 163, 184, 0.48);
+  color: #0f172a;
+  background: #f8fafc;
+}
 .mm-pill.active {
   border-color: color-mix(in srgb, var(--accent) 78%, rgba(255, 255, 255, 0.34));
   color: #f0f9ff;
@@ -2741,18 +2762,31 @@ FORMA.createLoop(({ dt }) => {
   background: color-mix(in srgb, var(--accent) 12%, #ffffff);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
 }
+.mm-pill.confirmed {
+  border-color: color-mix(in srgb, var(--accent) 95%, #ffffff);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 34%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent) 52%, transparent),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
 `,
     js: `
 const rowEl = document.getElementById('mmRow');
 const plus = document.getElementById('mmPlus');
 const glyph = document.getElementById('mmGlyph');
 const pills = Array.from(document.querySelectorAll('.mm-pill'));
+const origIcons = pills.map((p) => {
+  const svg = p.querySelector('svg');
+  return svg ? svg.outerHTML : '';
+});
+const checkIcon = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.2 8.4 6.5 11.6 12.8 4.8"/></svg>';
 
 let params = Object.assign({}, FORMA.params);
 const idle = FORMA.createIdleController(stage, 2600);
 const rotS = new FORMA.Spring(45, { stiffness: 300, damping: 20 });
 const shiftS = new FORMA.Spring(0, { stiffness: 220, damping: 22 });
 const itemS = pills.map(() => new FORMA.Spring(1, { stiffness: 300, damping: 20 }));
+const popS = pills.map(() => new FORMA.Spring(0, { stiffness: 420, damping: 18 }));
 
 FORMA.onUpdate((u) => {
   params = Object.assign({}, u.params);
@@ -2763,7 +2797,19 @@ FORMA.onUpdate((u) => {
 
 let open = true;
 let activePill = -1;
+let hoverPill = -1;
 let clock = 0;
+let confirmTimer = 0;
+
+function clearConfirm() {
+  clearTimeout(confirmTimer);
+  confirmTimer = 0;
+  pills.forEach((p, idx) => {
+    p.classList.remove('confirmed');
+    const svg = p.querySelector('svg');
+    if (svg && origIcons[idx]) svg.outerHTML = origIcons[idx];
+  });
+}
 
 function setOpen(next) {
   open = next;
@@ -2771,7 +2817,9 @@ function setOpen(next) {
   rotS.set(open ? 45 : 0);
   shiftS.set(open ? 0 : 122);
   if (!open) {
+    clearConfirm();
     activePill = -1;
+    hoverPill = -1;
     pills.forEach((p) => p.classList.remove('active'));
   }
 }
@@ -2782,15 +2830,30 @@ function setFocus(i) {
   pills.forEach((p, k) => p.classList.toggle('active', k === activePill));
 }
 
+function confirmPill(i) {
+  clearConfirm();
+  setFocus(i);
+  popS[i].impulse(2.4);
+  const p = pills[i];
+  p.classList.add('confirmed');
+  const svg = p.querySelector('svg');
+  if (svg) svg.outerHTML = checkIcon;
+  confirmTimer = setTimeout(() => {
+    clearConfirm();
+  }, 950);
+}
+
 plus.addEventListener('click', () => { idle.markInput(); clock = 0; setOpen(!open); });
 pills.forEach((p, i) => {
-  p.addEventListener('pointerenter', () => { idle.markInput(); if (open) setFocus(i); });
-  p.addEventListener('click', () => { idle.markInput(); setFocus(i); });
+  p.addEventListener('pointerenter', () => { idle.markInput(); if (open) hoverPill = i; });
+  p.addEventListener('pointerleave', () => { if (hoverPill === i) hoverPill = -1; });
+  p.addEventListener('click', () => { idle.markInput(); if (open) confirmPill(i); });
 });
 
 FORMA.createLoop(({ dt }) => {
   clock += dt;
   if (idle.idle) {
+    hoverPill = -1;
     // Open with clean single-chip focus sweep (Image -> Code -> Audio), collapse cleanly to +, then reopen
     const cyc = clock % 4.35;
     if (cyc < 2.85) {
@@ -2812,9 +2875,12 @@ FORMA.createLoop(({ dt }) => {
   pills.forEach((p, i) => {
     itemS[i].set(open ? 1 : 0);
     const v = itemS[i].step(dt);
+    const pop = popS[i].step(dt);
+    const isHov = open && i === hoverPill && i !== activePill;
     const tx = v * (i * spread);
-    const sc = 0.72 + v * 0.28 + (i === activePill && open ? 0.03 : 0);
-    p.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0) scale(' + sc.toFixed(3) + ')';
+    const ty = isHov ? -1.5 : 0;
+    const sc = 0.72 + v * 0.28 + (i === activePill && open ? 0.03 : 0) + (isHov ? 0.015 : 0) + pop * 0.09;
+    p.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0) scale(' + sc.toFixed(3) + ')';
     p.style.opacity = String(FORMA.clamp(v * 1.25, 0, 1).toFixed(2));
     p.style.pointerEvents = v > 0.4 ? 'auto' : 'none';
   });

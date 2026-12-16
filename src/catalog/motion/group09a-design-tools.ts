@@ -4834,6 +4834,12 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
         font-weight: 700;
         min-width: 84px;
         font-variant-numeric: tabular-nums;
+        transition: border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease;
+      }
+      .sd-pill.flash {
+        border-color: rgba(255, 255, 255, 0.48);
+        background: #0f172a;
+        box-shadow: 0 0 16px rgba(148, 197, 255, 0.28);
       }
       .sd-dot {
         width: 7px;
@@ -4849,6 +4855,7 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
       const bloom = document.getElementById('sd-bloom');
       const chip = document.getElementById('sd-chip');
       const hexEl = document.getElementById('sd-hex');
+      const pillEl = wrap.querySelector('.sd-pill');
       const idle = FORMA.createIdleController(wrap, 2600);
 
       const sets = {
@@ -4871,26 +4878,43 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
         });
       }
 
-      let activeIdx = 0, curSet = '';
+      let activeIdx = 0, hoverIdx = -1, curSet = '', flashTimer = 0;
       const spBloomX = new FORMA.Spring(31, { stiffness: 320, damping: 26 });
 
-      function selectKey(i) {
+      function syncKeys() {
+        const arr = sets[curSet] || sets.studio;
+        const activeHex = arr[activeIdx];
+        keys.forEach((k, idx) => {
+          const on = idx === activeIdx;
+          const hov = !on && idx === hoverIdx;
+          k.el.classList.toggle('active', on);
+          k.scale.set(on ? 1.2 : (hov ? 1.06 : 1));
+          k.lift.set(on ? -5.5 : (hov ? -4 : 0));
+          k.el.style.zIndex = on ? '3' : (hov ? '2' : '1');
+          k.el.style.boxShadow = on
+            ? '0 0 0 2px rgba(255,255,255,0.72), 0 12px 26px ' + activeHex + '77'
+            : (hov
+              ? '0 0 0 1px rgba(255,255,255,0.45), 0 8px 18px rgba(0,0,0,0.45)'
+              : '0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3)');
+        });
+      }
+
+      function selectKey(i, flash) {
         activeIdx = i % 5;
         const arr = sets[curSet] || sets.studio;
         const hex = arr[activeIdx];
         chip.style.backgroundColor = hex;
         hexEl.textContent = hex;
         bloom.style.backgroundColor = hex;
-        keys.forEach((k, idx) => {
-          const on = idx === activeIdx;
-          k.el.classList.toggle('active', on);
-          k.scale.set(on ? 1.2 : 1);
-          k.lift.set(on ? -5.5 : 0);
-          k.el.style.zIndex = on ? '3' : '1';
-          k.el.style.boxShadow = on
-            ? '0 0 0 2px rgba(255,255,255,0.72), 0 12px 26px ' + hex + '77'
-            : '0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3)';
-        });
+        syncKeys();
+        if (flash) {
+          keys[activeIdx].scale.impulse(1.4);
+          if (pillEl) {
+            pillEl.classList.add('flash');
+            clearTimeout(flashTimer);
+            flashTimer = setTimeout(() => pillEl.classList.remove('flash'), 340);
+          }
+        }
       }
 
       function loadSet(name) {
@@ -4900,13 +4924,15 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
           k.el.style.background = arr[i];
           k.el.querySelector('.sd-key-dot').style.background = i === 0 ? '#0f172a' : '#ffffff';
         });
-        selectKey(activeIdx);
+        selectKey(activeIdx, false);
       }
 
       keys.forEach((k, i) => {
-        k.el.addEventListener('pointerenter', () => { idle.markInput(); selectKey(i); });
-        k.el.addEventListener('click', () => { idle.markInput(); selectKey(i); });
+        k.el.addEventListener('pointerenter', () => { idle.markInput(); hoverIdx = i; syncKeys(); });
+        k.el.addEventListener('pointerleave', () => { if (hoverIdx === i) { hoverIdx = -1; syncKeys(); } });
+        k.el.addEventListener('click', () => { idle.markInput(); selectKey(i, true); });
       });
+      deck.addEventListener('pointerleave', () => { hoverIdx = -1; syncKeys(); });
 
       loadSet(String(FORMA.params.themeSet || 'studio'));
       FORMA.onUpdate(({ params }) => loadSet(String(params.themeSet || 'studio')));
@@ -4917,7 +4943,8 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
         deck.style.gap = gap + 'px';
         if (idle.idle && elapsed - lastT > 1.18) {
           lastT = elapsed;
-          selectKey((activeIdx + 1) % 5);
+          hoverIdx = -1;
+          selectKey((activeIdx + 1) % 5, false);
         }
         spBloomX.set(14 + 17 + activeIdx * (34 + gap));
         bloom.style.left = spBloomX.step(dt).toFixed(1) + 'px';

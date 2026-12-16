@@ -2023,11 +2023,19 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         cursor: pointer;
         box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
         will-change: transform;
-        transition: background-color 220ms ease;
+        transition: background-color 220ms ease, box-shadow 220ms ease;
+      }
+      .em-cta:hover {
+        background: #1e293b;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.26);
       }
       [data-theme="dark"] .em-cta {
         background: #f8fafc;
         color: #0f172a;
+      }
+      [data-theme="dark"] .em-cta:hover {
+        background: #ffffff;
+        box-shadow: 0 10px 24px rgba(248, 250, 252, 0.22);
       }
     `,
     js: `
@@ -2040,11 +2048,15 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const titleEl = document.getElementById('emTitle');
 
       const btnScale = new FORMA.Spring(1, { stiffness: 360, damping: 20 });
+      const btnHover = new FORMA.Spring(0, { stiffness: 280, damping: 22 });
       const hoverSp = new FORMA.Spring(0, { stiffness: 190, damping: 20 });
       let count = 0;
+      let resetTimer = 0;
 
       card.addEventListener('pointerenter', () => hoverSp.set(1));
       card.addEventListener('pointerleave', () => hoverSp.set(0));
+      cta.addEventListener('pointerenter', () => btnHover.set(1));
+      cta.addEventListener('pointerleave', () => { btnHover.set(0); btnScale.set(1); });
       cta.addEventListener('pointerdown', () => btnScale.set(0.94));
       window.addEventListener('pointerup', () => btnScale.set(1));
       cta.addEventListener('click', () => {
@@ -2052,7 +2064,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         btnScale.impulse(2.0);
         titleEl.textContent = 'Board #' + count + ' Created';
         cta.textContent = '✓ Opened';
-        setTimeout(() => {
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
           titleEl.textContent = 'No Collections Yet';
           cta.textContent = '+ New Board';
         }, 1700);
@@ -2065,6 +2078,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         const glow = Number(FORMA.params.haloGlow) || 0.9;
         const h = hoverSp.step(dt);
         const bs = btnScale.step(dt);
+        const bh = btnHover.step(dt);
 
         const breath = Math.sin(elapsed * 2.1);
         const floatY = breath * 4.5 * amp;
@@ -2076,7 +2090,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         ghostL.style.transform = 'translate3d(' + (-26 * fan).toFixed(1) + 'px,' + (4 + floatY * 0.5).toFixed(1) + 'px,0) rotate(' + (-11 - h * 5).toFixed(1) + 'deg)';
         ghostR.style.transform = 'translate3d(' + (26 * fan).toFixed(1) + 'px,' + (4 + floatY * 0.5).toFixed(1) + 'px,0) rotate(' + (11 + h * 5).toFixed(1) + 'deg)';
         badge.style.transform = 'translate3d(0,' + floatY.toFixed(2) + 'px,0) scale(' + (1 + breath * 0.025 * amp + h * 0.04).toFixed(3) + ')';
-        cta.style.transform = 'scale(' + bs.toFixed(4) + ')';
+        cta.style.transform = 'translate3d(0,' + (-bh * 1.5).toFixed(2) + 'px,0) scale(' + (bs + bh * 0.025).toFixed(4) + ')';
       });
     `,
   },

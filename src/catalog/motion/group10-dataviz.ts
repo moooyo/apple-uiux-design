@@ -4716,6 +4716,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         background: rgba(255, 255, 255, 0.07);
         border-color: rgba(255, 255, 255, 0.14);
       }
+      .stor-item.is-hover:not(.is-active) {
+        background: rgba(255, 255, 255, 0.035);
+        border-color: rgba(255, 255, 255, 0.07);
+      }
+      .stor-item.is-hover:not(.is-active) .stor-item-top {
+        color: #cbd5e1;
+      }
       .stor-item-top {
         display: flex;
         align-items: center;
@@ -4782,11 +4789,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         legEls.push(leg);
         valEls.push(leg.querySelector('.stor-item-val'));
 
-        const enter = () => { hoverIdx = i; activeIdx = i; idle.markInput(); };
-        const click = () => { hoverIdx = i; activeIdx = i; idle.markInput(); scaleSprings[i].impulse(1.2); };
+        const enter = () => { hoverIdx = i; idle.markInput(); };
+        const leave = () => { if (hoverIdx === i) hoverIdx = -1; };
+        const click = () => { activeIdx = i; idle.markInput(); scaleSprings[i].impulse(1.4); };
         seg.addEventListener('pointerenter', enter);
+        seg.addEventListener('pointerleave', leave);
         seg.addEventListener('click', click);
         leg.addEventListener('pointerenter', enter);
+        leg.addEventListener('pointerleave', leave);
         leg.addEventListener('click', click);
       });
 
@@ -4808,14 +4818,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           timer = 0;
         }
 
-        const focus = hoverIdx >= 0 ? hoverIdx : activeIdx;
+        const focus = activeIdx;
         const rad = Number(FORMA.params.radius) || 6;
         const showPct = Boolean(FORMA.params.showPct);
 
         for (let i = 0; i < items.length; i++) {
           const isFocus = i === focus;
-          weightSprings[i].set(isFocus ? items[i].gb * 1.18 : items[i].gb * 0.95);
-          scaleSprings[i].set(isFocus ? 1.42 : 0.96);
+          const isHover = hoverIdx === i && !isFocus;
+          weightSprings[i].set(isFocus ? items[i].gb * 1.18 : (isHover ? items[i].gb * 1.03 : items[i].gb * 0.95));
+          scaleSprings[i].set(isFocus ? 1.42 : (isHover ? 1.12 : 0.96));
 
           const w = Math.max(12, weightSprings[i].step(dt));
           const sy = FORMA.clamp(scaleSprings[i].step(dt), 0.85, 1.55);
@@ -4824,11 +4835,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           segEls[i].style.background = isFocus
             ? ('linear-gradient(90deg, ' + items[i].hiColor + ' 0%, ' + items[i].color + ' 100%)')
             : items[i].color;
-          segEls[i].style.opacity = isFocus ? '1' : '0.42';
+          segEls[i].style.opacity = isFocus ? '1' : (isHover ? '0.72' : '0.42');
           segEls[i].style.transform = 'scaleY(' + sy.toFixed(3) + ')';
           segEls[i].style.boxShadow = isFocus ? ('0 0 18px ' + items[i].glow) : 'none';
 
           legEls[i].classList.toggle('is-active', isFocus);
+          legEls[i].classList.toggle('is-hover', isHover);
           const pct = Math.round((items[i].gb / totalGb) * 100);
           valEls[i].textContent = showPct ? (pct + '%') : (items[i].gb + ' GB');
         }
@@ -6051,6 +6063,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         color: #f8fafc;
         box-shadow: 0 4px 16px rgba(14, 165, 233, 0.14);
       }
+      .dnt-tab:hover:not(.active),
+      .dnt-tab.is-hover:not(.active) {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+      }
       .dnt-tab-l {
         display: inline-flex;
         align-items: center;
@@ -6084,6 +6102,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
       const idle = FORMA.createIdleController(card, 2200);
       let activeIdx = 2;
+      let hoverIdx = -1;
       let timer = 0;
 
       const arcEls = [];
@@ -6127,10 +6146,27 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         tabEls.push(btn);
 
         const pick = () => { idle.markInput(); selectSeg(i); };
+        const enter = () => {
+          idle.markInput();
+          hoverIdx = i;
+          tabEls.forEach((b, k) => b.classList.toggle('is-hover', k === hoverIdx));
+        };
+        const leave = () => {
+          if (hoverIdx === i) {
+            hoverIdx = -1;
+            tabEls.forEach((b) => b.classList.remove('is-hover'));
+          }
+        };
         btn.addEventListener('click', pick);
-        btn.addEventListener('pointerenter', pick);
+        btn.addEventListener('pointerenter', enter);
+        btn.addEventListener('pointerleave', leave);
         circle.addEventListener('click', pick);
-        circle.addEventListener('pointerenter', pick);
+        circle.addEventListener('pointerenter', enter);
+        circle.addEventListener('pointerleave', leave);
+      });
+      card.addEventListener('pointerleave', () => {
+        hoverIdx = -1;
+        tabEls.forEach((b) => b.classList.remove('is-hover'));
       });
 
       function selectSeg(i) {
@@ -6161,9 +6197,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const baseW = Number(FORMA.params.thickness) || 13;
         for (let i = 0; i < segs.length; i++) {
           const boost = FORMA.clamp(widthSprings[i].step(dt), -0.05, 1.2);
-          const sw = baseW - 2 + boost * 5.5;
+          const isHover = i === hoverIdx && i !== activeIdx;
+          const sw = baseW - 2 + boost * 5.5 + (isHover ? 1.2 : 0);
           arcEls[i].setAttribute('stroke-width', sw.toFixed(2));
-          arcEls[i].style.opacity = String(0.26 + boost * 0.74);
+          arcEls[i].style.opacity = String(isHover ? Math.max(0.26 + boost * 0.74, 0.56) : (0.26 + boost * 0.74));
           arcEls[i].style.filter = boost > 0.35 ? ('drop-shadow(0 0 ' + (10 * boost).toFixed(1) + 'px ' + segs[i].glow + ')') : 'none';
         }
 

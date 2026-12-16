@@ -127,10 +127,24 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: color 200ms ease;
+        transition: color 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       [data-theme="dark"] .ft-btn {
         color: #6f7787;
+      }
+      .ft-btn:not(.is-active):hover {
+        color: #334155;
+        background: rgba(15, 23, 42, 0.055);
+      }
+      [data-theme="dark"] .ft-btn:not(.is-active):hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.075);
+      }
+      .ft-btn:not(.is-active):hover svg {
+        transform: scale(1.06);
+      }
+      .ft-btn:active {
+        transform: scale(0.96);
       }
       .ft-btn svg {
         width: 19px;
@@ -182,15 +196,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       btns.forEach((btn, idx) => {
-        btn.addEventListener('pointerenter', () => {
-          idle.markInput();
-          selectIdx(idx, false);
-        });
         btn.addEventListener('pointerdown', () => {
           idle.markInput();
-          pressed = true;
-          pressSpring.set(0.94);
+          if (idx === activeIdx) {
+            pressed = true;
+            pressSpring.set(0.94);
+          }
+        });
+        btn.addEventListener('click', () => {
+          idle.markInput();
           selectIdx(idx, false);
+          pressSpring.impulse(-1.4);
         });
       });
 
@@ -903,10 +919,28 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         height: 32px;
         padding: 0 11px;
         border: 0;
+        border-radius: 9px;
         background: transparent;
         display: flex;
         align-items: center;
         cursor: pointer;
+        transition: background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .br-row:not(.is-active):hover {
+        background: rgba(255, 255, 255, 0.045);
+      }
+      [data-theme="light"] .br-row:not(.is-active):hover {
+        background: rgba(15, 23, 42, 0.045);
+      }
+      .br-row:not(.is-active):hover span {
+        background: rgba(255, 255, 255, 0.42);
+        transform: translateX(2px);
+      }
+      [data-theme="light"] .br-row:not(.is-active):hover span {
+        background: rgba(15, 23, 42, 0.42);
+      }
+      .br-row:active {
+        transform: scale(0.97);
       }
       .br-row span {
         display: block;
@@ -938,6 +972,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
 
       let active = 1;
       const ySpring = new FORMA.Spring(54, { stiffness: 300, damping: 24 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 26 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -959,9 +994,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       rows.forEach((row, i) => {
-        row.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
-        row.addEventListener('click', () => { idle.markInput(); select(i, false); });
+        row.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.96);
+        });
+        row.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.2);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(1, true);
@@ -977,11 +1020,12 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           }
         }
         const y = ySpring.step(dt);
+        const p = pressSpring.step(dt);
         const stretch = 1 + Math.min(Math.abs(ySpring.velocity) * 0.0014, 0.52);
         beacon.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scaleY(' + stretch.toFixed(3) + ')';
         bloom.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
         spill.style.transform = 'translate3d(0,' + (y + 22).toFixed(2) + 'px,0)';
-        activePill.style.transform = 'translate3d(0,' + (y - 16).toFixed(2) + 'px,0)';
+        activePill.style.transform = 'translate3d(0,' + (y - 16).toFixed(2) + 'px,0) scale(' + p.toFixed(4) + ')';
       });
     `,
   },
@@ -1628,12 +1672,44 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.04);
         cursor: pointer;
         will-change: height;
-        transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+        transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       [data-theme="dark"] .ea-card {
         background: #13161e;
         border-color: rgba(255, 255, 255, 0.08);
         box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.65);
+      }
+      .ea-card:not(.is-open):hover {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, #ffffff) 0%, #ffffff 60%);
+        border-color: color-mix(in srgb, var(--accent) 22%, rgba(15, 23, 42, 0.1));
+        box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.14), 0 2px 4px rgba(15, 23, 42, 0.05);
+      }
+      [data-theme="dark"] .ea-card:not(.is-open):hover {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, #13161e) 0%, #171b26 60%);
+        border-color: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.14));
+      }
+      .ea-card:not(.is-open):hover .ea-rail {
+        background: color-mix(in srgb, var(--accent) 55%, rgba(15, 23, 42, 0.18));
+      }
+      .ea-card:not(.is-open):hover .ea-ico {
+        background: color-mix(in srgb, var(--accent) 10%, #f1f5f9);
+        color: color-mix(in srgb, var(--accent) 75%, #475569);
+      }
+      [data-theme="dark"] .ea-card:not(.is-open):hover .ea-ico {
+        background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.08));
+        color: #cbd5e1;
+      }
+      .ea-card:not(.is-open):hover .ea-l1 {
+        background: rgba(15, 23, 42, 0.68);
+      }
+      [data-theme="dark"] .ea-card:not(.is-open):hover .ea-l1 {
+        background: rgba(255, 255, 255, 0.64);
+      }
+      .ea-card:not(.is-open):hover .ea-chev {
+        color: color-mix(in srgb, var(--accent) 78%, #64748b);
+      }
+      .ea-card:active {
+        transform: scale(0.985);
       }
       .ea-card.is-open {
         background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, #ffffff) 0%, #ffffff 54%);
@@ -1763,7 +1839,6 @@ export const MOTION_GROUP_06: ComponentItem[] = [
 
       cards.forEach((c, i) => {
         c.addEventListener('click', () => { idle.markInput(); setOpen(i); });
-        c.addEventListener('pointerenter', () => { idle.markInput(); setOpen(i); });
       });
 
       syncParams();
@@ -5383,6 +5458,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         z-index: 2;
         height: 48px;
         border: 0;
+        border-radius: 999px;
         background: transparent;
         color: #64748b;
         display: flex;
@@ -5392,9 +5468,23 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         gap: 3px;
         cursor: pointer;
         font: 500 9.5px/1 inherit;
-        transition: color 180ms ease;
+        transition: color 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
-      .gt-tab svg { width: 17px; height: 17px; }
+      .gt-tab svg { width: 17px; height: 17px; transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .gt-tab:not(.is-active):hover {
+        color: #1e293b;
+        background: rgba(15, 23, 42, 0.045);
+      }
+      [data-theme="dark"] .gt-tab:not(.is-active):hover {
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .gt-tab:not(.is-active):hover svg {
+        transform: scale(1.06);
+      }
+      .gt-tab:active {
+        transform: scale(0.96);
+      }
       .gt-tab.is-active {
         color: color-mix(in srgb, var(--accent) 68%, #0c4a6e);
         font-weight: 600;
@@ -5412,6 +5502,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 0;
       const leadSpring = new FORMA.Spring(56, { stiffness: 260, damping: 21 });
       const trailSpring = new FORMA.Spring(56, { stiffness: 120, damping: 17 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -5431,9 +5522,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       tabs.forEach((t, i) => {
-        t.addEventListener('click', () => { idle.markInput(); select(i, false); });
-        t.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
+        t.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.94);
+        });
+        t.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.4);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(0, true);
@@ -5450,13 +5549,14 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         const x1 = leadSpring.step(dt);
         const x2 = trailSpring.step(dt);
+        const p = pressSpring.step(dt);
         const dist = Math.abs(x1 - x2);
         const stretch = 1 + Math.min(dist * 0.0055, 0.34);
         const squash = 1 - Math.min(dist * 0.0022, 0.14);
-        d1.style.transform = 'translate3d(' + x1.toFixed(2) + 'px,0,0) scale(' + stretch.toFixed(3) + ',' + squash.toFixed(3) + ')';
+        d1.style.transform = 'translate3d(' + x1.toFixed(2) + 'px,0,0) scale(' + (stretch * p).toFixed(3) + ',' + (squash * p).toFixed(3) + ')';
         d2.style.transform = 'translate3d(' + x2.toFixed(2) + 'px,0,0) scale(' + (1 - Math.min(dist * 0.003, 0.2)).toFixed(3) + ')';
         const midX = (x1 * 0.72 + x2 * 0.28);
-        gloss.style.transform = 'translate3d(' + midX.toFixed(2) + 'px,0,0) scaleX(' + (1 + Math.min(dist * 0.005, 0.3)).toFixed(3) + ')';
+        gloss.style.transform = 'translate3d(' + midX.toFixed(2) + 'px,0,0) scale(' + ((1 + Math.min(dist * 0.005, 0.3)) * p).toFixed(3) + ',' + p.toFixed(3) + ')';
         glow.style.transform = 'translate3d(' + midX.toFixed(2) + 'px,0,0)';
       });
     `,
@@ -5583,7 +5683,33 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         will-change: transform, color;
         transition: color 180ms ease;
       }
-      .bnn-btn svg { width: 19px; height: 19px; }
+      .bnn-btn::before {
+        content: "";
+        position: absolute;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: transparent;
+        pointer-events: none;
+        transition: background 180ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .bnn-btn svg {
+        position: relative;
+        width: 19px;
+        height: 19px;
+        transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .bnn-btn:not(.is-active):hover { color: #334155; }
+      [data-theme="dark"] .bnn-btn:not(.is-active):hover { color: #e2e8f0; }
+      .bnn-btn:not(.is-active):hover::before {
+        background: rgba(15, 23, 42, 0.055);
+        transform: scale(1.04);
+      }
+      [data-theme="dark"] .bnn-btn:not(.is-active):hover::before {
+        background: rgba(255, 255, 255, 0.075);
+      }
+      .bnn-btn:not(.is-active):hover svg { transform: scale(1.08); }
+      .bnn-btn:active svg { transform: scale(0.92); }
       .bnn-btn.is-active { color: #ffffff; }
     `,
     js: `
@@ -5597,6 +5723,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 1;
       const xSpring = new FORMA.Spring(136, { stiffness: 280, damping: 24 });
       const liftSprings = btns.map((_, i) => new FORMA.Spring(i === 1 ? 1 : 0, { stiffness: 320, damping: 22 }));
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#1d74f5'));
@@ -5641,9 +5768,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       btns.forEach((b, i) => {
-        b.addEventListener('click', () => { idle.markInput(); select(i, false); });
-        b.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
+        b.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.93);
+        });
+        b.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.4);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(1, true);
@@ -5659,12 +5794,13 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           }
         }
         const cx = xSpring.step(dt);
+        const p = pressSpring.step(dt);
         const barW = bar.offsetWidth || 364;
         const cxSvg = (cx / barW) * 364;
         const depth = Number(FORMA.params.notchDepth) || 24;
         pathEl.setAttribute('d', buildNotchPath(cxSvg, depth));
         const orbY = 18 - depth * 0.72;
-        orb.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + orbY.toFixed(2) + 'px,0)';
+        orb.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + orbY.toFixed(2) + 'px,0) scale(' + p.toFixed(4) + ')';
         dot.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,0,0)';
         btns.forEach((b, i) => {
           const l = liftSprings[i].step(dt);
@@ -5845,12 +5981,20 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         height: 36px;
         padding: 0 16px;
         border: 0;
+        border-radius: 999px;
         background: transparent;
         color: rgba(203, 213, 225, 0.45);
         font: 500 11.5px/1 inherit;
         cursor: pointer;
         white-space: nowrap;
-        transition: color 180ms ease, text-shadow 180ms ease;
+        transition: color 180ms ease, text-shadow 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .sn-link:not(.is-active):hover {
+        color: rgba(241, 245, 249, 0.85);
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .sn-link:active {
+        transform: scale(0.96);
       }
       .sn-link.is-active {
         color: #ffffff;
@@ -5868,6 +6012,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 1;
       const xSpring = new FORMA.Spring(110, { stiffness: 290, damping: 24 });
       const wSpring = new FORMA.Spring(76, { stiffness: 290, damping: 24 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -5891,9 +6036,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       links.forEach((l, i) => {
-        l.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
-        l.addEventListener('click', () => { idle.markInput(); select(i, false); });
+        l.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.95);
+        });
+        l.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.3);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(1, true);
@@ -5910,9 +6063,10 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         const x = xSpring.step(dt);
         const w = wSpring.step(dt);
+        const p = pressSpring.step(dt);
         const cx = x + w * 0.5;
         pill.style.width = w.toFixed(2) + 'px';
-        pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+        pill.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0) scale(' + p.toFixed(4) + ')';
         lamp.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,0,0)';
         cone.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,0,0)';
         floorGlow.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,0,0)';
@@ -6184,6 +6338,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         stroke-width: 1;
         transition: fill 180ms ease, stroke 180ms ease;
       }
+      .rm-wedge-g:not(.is-active):hover .rm-wedge,
+      .rm-wedge-g.is-hover:not(.is-active) .rm-wedge {
+        fill: color-mix(in srgb, var(--accent) 10%, #141c2a);
+        stroke: color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, 0.22));
+      }
       .rm-wedge-g.is-active .rm-wedge {
         fill: color-mix(in srgb, var(--accent) 22%, #0e1928);
         stroke: color-mix(in srgb, var(--accent) 75%, #e0f2fe);
@@ -6198,6 +6357,8 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         filter: drop-shadow(0 0 8px var(--accent));
         transition: opacity 180ms ease;
       }
+      .rm-wedge-g:not(.is-active):hover .rm-arc-rim,
+      .rm-wedge-g.is-hover:not(.is-active) .rm-arc-rim { opacity: 0.34; }
       .rm-wedge-g.is-active .rm-arc-rim { opacity: 1; }
       .rm-icons {
         position: absolute;
@@ -6223,6 +6384,9 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
       .rm-ico-tag svg { width: 14px; height: 14px; }
       .rm-ico-tag span { font-size: 8.5px; font-weight: 500; letter-spacing: 0.02em; }
+      .rm-ico-tag.is-hover:not(.is-active) {
+        color: rgba(241, 245, 249, 0.85);
+      }
       .rm-ico-tag.is-active {
         color: #ffffff;
         filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 65%, transparent));
@@ -6340,8 +6504,23 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           rim.setAttribute('class', 'rm-arc-rim');
           g.appendChild(p);
           g.appendChild(rim);
-          g.addEventListener('pointerenter', () => { idle.markInput(); setActive(i); });
-          g.addEventListener('click', () => { idle.markInput(); setActive(i); });
+          g.addEventListener('pointerenter', () => {
+            g.classList.add('is-hover');
+            if (icoTags[i]) icoTags[i].classList.add('is-hover');
+          });
+          g.addEventListener('pointerleave', () => {
+            g.classList.remove('is-hover');
+            if (icoTags[i]) icoTags[i].classList.remove('is-hover');
+          });
+          g.addEventListener('pointerdown', () => {
+            idle.markInput();
+            popSprings[i].impulse(-2.6);
+          });
+          g.addEventListener('click', () => {
+            idle.markInput();
+            setActive(i);
+            popSprings[i].impulse(2.2);
+          });
           svg.appendChild(g);
           wedgeGs.push(g);
 
@@ -6970,9 +7149,20 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         cursor: pointer;
         font: 500 12.5px/1 inherit;
         white-space: nowrap;
-        transition: color 180ms ease;
+        transition: color 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       [data-theme="light"] .ren-btn { color: #64748b; }
+      .ren-btn:not(.is-active):hover {
+        color: rgba(241, 245, 249, 0.88);
+        background: rgba(255, 255, 255, 0.065);
+      }
+      [data-theme="light"] .ren-btn:not(.is-active):hover {
+        color: #0f172a;
+        background: rgba(15, 23, 42, 0.055);
+      }
+      .ren-btn:active {
+        transform: scale(0.97);
+      }
       .ren-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
       .ren-btn.is-active { color: #ffffff; }
       .ren-btn span { will-change: transform, opacity; }
@@ -6990,6 +7180,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let expanded = false;
       const wSpring = new FORMA.Spring(58, { stiffness: 280, damping: 24 });
       const ySpring = new FORMA.Spring(10, { stiffness: 320, damping: 26 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -7010,9 +7201,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       rail.addEventListener('pointerenter', () => { idle.markInput(); expanded = true; });
       rail.addEventListener('pointerleave', () => { expanded = false; });
       btns.forEach((b, i) => {
-        b.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
-        b.addEventListener('click', () => { idle.markInput(); select(i, false); expanded = !expanded; });
+        b.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.96);
+        });
+        b.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.3);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(0, true);
@@ -7043,9 +7242,10 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         wSpring.set(expanded ? 184 : 58);
         const w = wSpring.step(dt);
         const y = ySpring.step(dt);
+        const p = pressSpring.step(dt);
         const t = FORMA.clamp((w - 58) / (184 - 58), 0, 1);
         rail.style.width = w.toFixed(2) + 'px';
-        pill.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+        pill.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scale(' + p.toFixed(4) + ')';
         aura.style.transform = 'translate3d(0,' + (y - 16).toFixed(2) + 'px,0)';
         pillDot.style.opacity = FORMA.smoothstep(0.55, 0.95, t).toFixed(3);
         labels.forEach((sp, i) => {
@@ -7722,9 +7922,20 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         color: rgba(203, 213, 225, 0.44);
         font: 500 12px/1 inherit;
         cursor: pointer;
-        transition: color 180ms ease;
+        transition: color 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       [data-theme="light"] .apb-tab { color: #64748b; }
+      .apb-tab:not(.is-active):hover {
+        color: rgba(241, 245, 249, 0.86);
+        background: rgba(255, 255, 255, 0.065);
+      }
+      [data-theme="light"] .apb-tab:not(.is-active):hover {
+        color: #0f172a;
+        background: rgba(15, 23, 42, 0.055);
+      }
+      .apb-tab:active {
+        transform: scale(0.96);
+      }
       .apb-tab.is-active {
         color: #ffffff;
         font-weight: 600;
@@ -7740,6 +7951,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 0;
       const xSpring = new FORMA.Spring(6, { stiffness: 280, damping: 23 });
       const wSpring = new FORMA.Spring(70, { stiffness: 280, damping: 23 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -7758,9 +7970,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       tabs.forEach((t, i) => {
-        t.addEventListener('click', () => { idle.markInput(); select(i, false); });
-        t.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
+        t.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.95);
+        });
+        t.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.4);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(0, true);
@@ -7778,12 +7998,13 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         const x = xSpring.step(dt);
         const w = wSpring.step(dt);
+        const p = pressSpring.step(dt);
         const vel = Math.abs(xSpring.velocity);
         const extraW = Math.min(vel * 0.052, 34);
         const drawW = w + extraW;
         const drawX = x - extraW * 0.5;
         activePill.style.width = drawW.toFixed(2) + 'px';
-        activePill.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px,0,0)';
+        activePill.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px,0,0) scale(' + p.toFixed(4) + ')';
         glow.style.width = (drawW + 24).toFixed(2) + 'px';
         glow.style.transform = 'translate3d(' + (drawX - 12).toFixed(2) + 'px,0,0)';
       });
@@ -7900,7 +8121,18 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         font: 500 12px/1 inherit;
         color: #64748b;
         cursor: pointer;
-        transition: color 180ms ease;
+        transition: color 180ms ease, background 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .sst-item:not(.is-active):hover {
+        color: #1e293b;
+        background: rgba(15, 23, 42, 0.045);
+      }
+      [data-theme="dark"] .sst-item:not(.is-active):hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .sst-item:active {
+        transform: scale(0.975);
       }
       .sst-item.sst-sub {
         padding-left: 34px;
@@ -7926,6 +8158,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 1;
       const sSpring = new FORMA.Spring(STOPS[1], { stiffness: 280, damping: 24 });
       const ySpring = new FORMA.Spring(35, { stiffness: 280, damping: 24 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -7946,9 +8179,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       items.forEach((it, i) => {
-        it.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
-        it.addEventListener('click', () => { idle.markInput(); select(i, false); });
+        it.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.97);
+        });
+        it.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.1);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       activePath.setAttribute('stroke-dasharray', SEG_LEN + ' ' + (totalLen + 40));
       syncParams();
@@ -7966,9 +8207,10 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         const s = FORMA.clamp(sSpring.step(dt), 0, 1);
         const y = ySpring.step(dt);
+        const p = pressSpring.step(dt);
         const offset = -(s * (totalLen - SEG_LEN));
         activePath.setAttribute('stroke-dashoffset', offset.toFixed(2));
-        wash.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+        wash.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scale(' + p.toFixed(4) + ')';
       });
     `,
   },
@@ -9083,7 +9325,31 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         font: 500 12.5px/1 inherit;
         cursor: pointer;
         white-space: nowrap;
-        transition: color 180ms ease;
+        transition: color 180ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .ptu-tab::before {
+        content: "";
+        position: absolute;
+        inset: 7px -10px;
+        border-radius: 8px;
+        background: transparent;
+        pointer-events: none;
+        transition: background 180ms ease;
+      }
+      .ptu-tab:not(.is-active):hover {
+        color: #475569;
+      }
+      [data-theme="dark"] .ptu-tab:not(.is-active):hover {
+        color: #cbd5e1;
+      }
+      .ptu-tab:not(.is-active):hover::before {
+        background: rgba(15, 23, 42, 0.045);
+      }
+      [data-theme="dark"] .ptu-tab:not(.is-active):hover::before {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .ptu-tab:active {
+        transform: scale(0.96);
       }
       .ptu-tab.is-active {
         color: var(--ink);
@@ -9110,6 +9376,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let active = 0;
       const xSpring = new FORMA.Spring(24, { stiffness: 330, damping: 26 });
       const wSpring = new FORMA.Spring(56, { stiffness: 330, damping: 26 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 460, damping: 25 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#1d74f5'));
@@ -9128,9 +9395,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       tabs.forEach((t, i) => {
-        t.addEventListener('pointerenter', () => { idle.markInput(); select(i, false); });
-        t.addEventListener('click', () => { idle.markInput(); select(i, false); });
+        t.addEventListener('pointerdown', () => {
+          idle.markInput();
+          if (i === active) pressSpring.set(0.93);
+        });
+        t.addEventListener('click', () => {
+          idle.markInput();
+          select(i, false);
+          pressSpring.impulse(-1.4);
+        });
       });
+      window.addEventListener('pointerup', () => pressSpring.set(1));
 
       syncParams();
       select(0, true);
@@ -9147,12 +9422,13 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         const x = xSpring.step(dt);
         const w = wSpring.step(dt);
+        const p = pressSpring.step(dt);
         const vel = Math.abs(xSpring.velocity);
         const extra = Math.min(vel * 0.032, 22);
         const drawW = w + extra;
         const drawX = x - extra * 0.5;
         line.style.width = drawW.toFixed(2) + 'px';
-        line.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px,0,0)';
+        line.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px,0,0) scaleX(' + p.toFixed(4) + ')';
         bloom.style.width = (drawW + 26).toFixed(2) + 'px';
         bloom.style.transform = 'translate3d(' + (drawX - 13).toFixed(2) + 'px,0,0)';
       });

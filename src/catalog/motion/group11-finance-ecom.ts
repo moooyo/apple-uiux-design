@@ -1266,6 +1266,14 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
         color: #f8fafc;
       }
+      .tb-bub:hover:not(.active) {
+        border-color: color-mix(in srgb, var(--accent) 42%, #cbd5e1);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09), inset 0 2px 5px rgba(255, 255, 255, 0.96);
+      }
+      [data-theme="dark"] .tb-bub:hover:not(.active) {
+        border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.24));
+        background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+      }
       .tb-b0 { width: 96px; height: 96px; }
       .tb-b1 { width: 122px; height: 122px; }
       .tb-b2 { width: 142px; height: 142px; }
@@ -1373,6 +1381,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
 
       const idle = FORMA.createIdleController(wrap, 2400);
       const springs = btns.map((_, i) => new FORMA.Spring(i === 1 ? 1.12 : 0.94, { stiffness: 230, damping: 19 }));
+      const hoverSprings = btns.map(() => new FORMA.Spring(0, { stiffness: 260, damping: 22 }));
       const stemX = new FORMA.Spring(232, { stiffness: 220, damping: 24 });
       let activeIdx = 1;
       let lastCycle = 1;
@@ -1399,7 +1408,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
 
       btns.forEach((b, i) => {
         b.addEventListener('click', () => { idle.markInput(); select(i, true); });
-        b.addEventListener('pointerenter', () => { idle.markInput(); select(i, true); });
+        b.addEventListener('pointerenter', () => { idle.markInput(); hoverSprings[i].set(1); });
+        b.addEventListener('pointerleave', () => { hoverSprings[i].set(0); });
       });
 
       FORMA.onUpdate(() => select(activeIdx, false));
@@ -1427,8 +1437,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         pillEl.style.transform = 'translate3d(' + px.toFixed(2) + 'px, 0, 0)';
 
         btns.forEach((b, i) => {
-          const sc = springs[i].step(dt);
-          const y = Math.sin(t * 1.55 + i * 1.9) * amp;
+          const h = hoverSprings[i].step(dt);
+          const sc = springs[i].step(dt) + (i === activeIdx ? 0 : h * 0.035);
+          const y = Math.sin(t * 1.55 + i * 1.9) * amp - (i === activeIdx ? 0 : h * 4);
           b.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) scale(' + sc.toFixed(3) + ')';
         });
       });

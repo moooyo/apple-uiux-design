@@ -67,10 +67,16 @@ export const APPLE_COMMS: ComponentItem[] = [
         return { S, trayW, trayH, cx, cy, padX, slotW, startX, toastW, toastH, toastY };
       }
 
-      function drawShareIcon(ctx, id, x, y, S, color, active) {
+      function isInCapsule(px, py, cx, cy, w, h) {
+        const halfStraight = Math.max(0, (w - h) * 0.5);
+        const dx = Math.max(0, Math.abs(px - cx) - halfStraight);
+        return Math.hypot(dx, py - cy) <= h * 0.5;
+      }
+
+      function drawShareIcon(ctx, id, x, y, S, color, active, isHovered) {
         ctx.save();
         ctx.translate(x, y);
-        const sc = (active ? 1.07 : 1.0) * S;
+        const sc = (active ? 1.07 : (isHovered ? 1.03 : 1.0)) * S;
         ctx.scale(sc, sc);
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
@@ -145,7 +151,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        if (Math.abs(py - lay.cy) < lay.trayH * 0.65 && Math.abs(px - lay.cx) < lay.trayW * 0.54) {
+        if (isInCapsule(px, py, lay.cx, lay.cy, lay.trayW, lay.trayH)) {
           hovered = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + lay.padX)) / lay.slotW), 0, ACTIONS.length - 1);
           idle.markInput();
         } else {
@@ -160,8 +166,8 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        const inTray = Math.abs(py - lay.cy) <= lay.trayH * 0.56 && Math.abs(px - lay.cx) <= lay.trayW * 0.52;
-        const inToast = Math.abs(py - lay.toastY) <= lay.toastH * 0.6 && Math.abs(px - lay.cx) <= lay.toastW * 0.54;
+        const inTray = isInCapsule(px, py, lay.cx, lay.cy, lay.trayW, lay.trayH);
+        const inToast = isInCapsule(px, py, lay.cx, lay.toastY, lay.toastW, lay.toastH);
         if (!inTray && !inToast) return;
         idle.markInput();
         if (inTray) {
@@ -198,7 +204,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           }
         }
 
-        const activeIdx = hovered >= 0 ? hovered : selected;
+        const activeIdx = selected;
         const activeAction = ACTIONS[activeIdx];
         const activeCol = activeIdx === 0 ? accent : activeAction.color;
 
@@ -297,6 +303,19 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.stroke();
         fgCtx.restore();
 
+        // Subtle hover preview halo on hovered non-selected slot (never moves primary selected lens)
+        if (hovered >= 0 && hovered !== activeIdx) {
+          const hx = lay.startX + hovered * lay.slotW;
+          const hW = lay.slotW - 8 * S;
+          const hH = lay.trayH - 16 * S;
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(hx - hW * 0.5, lay.cy - hH * 0.5, hW, hH, hH * 0.5);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.075)' : 'rgba(15,23,42,0.045)';
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+
         // Elevated sliding glass lens pill with crisp raised bevel, inner highlight & subtle chromatic rim
         const lDrawW = lw * stretchX;
         const lLeft = lensX.value - lDrawW * 0.5;
@@ -338,10 +357,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         for (let i = 0; i < ACTIONS.length; i++) {
           const ax = lay.startX + i * lay.slotW;
           const isAct = i === activeIdx;
-          const iconCol = isAct ? activeCol : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73');
-          drawShareIcon(fgCtx, ACTIONS[i].id, ax, lay.cy - 10 * S, S, iconCol, isAct);
+          const isHov = i === hovered && !isAct;
+          const iconCol = isAct
+            ? activeCol
+            : (isHov ? (dark ? 'rgba(245,245,247,0.90)' : '#3a3a3c') : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73'));
+          drawShareIcon(fgCtx, ACTIONS[i].id, ax, lay.cy - (isHov ? 10.8 : 10) * S, S, iconCol, isAct, isHov);
 
-          fgCtx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.58)' : '#6e6e73');
+          fgCtx.fillStyle = isAct
+            ? (dark ? '#ffffff' : '#111111')
+            : (isHov ? (dark ? 'rgba(245,245,247,0.82)' : '#3a3a3c') : (dark ? 'rgba(245,245,247,0.58)' : '#6e6e73'));
           fgCtx.font = (isAct ? '600 ' : '500 ') + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
@@ -1770,9 +1794,11 @@ export const APPLE_COMMS: ComponentItem[] = [
         { name: 'Living Room', activeSub: 'Mirroring · Spatial', idleSub: 'AirPlay 2 · Spatial', icon: 'speaker' },
       ];
 
-      let activeIdx = 0;
+      let selected = 0;
       let hoveredIdx = -1;
+      let idleStep = 0;
       const lensY = new FORMA.Spring(0, { stiffness: 270, damping: 23 });
+      const lensScale = new FORMA.Spring(1, { stiffness: 360, damping: 20 });
       let inited = false;
 
       function getLayout(w, h) {
@@ -1785,6 +1811,16 @@ export const APPLE_COMMS: ComponentItem[] = [
         const cy = h * 0.5;
         const top = cy - cardH * 0.5;
         return { S, cardW, cardH, padY, rowH, cx, cy, top };
+      }
+
+      function getHitRow(px, py, lay) {
+        const r = 26 * lay.S;
+        const qx = Math.max(0, Math.abs(px - lay.cx) - (lay.cardW * 0.5 - r));
+        const qy = Math.max(0, Math.abs(py - lay.cy) - (lay.cardH * 0.5 - r));
+        if (Math.hypot(qx, qy) > r) return -1;
+        const relY = py - (lay.top + lay.padY);
+        if (relY < 0 || relY >= lay.rowH * DISPLAYS.length) return -1;
+        return FORMA.clamp(Math.floor(relY / lay.rowH), 0, DISPLAYS.length - 1);
       }
 
       function drawDeviceGlyph(ctx, type, x, y, S, col) {
@@ -1830,8 +1866,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          activeIdx = 0;
+          selected = 0;
           hoveredIdx = -1;
+          idleStep = 0;
         }
       });
 
@@ -1840,24 +1877,24 @@ export const APPLE_COMMS: ComponentItem[] = [
         const py = e.clientY - rect.top;
         const px = e.clientX - rect.left;
         const lay = getLayout(rect.width, rect.height);
-        if (Math.abs(px - lay.cx) < lay.cardW * 0.5) {
-          const relY = py - (lay.top + lay.padY);
-          if (relY >= 0 && relY < lay.rowH * DISPLAYS.length) {
-            hoveredIdx = FORMA.clamp(Math.floor(relY / lay.rowH), 0, DISPLAYS.length - 1);
-            idle.markInput();
-            return;
-          }
+        const hit = getHitRow(px, py, lay);
+        if (hit >= 0) {
+          hoveredIdx = hit;
+          idle.markInput();
+        } else {
+          hoveredIdx = -1;
         }
-        hoveredIdx = -1;
       });
       canvas.addEventListener('pointerleave', () => { hoveredIdx = -1; });
       canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        const relY = py - (lay.top + lay.padY);
-        const idx = FORMA.clamp(Math.floor(relY / lay.rowH), 0, DISPLAYS.length - 1);
-        activeIdx = idx === activeIdx ? (activeIdx + 1) % DISPLAYS.length : idx;
+        const hit = getHitRow(px, py, lay);
+        if (hit < 0) return;
+        selected = hit;
+        lensScale.impulse(1.1);
         idle.markInput();
       });
 
@@ -1878,10 +1915,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         const S = lay.S;
 
         if (idle.idle) {
-          activeIdx = Math.floor(Math.max(0, elapsed) / 1.15) % DISPLAYS.length;
+          const step = Math.floor(Math.max(0, elapsed) / 1.15) % DISPLAYS.length;
+          if (step !== idleStep) {
+            idleStep = step;
+            selected = step;
+            lensScale.impulse(0.75);
+          }
         }
-        const focusIdx = hoveredIdx >= 0 ? hoveredIdx : activeIdx;
-        const targetY = lay.top + lay.padY + focusIdx * lay.rowH + lay.rowH * 0.5;
+        const activeIdx = selected;
+        const targetY = lay.top + lay.padY + activeIdx * lay.rowH + lay.rowH * 0.5;
         if (!inited) {
           lensY.snap(targetY);
           inited = true;
@@ -1889,10 +1931,12 @@ export const APPLE_COMMS: ComponentItem[] = [
           lensY.set(targetY);
         }
         lensY.step(dt);
+        lensScale.set(1);
+        const ls = FORMA.clamp(lensScale.step(dt), 0.96, 1.05);
 
         const moveRatio = Math.min(1, Math.abs(lensY.velocity) * 0.0022 / Math.max(S, 0.5));
-        const pillW = lay.cardW - 22 * S;
-        const pillH = (lay.rowH - 8 * S) * (1 + moveRatio * 0.08);
+        const pillW = (lay.cardW - 22 * S) * (0.98 + 0.02 * ls);
+        const pillH = (lay.rowH - 8 * S) * (1 + moveRatio * 0.08) * ls;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#ffffff';
@@ -1959,6 +2003,19 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.stroke();
         }
 
+        // Subtle hover preview tint on hovered non-selected row (never moves primary selected lens)
+        if (hoveredIdx >= 0 && hoveredIdx !== activeIdx) {
+          const hy = lay.top + lay.padY + hoveredIdx * lay.rowH + lay.rowH * 0.5;
+          const hW = lay.cardW - 22 * S;
+          const hH = lay.rowH - 8 * S;
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(lay.cx - hW * 0.5, hy - hH * 0.5, hW, hH, 17 * S);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(15,23,42,0.04)';
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+
         // Elevated sliding glass pill with crisp raised bevel
         const pLeft = lay.cx - pillW * 0.5;
         const pTop = lensY.value - pillH * 0.5;
@@ -1995,27 +2052,39 @@ export const APPLE_COMMS: ComponentItem[] = [
         for (let i = 0; i < DISPLAYS.length; i++) {
           const d = DISPLAYS[i];
           const ry = lay.top + lay.padY + i * lay.rowH + lay.rowH * 0.5;
-          const isAct = i === focusIdx;
+          const isAct = i === activeIdx;
+          const isHov = i === hoveredIdx && !isAct;
           const ix = lay.cx - lay.cardW * 0.5 + 38 * S;
 
           // Circular translucent icon badge (light-blue tint + crisp blue glyph when active)
           fgCtx.beginPath();
-          fgCtx.arc(ix, ry, 17 * S, 0, Math.PI * 2);
+          fgCtx.arc(ix, ry, (isHov ? 17.5 : 17) * S, 0, Math.PI * 2);
           fgCtx.fillStyle = isAct
             ? (dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)')
-            : (dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.055)');
+            : (isHov ? (dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.085)') : (dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.055)'));
           fgCtx.fill();
-          drawDeviceGlyph(fgCtx, d.icon, ix, ry, S, isAct ? accent : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73'));
+          drawDeviceGlyph(
+            fgCtx,
+            d.icon,
+            ix,
+            ry,
+            S * (isHov ? 1.03 : 1.0),
+            isAct ? accent : (isHov ? (dark ? 'rgba(245,245,247,0.88)' : '#3a3a3c') : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73'))
+          );
 
           // Name + subtext
           const tx = ix + 27 * S;
           fgCtx.textAlign = 'left';
           fgCtx.textBaseline = 'middle';
-          fgCtx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.82)' : '#2c2c2e');
+          fgCtx.fillStyle = isAct
+            ? (dark ? '#ffffff' : '#111111')
+            : (isHov ? (dark ? 'rgba(245,245,247,0.94)' : '#1c1c1e') : (dark ? 'rgba(245,245,247,0.82)' : '#2c2c2e'));
           fgCtx.font = (isAct ? '600 ' : '500 ') + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.fillText(d.name, tx, ry - 8 * S);
 
-          fgCtx.fillStyle = isAct ? accent : (dark ? 'rgba(245,245,247,0.48)' : '#86868b');
+          fgCtx.fillStyle = isAct
+            ? accent
+            : (isHov ? (dark ? 'rgba(245,245,247,0.64)' : '#636366') : (dark ? 'rgba(245,245,247,0.48)' : '#86868b'));
           fgCtx.font = '500 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.fillText(isAct ? d.activeSub : d.idleSub, tx, ry + 10 * S);
 
@@ -2033,7 +2102,9 @@ export const APPLE_COMMS: ComponentItem[] = [
           } else {
             fgCtx.beginPath();
             fgCtx.arc(rx, ry, 7.5 * S, 0, Math.PI * 2);
-            fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(15,23,42,0.16)';
+            fgCtx.strokeStyle = isHov
+              ? (dark ? 'rgba(255,255,255,0.38)' : 'rgba(15,23,42,0.30)')
+              : (dark ? 'rgba(255,255,255,0.20)' : 'rgba(15,23,42,0.16)');
             fgCtx.lineWidth = 1.6 * S;
             fgCtx.stroke();
           }
@@ -2088,7 +2159,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         { id: 'check', col: '#34c759' },
       ];
 
-      let activeIdx = 0;
+      let selected = 0;
       let hoveredIdx = -1;
       let lastIdle = 0;
       const lensX = new FORMA.Spring(0, { stiffness: 320, damping: 21 });
@@ -2109,6 +2180,12 @@ export const APPLE_COMMS: ComponentItem[] = [
         const msgH = 50 * S;
         const msgY = cy + 68 * S;
         return { S, pillW, pillH, cx, cy, pad, slotW, startX, msgW, msgH, msgY };
+      }
+
+      function isInCapsule(px, py, cx, cy, w, h) {
+        const halfStraight = Math.max(0, (w - h) * 0.5);
+        const dx = Math.max(0, Math.abs(px - cx) - halfStraight);
+        return Math.hypot(dx, py - cy) <= h * 0.5;
       }
 
       function drawGlyph(ctx, id, x, y, col, scale, inverted) {
@@ -2185,7 +2262,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          activeIdx = 0;
+          selected = 0;
           hoveredIdx = -1;
           lastIdle = 0;
         }
@@ -2196,7 +2273,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        if (Math.abs(py - lay.cy) < lay.pillH * 0.7 && Math.abs(px - lay.cx) < lay.pillW * 0.54) {
+        if (isInCapsule(px, py, lay.cx, lay.cy, lay.pillW, lay.pillH)) {
           hoveredIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + lay.pad)) / lay.slotW), 0, ITEMS.length - 1);
           idle.markInput();
         } else {
@@ -2209,11 +2286,17 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        if (Math.abs(py - lay.cy) < lay.pillH * 0.7 && Math.abs(px - lay.cx) < lay.pillW * 0.54) {
+        const inPill = isInCapsule(px, py, lay.cx, lay.cy, lay.pillW, lay.pillH);
+        const inMsg = isInCapsule(px, py, lay.cx, lay.msgY, lay.msgW, lay.msgH);
+        const bx = lay.cx + lay.msgW * 0.5 - 6 * lay.S;
+        const by = lay.msgY - lay.msgH * 0.5 + 3 * lay.S;
+        const inBadge = Math.hypot(px - bx, py - by) <= 15.5 * lay.S;
+        if (!inPill && !inMsg && !inBadge) return;
+        if (inPill) {
           const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + lay.pad)) / lay.slotW), 0, ITEMS.length - 1);
-          activeIdx = idx === activeIdx ? (activeIdx + 1) % ITEMS.length : idx;
+          selected = idx;
         } else {
-          activeIdx = (activeIdx + 1) % ITEMS.length;
+          selected = (selected + 1) % ITEMS.length;
         }
         pop.impulse(4.2);
         idle.markInput();
@@ -2242,13 +2325,13 @@ export const APPLE_COMMS: ComponentItem[] = [
           const step = Math.floor(Math.max(0, elapsed) / 0.95) % ITEMS.length;
           if (step !== lastIdle) {
             lastIdle = step;
-            activeIdx = step;
+            selected = step;
             pop.impulse(3.6);
           }
         }
 
-        const focusIdx = hoveredIdx >= 0 ? hoveredIdx : activeIdx;
-        const targetX = lay.startX + focusIdx * lay.slotW;
+        const activeIdx = selected;
+        const targetX = lay.startX + activeIdx * lay.slotW;
         if (!inited) {
           lensX.snap(targetX);
           inited = true;
@@ -2258,7 +2341,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         lensX.step(dt);
         pop.set(1);
         const pScale = FORMA.clamp(pop.step(dt), 0.88, 1.26);
-        const activeCol = focusIdx === 0 ? accent : ITEMS[focusIdx].col;
+        const activeCol = activeIdx === 0 ? accent : ITEMS[activeIdx].col;
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
@@ -2299,6 +2382,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.stroke();
         fgCtx.restore();
 
+        // Subtle hover preview halo on hovered non-selected Tapback slot (never moves primary lens or badge)
+        if (hoveredIdx >= 0 && hoveredIdx !== activeIdx) {
+          const hx = lay.startX + hoveredIdx * lay.slotW;
+          fgCtx.beginPath();
+          fgCtx.arc(hx, lay.cy, 20 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)';
+          fgCtx.fill();
+        }
+
         // Active floating circular raised glass lens inside reaction pill
         const bubbleR = 22 * S * Math.min(1.14, pScale);
         fgCtx.beginPath();
@@ -2316,10 +2408,11 @@ export const APPLE_COMMS: ComponentItem[] = [
         // 5 Tapback icons
         for (let i = 0; i < ITEMS.length; i++) {
           const ix = lay.startX + i * lay.slotW;
-          const isAct = i === focusIdx;
+          const isAct = i === activeIdx;
+          const isHov = i === hoveredIdx && !isAct;
           const col = i === 0 ? accent : ITEMS[i].col;
-          const sc = S * (isAct ? 1.16 * Math.min(1.16, pScale) : 0.94);
-          drawGlyph(fgCtx, ITEMS[i].id, ix, lay.cy, col, sc, false);
+          const sc = S * (isAct ? 1.16 * Math.min(1.16, pScale) : (isHov ? 1.03 : 0.94));
+          drawGlyph(fgCtx, ITEMS[i].id, ix, lay.cy - (isHov ? 0.9 * S : 0), col, sc, false);
         }
 
         // Apple-blue iMessage bubble below
@@ -2358,7 +2451,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.lineWidth = 1.4 * S;
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.08)';
         fgCtx.stroke();
-        drawGlyph(fgCtx, ITEMS[focusIdx].id, 0, 0, activeCol, 0.72 * S, false);
+        drawGlyph(fgCtx, ITEMS[activeIdx].id, 0, 0, activeCol, 0.72 * S, false);
         fgCtx.restore();
 
         fgCtx.restore();
@@ -3181,10 +3274,11 @@ export const APPLE_COMMS: ComponentItem[] = [
         { id: 'sleep', label: 'Sleep', col: '#0ea5e9' },
       ];
 
-      let activeIdx = 0;
+      let selected = 0;
       let hoveredIdx = -1;
       let lastIdle = 0;
       const lensX = new FORMA.Spring(0, { stiffness: 280, damping: 22 });
+      const lensScale = new FORMA.Spring(1, { stiffness: 360, damping: 20 });
       const statusPop = new FORMA.Spring(1, { stiffness: 300, damping: 21 });
       let inited = false;
 
@@ -3203,10 +3297,23 @@ export const APPLE_COMMS: ComponentItem[] = [
         return { S, barW, barH, cx, cy, pad, slotW, startX, statusW, statusH, statusY };
       }
 
-      function drawFocusGlyph(ctx, id, x, y, S, col, active) {
+      function isInCapsule(px, py, cx, cy, w, h) {
+        const halfStraight = Math.max(0, (w - h) * 0.5);
+        const dx = Math.max(0, Math.abs(px - cx) - halfStraight);
+        return Math.hypot(dx, py - cy) <= h * 0.5;
+      }
+
+      function selectMode(idx) {
+        selected = FORMA.clamp(idx, 0, MODES.length - 1);
+        lensScale.impulse(1.4);
+        statusPop.snap(0.8);
+        statusPop.set(1);
+      }
+
+      function drawFocusGlyph(ctx, id, x, y, S, col, active, isHovered) {
         ctx.save();
         ctx.translate(x, y);
-        const sc = S * (active ? 1.12 : 1.0);
+        const sc = S * (active ? 1.12 : (isHovered ? 1.03 : 1.0));
         ctx.scale(sc, sc);
         ctx.fillStyle = col;
         ctx.strokeStyle = col;
@@ -3263,7 +3370,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          activeIdx = 0;
+          selected = 0;
           hoveredIdx = -1;
           lastIdle = 0;
         }
@@ -3274,7 +3381,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        if (Math.abs(py - lay.cy) < lay.barH * 0.7 && Math.abs(px - lay.cx) < lay.barW * 0.54) {
+        if (isInCapsule(px, py, lay.cx, lay.cy, lay.barW, lay.barH)) {
           hoveredIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.barW * 0.5 + lay.pad)) / lay.slotW), 0, MODES.length - 1);
           idle.markInput();
         } else {
@@ -3287,14 +3394,15 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        if (Math.abs(py - lay.cy) < lay.barH * 0.7 && Math.abs(px - lay.cx) < lay.barW * 0.54) {
+        const inBar = isInCapsule(px, py, lay.cx, lay.cy, lay.barW, lay.barH);
+        const inStatus = isInCapsule(px, py, lay.cx, lay.statusY, lay.statusW, lay.statusH);
+        if (!inBar && !inStatus) return;
+        if (inBar) {
           const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.barW * 0.5 + lay.pad)) / lay.slotW), 0, MODES.length - 1);
-          activeIdx = idx === activeIdx ? (activeIdx + 1) % MODES.length : idx;
+          selectMode(idx);
         } else {
-          activeIdx = (activeIdx + 1) % MODES.length;
+          selectMode((selected + 1) % MODES.length);
         }
-        statusPop.snap(0.8);
-        statusPop.set(1);
         idle.markInput();
       });
 
@@ -3318,14 +3426,12 @@ export const APPLE_COMMS: ComponentItem[] = [
           const step = Math.floor(Math.max(0, elapsed) / 1.05) % MODES.length;
           if (step !== lastIdle) {
             lastIdle = step;
-            activeIdx = step;
-            statusPop.snap(0.82);
-            statusPop.set(1);
+            selectMode(step);
           }
         }
 
-        const focusIdx = hoveredIdx >= 0 ? hoveredIdx : activeIdx;
-        const targetX = lay.startX + focusIdx * lay.slotW;
+        const activeIdx = selected;
+        const targetX = lay.startX + activeIdx * lay.slotW;
         if (!inited) {
           lensX.snap(targetX);
           inited = true;
@@ -3333,13 +3439,15 @@ export const APPLE_COMMS: ComponentItem[] = [
           lensX.set(targetX);
         }
         lensX.step(dt);
+        lensScale.set(1);
+        const ls = FORMA.clamp(lensScale.step(dt), 0.95, 1.09);
         statusPop.set(1);
         const sp = FORMA.clamp(statusPop.step(dt), 0.78, 1.06);
 
-        const activeCol = focusIdx === 0 ? accent : MODES[focusIdx].col;
+        const activeCol = activeIdx === 0 ? accent : MODES[activeIdx].col;
         const speedRatio = Math.min(0.32, Math.abs(lensX.velocity) * 0.0005 / Math.max(S, 0.5));
         const stretchX = 1 + speedRatio;
-        const lw = 64 * S;
+        const lw = 64 * S * ls;
         const lh = (lay.barH - 14 * S) / Math.sqrt(stretchX);
 
         surface.bakeBackground((ctx, bw, bh) => {
@@ -3404,6 +3512,19 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.stroke();
         fgCtx.restore();
 
+        // Subtle hover preview halo on hovered non-selected mode slot (never moves primary lens or status pill)
+        if (hoveredIdx >= 0 && hoveredIdx !== activeIdx) {
+          const hx = lay.startX + hoveredIdx * lay.slotW;
+          const hW = 60 * S;
+          const hH = lay.barH - 18 * S;
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(hx - hW * 0.5, lay.cy - hH * 0.5, hW, hH, hH * 0.5);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.075)' : 'rgba(15,23,42,0.045)';
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+
         // Elevated sliding glass pill with crisp sculpted bevel
         const lDrawW = lw * stretchX;
         const lLeft = lensX.value - lDrawW * 0.5;
@@ -3440,16 +3561,19 @@ export const APPLE_COMMS: ComponentItem[] = [
         // 4 Focus glyphs
         for (let i = 0; i < MODES.length; i++) {
           const ix = lay.startX + i * lay.slotW;
-          const isAct = i === focusIdx;
-          const col = isAct ? activeCol : (dark ? 'rgba(245,245,247,0.62)' : '#6e6e73');
-          drawFocusGlyph(fgCtx, MODES[i].id, ix, lay.cy, S, col, isAct);
+          const isAct = i === activeIdx;
+          const isHov = i === hoveredIdx && !isAct;
+          const col = isAct
+            ? activeCol
+            : (isHov ? (dark ? 'rgba(245,245,247,0.88)' : '#3a3a3c') : (dark ? 'rgba(245,245,247,0.62)' : '#6e6e73'));
+          drawFocusGlyph(fgCtx, MODES[i].id, ix, lay.cy - (isHov ? 0.8 * S : 0), S, col, isAct, isHov);
         }
 
         // Bottom status pill content: dot + bold mode name + " · Focus On"
         fgCtx.save();
         fgCtx.translate(lay.cx, lay.statusY);
         fgCtx.scale(0.94 + 0.06 * sp, 0.94 + 0.06 * sp);
-        const namePart = MODES[focusIdx].label;
+        const namePart = MODES[activeIdx].label;
         const suffixPart = ' · Focus On';
         fgCtx.font = '600 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const w1 = fgCtx.measureText(namePart).width;
