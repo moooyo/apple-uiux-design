@@ -46,9 +46,9 @@ const WORKBENCH_MOTION_SLUGS = [
 
 const WORKBENCH_APPLE_SLUGS = [
   'apple-glass-tab-bar',
+  'apple-glass-nav-bar',
   'apple-glass-dock',
   'apple-glass-share-sheet',
-  'apple-glass-volume-capsule',
 ];
 
 interface HeroMosaicTileProps {

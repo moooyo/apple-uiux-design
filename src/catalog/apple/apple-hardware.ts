@@ -5011,7 +5011,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     tags: ['液态玻璃', '苹果风', '导航栏', 'SwiftUI', 'WebGL2'],
     isNew: true,
     dateAdded: '2026-12-17',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       {
@@ -5027,7 +5027,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         ],
       },
       { key: 'tabCount', labelZh: '主标签数量', labelEn: 'Tab Count', type: 'range', defaultValue: 4, min: 2, max: 5, step: 1 },
-      { key: 'accent', labelZh: '选中强调色', labelEn: 'Selection Tint', type: 'color', defaultValue: '#0091ff' },
+      { key: 'accent', labelZh: '选中强调色', labelEn: 'Selection Tint', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.068, step: 0.002 },
     ],
     designNotes: {
@@ -5473,7 +5473,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const sysHC = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-contrast: more)').matches;
         const sysRT = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
         const defaultBlue = sysHC ? (dark ? '#5cb8ff' : '#1e6ef4') : (dark ? '#0091ff' : '#0088ff');
-        const accent = String(FORMA.params.accent || defaultBlue);
+        const rawAccent = String(FORMA.params.accent || defaultBlue).toLowerCase();
+        const accent = (dark && rawAccent === '#0088ff') ? (sysHC ? '#5cb8ff' : '#0091ff') : rawAccent;
         const refract = Number(FORMA.params.refract ?? 0.032);
 
         const coreCount = getCoreTabCount();
@@ -5814,6 +5815,810 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             fgCtx.stroke();
 
             fgCtx.restore();
+          }
+
+          fgCtx.restore();
+        }
+
+        fgCtx.restore();
+      });
+    `,
+  },
+
+  // 28. iOS 26 SwiftUI Liquid Glass Navigation Bar (Floating Back Orb + Grouped Toolbar + Prominent CTA)
+  {
+    slug: 'apple-glass-nav-bar',
+    section: 'apple',
+    group: 'apple-hardware',
+    titleZh: '液态玻璃顶部导航栏',
+    titleEn: 'iOS 26 Liquid Glass Navigation Bar',
+    summaryZh: '遵循 iOS 26 SwiftUI NavigationStack 与 ToolbarSpacer 规范的悬浮液态玻璃顶部导航栏：左侧独立圆形返回按钮、支持居中/副标题/大标题三种排版、右侧无色分组工具胶囊（1–3 项自定义）与唯一 .glassProminent 主操作着色按钮，支持层级返回动效与悬浮菜单展开。',
+    summaryEn: 'Pure standalone iOS 26 SwiftUI Liquid Glass Navigation Bar: floating leading Back orb, switchable Inline / Subtitle / Large title styles, trailing grouped uncolored Liquid Glass toolbar (1-3 customizable actions) separated via ToolbarSpacer from a single .glassProminent primary action orb, with stack transitions and floating menu.',
+    tags: ['液态玻璃', '苹果风', '导航栏', 'SwiftUI', 'WebGL2'],
+    isNew: true,
+    dateAdded: '2026-12-17',
+    defaultStageTheme: 'light',
+    usesWebGL: true,
+    params: [
+      {
+        key: 'titleStyle',
+        labelZh: '标题排版',
+        labelEn: 'Title Style',
+        type: 'select',
+        defaultValue: 'subtitle',
+        options: [
+          { value: 'inline', labelZh: '居中单行', labelEn: 'Inline Title' },
+          { value: 'subtitle', labelZh: '标题 + 副标题', labelEn: 'Title + Subtitle' },
+          { value: 'large', labelZh: '大标题展开', labelEn: 'Large Title' },
+        ],
+      },
+      { key: 'actionCount', labelZh: '右侧工具数量', labelEn: 'Toolbar Actions', type: 'range', defaultValue: 2, min: 1, max: 3, step: 1 },
+      { key: 'showProminent', labelZh: '主操作着色按钮', labelEn: 'Prominent Action', type: 'toggle', defaultValue: true },
+      { key: 'accent', labelZh: '主操作强调色', labelEn: 'Prominent Tint', type: 'color', defaultValue: '#0088ff' },
+      { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.068, step: 0.002 },
+    ],
+    designNotes: {
+      intentZh: '严格参照 Apple iOS 26 Liquid Glass Navigation Bar 与 SwiftUI ToolbarItemGroup / ToolbarSpacer 规范：取消整条底栏遮挡，将返回钮与辅助操作悬浮于无色液态玻璃胶囊内，并仅对唯一主操作按钮应用 .glassProminent 强调着色。',
+      intentEn: 'Follows Apple iOS 26 Liquid Glass Navigation Bar and SwiftUI ToolbarItemGroup / ToolbarSpacer guidelines: floating uncolored glass controls over a clean gallery stage with monochrome secondary icons and a single .glassProminent tinted primary action.',
+      useCasesZh: [
+        'iOS 26 NavigationStack 详情页与多级设置页顶部导航',
+        '需要分组辅助工具（分享/收藏/更多）与唯一确认操作（✓）的编辑器顶栏',
+      ],
+      useCasesEn: [
+        'iOS 26 NavigationStack detail and multi-level navigation headers',
+        'Document or media editors pairing grouped secondary tools with a single prominent Confirm action',
+      ],
+      engineeringZh: [
+        '单 Pass WebGL2 SDF 光学引擎配合 Smooth-Min 实现工具数量伸缩与 .glassProminent 按钮液态浮现/收起',
+        '点击左侧返回钮触发多级导航栈弹簧交叉切换；点击更多（•••）在下方展开独立 Liquid Glass 悬浮菜单',
+        '严格遵守 Uncolored by Default、Hover/Click 分离与精准 SDF 命中检测，完整支持浅/暗与四态无障碍',
+      ],
+      engineeringEn: [
+        'Single-pass WebGL2 SDF with Smooth-Min smoothly animates toolbar group sizing and .glassProminent orb appearance',
+        'Tapping Back transitions across a 3-level navigation stack with spring typography crossfade; tapping More expands a floating Liquid Glass popover menu',
+        'Enforces Uncolored by Default, strict hover/click separation, precision SDF hit-testing, and 4-state accessibility',
+      ],
+    },
+    html: '<div id="lg-navbar-wrap" class="lg-nb-wrap"><canvas id="lg-navbar" class="lg-canvas"></canvas><canvas id="lg-navbar-fg" class="lg-fg"></canvas></div>',
+    css: `
+      .lg-nb-wrap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+      .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    `,
+    js: `
+      const canvas = document.getElementById('lg-navbar');
+      const fgCanvas = document.getElementById('lg-navbar-fg');
+      const fgCtx = fgCanvas.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas, { hitPad: 6 });
+      const idle = FORMA.createIdleController(canvas, 3600);
+
+      const STACK = [
+        { title: '顶部导航栏', sub: 'Liquid Glass · iOS 26', back: '组件库' },
+        { title: 'Liquid Glass', sub: '光学材质与交互规范', back: '设计指南' },
+        { title: '设计系统', sub: 'Apple HIG · 2026', back: '主页' },
+      ];
+
+      const ALL_ACTIONS = [
+        { id: 'share', label: '分享' },
+        { id: 'bookmark', label: '收藏' },
+        { id: 'more', label: '更多' },
+      ];
+
+      const MENU_ITEMS = [
+        { id: 'grid', label: '画廊网格视图' },
+        { id: 'spec', label: '显示间距标尺' },
+        { id: 'export', label: '导出 SwiftUI 模板' },
+      ];
+
+      let stackIdx = 0;
+      let bookmarked = false;
+      let menuOpen = false;
+      let selectedMenuIdx = 0;
+      let doneFlash = 0;
+      let shareFlash = 0;
+      let hoverTarget = null;
+      let pressedTarget = null;
+
+      const titleSlide = new FORMA.Spring(0, { stiffness: 290, damping: 24 });
+      const largeSpring = new FORMA.Spring(0, { stiffness: 260, damping: 25 });
+      const subSpring = new FORMA.Spring(1, { stiffness: 260, damping: 25 });
+      const actionCountSpring = new FORMA.Spring(2, { stiffness: 260, damping: 24 });
+      const promSpring = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
+      const menuSpring = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
+      const backScale = new FORMA.Spring(1, { stiffness: 380, damping: 18 });
+      const promScale = new FORMA.Spring(1, { stiffness: 380, damping: 18 });
+      const actScales = [0, 1, 2].map(() => new FORMA.Spring(1, { stiffness: 380, damping: 18 }));
+
+      function getTitleStyle() {
+        const s = String(FORMA.params.titleStyle || 'subtitle');
+        if (s === 'inline' || s === 'large') return s;
+        return 'subtitle';
+      }
+      function getActionCount() {
+        return FORMA.clamp(Math.round(Number(FORMA.params.actionCount ?? 2)), 1, 3);
+      }
+      function getShowProminent() {
+        return FORMA.params.showProminent !== false;
+      }
+
+      // Always keep 'more' available as the trailing item in the secondary group
+      function getVisibleActions() {
+        const c = getActionCount();
+        if (c === 1) return [ALL_ACTIONS[2]]; // [more]
+        if (c === 2) return [ALL_ACTIONS[0], ALL_ACTIONS[2]]; // [share, more]
+        return ALL_ACTIONS; // [share, bookmark, more]
+      }
+
+      FORMA.onUpdate(({ reason }) => {
+        // Close popover menu cleanly on parameter/theme/reset updates
+        menuOpen = false;
+        if (reason === 'reset') {
+          stackIdx = 0;
+          bookmarked = false;
+          selectedMenuIdx = 0;
+          doneFlash = 0;
+          shareFlash = 0;
+          titleSlide.snap(0);
+          menuSpring.set(0);
+        }
+      });
+
+      function getLayout(w, h) {
+        const S = Math.min(w / 460, h / 280);
+        const cx = w * 0.5;
+        const barW = Math.min(w - 36 * S, 404 * S);
+        const left = cx - barW * 0.5;
+        const right = cx + barW * 0.5;
+        const largeV = largeSpring.value;
+        const menuV = menuSpring.value;
+
+        // Keep entire composition visually centered whether inline, large-title, or menu-expanded
+        const barY = h * 0.5 - largeV * 22 * S - menuV * 24 * S;
+        const btnH = 44 * S;
+
+        // Leading floating Back orb
+        const backR = btnH * 0.5;
+        const backCx = left + backR;
+
+        // Trailing Prominent CTA orb (.glassProminent) separated by ToolbarSpacer
+        const promV = promSpring.value;
+        const promD = btnH;
+        const spacerGap = 10 * S * promV;
+        const promCx = right - promD * 0.5;
+
+        // Trailing grouped secondary Liquid Glass toolbar capsule (1-3 icons)
+        const actVal = FORMA.clamp(actionCountSpring.value, 1, 3);
+        const slotW = 36 * S;
+        const groupW = actVal <= 1.02 ? btnH : Math.max(btnH, actVal * slotW + 14 * S);
+        const groupRight = right - (promD + spacerGap) * promV;
+        const groupCx = groupRight - groupW * 0.5;
+
+        // Floating Liquid Glass popover menu anchored below the trailing toolbar group
+        const menuW = 166 * S;
+        const menuH = 114 * S;
+        const menuX = Math.min(right - menuW, Math.max(left, groupRight - menuW));
+        const menuY = barY + btnH * 0.5 + 12 * S;
+
+        return {
+          S, cx, barW, left, right, barY, btnH,
+          backCx, backR,
+          promV, promD, promCx,
+          groupW, groupCx, groupRight,
+          largeV, menuV, menuW, menuH, menuX, menuY,
+        };
+      }
+
+      function hitInspect(px, py, lay) {
+        // 1) Expanded Popover Menu
+        if (menuOpen && lay.menuV > 0.4) {
+          if (px >= lay.menuX && px <= lay.menuX + lay.menuW && py >= lay.menuY && py <= lay.menuY + lay.menuH) {
+            const relY = (py - (lay.menuY + 6 * lay.S)) / (lay.menuH - 12 * lay.S);
+            const idx = FORMA.clamp(Math.floor(relY * MENU_ITEMS.length), 0, MENU_ITEMS.length - 1);
+            return { kind: 'menu-item', idx };
+          }
+        }
+
+        // 2) Leading Back Orb
+        if (Math.hypot(px - lay.backCx, py - lay.barY) <= lay.backR + 4 * lay.S) {
+          return { kind: 'back' };
+        }
+
+        // 3) Trailing Prominent Primary Action Orb
+        if (getShowProminent() && lay.promV > 0.4 && Math.hypot(px - lay.promCx, py - lay.barY) <= lay.promD * 0.5 + 4 * lay.S) {
+          return { kind: 'prominent' };
+        }
+
+        // 4) Trailing Grouped Secondary Toolbar Capsule
+        const gLeft = lay.groupCx - lay.groupW * 0.5;
+        const gRight = lay.groupCx + lay.groupW * 0.5;
+        if (px >= gLeft && px <= gRight && Math.abs(py - lay.barY) <= lay.btnH * 0.5 + 4 * lay.S) {
+          const actions = getVisibleActions();
+          const pad = actions.length === 1 ? 0 : 7 * lay.S;
+          const rel = (px - (gLeft + pad)) / Math.max(1, lay.groupW - pad * 2);
+          const idx = FORMA.clamp(Math.floor(rel * actions.length), 0, actions.length - 1);
+          return { kind: 'action', idx, id: actions[idx].id };
+        }
+
+        // 5) Center Title (tappable to drill forward in stack)
+        const titleLeft = lay.backCx + lay.backR + 12 * lay.S;
+        const titleRight = gLeft - 12 * lay.S;
+        if (titleRight > titleLeft + 40 * lay.S && px >= titleLeft && px <= titleRight && Math.abs(py - lay.barY) <= 22 * lay.S) {
+          return { kind: 'title' };
+        }
+
+        return null;
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const lay = getLayout(r.width, r.height);
+        hoverTarget = hitInspect(e.clientX - r.left, e.clientY - r.top, lay);
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        hoverTarget = null;
+        pressedTarget = null;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const lay = getLayout(r.width, r.height);
+        const hit = hitInspect(e.clientX - r.left, e.clientY - r.top, lay);
+        idle.markInput();
+
+        if (!hit) {
+          if (menuOpen) menuOpen = false;
+          return;
+        }
+        pressedTarget = hit;
+
+        if (hit.kind === 'back') {
+          backScale.set(0.92);
+          menuOpen = false;
+          stackIdx = (stackIdx + 1) % STACK.length;
+          titleSlide.snap(-26);
+          titleSlide.set(0);
+          return;
+        }
+        if (hit.kind === 'title') {
+          menuOpen = false;
+          stackIdx = (stackIdx + STACK.length - 1) % STACK.length;
+          titleSlide.snap(26);
+          titleSlide.set(0);
+          return;
+        }
+        if (hit.kind === 'prominent') {
+          promScale.set(0.92);
+          doneFlash = 1.0;
+          menuOpen = false;
+          return;
+        }
+        if (hit.kind === 'action') {
+          if (actScales[hit.idx]) actScales[hit.idx].set(0.88);
+          if (hit.id === 'more') {
+            menuOpen = !menuOpen;
+          } else if (hit.id === 'bookmark') {
+            bookmarked = !bookmarked;
+            menuOpen = false;
+          } else if (hit.id === 'share') {
+            shareFlash = 1.0;
+            menuOpen = false;
+          }
+          return;
+        }
+        if (hit.kind === 'menu-item') {
+          selectedMenuIdx = hit.idx;
+          menuOpen = false;
+        }
+      });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (!menuOpen) return;
+        const r = canvas.getBoundingClientRect();
+        const lay = getLayout(r.width, r.height);
+        const hit = hitInspect(e.clientX - r.left, e.clientY - r.top, lay);
+        if (!hit || (hit.kind !== 'menu-item' && !(hit.kind === 'action' && hit.id === 'more'))) {
+          menuOpen = false;
+        }
+      }, true);
+
+      function releasePress() {
+        pressedTarget = null;
+        backScale.set(1);
+        promScale.set(1);
+        for (let i = 0; i < actScales.length; i++) actScales[i].set(1);
+      }
+      canvas.addEventListener('pointerup', releasePress);
+      canvas.addEventListener('pointercancel', releasePress);
+
+      // Crisp SF Symbol style vector icons
+      function drawNavIcon(ctx, id, x, y, size, color, activeFlag) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const r = size * 0.5;
+
+        if (id === 'back') {
+          ctx.lineWidth = Math.max(1.9, size * 0.125);
+          ctx.beginPath();
+          ctx.moveTo(r * 0.24, -r * 0.66);
+          ctx.lineTo(-r * 0.40, 0);
+          ctx.lineTo(r * 0.24, r * 0.66);
+          ctx.stroke();
+        } else if (id === 'share') {
+          ctx.lineWidth = Math.max(1.6, size * 0.105);
+          // Box open at top
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.36, -r * 0.14);
+          ctx.lineTo(-r * 0.62, -r * 0.14);
+          ctx.quadraticCurveTo(-r * 0.72, -r * 0.14, -r * 0.72, -r * 0.02);
+          ctx.lineTo(-r * 0.72, r * 0.72);
+          ctx.quadraticCurveTo(-r * 0.72, r * 0.84, -r * 0.60, r * 0.84);
+          ctx.lineTo(r * 0.60, r * 0.84);
+          ctx.quadraticCurveTo(r * 0.72, r * 0.84, r * 0.72, r * 0.72);
+          ctx.lineTo(r * 0.72, -r * 0.02);
+          ctx.quadraticCurveTo(r * 0.72, -r * 0.14, r * 0.62, -r * 0.14);
+          ctx.lineTo(r * 0.36, -r * 0.14);
+          ctx.stroke();
+          // Upward arrow
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.36);
+          ctx.lineTo(0, -r * 0.78);
+          ctx.moveTo(-r * 0.32, -r * 0.46);
+          ctx.lineTo(0, -r * 0.80);
+          ctx.lineTo(r * 0.32, -r * 0.46);
+          ctx.stroke();
+        } else if (id === 'bookmark') {
+          ctx.lineWidth = Math.max(1.6, size * 0.105);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.48, -r * 0.68);
+          ctx.quadraticCurveTo(-r * 0.48, -r * 0.82, -r * 0.34, -r * 0.82);
+          ctx.lineTo(r * 0.34, -r * 0.82);
+          ctx.quadraticCurveTo(r * 0.48, -r * 0.82, r * 0.48, -r * 0.68);
+          ctx.lineTo(r * 0.48, r * 0.80);
+          ctx.lineTo(0, r * 0.42);
+          ctx.lineTo(-r * 0.48, r * 0.80);
+          ctx.closePath();
+          if (activeFlag) ctx.fill();
+          else ctx.stroke();
+        } else if (id === 'more') {
+          const dr = Math.max(1.7, size * 0.11);
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath();
+            ctx.arc(k * r * 0.56, 0, dr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (id === 'check') {
+          ctx.lineWidth = Math.max(2.1, size * 0.135);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.56, r * 0.04);
+          ctx.lineTo(-r * 0.14, r * 0.46);
+          ctx.lineTo(r * 0.60, -r * 0.42);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      FORMA.createLoop(({ dt, elapsed }) => {
+        const { width: w, height: h, dpr } = surface.resize();
+        if (fgCanvas.width !== Math.round(w * dpr) || fgCanvas.height !== Math.round(h * dpr)) {
+          fgCanvas.width = Math.round(w * dpr);
+          fgCanvas.height = Math.round(h * dpr);
+        }
+
+        const safeElapsed = Math.max(0, elapsed || 0);
+        const dark = FORMA.theme === 'dark';
+        const style = getTitleStyle();
+        const actCount = getActionCount();
+        const showProm = getShowProminent();
+        const sysHC = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-contrast: more)').matches;
+        const sysRT = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        const defaultBlue = sysHC ? (dark ? '#5cb8ff' : '#1e6ef4') : (dark ? '#0091ff' : '#0088ff');
+        const rawAccent = String(FORMA.params.accent || defaultBlue).toLowerCase();
+        const accent = (dark && rawAccent === '#0088ff') ? (sysHC ? '#5cb8ff' : '#0091ff') : rawAccent;
+        const refract = Number(FORMA.params.refract ?? 0.032);
+
+        // Subtle autonomous demo pulse while idle (cycles navigation stack gently)
+        if (idle.idle && !menuOpen) {
+          const autoIdx = FORMA.clamp(Math.floor((safeElapsed * 0.28) % STACK.length), 0, STACK.length - 1);
+          if (autoIdx !== stackIdx) {
+            stackIdx = autoIdx;
+            titleSlide.snap(-18);
+            titleSlide.set(0);
+          }
+        }
+
+        largeSpring.set(style === 'large' ? 1 : 0);
+        subSpring.set(style === 'subtitle' ? 1 : 0);
+        actionCountSpring.set(actCount);
+        promSpring.set(showProm ? 1 : 0);
+        menuSpring.set(menuOpen ? 1 : 0);
+
+        const slideX = titleSlide.step(dt);
+        largeSpring.step(dt);
+        const subAlpha = subSpring.step(dt);
+        actionCountSpring.step(dt);
+        promSpring.step(dt);
+        menuSpring.step(dt);
+        const bSc = backScale.step(dt);
+        const pSc = promScale.step(dt);
+        for (let i = 0; i < actScales.length; i++) actScales[i].step(dt);
+
+        doneFlash = Math.max(0, doneFlash - dt * 2.2);
+        shareFlash = Math.max(0, shareFlash - dt * 2.2);
+
+        const lay = getLayout(w, h);
+        const S = lay.S;
+        const curPage = STACK[FORMA.clamp(stackIdx, 0, STACK.length - 1)];
+
+        // 1) Pure Apple Gallery Backdrop (matching apple-glass-dock & apple-glass-tab-bar)
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Restrained localized accent glow strictly behind the Prominent CTA orb (when enabled)
+          if (lay.promV > 0.05) {
+            const rgbA = FORMA.hexToRgbNorm(accent);
+            const r8 = Math.round(rgbA[0] * 255);
+            const g8 = Math.round(rgbA[1] * 255);
+            const b8 = Math.round(rgbA[2] * 255);
+            const gr = (58 + doneFlash * 28) * S;
+            const g = ctx.createRadialGradient(lay.promCx, lay.barY + 6 * S, 4 * S, lay.promCx, lay.barY + 6 * S, gr);
+            g.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + ((dark ? 0.24 : 0.14) * lay.promV) + ')');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, bw, bh);
+          }
+        });
+
+        // 2) Assemble WebGL2 SDF Primitives (Leading Back Orb + Grouped Secondary Toolbar + Optional Prominent Orb + Optional Menu)
+        const lenses = [];
+        const hitBoxes = [];
+
+        // Leading Back Orb
+        lenses.push({
+          x: lay.backCx,
+          y: lay.barY,
+          w: lay.btnH * bSc,
+          h: lay.btnH * bSc,
+          r: lay.btnH * 0.5 * bSc,
+          circle: true,
+        });
+        hitBoxes.push({
+          x: lay.backCx - lay.backR,
+          y: lay.barY - lay.backR,
+          w: lay.btnH,
+          h: lay.btnH,
+        });
+
+        // Trailing Grouped Secondary Toolbar Capsule
+        lenses.push({
+          x: lay.groupCx,
+          y: lay.barY,
+          w: lay.groupW,
+          h: lay.btnH,
+          r: lay.btnH * 0.5,
+          circle: lay.groupW <= lay.btnH + 2 * S,
+        });
+        hitBoxes.push({
+          x: lay.groupCx - lay.groupW * 0.5,
+          y: lay.barY - lay.btnH * 0.5,
+          w: lay.groupW,
+          h: lay.btnH,
+        });
+
+        // Optional Trailing Prominent Action Orb
+        if (lay.promV > 0.04) {
+          const pd = lay.promD * (0.45 + 0.55 * lay.promV) * pSc;
+          lenses.push({
+            x: lay.promCx,
+            y: lay.barY,
+            w: pd,
+            h: pd,
+            r: pd * 0.5,
+            circle: true,
+          });
+          hitBoxes.push({
+            x: lay.promCx - lay.promD * 0.5,
+            y: lay.barY - lay.promD * 0.5,
+            w: lay.promD,
+            h: lay.promD,
+          });
+        }
+
+        // Optional Floating Popover Menu
+        if (lay.menuV > 0.04) {
+          const mw = lay.menuW * (0.86 + 0.14 * lay.menuV);
+          const mh = lay.menuH * (0.65 + 0.35 * lay.menuV);
+          const mcx = lay.menuX + lay.menuW - mw * 0.5;
+          const mcy = lay.menuY + mh * 0.5;
+          lenses.push({
+            x: mcx,
+            y: mcy,
+            w: mw,
+            h: mh,
+            r: 18 * S,
+            circle: false,
+          });
+          hitBoxes.push({
+            x: lay.menuX,
+            y: lay.menuY,
+            w: lay.menuW,
+            h: lay.menuH,
+          });
+        }
+
+        // Title hitbox for drilling forward
+        const titleHitL = lay.backCx + lay.backR + 12 * S;
+        const titleHitR = lay.groupCx - lay.groupW * 0.5 - 12 * S;
+        if (titleHitR > titleHitL + 40 * S) {
+          hitBoxes.push({
+            x: titleHitL,
+            y: lay.barY - 20 * S,
+            w: titleHitR - titleHitL,
+            h: 40 * S,
+          });
+        }
+
+        const transitionK = Math.sin(Math.min(1, lay.promV) * Math.PI) * 0.028;
+        surface.render(lenses, {
+          time: safeElapsed,
+          dark,
+          variant: 'regular',
+          refract,
+          dispersion: 0.0042,
+          smoothK: 0.005 + transitionK,
+          bevelWidth: 0.012,
+          blurRadius: 2.6,
+          tintAlpha: dark ? 0.14 : 0.22,
+          rimStrength: 0.05,
+          accent,
+          glowColor: accent,
+          glowStrength: 0.0,
+          hitBoxes,
+        });
+
+        // 3) Render 2x DPR Uncolored Glass Coats, Prominent Tinted Orb, Typography & Floating Menu
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        function drawUncoloredGlass(ctx, x, y, gw, gh, gr) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, gw, gh, gr);
+
+          ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.50)' : 'rgba(15, 23, 42, 0.095)';
+          ctx.shadowBlur = (dark ? 20 : 18) * S;
+          ctx.shadowOffsetY = (dark ? 7 : 5) * S;
+
+          if (sysRT) {
+            ctx.fillStyle = dark ? '#1c1c1e' : '#ffffff';
+          } else if (dark) {
+            const bg = ctx.createLinearGradient(x, y, x, y + gh);
+            bg.addColorStop(0, 'rgba(34, 34, 42, 0.74)');
+            bg.addColorStop(1, 'rgba(18, 18, 22, 0.82)');
+            ctx.fillStyle = bg;
+          } else {
+            const bg = ctx.createLinearGradient(x, y, x, y + gh);
+            bg.addColorStop(0, 'rgba(255, 255, 255, 0.86)');
+            bg.addColorStop(1, 'rgba(248, 248, 252, 0.76)');
+            ctx.fillStyle = bg;
+          }
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          if (!dark && !sysHC) {
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.075)';
+            ctx.lineWidth = 0.9 * S;
+            ctx.stroke();
+          }
+
+          // Directional ~1px specular hairline
+          ctx.beginPath();
+          ctx.roundRect(x + 0.45 * S, y + 0.45 * S, gw - 0.9 * S, gh - 0.9 * S, Math.max(2, gr - 0.45 * S));
+          const rim = ctx.createLinearGradient(x, y, x + gw, y + gh);
+          if (sysHC) {
+            rim.addColorStop(0, dark ? 'rgba(255,255,255,0.68)' : 'rgba(0,0,0,0.48)');
+            rim.addColorStop(1, dark ? 'rgba(255,255,255,0.48)' : 'rgba(0,0,0,0.36)');
+          } else if (dark) {
+            rim.addColorStop(0.0, 'rgba(255,255,255,0.38)');
+            rim.addColorStop(0.30, 'rgba(255,255,255,0.12)');
+            rim.addColorStop(0.70, 'rgba(255,255,255,0.09)');
+            rim.addColorStop(1.0, 'rgba(255,255,255,0.28)');
+          } else {
+            rim.addColorStop(0.0, 'rgba(255,255,255,0.96)');
+            rim.addColorStop(0.35, 'rgba(255,255,255,0.38)');
+            rim.addColorStop(0.70, 'rgba(255,255,255,0.30)');
+            rim.addColorStop(1.0, 'rgba(255,255,255,0.84)');
+          }
+          ctx.strokeStyle = rim;
+          ctx.lineWidth = (sysHC ? 1.4 : 0.9) * S;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // --- A) Leading Floating Back Orb ---
+        const backHov = hoverTarget && hoverTarget.kind === 'back';
+        const bd = lay.btnH * bSc;
+        drawUncoloredGlass(fgCtx, lay.backCx - bd * 0.5, lay.barY - bd * 0.5, bd, bd, bd * 0.5);
+        if (backHov) {
+          fgCtx.beginPath();
+          fgCtx.arc(lay.backCx, lay.barY, bd * 0.42, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)';
+          fgCtx.fill();
+        }
+        drawNavIcon(fgCtx, 'back', lay.backCx - 1 * S, lay.barY, 19 * S * bSc, dark ? '#f5f5f7' : '#1d1d1f', false);
+
+        // --- B) Center Inline / Subtitle Title (anchored to true 50% bar center with collision retreat) ---
+        const inlineAlpha = FORMA.clamp(1 - lay.largeV * 1.4, 0, 1);
+        if (inlineAlpha > 0.02) {
+          const titleBoxL = lay.backCx + lay.backR + 10 * S;
+          const titleBoxR = lay.groupCx - lay.groupW * 0.5 - 10 * S;
+          const availW = Math.max(10, titleBoxR - titleBoxL);
+          const titleHov = hoverTarget && hoverTarget.kind === 'title';
+
+          fgCtx.save();
+          fgCtx.globalAlpha = inlineAlpha * (1 - Math.min(0.65, Math.abs(slideX) / 36));
+          fgCtx.beginPath();
+          fgCtx.rect(titleBoxL, lay.barY - 24 * S, availW, 48 * S);
+          fgCtx.clip();
+
+          fgCtx.font = '600 ' + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+          const mainW = fgCtx.measureText(curPage.title).width;
+          fgCtx.font = '500 ' + (10.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+          const subW = subAlpha > 0.04 ? fgCtx.measureText(curPage.sub).width : 0;
+          const neededHalf = Math.min(availW * 0.5, Math.max(mainW, subW) * 0.5 + 4 * S);
+
+          // True iOS SwiftUI .inline behavior: stay at exact 50% bar center (lay.cx) unless colliding with trailing controls
+          const titleCx = FORMA.clamp(lay.cx, titleBoxL + neededHalf, titleBoxR - neededHalf);
+
+          const titleY = lay.barY - subAlpha * 6.5 * S;
+          fgCtx.fillStyle = dark ? '#ffffff' : '#111111';
+          fgCtx.font = '600 ' + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(curPage.title, titleCx + slideX * S, titleY);
+
+          if (subAlpha > 0.04) {
+            fgCtx.globalAlpha = inlineAlpha * subAlpha * (titleHov ? 0.92 : 0.72);
+            fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
+            fgCtx.font = '500 ' + (10.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+            fgCtx.fillText(curPage.sub, titleCx + slideX * S, lay.barY + 8.5 * S);
+          }
+          fgCtx.restore();
+        }
+
+        // --- B2) Expanded SwiftUI Large Title Row beneath the floating glass controls ---
+        if (lay.largeV > 0.04) {
+          fgCtx.save();
+          fgCtx.globalAlpha = lay.largeV * (1 - Math.min(0.65, Math.abs(slideX) / 36));
+          const largeY = lay.barY + lay.btnH * 0.5 + 32 * S;
+          fgCtx.fillStyle = dark ? '#ffffff' : '#111111';
+          fgCtx.font = '700 ' + (28 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(curPage.title, lay.left + 4 * S + slideX * S, largeY);
+
+          fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
+          fgCtx.font = '500 ' + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+          fgCtx.fillText(curPage.sub, lay.left + 4 * S + slideX * S, largeY + 24 * S);
+          fgCtx.restore();
+        }
+
+        // --- C) Trailing Grouped Secondary Liquid Glass Toolbar Capsule (Monochrome Uncolored by Default) ---
+        const gLeft = lay.groupCx - lay.groupW * 0.5;
+        const gTop = lay.barY - lay.btnH * 0.5;
+        drawUncoloredGlass(fgCtx, gLeft, gTop, lay.groupW, lay.btnH, lay.btnH * 0.5);
+
+        const actions = getVisibleActions();
+        const aPad = actions.length === 1 ? 0 : 7 * S;
+        const aSlotW = (lay.groupW - aPad * 2) / actions.length;
+        for (let i = 0; i < actions.length; i++) {
+          const act = actions[i];
+          const ax = gLeft + aPad + aSlotW * (i + 0.5);
+          const isHov = hoverTarget && hoverTarget.kind === 'action' && hoverTarget.idx === i;
+          const isMoreActive = act.id === 'more' && menuOpen;
+          const sc = actScales[i] ? actScales[i].value : 1;
+
+          if (isHov || isMoreActive || (act.id === 'share' && shareFlash > 0.05)) {
+            fgCtx.beginPath();
+            fgCtx.arc(ax, lay.barY, 15.5 * S, 0, Math.PI * 2);
+            fgCtx.fillStyle = isMoreActive
+              ? (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)')
+              : (dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)');
+            fgCtx.fill();
+          }
+
+          const iconColor = act.id === 'bookmark' && bookmarked
+            ? accent
+            : (dark ? '#f5f5f7' : '#1d1d1f');
+          drawNavIcon(fgCtx, act.id, ax, lay.barY, 18.5 * S * sc, iconColor, act.id === 'bookmark' && bookmarked);
+        }
+
+        // --- D) Single .glassProminent Tinted Primary Action Orb (ToolbarSpacer separated) ---
+        if (lay.promV > 0.06) {
+          const pd = lay.promD * (0.5 + 0.5 * lay.promV) * pSc;
+          const px0 = lay.promCx - pd * 0.5;
+          const py0 = lay.barY - pd * 0.5;
+          const promHov = hoverTarget && hoverTarget.kind === 'prominent';
+
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(lay.promV, 0, 1);
+          fgCtx.beginPath();
+          fgCtx.arc(lay.promCx, lay.barY, pd * 0.5, 0, Math.PI * 2);
+
+          // Colored elevation shadow matching .glass-prominent token
+          const rgbA = FORMA.hexToRgbNorm(accent);
+          const r8 = Math.round(rgbA[0] * 255);
+          const g8 = Math.round(rgbA[1] * 255);
+          const b8 = Math.round(rgbA[2] * 255);
+          fgCtx.shadowColor = 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.42 : 0.30) + ')';
+          fgCtx.shadowBlur = (18 + doneFlash * 10) * S;
+          fgCtx.shadowOffsetY = 5 * S;
+
+          fgCtx.fillStyle = accent;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+
+          // Subtle luminous specular sheen on top of prominent glass orb
+          const sheen = fgCtx.createLinearGradient(px0, py0, px0 + pd, py0 + pd);
+          sheen.addColorStop(0, promHov ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.20)');
+          sheen.addColorStop(0.5, 'rgba(255,255,255,0.0)');
+          sheen.addColorStop(1, 'rgba(0,0,0,0.08)');
+          fgCtx.fillStyle = sheen;
+          fgCtx.fill();
+
+          // Crisp 0.9px specular rim
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.34)';
+          fgCtx.lineWidth = 0.9 * S;
+          fgCtx.stroke();
+
+          // High-contrast ink (black on bright HC dark blue, crisp white otherwise)
+          const checkInk = sysHC && dark ? '#04060a' : '#ffffff';
+          const checkScale = 1 + doneFlash * 0.16;
+          drawNavIcon(fgCtx, 'check', lay.promCx, lay.barY, 18.5 * S * pSc * checkScale, checkInk, false);
+          fgCtx.restore();
+        }
+
+        // --- E) Floating Liquid Glass Context Menu Popover (from More ••• button) ---
+        if (lay.menuV > 0.06) {
+          const mw = lay.menuW * (0.86 + 0.14 * lay.menuV);
+          const mh = lay.menuH * (0.68 + 0.32 * lay.menuV);
+          const mx = lay.menuX + lay.menuW - mw;
+          const my = lay.menuY;
+
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(lay.menuV, 0, 1);
+          drawUncoloredGlass(fgCtx, mx, my, mw, mh, 18 * S);
+
+          const rowH = (mh - 12 * S) / MENU_ITEMS.length;
+          for (let i = 0; i < MENU_ITEMS.length; i++) {
+            const item = MENU_ITEMS[i];
+            const ry = my + 6 * S + i * rowH;
+            const isSel = selectedMenuIdx === i;
+            const isHov = hoverTarget && hoverTarget.kind === 'menu-item' && hoverTarget.idx === i;
+
+            if (isHov) {
+              fgCtx.beginPath();
+              fgCtx.roundRect(mx + 6 * S, ry + 1 * S, mw - 12 * S, rowH - 2 * S, 11 * S);
+              fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)';
+              fgCtx.fill();
+            }
+
+            const menuAccent = dark && (accent === '#0091ff' || accent === '#0088ff') ? '#2997ff' : accent;
+            if (isSel) {
+              drawNavIcon(fgCtx, 'check', mx + 18 * S, ry + rowH * 0.5, 12 * S, menuAccent, false);
+            }
+
+            fgCtx.fillStyle = isSel ? menuAccent : (dark ? '#f5f5f7' : '#1d1d1f');
+            fgCtx.font = (isSel ? '600 ' : '500 ') + (11.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+            fgCtx.textAlign = 'left';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText(item.label, mx + 30 * S, ry + rowH * 0.5 + 0.5 * S);
           }
 
           fgCtx.restore();

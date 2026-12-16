@@ -944,7 +944,28 @@ export const CATALOG_META: CatalogMeta[] = [
       "WebGL2"
     ],
     "dateAdded": "2026-12-17",
-    "defaultStageTheme": "dark",
+    "defaultStageTheme": "light",
+    "moduleKey": "./apple/apple-hardware.ts",
+    "isNew": true,
+    "usesWebGL": true
+  },
+  {
+    "slug": "apple-glass-nav-bar",
+    "section": "apple",
+    "group": "apple-hardware",
+    "titleZh": "液态玻璃顶部导航栏",
+    "titleEn": "iOS 26 Liquid Glass Navigation Bar",
+    "summaryZh": "遵循 iOS 26 SwiftUI NavigationStack 与 ToolbarSpacer 规范的悬浮液态玻璃顶部导航栏：左侧独立圆形返回按钮、支持居中/副标题/大标题三种排版、右侧无色分组工具胶囊（1–3 项自定义）与唯一 .glassProminent 主操作着色按钮，支持层级返回动效与悬浮菜单展开。",
+    "summaryEn": "Pure standalone iOS 26 SwiftUI Liquid Glass Navigation Bar: floating leading Back orb, switchable Inline / Subtitle / Large title styles, trailing grouped uncolored Liquid Glass toolbar (1-3 customizable actions) separated via ToolbarSpacer from a single .glassProminent primary action orb, with stack transitions and floating menu.",
+    "tags": [
+      "液态玻璃",
+      "苹果风",
+      "导航栏",
+      "SwiftUI",
+      "WebGL2"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "light",
     "moduleKey": "./apple/apple-hardware.ts",
     "isNew": true,
     "usesWebGL": true
