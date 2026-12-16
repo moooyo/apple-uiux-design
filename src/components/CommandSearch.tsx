@@ -200,11 +200,9 @@ export const CommandSearch: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
         style={{
-          backgroundColor: 'var(--bg)',
           boxShadow: 'var(--shadow-modal)',
-          borderColor: 'var(--hairline-strong)',
         }}
-        className="w-full max-w-[580px] overflow-hidden rounded-[20px] border"
+        className="glass-regular w-full max-w-[580px] overflow-hidden rounded-[20px]"
       >
         {/* Search Input Header */}
         <div

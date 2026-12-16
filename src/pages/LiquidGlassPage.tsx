@@ -58,7 +58,16 @@ function buildLiveGlassLabHtml(initialDark: boolean): string {
     window.FORMA = {
       theme: '${initTheme}',
       speed: 1,
-      params: { refract: 0.048, dispersion: 0.011, smoothK: 0.042, accent: '#0284c7' }
+      params: {
+        refract: 0.048,
+        dispersion: 0.011,
+        smoothK: 0.042,
+        variant: 'regular',
+        dimBrightMedia: true,
+        highContrast: false,
+        reducedTransparency: false,
+        accent: '${initialDark ? '#0091ff' : '#0088ff'}'
+      }
     };
   </script>
   <script>${SPRING_RUNTIME_JS}</script>
@@ -93,8 +102,10 @@ function buildLiveGlassLabHtml(initialDark: boolean): string {
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
           }
 
-          // Vibrant optical reference pills to reveal refraction & RGB dispersion clearly
-          const swatches = ['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#38bdf8'];
+          // Official Apple iOS 26 HIG optical reference pills to reveal refraction & RGB dispersion
+          const swatches = dark
+            ? ['#0091ff', '#30d158', '#ff9230', '#ff4245', '#db34f2', '#3cd3fe']
+            : ['#0088ff', '#34c759', '#ff8d28', '#ff383c', '#cb30e0', '#00c0e8'];
           const pillW = Math.min(48, (w - 80) / swatches.length - 8);
           const startX = (w - (swatches.length * (pillW + 10) - 10)) / 2;
           swatches.forEach((col, i) => {
@@ -122,7 +133,7 @@ function buildLiveGlassLabHtml(initialDark: boolean): string {
           for (let i = 0; i < bars; i++) {
             ctx.fillStyle = i % 2 === 0
               ? (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)')
-              : (dark ? 'rgba(56,189,248,0.34)' : 'rgba(2,132,199,0.28)');
+              : (dark ? 'rgba(0,145,255,0.36)' : 'rgba(0,136,255,0.30)');
             ctx.fillRect(bx0 + (i / bars) * bw, h * 0.78, (bw / bars) * 0.56, 20);
           }
         });
@@ -185,6 +196,9 @@ function buildLiveGlassLabHtml(initialDark: boolean): string {
         const anchorY = h * 0.49;
 
         const p = FORMA.params || {};
+        const isDark = FORMA.theme === 'dark';
+        const hc = Boolean(p.highContrast);
+        const defaultAccent = hc ? (isDark ? '#5cb8ff' : '#1e6ef4') : (isDark ? '#0091ff' : '#0088ff');
         surface.render(
           [
             { x: lx, y: ly, w: 148, h: 68, r: 34, stretchX, circle: false },
@@ -192,11 +206,15 @@ function buildLiveGlassLabHtml(initialDark: boolean): string {
           ],
           {
             time: now * 0.001,
-            dark: FORMA.theme === 'dark',
+            dark: isDark,
+            variant: String(p.variant || 'regular'),
+            dimBrightMedia: p.dimBrightMedia !== false,
+            highContrast: hc,
+            reducedTransparency: Boolean(p.reducedTransparency),
             refract: Number(p.refract ?? 0.048),
             dispersion: Number(p.dispersion ?? 0.011),
             smoothK: Number(p.smoothK ?? 0.042),
-            accent: String(p.accent || '#0284c7')
+            accent: String(p.accent || defaultAccent)
           }
         );
         requestAnimationFrame(tick);
@@ -291,6 +309,9 @@ const FAQS = [
 export const LiquidGlassPage: React.FC = () => {
   const { lang, shellTheme } = useApp();
   const [labTheme, setLabTheme] = useState<StageTheme>(shellTheme === 'dark' ? 'dark' : 'light');
+  const [labVariant, setLabVariant] = useState<'regular' | 'clear' | 'prominent'>('regular');
+  const [labHighContrast, setLabHighContrast] = useState(false);
+  const [labReducedTransp, setLabReducedTransp] = useState(false);
   const [refract, setRefract] = useState(0.048);
   const [dispersion, setDispersion] = useState(0.011);
   const [smoothK, setSmoothK] = useState(0.042);
@@ -304,15 +325,31 @@ export const LiquidGlassPage: React.FC = () => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const initialLabHtml = useMemo(() => buildLiveGlassLabHtml(shellTheme === 'dark'), []);
 
+  const resolvedLabAccent = useMemo(() => {
+    if (labHighContrast) return labTheme === 'dark' ? '#5cb8ff' : '#1e6ef4';
+    return labTheme === 'dark' ? '#0091ff' : '#0088ff';
+  }, [labTheme, labHighContrast]);
+
   const syncLabIframe = useCallback(
-    (nextTheme: StageTheme, nextParams: { refract: number; dispersion: number; smoothK: number }) => {
+    (
+      nextTheme: StageTheme,
+      nextParams: {
+        refract: number;
+        dispersion: number;
+        smoothK: number;
+        variant: 'regular' | 'clear' | 'prominent';
+        highContrast: boolean;
+        reducedTransparency: boolean;
+        accent: string;
+      }
+    ) => {
       try {
         iframeRef.current?.contentWindow?.postMessage(
           {
             source: 'forma-studio',
             type: 'RESET',
             theme: nextTheme,
-            params: { ...nextParams, accent: '#0284c7' },
+            params: { ...nextParams, dimBrightMedia: true },
             speed: 1,
           },
           '*'
@@ -325,8 +362,26 @@ export const LiquidGlassPage: React.FC = () => {
   );
 
   useEffect(() => {
-    syncLabIframe(labTheme, { refract, dispersion, smoothK });
-  }, [labTheme, refract, dispersion, smoothK, syncLabIframe]);
+    syncLabIframe(labTheme, {
+      refract,
+      dispersion,
+      smoothK,
+      variant: labVariant,
+      highContrast: labHighContrast,
+      reducedTransparency: labReducedTransp,
+      accent: resolvedLabAccent,
+    });
+  }, [
+    labTheme,
+    refract,
+    dispersion,
+    smoothK,
+    labVariant,
+    labHighContrast,
+    labReducedTransp,
+    resolvedLabAccent,
+    syncLabIframe,
+  ]);
 
   const updateCssLensFromPointer = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = cssStageRef.current?.getBoundingClientRect();
@@ -337,6 +392,9 @@ export const LiquidGlassPage: React.FC = () => {
   };
 
   const resetLab = () => {
+    setLabVariant('regular');
+    setLabHighContrast(false);
+    setLabReducedTransp(false);
     setRefract(0.048);
     setDispersion(0.011);
     setSmoothK(0.042);
@@ -392,7 +450,61 @@ export const LiquidGlassPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Official Apple 3-Tier Glass Variant Switcher */}
+              <div className="flex items-center p-0.5 rounded-full border border-[var(--hairline)] bg-[var(--bg)]">
+                {(
+                  [
+                    { id: 'regular', labelZh: 'Regular 常规', labelEn: 'Regular' },
+                    { id: 'clear', labelZh: 'Clear +35%压暗', labelEn: 'Clear +35%' },
+                    { id: 'prominent', labelZh: 'Prominent 主操作', labelEn: 'Prominent' },
+                  ] as const
+                ).map((v) => {
+                  const active = labVariant === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setLabVariant(v.id)}
+                      className={`press-tactile inline-flex items-center h-7 px-2.5 rounded-full text-xs font-medium cursor-pointer ${
+                        active
+                          ? v.id === 'prominent'
+                            ? 'glass-prominent'
+                            : 'bg-[var(--ink)] text-[var(--bg)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <span>{lang === 'zh' ? v.labelZh : v.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Accessibility State Simulators */}
+              <button
+                type="button"
+                onClick={() => setLabHighContrast((v) => !v)}
+                className={`press-tactile inline-flex items-center gap-1 h-8 px-3 rounded-full text-xs font-medium border cursor-pointer ${
+                  labHighContrast
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--hairline)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <span>{lang === 'zh' ? '高对比四态' : 'High Contrast'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLabReducedTransp((v) => !v)}
+                className={`press-tactile inline-flex items-center gap-1 h-8 px-3 rounded-full text-xs font-medium border cursor-pointer ${
+                  labReducedTransp
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--hairline)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <span>{lang === 'zh' ? '降低透明度' : 'Reduce Transparency'}</span>
+              </button>
+
               <div className="flex items-center p-0.5 rounded-full border border-[var(--hairline)] bg-[var(--bg)]">
                 <button
                   type="button"
@@ -465,9 +577,12 @@ export const LiquidGlassPage: React.FC = () => {
                   backgroundSize: '28px 28px',
                 }}
               >
-                {/* Identical Swatches & Typography */}
+                {/* Identical Official iOS 26 Swatches & Typography */}
                 <div className="flex items-center gap-2.5 mb-7 pointer-events-none">
-                  {['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#38bdf8'].map((c) => (
+                  {(isLabDark
+                    ? ['#0091ff', '#30d158', '#ff9230', '#ff4245', '#db34f2', '#3cd3fe']
+                    : ['#0088ff', '#34c759', '#ff8d28', '#ff383c', '#cb30e0', '#00c0e8']
+                  ).map((c) => (
                     <span
                       key={c}
                       className="w-10 h-3.5 rounded-full"
@@ -485,7 +600,8 @@ export const LiquidGlassPage: React.FC = () => {
                   className="mt-3 text-[11px] font-mono-code pointer-events-none"
                   style={{ color: isLabDark ? 'rgba(245,245,247,0.6)' : 'rgba(17,17,17,0.55)' }}
                 >
-                  CSS BACKDROP-FILTER · UNIFORM GAUSSIAN BLUR
+                  CSS BACKDROP-FILTER · {labVariant.toUpperCase()}
+                  {labReducedTransp ? ' · OPAQUE FALLBACK' : ''}
                 </div>
                 <div className="mt-5 flex items-center gap-1.5 pointer-events-none">
                   {Array.from({ length: 16 }).map((_, i) => (
@@ -499,32 +615,68 @@ export const LiquidGlassPage: React.FC = () => {
                               ? 'rgba(255,255,255,0.22)'
                               : 'rgba(0,0,0,0.15)'
                             : isLabDark
-                              ? 'rgba(56,189,248,0.34)'
-                              : 'rgba(2,132,199,0.28)',
+                              ? 'rgba(0,145,255,0.36)'
+                              : 'rgba(0,136,255,0.30)',
                       }}
                     />
                   ))}
                 </div>
 
-                {/* Draggable CSS Frosted Pill */}
+                {/* Draggable CSS Frosted Pill matching Variant + Accessibility State */}
                 <div
                   className="absolute w-[148px] h-[68px] rounded-full pointer-events-none flex items-center justify-center"
                   style={{
                     left: `${cssPos.x}%`,
                     top: `${cssPos.y}%`,
                     transform: 'translate(-50%, -50%)',
-                    backdropFilter: 'blur(18px)',
-                    WebkitBackdropFilter: 'blur(18px)',
-                    backgroundColor: isLabDark
-                      ? 'rgba(255,255,255,0.1)'
-                      : 'rgba(255,255,255,0.48)',
-                    border: isLabDark
-                      ? '1px solid rgba(255,255,255,0.22)'
-                      : '1px solid rgba(255,255,255,0.85)',
-                    boxShadow: '0 10px 28px rgba(0,0,0,0.14)',
+                    backdropFilter: labReducedTransp
+                      ? 'none'
+                      : labVariant === 'clear'
+                        ? 'blur(10px)'
+                        : 'blur(20px)',
+                    WebkitBackdropFilter: labReducedTransp
+                      ? 'none'
+                      : labVariant === 'clear'
+                        ? 'blur(10px)'
+                        : 'blur(20px)',
+                    backgroundColor:
+                      labVariant === 'prominent'
+                        ? resolvedLabAccent
+                        : labReducedTransp
+                          ? isLabDark
+                            ? '#1c1c1e'
+                            : '#ffffff'
+                          : labVariant === 'clear'
+                            ? 'rgba(0,0,0,0.35)'
+                            : isLabDark
+                              ? 'rgba(28,28,32,0.74)'
+                              : 'rgba(255,255,255,0.74)',
+                    border: labHighContrast
+                      ? isLabDark
+                        ? '1.5px solid rgba(255,255,255,0.55)'
+                        : '1.5px solid rgba(0,0,0,0.38)'
+                      : isLabDark || labVariant === 'clear' || labVariant === 'prominent'
+                        ? '1px solid rgba(255,255,255,0.28)'
+                        : '1px solid rgba(255,255,255,0.9)',
+                    boxShadow:
+                      labVariant === 'prominent'
+                        ? '0 10px 26px rgba(0,136,255,0.34)'
+                        : '0 10px 28px rgba(0,0,0,0.14)',
                   }}
                 >
-                  <Move className="w-4 h-4 opacity-35" style={{ color: isLabDark ? '#fff' : '#000' }} />
+                  <Move
+                    className="w-4 h-4 opacity-50"
+                    style={{
+                      color:
+                        labVariant === 'prominent'
+                          ? labHighContrast && isLabDark
+                            ? '#04060a'
+                            : '#ffffff'
+                          : isLabDark || labVariant === 'clear'
+                            ? '#fff'
+                            : '#000',
+                    }}
+                  />
                 </div>
               </div>
             </div>
@@ -550,7 +702,17 @@ export const LiquidGlassPage: React.FC = () => {
                   ref={iframeRef}
                   title="WebGL2 SDF Liquid Glass Interactive Lab"
                   srcDoc={initialLabHtml}
-                  onLoad={() => syncLabIframe(labTheme, { refract, dispersion, smoothK })}
+                  onLoad={() =>
+                    syncLabIframe(labTheme, {
+                      refract,
+                      dispersion,
+                      smoothK,
+                      variant: labVariant,
+                      highContrast: labHighContrast,
+                      reducedTransparency: labReducedTransp,
+                      accent: resolvedLabAccent,
+                    })
+                  }
                   sandbox="allow-scripts allow-same-origin"
                   className="w-full h-full border-0 block"
                 />

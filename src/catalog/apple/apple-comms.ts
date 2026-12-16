@@ -39,9 +39,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       const ACTIONS = [
         { id: 'copy', label: 'Copy', toast: 'Link Copied', check: true, color: '#22c55e' },
-        { id: 'airdrop', label: 'AirDrop', toast: 'AirDrop Ready', check: false, color: '#007aff' },
+        { id: 'airdrop', label: 'AirDrop', toast: 'AirDrop Ready', check: false, color: '#0088ff' },
         { id: 'messages', label: 'Messages', toast: 'Messages Sent', check: true, color: '#34c759' },
-        { id: 'mail', label: 'Mail', toast: 'Mail Draft Ready', check: false, color: '#5856d6' },
+        { id: 'mail', label: 'Mail', toast: 'Mail Draft Ready', check: false, color: '#6155f5' },
       ];
 
       let selected = 0;
@@ -533,7 +533,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
           // Tight multi-chromatic Apple Intelligence aura strictly behind left orb end
           const gBlue = ctx.createRadialGradient(orbX - 10 * S, orbY - 12 * S, 3 * S, orbX - 6 * S, orbY - 8 * S, 68 * S);
-          gBlue.addColorStop(0, dark ? 'rgba(56,189,248,0.44)' : 'rgba(56,189,248,0.34)');
+          gBlue.addColorStop(0, dark ? 'rgba(0,145,255,0.44)' : 'rgba(0,145,255,0.34)');
           gBlue.addColorStop(0.52, dark ? 'rgba(99,102,241,0.18)' : 'rgba(99,102,241,0.12)');
           gBlue.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gBlue;
@@ -589,7 +589,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
         fgCtx.clip();
         const bezelGrad = fgCtx.createLinearGradient(orbX - orbR * 1.4, orbY - orbR * 1.4, orbX + orbR * 1.4, orbY + orbR * 1.4);
-        bezelGrad.addColorStop(0, 'rgba(56,189,248,0.42)');
+        bezelGrad.addColorStop(0, 'rgba(0,145,255,0.42)');
         bezelGrad.addColorStop(0.42, 'rgba(168,85,247,0.34)');
         bezelGrad.addColorStop(0.74, 'rgba(236,72,153,0.36)');
         bezelGrad.addColorStop(1, 'rgba(251,146,60,0.40)');
@@ -624,7 +624,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         // Saturated moving plasma lobes
         const lobes = [
-          { col: 'rgba(56,189,248,0.88)', ang: elapsed * 1.9, dist: 10 * S, r: 17 * S },
+          { col: 'rgba(0,145,255,0.88)', ang: elapsed * 1.9, dist: 10 * S, r: 17 * S },
           { col: 'rgba(236,72,153,0.84)', ang: -elapsed * 1.45 + 2.0, dist: 10 * S, r: 16 * S },
           { col: 'rgba(251,146,60,0.86)', ang: elapsed * 1.25 + 4.2, dist: 11 * S, r: 15 * S },
           { col: 'rgba(167,139,250,0.72)', ang: -elapsed * 2.1 + 0.8, dist: 7 * S, r: 13 * S },
@@ -875,9 +875,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
           // Left crimson ambient aura behind Decline button (same-color alpha=0 stop for pure luminous halo)
           const gRed = ctx.createRadialGradient(lay.declineX, lay.cy + 2 * S, 4 * S, lay.declineX, lay.cy + 2 * S, 68 * S);
-          gRed.addColorStop(0, dark ? 'rgba(255,59,48,0.34)' : 'rgba(255,59,48,0.24)');
-          gRed.addColorStop(0.55, dark ? 'rgba(255,59,48,0.12)' : 'rgba(255,59,48,0.08)');
-          gRed.addColorStop(1, 'rgba(255,59,48,0)');
+          gRed.addColorStop(0, dark ? 'rgba(255,56,60,0.34)' : 'rgba(255,56,60,0.24)');
+          gRed.addColorStop(0.55, dark ? 'rgba(255,56,60,0.12)' : 'rgba(255,56,60,0.08)');
+          gRed.addColorStop(1, 'rgba(255,56,60,0)');
           ctx.fillStyle = gRed;
           ctx.fillRect(0, 0, bw, bh);
 
@@ -923,7 +923,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           dispersion: 0.0046,
           blurRadius: 2.2,
           tintAlpha: dark ? 0.16 : 0.34,
-          accent: inCall ? accent : '#ff3b30',
+          accent: inCall ? accent : '#ff383c',
           glowColor: inCall ? accent : '#94a3b8',
           glowStrength: inCall ? 0.24 : 0.04,
         });
@@ -951,7 +951,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.arc(lay.declineX + ox, lay.cy, lay.btnR, 0, Math.PI * 2);
         fgCtx.fillStyle = redGrad;
-        fgCtx.shadowColor = 'rgba(255,59,48,0.34)';
+        fgCtx.shadowColor = 'rgba(255,56,60,0.34)';
         fgCtx.shadowBlur = 12 * S;
         fgCtx.shadowOffsetY = 4 * S;
         fgCtx.fill();
@@ -1035,7 +1035,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '语种强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '语种强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '玻璃折射率', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'autoCycle', labelZh: '自动循环语种', labelEn: 'Auto Cycle', type: 'toggle', defaultValue: true },
     ],
@@ -1127,7 +1127,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.032);
         const autoCycle = FORMA.params.autoCycle !== false;
 
@@ -1159,8 +1159,8 @@ export const APPLE_COMMS: ComponentItem[] = [
 
           // Tight azure ambient halo strictly behind the central mic orb & seam
           const ag = ctx.createRadialGradient(cx, cy + 4 * S, 6 * S, cx, cy + 4 * S, 86 * S);
-          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.34)' : 'rgba(56,189,248,0.24)');
-          ag.addColorStop(0.55, dark ? 'rgba(10,132,255,0.12)' : 'rgba(56,189,248,0.08)');
+          ag.addColorStop(0, dark ? 'rgba(0,145,255,0.34)' : 'rgba(0,145,255,0.24)');
+          ag.addColorStop(0.55, dark ? 'rgba(0,145,255,0.12)' : 'rgba(0,145,255,0.08)');
           ag.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = ag;
           ctx.fillRect(0, 0, bw, bh);
@@ -1236,7 +1236,7 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         fgCtx.beginPath();
         fgCtx.roundRect(padLeft, botCy - 22 * S, 24 * S, 15 * S, 5 * S);
-        fgCtx.fillStyle = dark ? 'rgba(56,189,248,0.18)' : 'rgba(0,122,255,0.11)';
+        fgCtx.fillStyle = dark ? 'rgba(0,145,255,0.18)' : 'rgba(0,136,255,0.11)';
         fgCtx.fill();
 
         fgCtx.fillStyle = accent;
@@ -1275,7 +1275,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, micR + 4.5 * S, 0, Math.PI * 2);
         fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.78)';
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(0,122,255,0.16)';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(0,136,255,0.16)';
         fgCtx.shadowBlur = 10 * S;
         fgCtx.shadowOffsetY = 3 * S;
         fgCtx.fill();
@@ -1286,12 +1286,12 @@ export const APPLE_COMMS: ComponentItem[] = [
 
         // Center glossy Apple-blue Microphone Orb
         const mg = fgCtx.createLinearGradient(cx, cy - micR, cx, cy + micR);
-        mg.addColorStop(0, '#38bdf8');
+        mg.addColorStop(0, '#0091ff');
         mg.addColorStop(1, accent);
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, micR, 0, Math.PI * 2);
         fgCtx.fillStyle = mg;
-        fgCtx.shadowColor = 'rgba(0,122,255,0.34)';
+        fgCtx.shadowColor = 'rgba(0,136,255,0.34)';
         fgCtx.shadowBlur = 12 * S;
         fgCtx.shadowOffsetY = 3 * S;
         fgCtx.fill();
@@ -1339,7 +1339,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '玻璃球主色', labelEn: 'Sphere Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '玻璃球主色', labelEn: 'Sphere Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.075, step: 0.002 },
       { key: 'smoothK', labelZh: '尾迹融合度', labelEn: 'Tail SDF Merge', type: 'range', defaultValue: 0.038, min: 0.01, max: 0.07, step: 0.002 },
     ],
@@ -1388,7 +1388,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.036);
         const smoothK = Number(FORMA.params.smoothK ?? 0.038);
 
@@ -1514,7 +1514,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '传输光环色', labelEn: 'Transfer Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '传输光环色', labelEn: 'Transfer Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'orbitSpeed', labelZh: '传输节奏', labelEn: 'Transfer Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.0, step: 0.1 },
     ],
@@ -1585,7 +1585,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.032);
         const speed = Number(FORMA.params.orbitSpeed ?? 1.0);
 
@@ -1633,15 +1633,15 @@ export const APPLE_COMMS: ComponentItem[] = [
             ctx.beginPath();
             ctx.arc(cx, cy, rr, 0, Math.PI * 2);
             ctx.strokeStyle = dark
-              ? 'rgba(56,189,248,' + (0.20 - i * 0.05) + ')'
-              : 'rgba(0,122,255,' + (0.16 - i * 0.04) + ')';
+              ? 'rgba(0,145,255,' + (0.20 - i * 0.05) + ')'
+              : 'rgba(0,136,255,' + (0.16 - i * 0.04) + ')';
             ctx.lineWidth = 1.4 * S;
             ctx.stroke();
 
             // Subtle translucent fill tint inside inner rings
             ctx.fillStyle = dark
-              ? 'rgba(56,189,248,0.028)'
-              : 'rgba(0,122,255,0.026)';
+              ? 'rgba(0,145,255,0.028)'
+              : 'rgba(0,136,255,0.026)';
             ctx.fill();
           }
 
@@ -1673,7 +1673,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           tintAlpha: dark ? 0.16 : 0.34,
           accent: ringColor,
           glowColor: ringColor,
-          glowStrength: 0.45 + progress * 0.22,
+          glowStrength: 0.28 + progress * 0.10,
         });
 
         // Foreground crisp avatar text, progress arc, docking file badge & labels
@@ -1685,7 +1685,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const arcR = discR + 4.5 * S;
         fgCtx.beginPath();
         fgCtx.arc(cx, cy, arcR, 0, Math.PI * 2);
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,122,255,0.10)';
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,136,255,0.10)';
         fgCtx.lineWidth = 3.8 * S;
         fgCtx.stroke();
 
@@ -1712,12 +1712,12 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.globalAlpha = badgeVisible;
           const br = 16.5 * S * (0.75 + 0.25 * badgeVisible);
           const bg = fgCtx.createLinearGradient(badgeX, badgeY - br, badgeX, badgeY + br);
-          bg.addColorStop(0, '#38bdf8');
+          bg.addColorStop(0, '#0091ff');
           bg.addColorStop(1, accent);
           fgCtx.beginPath();
           fgCtx.arc(badgeX, badgeY, br, 0, Math.PI * 2);
           fgCtx.fillStyle = bg;
-          fgCtx.shadowColor = 'rgba(0,122,255,0.40)';
+          fgCtx.shadowColor = 'rgba(0,136,255,0.40)';
           fgCtx.shadowBlur = 12 * S;
           fgCtx.shadowOffsetY = 3 * S;
           fgCtx.fill();
@@ -1767,7 +1767,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '连接强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '连接强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'smoothK', labelZh: '液态过渡', labelEn: 'Blend', type: 'range', defaultValue: 0.018, min: 0.004, max: 0.04, step: 0.002 },
     ],
@@ -1908,7 +1908,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.032);
         const smoothK = Number(FORMA.params.smoothK ?? 0.018);
         const lay = getLayout(w, h);
@@ -2060,7 +2060,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.beginPath();
           fgCtx.arc(ix, ry, (isHov ? 17.5 : 17) * S, 0, Math.PI * 2);
           fgCtx.fillStyle = isAct
-            ? (dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)')
+            ? (dark ? 'rgba(0,145,255,0.22)' : 'rgba(0,136,255,0.12)')
             : (isHov ? (dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.085)') : (dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.055)'));
           fgCtx.fill();
           drawDeviceGlyph(
@@ -2153,9 +2153,9 @@ export const APPLE_COMMS: ComponentItem[] = [
 
       const ITEMS = [
         { id: 'heart', col: '#ff2d55' },
-        { id: 'up', col: '#007aff' },
-        { id: 'sparkle', col: '#ff9500' },
-        { id: 'bang', col: '#af52de' },
+        { id: 'up', col: '#0088ff' },
+        { id: 'sparkle', col: '#ff8d28' },
+        { id: 'bang', col: '#cb30e0' },
         { id: 'check', col: '#34c759' },
       ];
 
@@ -2418,11 +2418,11 @@ export const APPLE_COMMS: ComponentItem[] = [
         // Apple-blue iMessage bubble below
         const bgGrad = fgCtx.createLinearGradient(lay.cx, lay.msgY - lay.msgH * 0.5, lay.cx, lay.msgY + lay.msgH * 0.5);
         bgGrad.addColorStop(0, '#1e90ff');
-        bgGrad.addColorStop(1, '#007aff');
+        bgGrad.addColorStop(1, '#0088ff');
         fgCtx.beginPath();
         fgCtx.roundRect(lay.cx - lay.msgW * 0.5, lay.msgY - lay.msgH * 0.5, lay.msgW, lay.msgH, lay.msgH * 0.5);
         fgCtx.fillStyle = bgGrad;
-        fgCtx.shadowColor = 'rgba(0,122,255,0.28)';
+        fgCtx.shadowColor = 'rgba(0,136,255,0.28)';
         fgCtx.shadowBlur = 16 * S;
         fgCtx.shadowOffsetY = 6 * S;
         fgCtx.fill();
@@ -2473,7 +2473,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '发送蓝光色', labelEn: 'Send Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '发送蓝光色', labelEn: 'Send Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'sensitivity', labelZh: '波形灵敏度', labelEn: 'Wave Gain', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.8, step: 0.1 },
     ],
@@ -2553,7 +2553,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.032);
         const sens = Number(FORMA.params.sensitivity ?? 1.0);
 
@@ -2597,7 +2597,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           // Tight clean red recording aura strictly behind left side of pill
           if (ex > 0.2) {
             const gRed = ctx.createRadialGradient(pillCx - pillW * 0.38, cy + 3 * S, 4 * S, pillCx - pillW * 0.34, cy + 3 * S, 58 * S);
-            gRed.addColorStop(0, dark ? 'rgba(255,69,58,' + (0.28 * ex) + ')' : 'rgba(255,59,48,' + (0.18 * ex) + ')');
+            gRed.addColorStop(0, dark ? 'rgba(255,66,69,' + (0.28 * ex) + ')' : 'rgba(255,56,60,' + (0.18 * ex) + ')');
             gRed.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = gRed;
             ctx.fillRect(0, 0, bw, bh);
@@ -2606,7 +2606,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           // Tight airy sky-blue glow behind Send button
           if (sp > 0.1) {
             const gBlue = ctx.createRadialGradient(sendX, cy + 3 * S, 4 * S, sendX, cy + 3 * S, 62 * S);
-            gBlue.addColorStop(0, dark ? 'rgba(10,132,255,' + (0.34 * sp) + ')' : 'rgba(56,189,248,' + (0.24 * sp) + ')');
+            gBlue.addColorStop(0, dark ? 'rgba(0,145,255,' + (0.34 * sp) + ')' : 'rgba(0,145,255,' + (0.24 * sp) + ')');
             gBlue.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = gBlue;
             ctx.fillRect(0, 0, bw, bh);
@@ -2628,7 +2628,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           blurRadius: 2.2,
           tintAlpha: dark ? 0.16 : 0.36,
           accent,
-          glowColor: sp > 0.3 ? '#38bdf8' : '#cbd5e1',
+          glowColor: sp > 0.3 ? '#0091ff' : '#cbd5e1',
           glowStrength: dark ? 0.16 : (sp > 0.3 ? 0.08 : 0.03),
         });
 
@@ -2685,7 +2685,7 @@ export const APPLE_COMMS: ComponentItem[] = [
           const dotPulse = 0.55 + 0.45 * Math.sin(elapsed * 6.2);
           fgCtx.beginPath();
           fgCtx.arc(left + 30 * S, cy, 5.5 * S, 0, Math.PI * 2);
-          fgCtx.fillStyle = '#ff3b30';
+          fgCtx.fillStyle = '#ff383c';
           fgCtx.globalAlpha = alpha * (mode === 1 ? dotPulse : 0.92);
           fgCtx.fill();
           fgCtx.globalAlpha = alpha;
@@ -2722,12 +2722,12 @@ export const APPLE_COMMS: ComponentItem[] = [
           fgCtx.save();
           fgCtx.globalAlpha = FORMA.clamp(sp, 0, 1);
           const sg = fgCtx.createLinearGradient(sendX, cy - sendR, sendX, cy + sendR);
-          sg.addColorStop(0, '#38bdf8');
+          sg.addColorStop(0, '#0091ff');
           sg.addColorStop(1, accent);
           fgCtx.beginPath();
           fgCtx.arc(sendX, cy, sendR, 0, Math.PI * 2);
           fgCtx.fillStyle = sg;
-          fgCtx.shadowColor = 'rgba(0,122,255,0.38)';
+          fgCtx.shadowColor = 'rgba(0,136,255,0.38)';
           fgCtx.shadowBlur = 16 * S;
           fgCtx.shadowOffsetY = 5 * S;
           fgCtx.fill();
@@ -2771,7 +2771,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '静音警示色', labelEn: 'Silent Accent', type: 'color', defaultValue: '#ff3b30' },
+      { key: 'accent', labelZh: '静音警示色', labelEn: 'Silent Accent', type: 'color', defaultValue: '#ff383c' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'swingDamping', labelZh: '钟摆阻尼', labelEn: 'Pendulum Damping', type: 'range', defaultValue: 8, min: 4, max: 18, step: 1 },
     ],
@@ -2827,8 +2827,8 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const silentCol = String(FORMA.params.accent || '#ff3b30');
-        const ringCol = '#ff9500';
+        const silentCol = String(FORMA.params.accent || '#ff383c');
+        const ringCol = '#ff8d28';
         const refract = Number(FORMA.params.refract ?? 0.032);
         bellAngle.damping = Number(FORMA.params.swingDamping ?? 8);
 
@@ -2903,8 +2903,8 @@ export const APPLE_COMMS: ComponentItem[] = [
         fgCtx.beginPath();
         fgCtx.arc(iconX, cy, 24 * S, 0, Math.PI * 2);
         fgCtx.fillStyle = st > 0.5
-          ? (dark ? 'rgba(255,59,48,0.22)' : 'rgba(255,59,48,0.14)')
-          : (dark ? 'rgba(255,149,0,0.22)' : 'rgba(255,149,0,0.14)');
+          ? (dark ? 'rgba(255,56,60,0.22)' : 'rgba(255,56,60,0.14)')
+          : (dark ? 'rgba(255,141,40,0.22)' : 'rgba(255,141,40,0.14)');
         fgCtx.fill();
 
         // Acoustic vibration arcs in Ring mode
@@ -3246,7 +3246,7 @@ export const APPLE_COMMS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '勿扰强调色', labelEn: 'DND Accent', type: 'color', defaultValue: '#5856d6' },
+      { key: 'accent', labelZh: '勿扰强调色', labelEn: 'DND Accent', type: 'color', defaultValue: '#6155f5' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.034, min: 0.015, max: 0.075, step: 0.002 },
       { key: 'smoothK', labelZh: 'SDF 融合', labelEn: 'SDF Blend', type: 'range', defaultValue: 0.024, min: 0.006, max: 0.055, step: 0.002 },
     ],
@@ -3268,9 +3268,9 @@ export const APPLE_COMMS: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const MODES = [
-        { id: 'dnd', label: 'Do Not Disturb', col: '#5856d6' },
-        { id: 'work', label: 'Work', col: '#007aff' },
-        { id: 'personal', label: 'Personal', col: '#af52de' },
+        { id: 'dnd', label: 'Do Not Disturb', col: '#6155f5' },
+        { id: 'work', label: 'Work', col: '#0088ff' },
+        { id: 'personal', label: 'Personal', col: '#cb30e0' },
         { id: 'sleep', label: 'Sleep', col: '#0ea5e9' },
       ];
 
@@ -3416,7 +3416,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#5856d6');
+        const accent = String(FORMA.params.accent || '#6155f5');
         const refract = Number(FORMA.params.refract ?? 0.034);
         const smoothK = Number(FORMA.params.smoothK ?? 0.024);
         const lay = getLayout(w, h);

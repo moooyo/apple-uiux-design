@@ -173,16 +173,16 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
             </div>
           )}
 
-          {/* Top-left pills: NEW + 4-Screen badge */}
+          {/* Top-left pills: NEW + 4-Screen badge (35%+ dimmed clear glass for media legibility) */}
           <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
             {item.isNew && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-medium tracking-[0.01em] text-white backdrop-blur-md border border-white/15">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#30d158]" />
+              <span className="glass-clear-media inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-[0.01em] text-white">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--apple-green)' }} />
                 {lang === 'zh' ? '上新' : 'NEW'}
               </span>
             )}
             {suite && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-md border border-white/15">
+              <span className="glass-clear-media inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/95">
                 <Layers className="h-3 w-3 opacity-85" />
                 {lang === 'zh' ? '4 屏画布' : '4 Screens'}
               </span>
@@ -207,10 +207,10 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
               toggleBookmark(item.slug);
             }}
             className={[
-              'press-tactile absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-md border transition-opacity duration-200',
+              'press-tactile glass-clear-media absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full transition-opacity duration-200',
               bookmarked
-                ? 'opacity-100 bg-black/75 border-white/20 text-[#38bdf8]'
-                : 'opacity-0 group-hover:opacity-100 bg-black/55 border-white/15 text-white/85 hover:bg-black/75 hover:text-white',
+                ? 'opacity-100 text-[var(--accent)]'
+                : 'opacity-0 group-hover:opacity-100 text-white/85 hover:text-white',
             ].join(' ')}
           >
             <Bookmark className="h-3.5 w-3.5" fill={bookmarked ? 'currentColor' : 'none'} />

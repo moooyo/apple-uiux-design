@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  /* Editorial Light Shell (90/8/2 Apple-Gallery Discipline) */
+  /* ========================================================================
+   * Apple iOS 26 Liquid Glass Color System — Default Light
+   * ======================================================================== */
   --bg: #ffffff;
   --surface: #f5f5f7;
   --surface-hover: #ececef;
@@ -11,15 +13,55 @@
   --ink-secondary: #6e6e73;
   --ink-muted: #86868b;
   --ink-subtle: #a1a1a6;
-  --accent: #0284c7;
-  --accent-apple: #007aff;
-  --accent-green: #34c759;
-  --accent-soft: rgba(2, 132, 199, 0.1);
+
+  /* Official HIG 12-Color Reference Palette (Default Light) */
+  --apple-red: #ff383c;
+  --apple-orange: #ff8d28;
+  --apple-yellow: #ffcc00;
+  --apple-green: #34c759;
+  --apple-mint: #00c8b3;
+  --apple-teal: #00c3d0;
+  --apple-cyan: #00c0e8;
+  --apple-blue: #0088ff;
+  --apple-indigo: #6155f5;
+  --apple-purple: #cb30e0;
+  --apple-pink: #ff2d55;
+  --apple-brown: #ac7f5e;
+
+  /* Primary Brand & Semantic Aliases (Upgraded to Official iOS 26 Blue) */
+  --accent: var(--apple-blue);
+  --accent-apple: var(--apple-blue);
+  --accent-green: var(--apple-green);
+  --accent-soft: rgba(0, 136, 255, 0.1);
+  --accent-contrast-ink: #ffffff;
+
   --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.12);
-  --glass-header: rgba(255, 255, 255, 0.88);
+  --hairline-strong: rgba(0, 0, 0, 0.13);
   --code-bg: #141413;
   --code-ink: #e7e6e0;
+
+  /* Official 3-Tier Liquid Glass Material Variants (Light) */
+  /* 1) .regular — Legibility-first uncolored glass for nav, toolbars, modals */
+  --glass-regular-bg: rgba(255, 255, 255, 0.78);
+  --glass-regular-border: rgba(0, 0, 0, 0.08);
+  --glass-regular-inner-rim: rgba(255, 255, 255, 0.92);
+  --glass-regular-blur: 24px;
+  --glass-regular-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 10px 30px rgba(0, 0, 0, 0.07), inset 0 1px 0 var(--glass-regular-inner-rim);
+
+  /* 2) .clear — High-translucency glass over rich media (+35% dim option) */
+  --glass-clear-bg: rgba(255, 255, 255, 0.34);
+  --glass-clear-border: rgba(255, 255, 255, 0.82);
+  --glass-clear-blur: 10px;
+  --glass-clear-dim: rgba(0, 0, 0, 0.35);
+
+  /* 3) .prominent — Single primary-action tinted glass */
+  --glass-prominent-bg: var(--accent);
+  --glass-prominent-border: rgba(255, 255, 255, 0.28);
+  --glass-prominent-ink: #ffffff;
+  --glass-prominent-shadow: 0 8px 22px rgba(0, 136, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+
+  --glass-header: var(--glass-regular-bg);
+
   --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.09), 0 2px 10px rgba(0, 0, 0, 0.043), 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-card-hover: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.04);
   --shadow-studio: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 24px 64px rgba(0, 0, 0, 0.1);
@@ -33,6 +75,9 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ========================================================================
+ * Apple iOS 26 Liquid Glass Color System — Default Dark
+ * ======================================================================== */
 [data-shell-theme="dark"] {
   --bg: #09090b;
   --surface: #141416;
@@ -43,17 +88,230 @@
   --ink-secondary: #a1a1a6;
   --ink-muted: #7d7d84;
   --ink-subtle: #5c5c63;
-  --accent: #38bdf8;
-  --accent-apple: #0a84ff;
-  --accent-green: #30d158;
-  --accent-soft: rgba(56, 189, 248, 0.14);
+
+  /* Official HIG 12-Color Reference Palette (Default Dark) */
+  --apple-red: #ff4245;
+  --apple-orange: #ff9230;
+  --apple-yellow: #ffd600;
+  --apple-green: #30d158;
+  --apple-mint: #00dac3;
+  --apple-teal: #00d2e0;
+  --apple-cyan: #3cd3fe;
+  --apple-blue: #0091ff;
+  --apple-indigo: #6d7cff;
+  --apple-purple: #db34f2;
+  --apple-pink: #ff375f;
+  --apple-brown: #b78a66;
+
+  --accent: var(--apple-blue);
+  --accent-apple: var(--apple-blue);
+  --accent-green: var(--apple-green);
+  --accent-soft: rgba(0, 145, 255, 0.16);
+  --accent-contrast-ink: #ffffff;
+
   --hairline: rgba(255, 255, 255, 0.09);
-  --hairline-strong: rgba(255, 255, 255, 0.15);
-  --glass-header: rgba(9, 9, 11, 0.84);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+
+  /* Official 3-Tier Liquid Glass Material Variants (Dark) */
+  --glass-regular-bg: rgba(24, 24, 28, 0.76);
+  --glass-regular-border: rgba(255, 255, 255, 0.13);
+  --glass-regular-inner-rim: rgba(255, 255, 255, 0.18);
+  --glass-regular-blur: 28px;
+  --glass-regular-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-regular-inner-rim);
+
+  --glass-clear-bg: rgba(255, 255, 255, 0.1);
+  --glass-clear-border: rgba(255, 255, 255, 0.24);
+  --glass-clear-blur: 10px;
+  --glass-clear-dim: rgba(0, 0, 0, 0.35);
+
+  --glass-prominent-bg: var(--accent);
+  --glass-prominent-border: rgba(255, 255, 255, 0.22);
+  --glass-prominent-ink: #ffffff;
+  --glass-prominent-shadow: 0 8px 24px rgba(0, 145, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  --glass-header: var(--glass-regular-bg);
+
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 16px 36px rgba(0, 0, 0, 0.55);
   --shadow-studio: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 64px rgba(0, 0, 0, 0.55);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* ========================================================================
+ * Accessibility State 3 & 4: Increased Contrast (Light & Dark)
+ * ======================================================================== */
+@media (prefers-contrast: more) {
+  :root {
+    --apple-red: #e9152d;
+    --apple-orange: #c55300;
+    --apple-yellow: #a16a00;
+    --apple-green: #008932;
+    --apple-mint: #008575;
+    --apple-teal: #008198;
+    --apple-cyan: #007eae;
+    --apple-blue: #1e6ef4;
+    --apple-indigo: #564ade;
+    --apple-purple: #b02fc2;
+    --apple-pink: #e7124d;
+    --apple-brown: #956d51;
+    --ink-secondary: #3a3a3e;
+    --ink-muted: #525257;
+    --hairline: rgba(0, 0, 0, 0.22);
+    --hairline-strong: rgba(0, 0, 0, 0.36);
+    --glass-regular-bg: rgba(255, 255, 255, 0.94);
+    --glass-regular-border: rgba(0, 0, 0, 0.28);
+    --glass-clear-bg: rgba(255, 255, 255, 0.86);
+    --glass-clear-border: rgba(0, 0, 0, 0.28);
+  }
+  [data-shell-theme="dark"] {
+    --apple-red: #ff6165;
+    --apple-orange: #ffa056;
+    --apple-yellow: #fedf43;
+    --apple-green: #4ad968;
+    --apple-mint: #54dfcb;
+    --apple-teal: #3bddec;
+    --apple-cyan: #6dd9ff;
+    --apple-blue: #5cb8ff;
+    --apple-indigo: #a7aaff;
+    --apple-purple: #ea8dff;
+    --apple-pink: #ff8ac4;
+    --apple-brown: #dba679;
+    --accent-contrast-ink: #04060a;
+    --ink-secondary: #d4d4dc;
+    --ink-muted: #b0b0ba;
+    --hairline: rgba(255, 255, 255, 0.24);
+    --hairline-strong: rgba(255, 255, 255, 0.42);
+    --glass-regular-bg: rgba(18, 18, 22, 0.94);
+    --glass-regular-border: rgba(255, 255, 255, 0.34);
+    --glass-clear-bg: rgba(16, 16, 20, 0.86);
+    --glass-clear-border: rgba(255, 255, 255, 0.36);
+    --glass-prominent-ink: #04060a;
+  }
+}
+
+/* Explicit preview attribute hook for Increased Contrast */
+[data-contrast="high"] {
+  --apple-red: #e9152d;
+  --apple-orange: #c55300;
+  --apple-yellow: #a16a00;
+  --apple-green: #008932;
+  --apple-mint: #008575;
+  --apple-teal: #008198;
+  --apple-cyan: #007eae;
+  --apple-blue: #1e6ef4;
+  --apple-indigo: #564ade;
+  --apple-purple: #b02fc2;
+  --apple-pink: #e7124d;
+  --apple-brown: #956d51;
+  --hairline: rgba(0, 0, 0, 0.22);
+  --hairline-strong: rgba(0, 0, 0, 0.36);
+  --glass-regular-bg: rgba(255, 255, 255, 0.94);
+  --glass-regular-border: rgba(0, 0, 0, 0.28);
+}
+[data-shell-theme="dark"][data-contrast="high"] {
+  --apple-red: #ff6165;
+  --apple-orange: #ffa056;
+  --apple-yellow: #fedf43;
+  --apple-green: #4ad968;
+  --apple-mint: #54dfcb;
+  --apple-teal: #3bddec;
+  --apple-cyan: #6dd9ff;
+  --apple-blue: #5cb8ff;
+  --apple-indigo: #a7aaff;
+  --apple-purple: #ea8dff;
+  --apple-pink: #ff8ac4;
+  --apple-brown: #dba679;
+  --hairline: rgba(255, 255, 255, 0.24);
+  --hairline-strong: rgba(255, 255, 255, 0.42);
+  --glass-regular-bg: rgba(18, 18, 22, 0.94);
+  --glass-regular-border: rgba(255, 255, 255, 0.34);
+  --glass-prominent-ink: #04060a;
+}
+
+/* ========================================================================
+ * Accessibility Fallback: Reduce Transparency
+ * ======================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-regular-bg: #ffffff;
+    --glass-clear-bg: #f5f5f7;
+    --glass-regular-blur: 0px;
+    --glass-clear-blur: 0px;
+    --glass-header: #ffffff;
+  }
+  [data-shell-theme="dark"] {
+    --glass-regular-bg: #1c1c1e;
+    --glass-clear-bg: #1c1c1e;
+    --glass-regular-blur: 0px;
+    --glass-clear-blur: 0px;
+    --glass-header: #141416;
+  }
+  .glass-regular,
+  .glass-clear,
+  .glass-clear-media {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+[data-reduced-transparency="true"] {
+  --glass-regular-bg: #ffffff;
+  --glass-clear-bg: #f5f5f7;
+  --glass-regular-blur: 0px;
+  --glass-clear-blur: 0px;
+  --glass-header: #ffffff;
+}
+[data-shell-theme="dark"][data-reduced-transparency="true"] {
+  --glass-regular-bg: #1c1c1e;
+  --glass-clear-bg: #1c1c1e;
+  --glass-regular-blur: 0px;
+  --glass-clear-blur: 0px;
+  --glass-header: #141416;
+}
+[data-reduced-transparency="true"] .glass-regular,
+[data-reduced-transparency="true"] .glass-clear,
+[data-reduced-transparency="true"] .glass-clear-media {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ========================================================================
+ * Liquid Glass Variant Utility Classes
+ * ======================================================================== */
+.glass-regular {
+  background-color: var(--glass-regular-bg);
+  border: 1px solid var(--glass-regular-border);
+  backdrop-filter: blur(var(--glass-regular-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(165%);
+  box-shadow: var(--glass-regular-shadow);
+}
+
+.glass-clear {
+  background-color: var(--glass-clear-bg);
+  border: 1px solid var(--glass-clear-border);
+  backdrop-filter: blur(var(--glass-clear-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--glass-clear-blur)) saturate(135%);
+}
+
+/* Clear glass over bright rich media with Apple HIG 35% dark dimming layer */
+.glass-clear-media {
+  background-color: var(--glass-clear-dim);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(var(--glass-clear-blur)) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--glass-clear-blur)) saturate(130%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Single primary action tinted glass (.buttonStyle(.glassProminent)) */
+.glass-prominent {
+  background-color: var(--glass-prominent-bg);
+  color: var(--glass-prominent-ink);
+  border: 1px solid var(--glass-prominent-border);
+  box-shadow: var(--glass-prominent-shadow);
+}
+.glass-prominent:hover {
+  filter: brightness(1.05);
 }
 
 * {
@@ -84,7 +342,7 @@ body {
 .press-tactile {
   transition: transform 80ms var(--ease-standard), background-color 150ms var(--ease-standard),
     border-color 150ms var(--ease-standard), color 150ms var(--ease-standard),
-    box-shadow 200ms var(--ease-decel);
+    box-shadow 200ms var(--ease-decel), filter 150ms var(--ease-standard);
 }
 .press-tactile:active {
   transform: scale(0.97);

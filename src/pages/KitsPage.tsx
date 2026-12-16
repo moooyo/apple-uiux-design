@@ -167,9 +167,9 @@ export const KitsPage: React.FC = () => {
                       className="press-tactile inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-medium border border-[var(--hairline-strong)] bg-[var(--bg)] hover:bg-[var(--surface-hover)] text-[var(--ink)] cursor-pointer"
                     >
                       {isPromptCopied ? (
-                        <Check className="w-3.5 h-3.5 text-[var(--accent-green)]" />
+                        <Check className="w-3.5 h-3.5 text-[var(--apple-green)]" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+                        <Sparkles className="w-3.5 h-3.5 opacity-75" />
                       )}
                       <span>
                         {isPromptCopied
@@ -189,7 +189,7 @@ export const KitsPage: React.FC = () => {
                       className="press-tactile inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] hover:opacity-90 cursor-pointer disabled:opacity-50"
                     >
                       {isZipCopied ? (
-                        <Check className="w-3.5 h-3.5 text-[#34c759]" />
+                        <Check className="w-3.5 h-3.5 text-[var(--apple-green)]" />
                       ) : (
                         <Download className="w-3.5 h-3.5" />
                       )}

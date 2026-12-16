@@ -36,19 +36,19 @@ const POSTER_THEMES: Record<string, { bg: string; ink: string; subtle: string; a
     bg: 'linear-gradient(135deg, #ffffff 0%, #f2f2f7 100%)',
     ink: '#111111',
     subtle: '#6e6e73',
-    accent: '#0284c7',
+    accent: '#0088ff',
   },
   'spring-240ms': {
     bg: 'linear-gradient(135deg, #0b0b0f 0%, #17171c 100%)',
     ink: '#f5f5f7',
     subtle: '#a1a1a6',
-    accent: '#38bdf8',
+    accent: '#0091ff',
   },
   'concentric-r-p': {
     bg: 'linear-gradient(135deg, #f5f5f7 0%, #e9eaee 100%)',
     ink: '#111111',
     subtle: '#6e6e73',
-    accent: '#007aff',
+    accent: '#0088ff',
   },
   'press-097': {
     bg: 'linear-gradient(135deg, #111114 0%, #1e1e24 100%)',
@@ -60,13 +60,13 @@ const POSTER_THEMES: Record<string, { bg: string; ink: string; subtle: string; a
     bg: 'linear-gradient(135deg, #070b14 0%, #121c2f 100%)',
     ink: '#f5f5f7',
     subtle: '#94a3b8',
-    accent: '#38bdf8',
+    accent: '#0091ff',
   },
   'uiux-130-terms': {
     bg: 'linear-gradient(135deg, #fafafa 0%, #f0f2f5 100%)',
     ink: '#111111',
     subtle: '#6e6e73',
-    accent: '#0284c7',
+    accent: '#0088ff',
   },
   'stroke-1-1': {
     bg: 'linear-gradient(135deg, #f8f8fa 0%, #ededf2 100%)',
@@ -180,7 +180,7 @@ export const SpecPage: React.FC = () => {
             className="press-tactile self-start lg:self-end inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] hover:opacity-90 cursor-pointer shrink-0"
           >
             {copiedId === 'all-prompts' ? (
-              <Check className="w-4 h-4 text-[#34c759]" />
+              <Check className="w-4 h-4 text-[var(--apple-green)]" />
             ) : (
               <Wand2 className="w-4 h-4" />
             )}
@@ -409,7 +409,7 @@ export const SpecPage: React.FC = () => {
                             >
                               {copied ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-[#34c759]" />
+                                  <Check className="w-3.5 h-3.5 text-[var(--apple-green)]" />
                                   <span>{lang === 'zh' ? '已复制' : 'Copied'}</span>
                                 </>
                               ) : (

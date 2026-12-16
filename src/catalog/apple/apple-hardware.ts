@@ -16,7 +16,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '音量填充色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '音量填充色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.07, step: 0.002 },
       { key: 'elasticity', labelZh: '橡皮筋系数', labelEn: 'Elasticity', type: 'range', defaultValue: 0.58, min: 0.2, max: 0.9, step: 0.05 },
     ],
@@ -107,7 +107,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.03);
         const elast = Number(FORMA.params.elasticity ?? 0.58);
         const S = Math.min(w / 580, h / 380);
@@ -244,7 +244,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           fgCtx.beginPath();
           fgCtx.arc(left + capR * 0.92, cy, arcR, Math.PI * 0.65, Math.PI * 1.35);
           fgCtx.strokeStyle = dark
-            ? 'rgba(56,189,248,' + ((0.34 - k * 0.13) * waveAmp).toFixed(3) + ')'
+            ? 'rgba(0,145,255,' + ((0.34 - k * 0.13) * waveAmp).toFixed(3) + ')'
             : 'rgba(37,99,235,' + ((0.30 - k * 0.12) * waveAmp).toFixed(3) + ')';
           fgCtx.lineWidth = (1.55 - k * 0.25) * S;
           fgCtx.lineCap = 'round';
@@ -1038,7 +1038,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '降噪主题色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '降噪主题色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.07, step: 0.002 },
       { key: 'smoothK', labelZh: '融合度', labelEn: 'Blend', type: 'range', defaultValue: 0.022, min: 0.004, max: 0.045, step: 0.002 },
     ],
@@ -1060,7 +1060,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const MODES = [
-        { id: 'anc', title: 'Noise Cancellation', badge: 'ANC', color: '#007aff', amp: 2.8 },
+        { id: 'anc', title: 'Noise Cancellation', badge: 'ANC', color: '#0088ff', amp: 2.8 },
         { id: 'adaptive', title: 'Adaptive Audio', badge: 'Adaptive', color: '#0ea5e9', amp: 15.0 },
         { id: 'trans', title: 'Transparency', badge: 'Aware', color: '#f59e0b', amp: 21.0 },
       ];
@@ -1173,7 +1173,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.03);
         const smoothK = Number(FORMA.params.smoothK ?? 0.022);
         const lay = getLayout(w, h);
@@ -1363,7 +1363,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '快门高亮色', labelEn: 'Burst Accent', type: 'color', defaultValue: '#ff3b30' },
+      { key: 'accent', labelZh: '快门高亮色', labelEn: 'Burst Accent', type: 'color', defaultValue: '#ff383c' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.07, step: 0.002 },
       { key: 'burstRate', labelZh: '连拍帧率', labelEn: 'Burst FPS', type: 'range', defaultValue: 14, min: 6, max: 24, step: 1 },
     ],
@@ -1507,7 +1507,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff3b30');
+        const accent = String(FORMA.params.accent || '#ff383c');
         const refract = Number(FORMA.params.refract ?? 0.03);
         const burstRate = Number(FORMA.params.burstRate ?? 14);
         const S = Math.min(w / 580, h / 380);
@@ -1604,7 +1604,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const pillY = cy - 64 * S;
         const pillW = 86 * S;
         const pillH = 29 * S;
-        const burstBlue = '#007aff';
+        const burstBlue = '#0088ff';
 
         const lenses = [
           { x: shutterX, y: cy, r: shutterR + 2 * S, circle: true },
@@ -1766,7 +1766,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           const progR = 17.5 * S;
           fgCtx.beginPath();
           fgCtx.arc(bx, cy, progR, 0, Math.PI * 2);
-          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,122,255,0.16)';
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,136,255,0.16)';
           fgCtx.lineWidth = 2.6 * S;
           fgCtx.stroke();
 
@@ -1901,7 +1901,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '刻度指针色', labelEn: 'Dial Accent', type: 'color', defaultValue: '#ff9500' },
+      { key: 'accent', labelZh: '刻度指针色', labelEn: 'Dial Accent', type: 'color', defaultValue: '#ff8d28' },
       { key: 'refract', labelZh: '中心透镜折射', labelEn: 'Lens Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.072, step: 0.002 },
       { key: 'snapStrength', labelZh: '磁吸阻尼', labelEn: 'Detent Snap', type: 'range', defaultValue: 0.72, min: 0.1, max: 0.95, step: 0.05 },
     ],
@@ -1985,7 +1985,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff9500');
+        const accent = String(FORMA.params.accent || '#ff8d28');
         const refract = Number(FORMA.params.refract ?? 0.032);
         const snap = Number(FORMA.params.snapStrength ?? 0.72);
         const S = Math.min(w / 580, h / 380);
@@ -2013,7 +2013,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const lensH = 74 * S;
         const normBright = FORMA.clamp((ev + 2) / 4, 0, 1);
 
-        const auraCol = ev > 0.15 ? '#f59e0b' : (ev < -0.15 ? '#38bdf8' : '#94a3b8');
+        const auraCol = ev > 0.15 ? '#f59e0b' : (ev < -0.15 ? '#0091ff' : '#94a3b8');
 
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
@@ -2205,7 +2205,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '焦段高亮色', labelEn: 'Focal Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '焦段高亮色', labelEn: 'Focal Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.072, step: 0.002 },
       { key: 'smoothK', labelZh: '液态融合', labelEn: 'Blend', type: 'range', defaultValue: 0.022, min: 0.006, max: 0.05, step: 0.002 },
     ],
@@ -2510,7 +2510,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const refract = Number(FORMA.params.refract ?? 0.03);
         const smoothK = Number(FORMA.params.smoothK ?? 0.022);
         const lay = getLayout(w, h);
@@ -2926,7 +2926,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '航线高亮色', labelEn: 'Flight Accent', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '航线高亮色', labelEn: 'Flight Accent', type: 'color', defaultValue: '#0091ff' },
       { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.028, min: 0.012, max: 0.068, step: 0.002 },
       { key: 'smoothK', labelZh: '灵动岛融合度', labelEn: 'Metaball Blend', type: 'range', defaultValue: 0.036, min: 0.012, max: 0.065, step: 0.002 },
     ],
@@ -3004,7 +3004,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         }
 
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#38bdf8');
+        const accent = String(FORMA.params.accent || '#0091ff');
         const refract = Number(FORMA.params.refract ?? 0.028);
         const smoothK = Number(FORMA.params.smoothK ?? 0.036);
         const S = Math.min(w / 580, h / 380);
@@ -3171,7 +3171,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
           // Luminous sky-blue completed arc
           const arcG = fgCtx.createLinearGradient(ax0, ay, ax1, ay);
-          arcG.addColorStop(0, '#0284c7');
+          arcG.addColorStop(0, '#0088ff');
           arcG.addColorStop(1, accent);
           fgCtx.strokeStyle = arcG;
           fgCtx.lineWidth = 2.4 * S;
@@ -3233,7 +3233,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '透镜光晕色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '透镜光晕色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.068, step: 0.002 },
       { key: 'magnify', labelZh: '最大放大倍率', labelEn: 'Magnification', type: 'range', defaultValue: 1.5, min: 1.18, max: 1.72, step: 0.02 },
     ],
@@ -3256,7 +3256,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       const APPS = [
         { id: 'msg', c1: '#4ade80', c2: '#22c55e', aura: '#22c55e' },
-        { id: 'safari', c1: '#60a5fa', c2: '#007aff', aura: '#0ea5e9' },
+        { id: 'safari', c1: '#60a5fa', c2: '#0088ff', aura: '#0ea5e9' },
         { id: 'music', c1: '#fb7185', c2: '#ff2d55', aura: '#f43f5e' },
         { id: 'notes', c1: '#fde047', c2: '#f59e0b', aura: '#f59e0b' },
         { id: 'gear', c1: '#c084fc', c2: '#7c3aed', aura: '#9333ea' },
@@ -3580,7 +3580,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       });
 
       function thermalHex(v) {
-        // 0.0 (18°) -> #007aff (blue), 0.45 (22°) -> #a855f7 (violet), 0.72 (23°) -> #e15b64 (coral), 1.0 (25°) -> #f59e0b (orange)
+        // 0.0 (18°) -> #0088ff (blue), 0.45 (22°) -> #a855f7 (violet), 0.72 (23°) -> #e15b64 (coral), 1.0 (25°) -> #f59e0b (orange)
         const stops = [
           [0.0, [0, 122, 255]],
           [0.28, [37, 130, 246]],
@@ -3807,7 +3807,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'accent', labelZh: '钛金折射高光', labelEn: 'Sheen Accent', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '钛金折射高光', labelEn: 'Sheen Accent', type: 'color', defaultValue: '#0091ff' },
       { key: 'tiltMax', labelZh: '最大倾角', labelEn: 'Max Tilt', type: 'range', defaultValue: 16, min: 6, max: 26, step: 1, unit: '°' },
       { key: 'cardLabel', labelZh: '卡面标题', labelEn: 'Pass Title', type: 'text', defaultValue: 'Spatial Pass' },
     ],
@@ -3951,9 +3951,9 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
       .ti-logo svg { width: 21px; height: 21px; }
       [data-theme="dark"] .ti-logo {
-        background: rgba(56,189,248,0.18);
+        background: rgba(0,145,255,0.18);
         border-color: rgba(255,255,255,0.2);
-        color: #38bdf8;
+        color: #0091ff;
       }
       .ti-brand-txt {
         display: flex;
@@ -4092,7 +4092,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const maxDeg = Number(FORMA.params.tiltMax ?? 16);
-        const accent = String(FORMA.params.accent || '#38bdf8');
+        const accent = String(FORMA.params.accent || '#0091ff');
         const txt = String(FORMA.params.cardLabel || 'Spatial Pass');
         if (titleEl.textContent !== txt.slice(0, 22)) {
           titleEl.textContent = txt.slice(0, 22);
@@ -4117,7 +4117,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const gy2 = 34 - ny * 16;
 
         holo.style.background =
-          'radial-gradient(circle at ' + gx1.toFixed(1) + '% ' + gy1.toFixed(1) + '%, rgba(56,189,248,0.44) 0%, transparent 44%),' +
+          'radial-gradient(circle at ' + gx1.toFixed(1) + '% ' + gy1.toFixed(1) + '%, rgba(0,145,255,0.44) 0%, transparent 44%),' +
           'radial-gradient(circle at ' + gx2.toFixed(1) + '% ' + gy2.toFixed(1) + '%, rgba(110,231,183,0.34) 0%, transparent 42%),' +
           'linear-gradient(' + (118 + nx * 16).toFixed(1) + 'deg, transparent 26%, rgba(255,255,255,0.68) 46%, rgba(186,230,253,0.30) 54%, transparent 72%)';
 
@@ -4127,7 +4127,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         aura.style.background =
           'radial-gradient(circle at ' + gx1.toFixed(1) + '% 52%, rgba(96,165,250,0.38), transparent 58%),' +
-          'radial-gradient(circle at ' + gx2.toFixed(1) + '% 42%, rgba(56,189,248,0.24), transparent 56%)';
+          'radial-gradient(circle at ' + gx2.toFixed(1) + '% 42%, rgba(0,145,255,0.24), transparent 56%)';
 
         // Periodic green contactless NFC readiness pulse (active early like REF t=0.45-1.3s)
         const nfcBeat = (elapsed % 3.6) < 1.55;
@@ -4150,7 +4150,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'accent', labelZh: '拖拽柄高亮', labelEn: 'Handle Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '拖拽柄高亮', labelEn: 'Handle Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'snapStrength', labelZh: '磁吸强度', labelEn: 'Snap Strength', type: 'range', defaultValue: 0.78, min: 0.2, max: 0.95, step: 0.05 },
       { key: 'glassBlur', labelZh: '毛玻璃模糊', labelEn: 'Glass Blur', type: 'range', defaultValue: 20, min: 6, max: 32, step: 2, unit: 'px' },
     ],
@@ -4308,10 +4308,10 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
       [data-theme="dark"] .nav-row { color: rgba(248,250,252,0.72); }
       .nav-row.active {
-        background: var(--accent, #007aff);
+        background: var(--accent, #0088ff);
         color: #ffffff;
         font-weight: 600;
-        box-shadow: 0 6px 14px -4px rgba(0,122,255,0.45);
+        box-shadow: 0 6px 14px -4px rgba(0,136,255,0.45);
       }
       .nv-ic {
         width: 15px;
@@ -4358,10 +4358,10 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
       .mac-handle:hover .handle-capsule, .mac-handle.dragging .handle-capsule {
         transform: scale(1.08);
-        box-shadow: 0 8px 18px -4px rgba(0,122,255,0.32);
+        box-shadow: 0 8px 18px -4px rgba(0,136,255,0.32);
       }
       .mac-handle:hover .handle-line, .mac-handle.dragging .handle-line {
-        background: var(--accent, #007aff);
+        background: var(--accent, #0088ff);
       }
       .mac-main {
         flex: 1;
@@ -4401,7 +4401,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         padding: 4px 10px;
         border-radius: 99px;
         background: rgba(59,130,246,0.12);
-        color: var(--accent, #007aff);
+        color: var(--accent, #0088ff);
         flex-shrink: 0;
       }
       .hero-card {
@@ -4422,11 +4422,11 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         height: 42px;
         border-radius: 12px;
         flex-shrink: 0;
-        background: linear-gradient(145deg, #38bdf8, var(--accent, #007aff));
+        background: linear-gradient(145deg, #0091ff, var(--accent, #0088ff));
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 6px 14px -4px rgba(0,122,255,0.4);
+        box-shadow: 0 6px 14px -4px rgba(0,136,255,0.4);
       }
       .hero-lines {
         flex: 1;
@@ -4472,12 +4472,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         display: flex;
         align-items: flex-start;
       }
-      [data-theme="dark"] .mc-top { background: rgba(56,189,248,0.16); }
+      [data-theme="dark"] .mc-top { background: rgba(0,145,255,0.16); }
       .mc-dot {
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: var(--accent, #007aff);
+        background: var(--accent, #0088ff);
       }
       .mc-line { height: 5px; border-radius: 99px; background: #64748b; width: 74%; }
       [data-theme="dark"] .mc-line { background: rgba(248,250,252,0.45); }
@@ -4549,7 +4549,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const blur = Number(FORMA.params.glassBlur ?? 20);
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         winEl.style.setProperty('--accent', accent);
         winEl.style.backdropFilter = 'blur(' + blur + 'px) saturate(160%)';
         winEl.style.webkitBackdropFilter = 'blur(' + blur + 'px) saturate(160%)';
@@ -4585,7 +4585,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '播放头主色', labelEn: 'Scrub Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '播放头主色', labelEn: 'Scrub Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.072, step: 0.002 },
       { key: 'smoothK', labelZh: '融合度', labelEn: 'Blend', type: 'range', defaultValue: 0.022, min: 0.005, max: 0.05, step: 0.002 },
     ],
@@ -4610,7 +4610,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         { id: 'v1', label: 'v1 · Wireframe', time: '42m ago', col: '#64748b' },
         { id: 'v2', label: 'v2 · Type', time: '26m ago', col: '#475569' },
         { id: 'v3', label: 'v3 · Color', time: '11m ago', col: '#f59e0b' },
-        { id: 'v4', label: 'v4 · Glass', time: '2m ago', col: '#007aff' },
+        { id: 'v4', label: 'v4 · Glass', time: '2m ago', col: '#0088ff' },
         { id: 'v5', label: 'v5 · Final', time: 'Just now', col: '#22c55e' },
       ];
       const STOPS = [0, 0.25, 0.5, 0.75, 1.0];
@@ -4699,7 +4699,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           cg.addColorStop(1, '#2563eb');
           ctx.fillStyle = cg;
           ctx.fill();
-          const dots = ['#fbbf24', '#fb7185', '#38bdf8'];
+          const dots = ['#fbbf24', '#fb7185', '#0091ff'];
           for (let k = 0; k < 3; k++) {
             ctx.beginPath();
             ctx.arc(bx + leftW * (0.28 + k * 0.22), by + bh * 0.5, 8 * S, 0, Math.PI * 2);
@@ -4712,7 +4712,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             gg.addColorStop(0, '#60a5fa');
             gg.addColorStop(1, '#1d4ed8');
           } else {
-            gg.addColorStop(0, '#38bdf8');
+            gg.addColorStop(0, '#0091ff');
             gg.addColorStop(0.55, '#0ea5e9');
             gg.addColorStop(1, '#22c55e');
           }

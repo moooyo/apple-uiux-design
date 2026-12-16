@@ -34,9 +34,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const tiers = [
-        { pct: 15, tag: 'Standard', color: '#5856d6', glow: '#7c7aff', bgLight: 'rgba(88,86,214,0.12)', bgDark: 'rgba(124,122,255,0.22)' },
-        { pct: 18, tag: 'Good',     color: '#007aff', glow: '#38bdf8', bgLight: 'rgba(0,122,255,0.12)', bgDark: 'rgba(10,132,255,0.22)' },
-        { pct: 20, tag: 'Popular',  color: '#007aff', glow: '#2997ff', bgLight: 'rgba(0,122,255,0.13)', bgDark: 'rgba(10,132,255,0.24)' },
+        { pct: 15, tag: 'Standard', color: '#6155f5', glow: '#7c7aff', bgLight: 'rgba(97,85,245,0.12)', bgDark: 'rgba(124,122,255,0.22)' },
+        { pct: 18, tag: 'Good',     color: '#0088ff', glow: '#0091ff', bgLight: 'rgba(0,136,255,0.12)', bgDark: 'rgba(0,145,255,0.22)' },
+        { pct: 20, tag: 'Popular',  color: '#0088ff', glow: '#2997ff', bgLight: 'rgba(0,136,255,0.13)', bgDark: 'rgba(0,145,255,0.24)' },
         { pct: 25, tag: 'Generous', color: '#248a3d', glow: '#34c759', bgLight: 'rgba(52,199,89,0.14)', bgDark: 'rgba(48,209,88,0.22)' },
       ];
       const cycleOrder = [2, 0, 1, 3];
@@ -434,8 +434,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         });
 
         const up = curPct >= 0;
-        const sigColor = up ? (dark ? '#30d158' : '#1fa647') : (dark ? '#ff453a' : '#ef4444');
-        const glowHex = up ? '#34c759' : '#ff3b30';
+        const sigColor = up ? (dark ? '#30d158' : '#1fa647') : (dark ? '#ff4245' : '#ef4444');
+        const glowHex = up ? '#34c759' : '#ff383c';
 
         const L = getLayout(w, h);
         const { sc, cx, cy, cardW, cardH, left, top, barW, barH, barL, barY, chartL, chartR, chartT, chartB } = L;
@@ -488,7 +488,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.roundRect(left + 1.5, top + 1.5, cardW - 3, cardH - 3, 27 * sc);
         fgCtx.clip();
         const tintG = fgCtx.createLinearGradient(left, top, left, chartB);
-        tintG.addColorStop(0, up ? (dark ? 'rgba(48,209,88,0.08)' : 'rgba(52,199,89,0.05)') : (dark ? 'rgba(255,69,58,0.08)' : 'rgba(255,59,48,0.05)'));
+        tintG.addColorStop(0, up ? (dark ? 'rgba(48,209,88,0.08)' : 'rgba(52,199,89,0.05)') : (dark ? 'rgba(255,66,69,0.08)' : 'rgba(255,56,60,0.05)'));
         tintG.addColorStop(1, 'rgba(0,0,0,0)');
         fgCtx.fillStyle = tintG;
         fgCtx.fillRect(left, top, cardW, cardH);
@@ -530,9 +530,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.roundRect(pX, pY, pW, pH, pH * 0.5);
         fgCtx.fillStyle = up
           ? (dark ? 'rgba(48,209,88,0.20)' : 'rgba(52,199,89,0.16)')
-          : (dark ? 'rgba(255,69,58,0.20)' : 'rgba(255,59,48,0.15)');
+          : (dark ? 'rgba(255,66,69,0.20)' : 'rgba(255,56,60,0.15)');
         fgCtx.fill();
-        fgCtx.fillStyle = up ? (dark ? '#30d158' : '#15803d') : (dark ? '#ff453a' : '#dc2626');
+        fgCtx.fillStyle = up ? (dark ? '#30d158' : '#15803d') : (dark ? '#ff4245' : '#dc2626');
         fgCtx.textAlign = 'center';
         fgCtx.textBaseline = 'middle';
         fgCtx.fillText(pctStr, pX + pW * 0.5, pY + pH * 0.5 + 0.5 * sc);
@@ -552,7 +552,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         // Area fill under smooth curve
         const areaGrad = fgCtx.createLinearGradient(0, chartT, 0, chartB);
-        areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.22)' : 'rgba(255,59,48,0.20)');
+        areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.22)' : 'rgba(255,56,60,0.20)');
         areaGrad.addColorStop(1, 'rgba(52,199,89,0.0)');
         fgCtx.beginPath();
         fgCtx.moveTo(coords[0].x, coords[0].y);
@@ -597,7 +597,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         }
         fgCtx.beginPath();
         fgCtx.arc(activePt.x, activePt.y, 7.5 * sc, 0, Math.PI * 2);
-        fgCtx.fillStyle = up ? 'rgba(52,199,89,0.22)' : 'rgba(255,59,48,0.22)';
+        fgCtx.fillStyle = up ? 'rgba(52,199,89,0.22)' : 'rgba(255,56,60,0.22)';
         fgCtx.fill();
         fgCtx.beginPath();
         fgCtx.arc(activePt.x, activePt.y, 4.2 * sc, 0, Math.PI * 2);
@@ -626,7 +626,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const pillGrad = fgCtx.createLinearGradient(0, pTop, 0, pTop + pillH);
         pillGrad.addColorStop(0, dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.96)');
         pillGrad.addColorStop(0.75, dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.88)');
-        pillGrad.addColorStop(1, up ? (dark ? 'rgba(48,209,88,0.22)' : 'rgba(52,199,89,0.16)') : (dark ? 'rgba(255,69,58,0.22)' : 'rgba(255,59,48,0.16)'));
+        pillGrad.addColorStop(1, up ? (dark ? 'rgba(48,209,88,0.22)' : 'rgba(52,199,89,0.16)') : (dark ? 'rgba(255,66,69,0.22)' : 'rgba(255,56,60,0.16)'));
         fgCtx.fillStyle = pillGrad;
         fgCtx.fill();
         fgCtx.restore();
@@ -699,10 +699,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const meta = {
-        USD: { sym: '$', name: 'US Dollar', bgLight: '#dbeeff', bgDark: 'rgba(10,132,255,0.25)', col: '#007aff', colDark: '#38bdf8' },
-        EUR: { sym: '€', name: 'Euro',      bgLight: '#e3e4ff', bgDark: 'rgba(94,92,230,0.28)',  col: '#5856d6', colDark: '#818cf8' },
-        JPY: { sym: '¥', name: 'Japanese Yen', bgLight: '#ffedd5', bgDark: 'rgba(255,159,10,0.25)', col: '#ea580c', colDark: '#fb923c' },
-        CNY: { sym: '¥', name: 'Chinese Yuan', bgLight: '#fee2e2', bgDark: 'rgba(255,69,58,0.25)',  col: '#e11d48', colDark: '#fb7185' },
+        USD: { sym: '$', name: 'US Dollar', bgLight: '#dbeeff', bgDark: 'rgba(0,145,255,0.25)', col: '#0088ff', colDark: '#0091ff' },
+        EUR: { sym: '€', name: 'Euro',      bgLight: '#e3e4ff', bgDark: 'rgba(109,124,255,0.28)',  col: '#6155f5', colDark: '#818cf8' },
+        JPY: { sym: '¥', name: 'Japanese Yen', bgLight: '#ffedd5', bgDark: 'rgba(255,146,48,0.25)', col: '#ea580c', colDark: '#fb923c' },
+        CNY: { sym: '¥', name: 'Chinese Yuan', bgLight: '#fee2e2', bgDark: 'rgba(255,66,69,0.25)',  col: '#e11d48', colDark: '#fb7185' },
       };
       const rates = { EUR: 0.924, JPY: 152.4, CNY: 7.24 };
 
@@ -758,7 +758,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           // Tight studio light behind twin pills
           const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, cardW * 0.52);
-          g.addColorStop(0, dark ? 'rgba(56,189,248,0.18)' : 'rgba(59,130,246,0.09)');
+          g.addColorStop(0, dark ? 'rgba(0,145,255,0.18)' : 'rgba(59,130,246,0.09)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
@@ -779,7 +779,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             dispersion: 0.0040,
             blurRadius: 2.2,
             tintAlpha: dark ? 0.20 : 0.76,
-            accent: '#007aff',
+            accent: '#0088ff',
             glowColor: f > 0.5 ? '#6366f1' : '#3b82f6',
             glowStrength: 0.21 + swapPulse * 0.12,
           }
@@ -875,7 +875,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         fgCtx.save();
         fgCtx.translate(cx, cy);
         fgCtx.rotate(f * Math.PI);
-        fgCtx.strokeStyle = dark ? '#38bdf8' : '#007aff';
+        fgCtx.strokeStyle = dark ? '#0091ff' : '#0088ff';
         fgCtx.lineWidth = 2.1 * sc;
         fgCtx.lineCap = 'round';
         fgCtx.lineJoin = 'round';
@@ -926,8 +926,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const cats = [
-        { key: 'dining', name: 'Dining', budget: 600, color: '#ff9500', colorDark: '#ff9f0a', rFrac: 0.81 },
-        { key: 'travel', name: 'Travel', budget: 800, color: '#007aff', colorDark: '#0a84ff', rFrac: 0.695 },
+        { key: 'dining', name: 'Dining', budget: 600, color: '#ff8d28', colorDark: '#ff9230', rFrac: 0.81 },
+        { key: 'travel', name: 'Travel', budget: 800, color: '#0088ff', colorDark: '#0091ff', rFrac: 0.695 },
         { key: 'tech',   name: 'Tech',   budget: 650, color: '#34c759', colorDark: '#30d158', rFrac: 0.58 },
       ];
 
@@ -1312,7 +1312,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             tintAlpha: dark ? 0.22 : 0.78,
             accent: sM > 0.5 ? confirmCol : '#64748b',
             glowColor: sM > 0.5 ? confirmCol : '#94a3b8',
-            glowStrength: 0.22 + sM * 0.20,
+            glowStrength: 0.22 + sM * 0.16,
           }
         );
 
@@ -1572,9 +1572,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
       const opts = [
         { label: 'None', name: 'No Priority',     color: '#71717a', glow: '#94a3b8' },
-        { label: '!',    name: 'Low Priority',    color: '#007aff', glow: '#3b82f6' },
-        { label: '!!',   name: 'Medium Priority', color: '#ff9500', glow: '#f59e0b' },
-        { label: '!!!',  name: 'High Priority',   color: '#ff3b30', glow: '#ef4444' },
+        { label: '!',    name: 'Low Priority',    color: '#0088ff', glow: '#3b82f6' },
+        { label: '!!',   name: 'Medium Priority', color: '#ff8d28', glow: '#f59e0b' },
+        { label: '!!!',  name: 'High Priority',   color: '#ff383c', glow: '#ef4444' },
       ];
       const seq = [3, 1, 2, 0];
       let seqIdx = 0;
@@ -1798,7 +1798,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 290, min: 150, max: 450, step: 10 },
-      { key: 'accent', labelZh: '激活强调色', labelEn: 'Active Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '激活强调色', labelEn: 'Active Accent', type: 'color', defaultValue: '#0088ff' },
     ],
     html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
@@ -1815,9 +1815,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2500);
 
       const tags = [
-        { label: '#Design', count: 12, on: true,  wBase: 144, col: '#007aff', colDark: '#60a5fa' },
-        { label: '#Swift',  count: 8,  on: false, wBase: 122, col: '#af52de', colDark: '#c084fc' },
-        { label: '#Optics', count: 15, on: false, wBase: 142, col: '#007aff', colDark: '#38bdf8' },
+        { label: '#Design', count: 12, on: true,  wBase: 144, col: '#0088ff', colDark: '#60a5fa' },
+        { label: '#Swift',  count: 8,  on: false, wBase: 122, col: '#cb30e0', colDark: '#c084fc' },
+        { label: '#Optics', count: 15, on: false, wBase: 142, col: '#0088ff', colDark: '#0091ff' },
         { label: '#Audio',  count: 6,  on: false, wBase: 124, col: '#28cd41', colDark: '#4ade80' },
       ];
 
@@ -1888,7 +1888,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fg.width = canvas.width; fg.height = canvas.height;
         }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle && elapsed - lastAuto > 1.1) {
           lastAuto = elapsed;
@@ -2088,8 +2088,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const detents = [
-        { val: 0.75, label: '0.75×', color: '#0284c7', glow: '#38bdf8' },
-        { val: 1.0,  label: '1.0×',  color: '#007aff', glow: '#3b82f6' },
+        { val: 0.75, label: '0.75×', color: '#0088ff', glow: '#0091ff' },
+        { val: 1.0,  label: '1.0×',  color: '#0088ff', glow: '#3b82f6' },
         { val: 1.25, label: '1.25×', color: '#4f46e5', glow: '#6366f1' },
         { val: 1.5,  label: '1.5×',  color: '#7c3aed', glow: '#8b5cf6' },
         { val: 2.0,  label: '2.0×',  color: '#c026d3', glow: '#d946ef' },
@@ -2413,13 +2413,13 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           // Tight dual-tone ambient aura (blue left, amber right)
           const gL = ctx.createRadialGradient(lx, cardY, 8 * sc, lx, cardY, 118 * sc);
-          gL.addColorStop(0, dark ? 'rgba(10,132,255,0.20)' : 'rgba(0,122,255,0.09)');
+          gL.addColorStop(0, dark ? 'rgba(0,145,255,0.20)' : 'rgba(0,136,255,0.09)');
           gL.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gL;
           ctx.fillRect(0, 0, bw, bh);
 
           const gR = ctx.createRadialGradient(rx, cardY, 8 * sc, rx, cardY, 118 * sc);
-          gR.addColorStop(0, dark ? 'rgba(255,159,10,0.20)' : 'rgba(255,149,0,0.09)');
+          gR.addColorStop(0, dark ? 'rgba(255,146,48,0.20)' : 'rgba(255,141,40,0.09)');
           gR.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = gR;
           ctx.fillRect(0, 0, bw, bh);
@@ -2443,9 +2443,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           // Horizontal top & bottom blue->amber selection bracket rails
           const railGrad = ctx.createLinearGradient(lx, 0, rx, 0);
-          railGrad.addColorStop(0, '#007aff');
+          railGrad.addColorStop(0, '#0088ff');
           railGrad.addColorStop(0.55, '#3b9eff');
-          railGrad.addColorStop(1, '#ff9500');
+          railGrad.addColorStop(1, '#ff8d28');
           ctx.strokeStyle = railGrad;
           ctx.lineWidth = 1.8 * sc;
           ctx.beginPath();
@@ -2457,7 +2457,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           const step = waveW / bars;
           const barW = Math.min(3.9 * sc, step * 0.56);
           const barGrad = ctx.createLinearGradient(lx, 0, rx, 0);
-          barGrad.addColorStop(0, '#007aff');
+          barGrad.addColorStop(0, '#0088ff');
           barGrad.addColorStop(0.42, '#0ea5e9');
           barGrad.addColorStop(0.72, '#5aa389');
           barGrad.addColorStop(1, '#f59e0b');
@@ -2478,9 +2478,9 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
           // Luminous blue vertical playhead line + glowing cap dot (matching REF)
           ctx.save();
-          ctx.shadowColor = 'rgba(0,122,255,0.45)';
+          ctx.shadowColor = 'rgba(0,136,255,0.45)';
           ctx.shadowBlur = 6 * sc;
-          ctx.fillStyle = '#007aff';
+          ctx.fillStyle = '#0088ff';
           ctx.fillRect(px - 1.0 * sc, waveY - waveH * 0.5, 2.0 * sc, waveH);
           ctx.beginPath();
           ctx.arc(px, waveY - waveH * 0.5, 3.6 * sc, 0, Math.PI * 2);
@@ -2516,8 +2516,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             dispersion: 0.0055,
             blurRadius: 1.4,
             tintAlpha: dark ? 0.14 : 0.34,
-            accent: '#007aff',
-            glowColor: '#38bdf8',
+            accent: '#0088ff',
+            glowColor: '#0091ff',
             glowStrength: 0.18,
           }
         );
@@ -2545,16 +2545,16 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         fgCtx.beginPath();
         fgCtx.arc(cx - rw * 0.5 - 12 * sc, pillY, 3.6 * sc, 0, Math.PI * 2);
-        fgCtx.fillStyle = '#007aff';
+        fgCtx.fillStyle = '#0088ff';
         fgCtx.fill();
 
         fgCtx.beginPath();
         fgCtx.arc(cx + rw * 0.5 + 12 * sc, pillY, 3.6 * sc, 0, Math.PI * 2);
-        fgCtx.fillStyle = '#ff9500';
+        fgCtx.fillStyle = '#ff8d28';
         fgCtx.fill();
 
         // Translucent color-tinted Liquid Glass overlays + crisp grip bars on left (blue) & right (amber) handles
-        [[lx, '#007aff', 'rgba(0,122,255,0.16)', 'rgba(0,122,255,0.34)'], [rx, '#ff9500', 'rgba(255,149,0,0.16)', 'rgba(255,149,0,0.34)']].forEach(([hx, col, wash, rim]) => {
+        [[lx, '#0088ff', 'rgba(0,136,255,0.16)', 'rgba(0,136,255,0.34)'], [rx, '#ff8d28', 'rgba(255,141,40,0.16)', 'rgba(255,141,40,0.34)']].forEach(([hx, col, wash, rim]) => {
           fgCtx.save();
           fgCtx.beginPath();
           fgCtx.roundRect(hx - handleW * 0.5, waveY - handleH * 0.5, handleW, handleH, handleW * 0.5);
@@ -2905,7 +2905,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     params: [
       { key: 'smoothK', labelZh: '融合黏度', labelEn: 'Metaball Fusion', type: 'range', defaultValue: 0.036, min: 0.012, max: 0.075, step: 0.002 },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.06, step: 0.002 },
-      { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
     ],
     html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
@@ -2956,7 +2956,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fg.width = canvas.width; fg.height = canvas.height;
         }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle && elapsed - lastAuto > 0.92) {
           lastAuto = elapsed;
@@ -2998,7 +2998,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           if (fillW > 0.5) {
             const barG = ctx.createLinearGradient(lineL, 0, lineL + fillW, 0);
             barG.addColorStop(0, accent);
-            barG.addColorStop(isDone ? 0.72 : 1, '#38bdf8');
+            barG.addColorStop(isDone ? 0.72 : 1, '#0091ff');
             if (isDone) barG.addColorStop(1, doneGreen);
             ctx.beginPath();
             ctx.roundRect(lineL, nodeY - 4 * sc, fillW, 8 * sc, 4 * sc);
@@ -3020,7 +3020,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
                 og.addColorStop(0.45, doneGreen);
                 og.addColorStop(1, '#1e8e3e');
               } else {
-                og.addColorStop(0, '#5ac8fa');
+                og.addColorStop(0, '#00c3d0');
                 og.addColorStop(0.45, accent);
                 og.addColorStop(1, '#0056d6');
               }
@@ -3112,7 +3112,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           }
 
           fgCtx.fillStyle = isCur
-            ? (dark ? (isDone ? '#4ade80' : '#38bdf8') : activeCol)
+            ? (dark ? (isDone ? '#4ade80' : '#0091ff') : activeCol)
             : (dark ? '#8e8e93' : '#71717a');
           fgCtx.font = (isCur ? '700 ' : '500 ') + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           fgCtx.textAlign = 'center';
@@ -3124,7 +3124,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
         const ux = xFor(head);
         fgCtx.beginPath();
         fgCtx.roundRect(ux - 22 * sc, nodeY + 56 * sc, 44 * sc, 3.2 * sc, 1.6 * sc);
-        fgCtx.fillStyle = dark ? (isDone ? '#4ade80' : '#38bdf8') : activeCol;
+        fgCtx.fillStyle = dark ? (isDone ? '#4ade80' : '#0091ff') : activeCol;
         fgCtx.fill();
 
         fgCtx.restore();
@@ -3223,10 +3223,10 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       }
       .ms-icon {
         width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-        background: linear-gradient(145deg, #38bdf8, #007aff);
+        background: linear-gradient(145deg, #0091ff, #0088ff);
         color: #ffffff;
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 6px 14px rgba(0,122,255,0.28), inset 0 1px 1px rgba(255,255,255,0.45);
+        box-shadow: 0 6px 14px rgba(0,136,255,0.28), inset 0 1px 1px rgba(255,255,255,0.45);
       }
       .ms-icon svg { width: 22px; height: 22px; }
       .ms-meta { min-width: 0; }
@@ -3258,14 +3258,14 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       }
       .ms-flag {
         width: 52px;
-        background: linear-gradient(145deg, #ffb340, #ff9500);
-        box-shadow: 0 12px 26px rgba(255,149,0,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
+        background: linear-gradient(145deg, #ffb340, #ff8d28);
+        box-shadow: 0 12px 26px rgba(255,141,40,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
       }
       .ms-flag svg { width: 20px; height: 20px; }
       .ms-arch {
         width: 52px;
-        background: linear-gradient(145deg, #38bdf8, #007aff);
-        box-shadow: 0 12px 26px rgba(0,122,255,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
+        background: linear-gradient(145deg, #0091ff, #0088ff);
+        box-shadow: 0 12px 26px rgba(0,136,255,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
         font-size: 14.5px;
         font-weight: 700;
         letter-spacing: -0.01em;
@@ -3425,7 +3425,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     params: [
       { key: 'flowRate', labelZh: '传输流速', labelEn: 'Flow Rate', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.2, step: 0.1 },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.034, min: 0.015, max: 0.065, step: 0.002 },
-      { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0088ff' },
     ],
     html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
@@ -3490,7 +3490,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fg.width = canvas.width; fg.height = canvas.height;
         }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
         const rate = Number(FORMA.params.flowRate) || 1.0;
 
         stateTimer += dt;
@@ -3564,7 +3564,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
             ctx.lineTo(mainX + orbR, cy + orbR + 10);
             ctx.closePath();
             const wg1 = ctx.createLinearGradient(0, waterTop - 10, 0, cy + orbR);
-            wg1.addColorStop(0, '#38bdf8');
+            wg1.addColorStop(0, '#0091ff');
             wg1.addColorStop(0.50, '#0ea5e9');
             wg1.addColorStop(1, accent);
             ctx.fillStyle = wg1;
@@ -3617,7 +3617,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           blurRadius: 1.5,
           tintAlpha: dark ? 0.16 : FORMA.lerp(0.78, 0.24, mOrb),
           accent: mDone > 0.45 ? '#34c759' : accent,
-          glowColor: mDone > 0.45 ? '#34c759' : (p > 0.85 ? '#38bdf8' : accent),
+          glowColor: mDone > 0.45 ? '#34c759' : (p > 0.85 ? '#0091ff' : accent),
           glowStrength: 0.10 + mOrb * (0.10 + p * 0.16) + mDone * 0.12,
         });
 
@@ -3632,7 +3632,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.save();
           fgCtx.globalAlpha = idleAlpha;
           const ax = mainX - 34 * sc;
-          fgCtx.strokeStyle = dark ? '#38bdf8' : accent;
+          fgCtx.strokeStyle = dark ? '#0091ff' : accent;
           fgCtx.lineWidth = 2.4 * sc;
           fgCtx.lineCap = 'round';
           fgCtx.lineJoin = 'round';
@@ -3720,7 +3720,7 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           fgCtx.fillText('Uploaded', gx + 14 * sc, cy + 0.5 * sc);
 
           // Detached circular '↗' glyph
-          fgCtx.strokeStyle = dark ? '#38bdf8' : accent;
+          fgCtx.strokeStyle = dark ? '#0091ff' : accent;
           fgCtx.lineWidth = 2.1 * sc;
           fgCtx.beginPath();
           fgCtx.moveTo(budX - 4.5 * sc, cy + 4.5 * sc);

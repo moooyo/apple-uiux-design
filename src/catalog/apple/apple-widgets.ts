@@ -15,7 +15,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '光晕高亮色', labelEn: 'Aura Accent', type: 'color', defaultValue: '#ff9500' },
+      { key: 'accent', labelZh: '光晕高亮色', labelEn: 'Aura Accent', type: 'color', defaultValue: '#ff8d28' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.024, min: 0.01, max: 0.055, step: 0.002 },
       { key: 'dispersion', labelZh: '光谱色散', labelEn: 'Dispersion', type: 'range', defaultValue: 0.004, min: 0.001, max: 0.012, step: 0.001 },
     ],
@@ -79,17 +79,17 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       }
 
       function hexRgb(hex) {
-        const c = String(hex || '#ff9500').replace('#', '');
-        const n = parseInt(c, 16) || 0xff9500;
+        const c = String(hex || '#ff8d28').replace('#', '');
+        const n = parseInt(c, 16) || 0xff8d28;
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
       }
 
       const specStops = [
         [0.0, '#34c759'],
         [0.24, '#facc15'],
-        [0.50, '#ff9500'],
-        [0.75, '#ff3b30'],
-        [1.0, '#af52de'],
+        [0.50, '#ff8d28'],
+        [0.75, '#ff383c'],
+        [1.0, '#cb30e0'],
       ];
 
       function sampleSpectrum(norm) {
@@ -103,7 +103,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
             return '#' + [0, 1, 2].map((k) => Math.round(FORMA.lerp(a[k], b[k], f)).toString(16).padStart(2, '0')).join('');
           }
         }
-        return '#af52de';
+        return '#cb30e0';
       }
 
       function setFromClientX(clientX) {
@@ -132,9 +132,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const grad = ctx.createLinearGradient(g.barX, 0, g.barX + g.barW, 0);
         grad.addColorStop(0.0, '#34c759');
         grad.addColorStop(0.24, '#facc15');
-        grad.addColorStop(0.50, '#ff9500');
-        grad.addColorStop(0.75, '#ff3b30');
-        grad.addColorStop(1.0, '#af52de');
+        grad.addColorStop(0.50, '#ff8d28');
+        grad.addColorStop(0.75, '#ff383c');
+        grad.addColorStop(1.0, '#cb30e0');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.roundRect(g.barX, g.barY - bh * 0.5, g.barW, bh, bh * 0.5);
@@ -608,7 +608,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         // Header: Indigo mountain icon + ELEVATION + +10.3° GRADE
         const hx = g.left + 24 * g.s;
         const hy = g.top + 30 * g.s;
-        ctx.fillStyle = '#5856d6';
+        ctx.fillStyle = '#6155f5';
         ctx.beginPath();
         ctx.moveTo(hx, hy + 5 * g.s);
         ctx.lineTo(hx + 5.8 * g.s, hy - 4.6 * g.s);
@@ -1612,7 +1612,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           blurRadius: 2.0,
           tintAlpha: dark ? 0.16 : 0.68,
           accent,
-          glowColor: '#38bdf8',
+          glowColor: '#0091ff',
           glowStrength: dark ? 0.34 : 0.20,
         });
 
@@ -1691,7 +1691,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
         // Droplet + "+250ml" inside pill
         const dx = pl + 14 * g.s * ps;
-        ctx.fillStyle = '#0284c7';
+        ctx.fillStyle = '#0088ff';
         ctx.beginPath();
         ctx.moveTo(dx + 3.5 * g.s, g.pillY - 4.8 * g.s);
         ctx.bezierCurveTo(dx + 7 * g.s, g.pillY, dx + 7 * g.s, g.pillY + 4.4 * g.s, dx + 3.5 * g.s, g.pillY + 4.4 * g.s);
@@ -1723,7 +1723,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '北向强调色', labelEn: 'North Accent', type: 'color', defaultValue: '#ff3b30' },
+      { key: 'accent', labelZh: '北向强调色', labelEn: 'North Accent', type: 'color', defaultValue: '#ff383c' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.024, min: 0.01, max: 0.055, step: 0.002 },
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.004, min: 0.001, max: 0.012, step: 0.001 },
     ],
@@ -1879,7 +1879,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const cy = h * 0.5;
         const R = 132 * s;
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff3b30');
+        const accent = String(FORMA.params.accent || '#ff383c');
 
         if (idle.idle) {
           const cyc = (Math.max(0, elapsed) / 1.15) % idleTargets.length;
@@ -2044,7 +2044,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '路线导航色', labelEn: 'Route Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '路线导航色', labelEn: 'Route Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.022, min: 0.01, max: 0.055, step: 0.002 },
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.003, min: 0.001, max: 0.012, step: 0.001 },
     ],
@@ -2071,9 +2071,9 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       const idle = FORMA.createIdleController(stage, 2800);
 
       const modes = [
-        { key: 'drive', label: 'Drive', min: 14, km: 6.4, badge: 'Fastest · I-280', color: '#007aff' },
+        { key: 'drive', label: 'Drive', min: 14, km: 6.4, badge: 'Fastest · I-280', color: '#0088ff' },
         { key: 'walk', label: 'Walk', min: 46, km: 4.1, badge: 'Scenic · Tantau', color: '#22c55e' },
-        { key: 'transit', label: 'Transit', min: 26, km: 6.8, badge: 'Line 53 · 2 stops', color: '#007aff' },
+        { key: 'transit', label: 'Transit', min: 26, km: 6.8, badge: 'Line 53 · 2 stops', color: '#0088ff' },
       ];
 
       let activeMode = 2;
@@ -2231,7 +2231,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           blurRadius: 2.0,
           tintAlpha: dark ? 0.18 : 0.78,
           accent,
-          glowColor: curMode.key === 'walk' ? '#22c55e' : '#38bdf8',
+          glowColor: curMode.key === 'walk' ? '#22c55e' : '#0091ff',
           glowStrength: dark ? 0.32 : 0.18,
         });
 
@@ -2643,7 +2643,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           blurRadius: 1.8,
           tintAlpha: dark ? 0.16 : 0.74,
           accent: activeCol,
-          glowColor: isWarm ? '#f59e0b' : '#38bdf8',
+          glowColor: isWarm ? '#f59e0b' : '#0091ff',
           glowStrength: dark ? 0.34 : 0.22,
         });
 
@@ -2971,7 +2971,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const ringDefs = [
           { r: 64 * g.s, prog: pMove, c0: moveCol, c1: '#ff6482', w: 14.5 * g.s },
           { r: 46 * g.s, prog: pEx, c0: '#84cc16', c1: exCol, w: 14.5 * g.s },
-          { r: 28 * g.s, prog: pStand, c0: '#22d3ee', c1: '#0284c7', w: 14.5 * g.s },
+          { r: 28 * g.s, prog: pStand, c0: '#22d3ee', c1: '#0088ff', w: 14.5 * g.s },
         ];
         for (let i = 0; i < 3; i++) {
           const rd = ringDefs[i];
@@ -3105,7 +3105,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '莲花冰青色', labelEn: 'Lotus Accent', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '莲花冰青色', labelEn: 'Lotus Accent', type: 'color', defaultValue: '#0091ff' },
       { key: 'cadenceSec', labelZh: '呼吸周期', labelEn: 'Cycle Length', type: 'range', defaultValue: 5.4, min: 4.0, max: 9.0, step: 0.2, unit: 's' },
       { key: 'petals', labelZh: '花瓣数量', labelEn: 'Petal Count', type: 'range', defaultValue: 6, min: 6, max: 8, step: 1 },
     ],
@@ -3161,7 +3161,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         // Airy ice-aqua luminous inner mist
         const mist = ctx.createRadialGradient(cx, cy, 4, cx, cy, R * 0.96);
         mist.addColorStop(0, dark ? 'rgba(103, 232, 249, 0.24)' : 'rgba(165, 243, 252, 0.34)');
-        mist.addColorStop(0.65, dark ? 'rgba(56, 189, 248, 0.10)' : 'rgba(186, 230, 253, 0.14)');
+        mist.addColorStop(0.65, dark ? 'rgba(0, 145, 255, 0.10)' : 'rgba(186, 230, 253, 0.14)');
         mist.addColorStop(1, 'rgba(186, 230, 253, 0)');
         ctx.fillStyle = mist;
         ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
@@ -3183,11 +3183,11 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           if (i % 2 === 0) {
             pg.addColorStop(0, 'rgba(224, 253, 255, 0.74)');
             pg.addColorStop(0.52, 'rgba(103, 232, 249, 0.46)');
-            pg.addColorStop(1, 'rgba(56, 189, 248, 0.30)');
+            pg.addColorStop(1, 'rgba(0, 145, 255, 0.30)');
           } else {
             pg.addColorStop(0, 'rgba(232, 255, 250, 0.72)');
             pg.addColorStop(0.52, 'rgba(94, 234, 212, 0.42)');
-            pg.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
+            pg.addColorStop(1, 'rgba(0, 145, 255, 0.28)');
           }
 
           ctx.fillStyle = pg;
@@ -3219,7 +3219,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const cx = w * 0.5;
         const cy = h * 0.46;
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#38bdf8');
+        const accent = String(FORMA.params.accent || '#0091ff');
         const cycle = Number(FORMA.params.cadenceSec ?? 5.4);
         const count = Math.round(Number(FORMA.params.petals ?? 6));
 
@@ -3264,7 +3264,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
           tintAlpha: dark ? 0.14 : 0.30,
           accent: '#67e8f9',
           glowColor: '#67e8f9',
-          glowStrength: 0.22 + eVal * 0.24,
+          glowStrength: 0.22 + eVal * 0.16,
         });
 
         const ctx = fgCtx;
@@ -3308,7 +3308,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
         const tw = ctx.measureText(phaseLabel).width;
         const startX = cx - (tw + 12 * s) * 0.5;
 
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = '#0091ff';
         ctx.beginPath();
         ctx.arc(startX + 3 * s, capY, 2.6 * s, 0, Math.PI * 2);
         ctx.fill();
@@ -3626,12 +3626,12 @@ export const APPLE_WIDGETS: ComponentItem[] = [
 
         // Left Pause/Play coral icon circle
         const leftCx = g.cx - g.pillW * 0.25;
-        ctx.fillStyle = '#ff453a1e';
+        ctx.fillStyle = '#ff42451e';
         ctx.beginPath();
         ctx.arc(leftCx, g.pillY, 12.5 * g.s, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#ff453a';
+        ctx.fillStyle = '#ff4245';
         if (running) {
           ctx.beginPath();
           ctx.roundRect(leftCx - 4 * g.s, g.pillY - 4.8 * g.s, 2.8 * g.s, 9.6 * g.s, 1.2 * g.s);

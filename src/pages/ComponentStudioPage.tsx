@@ -920,8 +920,8 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
                             { name: 'Card Surface', hex: '#141416' },
                             { name: 'Raised +4%', hex: '#1C1C1E' },
                             {
-                              name: 'Accent',
-                              hex: String(params.accent || '#38BDF8'),
+                              name: 'Apple Blue (Dark)',
+                              hex: String(params.accent || '#0091FF'),
                             },
                           ]
                         : [
@@ -929,8 +929,8 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
                             { name: 'Pure Card', hex: '#FFFFFF' },
                             { name: 'Soft Surface', hex: '#EFEFF4' },
                             {
-                              name: 'Accent',
-                              hex: String(params.accent || '#0284C7'),
+                              name: 'Apple Blue (Light)',
+                              hex: String(params.accent || '#0088FF'),
                             },
                           ]
                       ).map((tok) => (

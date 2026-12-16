@@ -15,7 +15,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '光学强调色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '光学强调色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'smoothness', labelZh: '曲率平滑度', labelEn: 'Smoothness', type: 'range', defaultValue: 60, min: 0, max: 100, step: 1, unit: '%' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.026, min: 0.01, max: 0.06, step: 0.002 },
     ],
@@ -134,7 +134,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle) {
           // Starts at R 36px · 60% Smooth at t=0.45s, dips cleanly to ~8px around t=2.15s, glides back up
@@ -382,7 +382,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '对齐光束色', labelEn: 'Guide Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '对齐光束色', labelEn: 'Guide Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'snapStrength', labelZh: '磁吸力度', labelEn: 'Snap Strength', type: 'range', defaultValue: 0.82, min: 0.2, max: 1.0, step: 0.02 },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.028, min: 0.01, max: 0.06, step: 0.002 },
     ],
@@ -499,7 +499,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const g = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle) {
           const idx = Math.floor((Math.max(0, elapsed) + 0.35) / 1.05) % demoStops.length;
@@ -823,7 +823,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '字重轴强调色', labelEn: 'Axis Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '字重轴强调色', labelEn: 'Axis Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.026, min: 0.01, max: 0.06, step: 0.002 },
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.004, min: 0.001, max: 0.014, step: 0.001 },
     ],
@@ -938,7 +938,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle) {
           const step = Math.floor((Math.max(0, elapsed) + 0.35) / 1.05) % demoOrder.length;
@@ -1533,7 +1533,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '光学强调色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '光学强调色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.030, min: 0.01, max: 0.06, step: 0.002 },
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.005, min: 0.001, max: 0.014, step: 0.001 },
     ],
@@ -1713,7 +1713,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         if (idle.idle) {
           // Starts cleanly near 14px at t=0.45s, dips to 0px, rises to 23px
@@ -1946,7 +1946,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'accent', labelZh: '曲线主色', labelEn: 'Curve Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '曲线主色', labelEn: 'Curve Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'duration', labelZh: '动效周期', labelEn: 'Cycle Duration', type: 'range', defaultValue: 1.25, min: 0.6, max: 2.4, step: 0.05, unit: 's' },
       { key: 'showGhost', labelZh: '尾迹拖影', labelEn: 'Motion Trail', type: 'toggle', defaultValue: true },
     ],
@@ -2371,7 +2371,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '棱镜色散光', labelEn: 'Prism Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '棱镜色散光', labelEn: 'Prism Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.015, max: 0.08, step: 0.004 },
       { key: 'dispersion', labelZh: '棱镜色散', labelEn: 'Dispersion', type: 'range', defaultValue: 0.012, min: 0.002, max: 0.022, step: 0.001 },
     ],
@@ -2790,7 +2790,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const accent = String(FORMA.params.accent || '#0088ff');
 
         ensureArtCache(lay.cardW, lay.cardH, dpr);
 
@@ -2961,7 +2961,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '光学光晕色', labelEn: 'Halo Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '光学光晕色', labelEn: 'Halo Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'refract', labelZh: '凸镜放大率', labelEn: 'Magnification', type: 'range', defaultValue: 0.044, min: 0.015, max: 0.08, step: 0.004 },
       { key: 'dispersion', labelZh: '边缘色散', labelEn: 'Dispersion', type: 'range', defaultValue: 0.007, min: 0.001, max: 0.018, step: 0.001 },
     ],
@@ -3273,7 +3273,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'accent', labelZh: '图表强调色', labelEn: 'Chart Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '图表强调色', labelEn: 'Chart Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'springTension', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 220, min: 130, max: 350, step: 10 },
       { key: 'gap', labelZh: '网格间距', labelEn: 'Grid Gap', type: 'range', defaultValue: 12, min: 6, max: 18, step: 1, unit: 'px' },
     ],
@@ -3397,8 +3397,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
         flex-shrink: 0;
       }
       .s-dot.amber {
-        background: radial-gradient(circle at 35% 30%, #fde047, #ff9500);
-        box-shadow: 0 2px 8px rgba(255, 149, 0, 0.44);
+        background: radial-gradient(circle at 35% 30%, #fde047, #ff8d28);
+        box-shadow: 0 2px 8px rgba(255, 141, 40, 0.44);
       }
       .s-dot.purple {
         background: radial-gradient(circle at 35% 30%, #d8b4fe, #a855f7);
@@ -3741,7 +3741,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     defaultStageTheme: 'light',
     usesWebGL: false,
     params: [
-      { key: 'accent', labelZh: '主光感色', labelEn: 'Highlight Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '主光感色', labelEn: 'Highlight Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'tiltAmount', labelZh: '3D 视差倾角', labelEn: '3D Tilt', type: 'range', defaultValue: 10, min: 3, max: 18, step: 1, unit: '°' },
       { key: 'stackSpread', labelZh: '堆叠露边', labelEn: 'Stack Peek', type: 'range', defaultValue: 4, min: 2, max: 10, step: 1, unit: 'px' },
     ],

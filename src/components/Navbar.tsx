@@ -72,12 +72,9 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className="sticky top-0 z-40 w-full border-b"
+      className="glass-regular sticky top-0 z-40 w-full border-x-0 border-t-0"
       style={{
-        backgroundColor: 'var(--glass-header)',
-        borderColor: 'var(--hairline)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
+        borderBottomColor: 'var(--hairline)',
       }}
     >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">

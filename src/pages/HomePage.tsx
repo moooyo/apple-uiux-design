@@ -92,10 +92,10 @@ const HeroMosaicTile: React.FC<HeroMosaicTileProps> = ({ item }) => {
               style={{
                 backgroundColor:
                   item.section === 'apple'
-                    ? '#007aff'
+                    ? 'var(--apple-blue)'
                     : item.section === 'app'
-                      ? '#34c759'
-                      : '#0284c7',
+                      ? 'var(--apple-green)'
+                      : 'var(--accent)',
               }}
             />
             <span
@@ -334,18 +334,15 @@ export const HomePage: React.FC = () => {
 
           {/* Centered Hero Editorial Content */}
           <div className="relative z-10 mx-auto flex max-w-[960px] flex-col items-center px-4 pt-20 pb-20 text-center sm:px-6 sm:pt-28 sm:pb-24">
-            {/* Floating Update Pill */}
+            {/* Floating Update Pill (Regular uncolored Liquid Glass) */}
             <Link
               to="/zh/library?filter=new"
-              className="press-tactile inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium backdrop-blur-xl"
+              className="press-tactile glass-regular inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium"
               style={{
-                backgroundColor: 'var(--glass-header)',
-                borderColor: 'var(--hairline-strong)',
                 color: 'var(--ink-card)',
-                boxShadow: 'var(--shadow-card)',
               }}
             >
-              <span className="h-2 w-2 rounded-full bg-[#30d158]" />
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--apple-green)' }} />
               <span className="tabular-nums">
                 {lang === 'zh'
                   ? `+${newItemsCount} 本周上新 · 共 ${ALL_CATALOG_ITEMS.length} 款开源组件`
@@ -384,15 +381,11 @@ export const HomePage: React.FC = () => {
                 : 'Single-pass WebGL2 SDF refraction, damped-spring micro-interactions, and 4-screen mobile suites. 100% open, live-tunable, and zero-dependency.'}
             </p>
 
-            {/* Dual Pill CTAs */}
+            {/* Dual Pill CTAs: Single Prominent Action + Uncolored Regular Glass Secondary */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/zh/library"
-                className="press-tactile inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-medium tracking-[-0.01em]"
-                style={{
-                  backgroundColor: 'var(--ink)',
-                  color: 'var(--bg)',
-                }}
+                className="press-tactile glass-prominent inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-medium tracking-[-0.01em]"
               >
                 <span>{lang === 'zh' ? '浏览全部组件' : 'Browse All Components'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -400,14 +393,12 @@ export const HomePage: React.FC = () => {
 
               <Link
                 to="/liquid-glass"
-                className="press-tactile inline-flex h-11 items-center gap-2 rounded-full border px-6 text-[14px] font-medium tracking-[-0.01em] backdrop-blur-xl hover:bg-[var(--surface)]"
+                className="press-tactile glass-regular inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-medium tracking-[-0.01em] hover:bg-[var(--surface)]"
                 style={{
-                  backgroundColor: 'var(--glass-header)',
-                  borderColor: 'var(--hairline-strong)',
                   color: 'var(--ink)',
                 }}
               >
-                <Sparkles className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <Sparkles className="h-4 w-4 opacity-80" />
                 <span>{lang === 'zh' ? '探索 Liquid Glass' : 'Explore Liquid Glass'}</span>
               </Link>
             </div>

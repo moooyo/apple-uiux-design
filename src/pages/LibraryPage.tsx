@@ -326,7 +326,7 @@ export const LibraryPage: React.FC = () => {
             className="flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-[13px] font-medium transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
           >
             <span className="inline-flex items-center gap-2.5">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#30d158]" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--apple-green)]" />
               <span>{lang === 'zh' ? '本周上新' : 'New This Week'}</span>
             </span>
             <span

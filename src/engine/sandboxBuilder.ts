@@ -35,13 +35,25 @@ html, body {
   --ink-3: #86868b;
   --line: rgba(0, 0, 0, 0.08);
   --line-strong: rgba(0, 0, 0, 0.14);
-  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-border: rgba(255, 255, 255, 0.92);
-  --accent: #0284c7;
-  --apple-blue: #007aff;
+  --glass-clear-bg: rgba(255, 255, 255, 0.34);
+  --glass-clear-dim: rgba(0, 0, 0, 0.35);
+  --glass-prominent-bg: #0088ff;
+  --accent: #0088ff;
+  --apple-blue: #0088ff;
   --apple-green: #34c759;
-  --apple-red: #ff3b30;
-  --apple-amber: #ff9500;
+  --apple-red: #ff383c;
+  --apple-amber: #ff8d28;
+  --apple-orange: #ff8d28;
+  --apple-yellow: #ffcc00;
+  --apple-mint: #00c8b3;
+  --apple-teal: #00c3d0;
+  --apple-cyan: #00c0e8;
+  --apple-indigo: #6155f5;
+  --apple-purple: #cb30e0;
+  --apple-pink: #ff2d55;
+  --apple-brown: #ac7f5e;
 }
 [data-theme="dark"] {
   --stage-bg: #040406;
@@ -53,13 +65,79 @@ html, body {
   --ink-3: #6e6e73;
   --line: rgba(255, 255, 255, 0.11);
   --line-strong: rgba(255, 255, 255, 0.2);
-  --glass-bg: rgba(28, 28, 32, 0.68);
+  --glass-bg: rgba(28, 28, 32, 0.74);
   --glass-border: rgba(255, 255, 255, 0.18);
-  --accent: #38bdf8;
-  --apple-blue: #0a84ff;
+  --glass-clear-bg: rgba(255, 255, 255, 0.1);
+  --glass-clear-dim: rgba(0, 0, 0, 0.35);
+  --glass-prominent-bg: #0091ff;
+  --accent: #0091ff;
+  --apple-blue: #0091ff;
   --apple-green: #30d158;
-  --apple-red: #ff453a;
-  --apple-amber: #ff9f0a;
+  --apple-red: #ff4245;
+  --apple-amber: #ff9230;
+  --apple-orange: #ff9230;
+  --apple-yellow: #ffd600;
+  --apple-mint: #00dac3;
+  --apple-teal: #00d2e0;
+  --apple-cyan: #3cd3fe;
+  --apple-indigo: #6d7cff;
+  --apple-purple: #db34f2;
+  --apple-pink: #ff375f;
+  --apple-brown: #b78a66;
+}
+@media (prefers-contrast: more) {
+  :root, [data-theme="light"] {
+    --accent: #1e6ef4;
+    --apple-blue: #1e6ef4;
+    --apple-green: #008932;
+    --apple-red: #e9152d;
+    --apple-amber: #c55300;
+    --apple-orange: #c55300;
+    --apple-yellow: #a16a00;
+    --apple-mint: #008575;
+    --apple-teal: #008198;
+    --apple-cyan: #007eae;
+    --apple-indigo: #564ade;
+    --apple-purple: #b02fc2;
+    --apple-pink: #e7124d;
+    --apple-brown: #956d51;
+    --line: rgba(0, 0, 0, 0.24);
+    --line-strong: rgba(0, 0, 0, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.94);
+  }
+  [data-theme="dark"] {
+    --accent: #5cb8ff;
+    --apple-blue: #5cb8ff;
+    --apple-green: #4ad968;
+    --apple-red: #ff6165;
+    --apple-amber: #ffa056;
+    --apple-orange: #ffa056;
+    --apple-yellow: #fedf43;
+    --apple-mint: #54dfcb;
+    --apple-teal: #3bddec;
+    --apple-cyan: #6dd9ff;
+    --apple-indigo: #a7aaff;
+    --apple-purple: #ea8dff;
+    --apple-pink: #ff8ac4;
+    --apple-brown: #dba679;
+    --line: rgba(255, 255, 255, 0.26);
+    --line-strong: rgba(255, 255, 255, 0.44);
+    --glass-bg: rgba(18, 18, 22, 0.94);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme="light"] {
+    --glass-bg: #ffffff;
+    --glass-clear-bg: #f5f5f7;
+  }
+  [data-theme="dark"] {
+    --glass-bg: #1c1c1e;
+    --glass-clear-bg: #1c1c1e;
+  }
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 body {
   background: var(--stage-bg);
