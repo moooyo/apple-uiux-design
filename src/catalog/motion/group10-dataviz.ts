@@ -119,40 +119,43 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
 
-        const radius = Math.min(w * 0.34, h * 0.52);
+        const radius = Math.min(w * 0.31, h * 0.48);
         const cx = w * 0.5;
-        const cy = h * 0.67;
-        const startA = Math.PI * 1.09;
-        const endA = Math.PI * 1.91;
+        const cy = h * 0.69;
+        const startA = Math.PI * 1.07;
+        const endA = Math.PI * 1.93;
         const span = endA - startA;
         const valA = startA + span * ratio;
-        const trackW = Math.max(9, radius * 0.088);
+        const trackW = Math.max(10.5, radius * 0.112);
 
-        // Soft ambient glow beneath arc and hub
-        const halo = ctx.createRadialGradient(cx, cy - radius * 0.22, radius * 0.1, cx, cy - radius * 0.12, radius * 1.28);
-        halo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.14 : 0.09) + ')');
-        halo.addColorStop(0.65, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.04 : 0.025) + ')');
+        // Subtle localized ambient glow beneath active arc
+        const tipGlowX = cx + Math.cos(valA) * radius;
+        const tipGlowY = cy + Math.sin(valA) * radius;
+        const halo = ctx.createRadialGradient(tipGlowX, tipGlowY, 2, tipGlowX, tipGlowY, radius * 0.58);
+        halo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.2 : 0.11) + ')');
         halo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, w, h);
+        ctx.beginPath();
+        ctx.arc(tipGlowX, tipGlowY, radius * 0.58, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Outer precision ticks (9 crisp ticks around perimeter)
-        const tickCount = 8;
+        // Outer precision ticks (16 crisp ticks protruding around outer perimeter)
+        const tickCount = 16;
         for (let i = 0; i <= tickCount; i++) {
           const t = i / tickCount;
           const a = startA + span * t;
-          const major = i % 2 === 0;
-          const r0 = radius + trackW * 0.85 + 5;
-          const r1 = r0 + (major ? 10 : 6.5);
+          const major = i % 4 === 0;
+          const r0 = radius + trackW * 0.72 + 4;
+          const r1 = r0 + (major ? 10 : 6);
           const lit = t <= ratio + 0.015;
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
           ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-          ctx.lineWidth = major ? 1.8 : 1.3;
+          ctx.lineWidth = major ? 1.85 : 1.2;
           ctx.lineCap = 'round';
           ctx.strokeStyle = lit
-            ? 'rgba(' + ar + ',' + ag + ',' + ab + ',0.85)'
-            : (dark ? 'rgba(255,255,255,0.2)' : 'rgba(148,163,184,0.45)');
+            ? 'rgba(' + ar + ',' + ag + ',' + ab + ',0.88)'
+            : (dark ? 'rgba(255,255,255,0.2)' : 'rgba(148,163,184,0.48)');
           ctx.stroke();
         }
 
@@ -160,14 +163,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, startA, endA);
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : '#e9eef4';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : '#e6edf5';
         ctx.lineWidth = trackW + 2;
         ctx.lineCap = 'round';
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(cx, cy, radius, startA, endA);
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.04)' : '#f3f6fa';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.04)' : '#f1f5f9';
         ctx.lineWidth = trackW - 1.5;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -181,7 +184,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           cy + Math.sin(valA) * radius
         );
         grad.addColorStop(0, 'rgba(' + paleR + ',' + paleG + ',' + paleB + ',0.95)');
-        grad.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.98)');
+        grad.addColorStop(0.5, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.98)');
         grad.addColorStop(1, 'rgb(' + deepR + ',' + deepG + ',' + deepB + ')');
 
         ctx.save();
@@ -190,8 +193,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         ctx.strokeStyle = grad;
         ctx.lineWidth = trackW;
         ctx.lineCap = 'round';
-        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.55 : 0.38) + ')';
-        ctx.shadowBlur = 16;
+        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.55 : 0.36) + ')';
+        ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 3;
         ctx.stroke();
         ctx.restore();
@@ -201,19 +204,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const tipY = cy + Math.sin(valA) * radius;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(tipX, tipY, trackW * 0.42, 0, Math.PI * 2);
+        ctx.arc(tipX, tipY, trackW * 0.48, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.45)';
-        ctx.shadowBlur = 8;
+        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.55)';
+        ctx.shadowBlur = 10;
         ctx.fill();
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.72)';
+        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = 'rgb(' + deepR + ',' + deepG + ',' + deepB + ')';
         ctx.stroke();
         ctx.restore();
 
         // Razor-sharp tapered instrument needle
-        const needleTipR = radius - trackW * 1.38;
-        const needleBaseR = 13;
+        const needleTipR = radius - trackW * 1.18;
+        const needleBaseR = 11;
         const nx = Math.cos(valA);
         const ny = Math.sin(valA);
         const px = -ny;
@@ -221,20 +224,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(cx + nx * needleBaseR + px * 2.1, cy + ny * needleBaseR + py * 2.1);
-        ctx.lineTo(cx + nx * needleTipR + px * 0.75, cy + ny * needleTipR + py * 0.75);
-        ctx.lineTo(cx + nx * needleTipR - px * 0.75, cy + ny * needleTipR - py * 0.75);
-        ctx.lineTo(cx + nx * needleBaseR - px * 2.1, cy + ny * needleBaseR - py * 2.1);
+        ctx.moveTo(cx + nx * needleBaseR + px * 2.6, cy + ny * needleBaseR + py * 2.6);
+        ctx.lineTo(cx + nx * needleTipR + px * 0.85, cy + ny * needleTipR + py * 0.85);
+        ctx.lineTo(cx + nx * needleTipR - px * 0.85, cy + ny * needleTipR - py * 0.85);
+        ctx.lineTo(cx + nx * needleBaseR - px * 2.6, cy + ny * needleBaseR - py * 2.6);
         ctx.closePath();
-        ctx.fillStyle = dark ? '#e2e8f0' : '#263348';
-        ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.16)';
+        ctx.fillStyle = dark ? '#e2e8f0' : '#1e293b';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
         ctx.shadowBlur = 6;
         ctx.shadowOffsetY = 2;
         ctx.fill();
         ctx.restore();
 
         // Ceramic 3D center pivot cap
-        const hubR = Math.max(15, radius * 0.132);
+        const hubR = Math.max(17, radius * 0.165);
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
@@ -301,8 +304,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .spec-stage {
         position: relative;
-        width: min(360px, calc(100% - 24px));
-        height: min(320px, calc(100% - 20px));
+        width: min(374px, calc(100% - 20px));
+        height: min(330px, calc(100% - 16px));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -383,40 +386,40 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const cx = w * 0.5;
         const cy = h * 0.5;
         const minDim = Math.min(w, h);
-        const innerR = minDim * 0.185;
-        const maxBar = minDim * 0.23;
+        const innerR = minDim * 0.175;
+        const maxBar = minDim * 0.228;
 
         ctx.save();
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
 
         // Outer ambient atmospheric halo
-        const outerHalo = ctx.createRadialGradient(cx, cy, innerR * 0.35, cx, cy, innerR + maxBar * 1.15);
-        outerHalo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.24 : 0.14) + ')');
-        outerHalo.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.08 : 0.04) + ')');
+        const outerHalo = ctx.createRadialGradient(cx, cy, innerR * 0.3, cx, cy, innerR + maxBar * 1.15);
+        outerHalo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.26 : 0.14) + ')');
+        outerHalo.addColorStop(0.54, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.08 : 0.04) + ')');
         outerHalo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = outerHalo;
         ctx.fillRect(0, 0, w, h);
 
         let sum = 0;
-        const barW = Math.max(2.1, (Math.PI * 2 * innerR) / barCount * 0.44);
+        const barW = Math.max(2.2, (Math.PI * 2 * innerR) / barCount * 0.45);
 
         for (let i = 0; i < barCount; i++) {
           const a = (i / barCount) * Math.PI * 2 - Math.PI / 2;
           const harmonic =
-            0.58 +
-            0.17 * Math.sin(a * 3 + elapsed * 1.8) +
-            0.13 * Math.cos(a * 4 - elapsed * 2.35) +
-            0.09 * Math.sin(a * 5 + elapsed * 3.1);
+            0.55 +
+            0.22 * Math.sin(a * 2 + elapsed * 2.1) +
+            0.16 * Math.cos(a * 3 - elapsed * 2.55) +
+            0.09 * Math.sin(a * 4 + elapsed * 3.05);
 
           let directional = 0;
           if (!idle.idle && pointerBoost > 0) {
             const da = Math.abs(Math.atan2(Math.sin(a - pointerAngle), Math.cos(a - pointerAngle)));
-            directional = Math.max(0, 1 - da / 1.1) * 0.45;
+            directional = Math.max(0, 1 - da / 1.15) * 0.52;
           }
-          const target = FORMA.clamp((harmonic + directional + shockwave * 0.3) * gain, 0.28, 1.12);
+          const target = FORMA.clamp((harmonic + directional + shockwave * 0.36) * gain, 0.2, 1.15);
           springs[i].set(target);
-          const v = FORMA.clamp(springs[i].step(dt), 0.24, 1.15);
+          const v = FORMA.clamp(springs[i].step(dt), 0.18, 1.18);
           sum += v;
 
           const len = v * maxBar;
@@ -427,9 +430,9 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
           // Fiber-optic radial gradient: faint deep base -> luminous ice-cyan tip
           const bGrad = ctx.createLinearGradient(x1, y1, x2, y2);
-          bGrad.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.1 : 0.2) + ')');
-          bGrad.addColorStop(0.54, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.68)');
-          bGrad.addColorStop(1, dark ? 'rgba(198,236,255,0.92)' : 'rgb(' + ar + ',' + ag + ',' + ab + ')');
+          bGrad.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.14 : 0.22) + ')');
+          bGrad.addColorStop(0.5, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.78)');
+          bGrad.addColorStop(1, dark ? 'rgba(218,244,255,0.98)' : 'rgb(' + ar + ',' + ag + ',' + ab + ')');
 
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -442,16 +445,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         // Luminous central sapphire plasma core
         const avg = sum / barCount;
-        const coreR = innerR * (0.56 + avg * 0.08);
-        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.15);
+        const coreR = innerR * (0.64 + avg * 0.1);
+        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.25);
         coreGrad.addColorStop(0, '#ffffff');
-        coreGrad.addColorStop(0.16, 'rgba(216,242,255,0.9)');
-        coreGrad.addColorStop(0.42, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.58)');
-        coreGrad.addColorStop(0.76, 'rgba(' + Math.round(ar * 0.35) + ',' + Math.round(ag * 0.45) + ',' + ab + ',0.16)');
+        coreGrad.addColorStop(0.22, 'rgba(224,246,255,0.95)');
+        coreGrad.addColorStop(0.46, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.66)');
+        coreGrad.addColorStop(0.78, 'rgba(' + Math.round(ar * 0.35) + ',' + Math.round(ag * 0.45) + ',' + ab + ',0.2)');
         coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
 
         ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 1.15, 0, Math.PI * 2);
+        ctx.arc(cx, cy, coreR * 1.25, 0, Math.PI * 2);
         ctx.fillStyle = coreGrad;
         ctx.fill();
 
@@ -486,9 +489,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .meter-wrap {
         position: relative;
-        width: min(360px, calc(100% - 36px));
+        width: min(392px, calc(100% - 32px));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -498,27 +503,27 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .meter-glow {
         position: absolute;
-        left: 6%;
-        bottom: -18px;
-        width: 58%;
-        height: 44px;
+        left: 5%;
+        bottom: -20px;
+        width: 60%;
+        height: 52px;
         border-radius: 999px;
-        filter: blur(22px);
-        opacity: 0.42;
+        filter: blur(24px);
+        opacity: 0.48;
         pointer-events: none;
         will-change: width, background;
       }
       .meter-tray {
         position: relative;
         width: 100%;
-        padding: 10px 11px;
-        border-radius: 18px;
+        padding: 11px 12px;
+        border-radius: 19px;
         background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
         border: 1px solid rgba(15, 23, 42, 0.08);
         box-shadow:
-          0 16px 34px rgba(15, 23, 42, 0.09),
-          0 4px 10px rgba(15, 23, 42, 0.05),
-          inset 0 1px 0 rgba(255, 255, 255, 0.96);
+          0 18px 38px rgba(15, 23, 42, 0.09),
+          0 4px 12px rgba(15, 23, 42, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.98);
       }
       [data-theme="dark"] .meter-tray {
         background: linear-gradient(180deg, #1b1f29 0%, #12151c 100%);
@@ -528,13 +533,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .meter-cells {
         display: grid;
         grid-template-columns: repeat(12, 1fr);
-        gap: 6px;
-        height: 44px;
+        gap: 6.5px;
+        height: 50px;
       }
       .meter-cell {
-        border-radius: 7px;
+        border-radius: 7.5px;
         background: #eef2f7;
-        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.07);
+        box-shadow: inset 0 1.5px 3px rgba(15, 23, 42, 0.07);
         position: relative;
         overflow: hidden;
         will-change: transform, opacity;
@@ -546,7 +551,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .meter-cell-fill {
         position: absolute;
         inset: 0;
-        border-radius: 7px;
+        border-radius: 7.5px;
         opacity: 0;
       }
       .meter-cell-fill::after {
@@ -587,20 +592,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
 
       const idle = FORMA.createIdleController(card, 2200);
-      const levelSpring = new FORMA.Spring(0.55, { stiffness: 220, damping: Number(FORMA.params.damping) || 20 });
+      const levelSpring = new FORMA.Spring(0.56, { stiffness: 260, damping: Number(FORMA.params.damping) || 20 });
       let peakVal = 0.65;
       let peakTimer = 0;
       let dragging = false;
 
       function setFromPointer(e) {
         const r = tray.getBoundingClientRect();
-        const t = FORMA.clamp((e.clientX - r.left - 10) / Math.max(1, r.width - 20), 0.08, 1);
+        const t = FORMA.clamp((e.clientX - r.left - 14) / Math.max(1, r.width - 28), 0.08, 1);
         levelSpring.set(t);
         if (t > peakVal) { peakVal = t; peakTimer = 0.6; }
       }
 
-      card.addEventListener('pointerdown', (e) => { dragging = true; idle.markInput(); setFromPointer(e); });
-      card.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointerdown', (e) => { dragging = true; idle.markInput(); setFromPointer(e); });
+      window.addEventListener('pointermove', (e) => {
         if (dragging || e.pointerType === 'mouse') {
           idle.markInput();
           setFromPointer(e);
@@ -610,7 +615,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       card.addEventListener('click', (e) => {
         idle.markInput();
         setFromPointer(e);
-        levelSpring.impulse(1.4);
+        levelSpring.impulse(1.6);
       });
 
       FORMA.onUpdate(({ params }) => {
@@ -689,12 +694,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .liss-frame {
         position: relative;
-        width: min(350px, calc(100% - 32px));
-        height: min(266px, calc(100% - 28px));
+        width: min(362px, calc(100% - 28px));
+        height: min(272px, calc(100% - 24px));
         border-radius: 24px;
-        background: radial-gradient(ellipse at 50% 45%, #111624 0%, #0a0d16 70%, #080a11 100%);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        background: radial-gradient(ellipse at 50% 45%, #0c101b 0%, #070a11 72%, #05070c 100%);
+        border: 1px solid rgba(148, 163, 184, 0.13);
+        box-shadow: 0 26px 56px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         overflow: hidden;
         cursor: grab;
         touch-action: none;
@@ -783,7 +788,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         syncSize();
         if (idle.idle) {
-          phaseSpring.set(0.65 + elapsed * 0.24);
+          phaseSpring.set(0.65 + elapsed * 0.55);
         }
         const fx = fxSpring.step(dt);
         const fy = fySpring.step(dt);
@@ -798,11 +803,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const rx = w * 0.365;
-        const ry = h * 0.345;
+        const rx = w * 0.39;
+        const ry = h * 0.36;
 
         // Delicate recessed center crosshair
-        ctx.strokeStyle = dark ? 'rgba(148,163,184,0.065)' : 'rgba(15,23,42,0.065)';
+        ctx.strokeStyle = dark ? 'rgba(148,163,184,0.075)' : 'rgba(15,23,42,0.065)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(cx, 18); ctx.lineTo(cx, h - 18);
@@ -819,14 +824,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.16 : 0.2) + ')';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.24 : 0.24) + ')';
+        ctx.lineWidth = 1.45;
         ctx.stroke();
 
         // Luminous sweeping phosphor comet trail
-        const headT = elapsed * 2.15;
-        const trailSpan = Math.PI * 0.72;
-        const segs = 76;
+        const headT = elapsed * 2.85;
+        const trailSpan = Math.PI * 0.88;
+        const segs = 84;
         for (let i = 0; i < segs; i++) {
           const u0 = i / segs;
           const u1 = (i + 1) / segs;
@@ -836,20 +841,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           const y0 = cy + Math.sin(fy * t0) * ry;
           const x1 = cx + Math.sin(fx * t1 + phi) * rx;
           const y1 = cy + Math.sin(fy * t1) * ry;
-          const power = Math.pow(u1, 1.85);
+          const power = Math.pow(u1, 1.65);
 
           ctx.beginPath();
           ctx.moveTo(x0, y0);
           ctx.lineTo(x1, y1);
           ctx.lineCap = 'round';
-          ctx.lineWidth = 1.2 + power * 2.0;
+          ctx.lineWidth = 1.4 + power * 2.6;
           if (dark) {
-            const cr = Math.round(ar + (255 - ar) * Math.pow(u1, 2.2));
-            const cg = Math.round(ag + (255 - ag) * Math.pow(u1, 2.2));
-            const cb = Math.round(ab + (255 - ab) * Math.pow(u1, 2.2));
-            ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (power * 0.96).toFixed(3) + ')';
+            const cr = Math.round(ar + (255 - ar) * Math.pow(u1, 2.0));
+            const cg = Math.round(ag + (255 - ag) * Math.pow(u1, 2.0));
+            const cb = Math.round(ab + (255 - ab) * Math.pow(u1, 2.0));
+            ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (power * 0.98).toFixed(3) + ')';
           } else {
-            ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (power * 0.92).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (power * 0.94).toFixed(3) + ')';
           }
           ctx.stroke();
         }
@@ -858,18 +863,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const hx = cx + Math.sin(fx * headT + phi) * rx;
         const hy = cy + Math.sin(fy * headT) * ry;
 
-        const bloom = ctx.createRadialGradient(hx, hy, 1, hx, hy, 22);
+        const bloom = ctx.createRadialGradient(hx, hy, 1, hx, hy, 28);
         bloom.addColorStop(0, dark ? 'rgba(255,255,255,1)' : 'rgba(' + ar + ',' + ag + ',' + ab + ',1)');
-        bloom.addColorStop(0.24, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.85)');
-        bloom.addColorStop(0.6, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.22)');
+        bloom.addColorStop(0.26, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.9)');
+        bloom.addColorStop(0.6, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.26)');
         bloom.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = bloom;
         ctx.beginPath();
-        ctx.arc(hx, hy, 22, 0, Math.PI * 2);
+        ctx.arc(hx, hy, 28, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
+        ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
 
@@ -913,8 +918,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .level-stage {
         position: relative;
-        width: min(380px, calc(100% - 32px));
-        height: 180px;
+        width: min(440px, calc(100% - 24px));
+        height: 220px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -924,12 +929,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .vial-aura {
         position: absolute;
-        width: 120px;
-        height: 70px;
+        width: 156px;
+        height: 86px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.42) 0%, rgba(56, 189, 248, 0) 74%);
-        filter: blur(18px);
-        opacity: 0.3;
+        background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.52) 0%, rgba(56, 189, 248, 0) 74%);
+        filter: blur(22px);
+        opacity: 0.45;
         pointer-events: none;
         will-change: transform, opacity;
       }
@@ -938,8 +943,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .vial-body {
         position: relative;
-        width: min(304px, 100%);
-        height: 68px;
+        width: min(376px, 100%);
+        height: 84px;
         border-radius: 999px;
         will-change: transform;
       }
@@ -951,10 +956,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         background: linear-gradient(180deg, #ffffff 0%, #f1f5fa 44%, #e2ebf5 82%, #f4f8fc 100%);
         border: 1px solid rgba(148, 163, 184, 0.28);
         box-shadow:
-          0 16px 34px rgba(15, 23, 42, 0.11),
-          0 4px 10px rgba(15, 23, 42, 0.05),
-          inset 0 3px 6px rgba(255, 255, 255, 0.95),
-          inset 0 -5px 10px rgba(148, 163, 184, 0.24);
+          0 20px 44px rgba(15, 23, 42, 0.11),
+          0 5px 14px rgba(15, 23, 42, 0.05),
+          inset 0 3px 7px rgba(255, 255, 255, 0.96),
+          inset 0 -6px 12px rgba(148, 163, 184, 0.24);
         overflow: hidden;
       }
       [data-theme="dark"] .vial-glass {
@@ -967,19 +972,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .vial-bubble {
         position: absolute;
-        top: 10px;
+        top: 12px;
         left: 50%;
-        width: 76px;
-        height: 46px;
-        margin-left: -38px;
+        width: 96px;
+        height: 58px;
+        margin-left: -48px;
         border-radius: 999px;
         background:
-          radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.98) 0%, rgba(232, 247, 255, 0.92) 38%, rgba(125, 211, 252, 0.82) 70%, rgba(14, 165, 233, 0.92) 100%);
-        border: 1px solid rgba(56, 189, 248, 0.68);
+          radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 246, 255, 0.94) 36%, rgba(125, 211, 252, 0.86) 68%, rgba(14, 165, 233, 0.96) 100%);
+        border: 1.2px solid rgba(56, 189, 248, 0.72);
         box-shadow:
-          0 6px 20px rgba(56, 189, 248, 0.42),
-          inset 0 4px 8px rgba(255, 255, 255, 0.96),
-          inset 0 -5px 9px rgba(2, 132, 199, 0.48);
+          0 8px 24px rgba(56, 189, 248, 0.48),
+          inset 0 5px 9px rgba(255, 255, 255, 0.98),
+          inset 0 -6px 11px rgba(2, 132, 199, 0.52);
         will-change: transform;
       }
       .level-stage.is-green-level .vial-bubble {
@@ -998,7 +1003,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 80px;
+        gap: 100px;
         pointer-events: none;
       }
       .vial-ring {
@@ -1031,21 +1036,21 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const aura = document.getElementById('vialAura');
 
       const idle = FORMA.createIdleController(card, 2000);
-      const tiltSpring = new FORMA.Spring(-4.5, { stiffness: 120, damping: Number(FORMA.params.damping) || 14 });
-      const bubbleSpring = new FORMA.Spring(-4.5, { stiffness: 92, damping: 11 });
+      const tiltSpring = new FORMA.Spring(-2.2, { stiffness: 150, damping: Number(FORMA.params.damping) || 15 });
+      const bubbleSpring = new FORMA.Spring(-2.2, { stiffness: 120, damping: 13 });
       let dragging = false;
 
       function updateTilt(e) {
-        const r = card.getBoundingClientRect();
-        const norm = FORMA.clamp(((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2, -1, 1);
+        const r = vial.getBoundingClientRect();
+        const norm = FORMA.clamp(((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2.2, -1, 1);
         const sens = Number(FORMA.params.sensitivity) || 1.0;
-        let deg = FORMA.clamp(norm * 6.5 * sens, -9, 9);
-        if (Math.abs(deg) < 0.75) deg = FORMA.lerp(deg, 0, 0.85);
+        let deg = FORMA.clamp(norm * 8.0 * sens, -10, 10);
+        if (Math.abs(deg) < 0.55) deg = FORMA.lerp(deg, 0, 0.85);
         tiltSpring.set(deg);
       }
 
-      card.addEventListener('pointerdown', (e) => { dragging = true; idle.markInput(); updateTilt(e); });
-      card.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointerdown', (e) => { dragging = true; idle.markInput(); updateTilt(e); });
+      window.addEventListener('pointermove', (e) => {
         if (dragging || e.pointerType === 'mouse') {
           idle.markInput();
           updateTilt(e);
@@ -1058,16 +1063,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       });
 
       FORMA.onUpdate(({ params }) => {
-        const d = Number(params.damping) || 14;
+        const d = Number(params.damping) || 15;
         tiltSpring.damping = d;
-        bubbleSpring.damping = Math.max(7, d - 3);
+        bubbleSpring.damping = Math.max(8, d - 2);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
         if (idle.idle) {
-          // Gently rocks from left tilt -> level pause -> right tilt -> level
-          const raw = Math.sin(elapsed * 1.15 - 1.35) * 5.2;
-          const deg = Math.abs(raw) < 0.9 ? 0 : raw;
+          const raw = Math.sin(elapsed * 0.92 - 0.8) * 2.8;
+          const deg = Math.abs(raw) < 0.6 ? 0 : raw;
           tiltSpring.set(deg);
         }
 
@@ -1076,12 +1080,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const bDeg = bubbleSpring.step(dt);
         const bVel = bubbleSpring.velocity;
 
-        const maxTravel = Math.max(36, vial.clientWidth * 0.5 - 48);
-        const offsetPx = FORMA.clamp((bDeg / 6.5) * maxTravel, -maxTravel, maxTravel);
+        const maxTravel = Math.max(48, vial.clientWidth * 0.5 - 58);
+        const offsetPx = FORMA.clamp((bDeg / 7.5) * maxTravel, -maxTravel, maxTravel);
         const stretchX = 1 + FORMA.clamp(Math.abs(bVel) * 0.008, 0, 0.14);
         const squashY = 1 / Math.sqrt(stretchX);
 
-        body.style.transform = 'rotate(' + deg.toFixed(2) + 'deg)';
+        body.style.transform = 'rotate(' + (deg * 0.62).toFixed(2) + 'deg)';
         bubble.style.transform = 'translate3d(' + offsetPx.toFixed(2) + 'px, 0, 0) scale(' + stretchX.toFixed(3) + ', ' + squashY.toFixed(3) + ')';
 
         const isLevel = Math.abs(bDeg) < 0.65;
@@ -1131,12 +1135,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .mat-pad {
         position: relative;
-        width: min(352px, calc(100% - 32px));
-        height: min(192px, calc(100% - 32px));
+        width: min(366px, calc(100% - 28px));
+        height: min(200px, calc(100% - 28px));
         border-radius: 22px;
-        background: linear-gradient(180deg, #131722 0%, #0b0e15 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        background: linear-gradient(180deg, #0d1018 0%, #07090e 100%);
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        box-shadow: 0 26px 58px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         overflow: hidden;
         cursor: crosshair;
         user-select: none;
@@ -1159,8 +1163,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const COLS = 10;
       const ROWS = 5;
       const idle = FORMA.createIdleController(screen, 2200);
-      const pxSpring = new FORMA.Spring(0.24, { stiffness: 140, damping: 18 });
-      const pySpring = new FORMA.Spring(0.45, { stiffness: 140, damping: 18 });
+      const pxSpring = new FORMA.Spring(0.32, { stiffness: 120, damping: 20 });
+      const pySpring = new FORMA.Spring(0.48, { stiffness: 120, damping: 20 });
       let shock = { x: 0.5, y: 0.5, r: 99 };
       let w = 0, h = 0, dpr = 1;
 
@@ -1199,8 +1203,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         if (shock.r < 3) shock.r += dt * 1.9;
 
         if (idle.idle) {
-          pxSpring.set(0.5 + 0.36 * Math.sin(elapsed * 1.15 - 1.1));
-          pySpring.set(0.5 + 0.24 * Math.sin(elapsed * 1.75 + 0.4));
+          pxSpring.set(0.5 + 0.3 * Math.sin(elapsed * 0.62 - 0.8));
+          pySpring.set(0.5 + 0.2 * Math.sin(elapsed * 0.95 + 0.3));
         }
 
         const sx = pxSpring.step(dt);
@@ -1214,18 +1218,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
 
-        const padX = 28;
-        const padY = 26;
+        const padX = 32;
+        const padY = 30;
         const cellW = (w - padX * 2) / (COLS - 1);
         const cellH = (h - padY * 2) / (ROWS - 1);
-        const holeR = Math.min(cellW, cellH) * 0.215;
+        const holeR = Math.min(cellW, cellH) * 0.24;
 
         // Ambient glow behind spotlight on the anodized housing
         const gx = padX + sx * (w - padX * 2);
         const gy = padY + sy * (h - padY * 2);
-        const amb = ctx.createRadialGradient(gx, gy, 4, gx, gy, Math.max(w, h) * 0.44);
-        amb.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.2)');
-        amb.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.05)');
+        const amb = ctx.createRadialGradient(gx, gy, 4, gx, gy, Math.max(w, h) * 0.38);
+        amb.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.16)');
+        amb.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.04)');
         amb.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = amb;
         ctx.fillRect(0, 0, w, h);
@@ -1236,14 +1240,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
             const ny = r / (ROWS - 1);
             let v = 0;
             if (mode === 'radial') {
-              const dist = Math.hypot((nx - 0.5) * 1.9, ny - 0.5);
-              v = Math.pow(Math.max(0, Math.sin(dist * 7.5 - elapsed * 3.0)), 2);
+              const dist = Math.hypot((nx - 0.5) * 1.8, ny - 0.5);
+              v = Math.pow(Math.max(0, Math.sin(dist * 6.5 - elapsed * 2.2)), 2);
             } else if (mode === 'sweep') {
-              const wave = Math.sin((nx * 4.2 + ny * 1.4) - elapsed * 2.8);
+              const wave = Math.sin((nx * 4.0 + ny * 1.3) - elapsed * 2.0);
               v = Math.pow(Math.max(0, wave), 2.2);
             } else {
-              const dist = Math.hypot((nx - sx) * 1.95, (ny - sy) * 1.15);
-              v = Math.exp(-dist * dist * 3.8);
+              const dist = Math.hypot((nx - sx) * 1.75, (ny - sy) * 1.05);
+              v = Math.exp(-dist * dist * 4.6);
             }
 
             if (shock.r < 2.2) {
@@ -1324,8 +1328,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .scan-stage {
         position: relative;
-        width: min(460px, calc(100% - 28px));
-        height: min(216px, calc(100% - 28px));
+        width: min(490px, calc(100% - 24px));
+        height: min(232px, calc(100% - 24px));
         cursor: ew-resize;
         touch-action: none;
         user-select: none;
@@ -1602,9 +1606,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
             <span>$40K</span>
             <span>$30K</span>
             <span>$20K</span>
+            <span>$10K</span>
           </div>
           <div class="bez-stage" id="bezStage">
-            <svg id="bezSvg" viewBox="0 0 360 132" preserveAspectRatio="none">
+            <svg id="bezSvg" viewBox="0 0 360 176" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="bezGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" id="bezStopTop" stop-color="#2563eb" stop-opacity="0.18"/>
@@ -1613,17 +1618,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
               </defs>
               <g class="bez-grid">
                 <line x1="0" y1="12" x2="360" y2="12"/>
-                <line x1="0" y1="48" x2="360" y2="48"/>
-                <line x1="0" y1="84" x2="360" y2="84"/>
-                <line x1="0" y1="120" x2="360" y2="120"/>
+                <line x1="0" y1="49" x2="360" y2="49"/>
+                <line x1="0" y1="86" x2="360" y2="86"/>
+                <line x1="0" y1="123" x2="360" y2="123"/>
+                <line x1="0" y1="160" x2="360" y2="160"/>
               </g>
-              <path id="bezBaseLine" fill="none" stroke-width="1.3" stroke-linecap="round"/>
+              <path id="bezBaseLine" fill="none" stroke-width="1.35" stroke-linecap="round"/>
               <path id="bezArea" fill="url(#bezGrad)"/>
-              <path id="bezLine" fill="none" stroke-width="2.3" stroke-linecap="round"/>
-              <line id="bezRule" y1="12" y2="124" stroke-dasharray="2.5 3" stroke-width="1.1"/>
-              <circle id="bezFootDot" cy="124" r="2.6"/>
-              <circle id="bezHalo" r="10" opacity="0.18"/>
-              <circle id="bezDot" r="4.5" stroke-width="2.4"/>
+              <path id="bezLine" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="bezRule" y1="12" y2="164" stroke-dasharray="2.5 3" stroke-width="1.2"/>
+              <circle id="bezFootDot" cy="164" r="2.8"/>
+              <circle id="bezHalo" r="11" opacity="0.18"/>
+              <circle id="bezDot" r="4.8" stroke-width="2.5"/>
             </svg>
             <div class="bez-tip tabular" id="bezTip">
               <strong id="bezTipVal">+$30,683</strong>
@@ -1637,13 +1643,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .bez-card {
-        width: min(460px, calc(100% - 26px));
-        padding: 18px 20px 14px;
-        border-radius: 20px;
+        width: min(512px, calc(100% - 26px));
+        padding: 22px 24px 18px;
+        border-radius: 22px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.07), 0 3px 10px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.075), 0 4px 12px rgba(15, 23, 42, 0.035);
         user-select: none;
       }
       [data-theme="dark"] .bez-card {
@@ -1717,7 +1725,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       #bezSvg {
         width: 100%;
-        height: 132px;
+        height: 176px;
         display: block;
         overflow: visible;
       }
@@ -1850,10 +1858,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
 
       function valToY(v) {
-        return 120 - ((v - 20) / 32) * 108;
+        return 160 - ((v - 10) / 42) * 148;
       }
 
-      const W = 360, H = 132;
+      const W = 360, H = 176;
       FORMA.createLoop(({ dt, elapsed }) => {
         if (idle.idle) {
           probeSpring.set(0.5 + 0.36 * Math.sin(elapsed * 0.95 - 1.1));
@@ -1883,7 +1891,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const d = buildBezier(pts, tension);
         baseLineEl.setAttribute('d', buildBezier(bPts, tension));
         lineEl.setAttribute('d', d);
-        areaEl.setAttribute('d', d + ' L ' + W + ' 124 L 0 124 Z');
+        areaEl.setAttribute('d', d + ' L ' + W + ' 164 L 0 164 Z');
 
         const u = FORMA.clamp(probeSpring.step(dt), 0.03, 0.97);
         const fIdx = u * (pts.length - 1);
@@ -1926,7 +1934,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const rect = plot.getBoundingClientRect();
         const tipW = tipEl.offsetWidth || 106;
         const domX = FORMA.clamp(u * rect.width - tipW / 2, 2, Math.max(2, rect.width - tipW - 2));
-        const domY = FORMA.clamp((py / H) * 132 - 34, 2, 90);
+        const domY = FORMA.clamp((py / H) * 176 - 36, 2, 132);
         tipEl.style.transform = 'translate3d(' + domX.toFixed(1) + 'px, ' + domY.toFixed(1) + 'px, 0)';
       });
     `,
@@ -1957,12 +1965,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .radar-panel {
         position: relative;
-        width: min(392px, calc(100% - 28px));
-        height: min(286px, calc(100% - 24px));
-        border-radius: 22px;
-        background: radial-gradient(ellipse at 50% 48%, #101522 0%, #090c14 72%, #07090f 100%);
+        width: min(446px, calc(100% - 24px));
+        height: min(326px, calc(100% - 20px));
+        border-radius: 24px;
+        background: radial-gradient(ellipse at 50% 48%, #0d121d 0%, #070a11 72%, #05070c 100%);
         border: 1px solid rgba(148, 163, 184, 0.13);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        box-shadow: 0 26px 58px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         overflow: hidden;
         cursor: pointer;
         user-select: none;
@@ -2045,7 +2053,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
 
         const vals = springs.map((s, i) => {
-          const breathe = idle.idle ? Math.sin(elapsed * 1.1 + i * 1.05) * 0.035 : 0;
+          const breathe = idle.idle ? Math.sin(elapsed * 1.35 + i * 1.15) * 0.075 : (hoverAxis === i ? 0.06 : 0);
           return FORMA.clamp(s.step(dt) + breathe, 0.25, 1.0);
         });
 
@@ -2055,7 +2063,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         const cx = w * 0.5;
         const cy = h * 0.51;
-        const maxR = Math.min(w * 0.3, h * 0.34);
+        const maxR = Math.min(w * 0.315, h * 0.355);
 
         // Ambient central sapphire glow
         const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.35);
@@ -2227,13 +2235,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .sbar-card {
-        width: min(464px, calc(100% - 26px));
-        padding: 18px 20px 15px;
-        border-radius: 20px;
+        width: min(474px, calc(100% - 26px));
+        padding: 20px 22px 16px;
+        border-radius: 21px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.07), 0 3px 10px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.075), 0 4px 12px rgba(15, 23, 42, 0.035);
         user-select: none;
       }
       [data-theme="dark"] .sbar-card {
@@ -2306,15 +2316,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .sbar-plot {
         position: relative;
-        height: 158px;
-        padding-top: 24px;
+        height: 202px;
+        padding-top: 28px;
       }
       .sbar-cols {
         position: relative;
         height: 100%;
         display: grid;
         grid-template-columns: repeat(12, 1fr);
-        gap: 8px;
+        gap: 9px;
         align-items: end;
       }
       .sbar-col {
@@ -2327,11 +2337,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .sbar-track {
         width: 100%;
-        max-width: 18px;
-        height: 112px;
+        max-width: 22px;
+        height: 152px;
         display: flex;
         align-items: flex-end;
-        border-radius: 6px;
+        border-radius: 7px;
         background: #f4f6fa;
         overflow: visible;
       }
@@ -2451,6 +2461,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         });
       });
 
+      plot.addEventListener('pointermove', (e) => {
+        const r = colsWrap.getBoundingClientRect();
+        const idx = FORMA.clamp(Math.floor(((e.clientX - r.left) / Math.max(1, r.width)) * labels.length), 0, labels.length - 1);
+        if (idx !== hoverCol) {
+          hoverCol = idx;
+          activeCol = idx;
+          springs[idx].impulse(0.95);
+        }
+        idle.markInput();
+      });
       plot.addEventListener('pointerleave', () => { hoverCol = -1; });
 
       function setDataset(idx) {
@@ -2520,8 +2540,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const plotRect = plot.getBoundingClientRect();
         const tipW = tip.offsetWidth || 46;
         const targetX = FORMA.clamp(colRect.left - plotRect.left + colRect.width / 2 - tipW / 2, 0, Math.max(0, plotRect.width - tipW));
-        const barTopY = 24 + (1 - Math.min(1, hiValNorm)) * 112;
-        const targetY = FORMA.clamp(barTopY - 26, 0, 92);
+        const barTopY = 28 + (1 - Math.min(1, hiValNorm)) * 152;
+        const targetY = FORMA.clamp(barTopY - 28, 0, 134);
 
         tipXSpring.set(targetX);
         tipYSpring.set(targetY);
@@ -2568,12 +2588,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .osc-bezel {
         position: relative;
-        width: min(444px, calc(100% - 28px));
-        height: min(256px, calc(100% - 26px));
-        border-radius: 20px;
-        background: radial-gradient(ellipse at 50% 45%, #0e1320 0%, #080b13 76%, #06080e 100%);
+        width: min(464px, calc(100% - 26px));
+        height: min(268px, calc(100% - 24px));
+        border-radius: 21px;
+        background: radial-gradient(ellipse at 50% 45%, #0c101b 0%, #070a11 76%, #05070c 100%);
         border: 1px solid rgba(148, 163, 184, 0.14);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        box-shadow: 0 26px 58px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.07);
         overflow: hidden;
         cursor: ew-resize;
         touch-action: none;
@@ -2697,7 +2717,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const gw = w - sidePad * 2;
         const gh = h - topPad - botPad;
         const cy = topPad + gh * 0.5;
-        const maxA = gh * 0.37;
+        const maxA = gh * 0.285;
 
         // Precision 10x6 graticule
         ctx.strokeStyle = 'rgba(148,163,184,0.065)';
@@ -2729,11 +2749,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           for (let i = 0; i <= pts; i++) {
             const u = i / pts;
             const x = sidePad + u * gw;
-            const y = cy + Math.sin(u * Math.PI * 3.8 * tb - simTime * 2.5 + 0.9) * maxA * 0.58 * amp;
+            const y = cy + Math.sin(u * Math.PI * 3.8 * tb - simTime * 2.5 + 0.9) * maxA * 0.64 * amp;
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = 'rgba(' + Math.round(ar * 0.65) + ',' + Math.round(ag * 0.78) + ',' + ab + ',0.48)';
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(' + Math.round(ar * 0.55) + ',' + Math.round(ag * 0.72) + ',' + Math.min(255, Math.round(ab * 1.05)) + ',0.68)';
+          ctx.lineWidth = 2.0;
+          ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.45)';
+          ctx.shadowBlur = 8;
           ctx.stroke();
           ctx.restore();
         }
@@ -2847,10 +2869,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .ring-stage {
         position: relative;
-        width: min(310px, calc(100% - 16px));
-        height: min(310px, calc(100% - 16px));
+        width: min(358px, calc(100% - 12px));
+        height: min(358px, calc(100% - 12px));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2860,8 +2884,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .ring-wrap {
         position: relative;
-        width: min(286px, 100%);
-        height: min(286px, 100%);
+        width: min(344px, 100%);
+        height: min(344px, 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2994,8 +3018,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
 
       card.addEventListener('pointerdown', (e) => { dragging = true; idle.markInput(); setFromAngle(e); });
-      card.addEventListener('pointermove', (e) => {
-        if (dragging) { idle.markInput(); setFromAngle(e); }
+      window.addEventListener('pointermove', (e) => {
+        if (dragging || e.pointerType === 'mouse') { idle.markInput(); setFromAngle(e); }
       });
       window.addEventListener('pointerup', () => { dragging = false; });
       card.addEventListener('click', () => {
@@ -3006,12 +3030,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
       FORMA.createLoop(({ dt, elapsed }) => {
         if (idle.idle) {
-          const target = 0.58 + 0.34 * Math.sin(elapsed * 1.08 - 1.1);
-          spring.set(FORMA.clamp(target, 0.16, 0.94));
+          const target = 0.56 + 0.36 * Math.sin(elapsed * 1.28 - 0.9);
+          spring.set(FORMA.clamp(target, 0.14, 0.94));
         }
 
         const v = FORMA.clamp(spring.step(dt), 0.04, 0.99);
-        const sw = Number(FORMA.params.strokeWidth) || 16;
+        const sw = Number(FORMA.params.strokeWidth) || 18;
         const accent = String(FORMA.params.accent || '#2563eb');
         const [ar, ag, ab] = hexToRgb(accent);
         const iceHex = 'rgb(' + Math.min(255, Math.round(ar + (186 - ar) * 0.78)) + ',' + Math.min(255, Math.round(ag + (234 - ag) * 0.78)) + ',' + Math.min(255, Math.round(ab + (255 - ab) * 0.85)) + ')';
@@ -3033,18 +3057,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const headA = -Math.PI / 2 + v * Math.PI * 2;
         const gx = 120 + Math.cos(headA) * R;
         const gy = 120 + Math.sin(headA) * R;
-        const br = Math.max(8, sw * 0.66);
+        const br = Math.max(10, sw * 0.8);
         beadGroup.setAttribute('opacity', showGlint ? '1' : '0');
         beadShadow.setAttribute('cx', gx.toFixed(1));
-        beadShadow.setAttribute('cy', (gy + 2).toFixed(1));
-        beadShadow.setAttribute('r', (br * 1.05).toFixed(1));
+        beadShadow.setAttribute('cy', (gy + 2.5).toFixed(1));
+        beadShadow.setAttribute('r', (br * 1.15).toFixed(1));
         glintEl.setAttribute('cx', gx.toFixed(1));
         glintEl.setAttribute('cy', gy.toFixed(1));
         glintEl.setAttribute('r', br.toFixed(1));
         specEl.setAttribute('cx', (gx - br * 0.28).toFixed(1));
-        specEl.setAttribute('cy', (gy - br * 0.32).toFixed(1));
-        specEl.setAttribute('rx', (br * 0.36).toFixed(1));
-        specEl.setAttribute('ry', (br * 0.2).toFixed(1));
+        specEl.setAttribute('cy', (gy - br * 0.34).toFixed(1));
+        specEl.setAttribute('rx', (br * 0.42).toFixed(1));
+        specEl.setAttribute('ry', (br * 0.22).toFixed(1));
 
         const pct = Math.round(v * 100);
         pctEl.textContent = String(pct);
@@ -3096,12 +3120,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .dhm-card {
-        width: min(476px, calc(100% - 24px));
-        padding: 16px 18px 14px;
-        border-radius: 20px;
-        background: radial-gradient(ellipse at 50% 40%, #101624 0%, #0a0d16 74%, #080a11 100%);
-        border: 1px solid rgba(148, 163, 184, 0.13);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        width: min(504px, calc(100% - 24px));
+        padding: 18px 20px 16px;
+        border-radius: 22px;
+        background: radial-gradient(ellipse at 50% 42%, #0c1220 0%, #070b14 75%, #05080f 100%);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
         user-select: none;
       }
       [data-theme="light"] .dhm-card {
@@ -3169,12 +3193,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .dhm-grid {
         display: grid;
         grid-template-columns: repeat(20, 1fr);
-        gap: 4px;
+        gap: 4.5px;
         cursor: crosshair;
       }
       .dhm-dot {
         aspect-ratio: 1;
-        border-radius: 4px;
+        border-radius: 4.5px;
         will-change: transform, background-color, box-shadow;
       }
       .dhm-foot {
@@ -3209,8 +3233,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const badge = document.getElementById('dhmBadge');
       const scDots = [0, 1, 2, 3, 4].map((n) => document.getElementById('sc' + n));
 
-      const COLS = 20, ROWS = 6;
-      const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const COLS = 20, ROWS = 7;
+      const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
       const baseData = [];
       const dots = [];
 
@@ -3222,11 +3246,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const cluster =
-            0.32 +
+            0.34 +
             0.28 * Math.sin(c * 0.42 + r * 0.75) +
             0.22 * Math.cos(r * 0.85 - c * 0.31) +
             0.22 * (((r * 11 + c * 7 + r * c * 3) % 13) / 12);
-          baseData.push(FORMA.clamp(cluster, 0.06, 0.96));
+          baseData.push(FORMA.clamp(cluster, 0.08, 0.96));
           const dot = document.createElement('div');
           dot.className = 'dhm-dot';
           grid.appendChild(dot);
@@ -3253,14 +3277,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       });
 
       function tierColor(val, ar, ag, ab) {
-        const deepR = Math.round(ar * 0.32);
-        const deepG = Math.round(ag * 0.38);
-        const deepB = Math.min(255, Math.round(ab * 0.78));
-        if (val < 0.22) return 'rgba(30, 44, 74, 0.58)';
-        if (val < 0.42) return 'rgba(' + deepR + ',' + deepG + ',' + deepB + ',0.78)';
-        if (val < 0.64) return 'rgba(' + Math.round(ar * 0.68) + ',' + Math.round(ag * 0.78) + ',' + ab + ',0.92)';
-        if (val < 0.84) return 'rgb(' + Math.min(255, Math.round(ar + (200 - ar) * 0.48)) + ',' + Math.min(255, Math.round(ag + (238 - ag) * 0.48)) + ',' + Math.min(255, Math.round(ab + (255 - ab) * 0.52)) + ')';
-        return '#f0f9ff';
+        const deepR = Math.round(ar * 0.34);
+        const deepG = Math.round(ag * 0.42);
+        const deepB = Math.min(255, Math.round(ab * 0.82));
+        if (val < 0.2) return 'rgba(22, 34, 58, 0.56)';
+        if (val < 0.38) return 'rgba(' + deepR + ',' + deepG + ',' + deepB + ',0.84)';
+        if (val < 0.6) return 'rgba(' + Math.round(ar * 0.74) + ',' + Math.round(ag * 0.84) + ',' + ab + ',0.95)';
+        if (val < 0.8) return 'rgb(' + Math.min(255, Math.round(ar + (210 - ar) * 0.54)) + ',' + Math.min(255, Math.round(ag + (242 - ag) * 0.54)) + ',' + Math.min(255, Math.round(ab + (255 - ab) * 0.58)) + ')';
+        return '#f4fbff';
       }
 
       FORMA.createLoop(({ elapsed }) => {
@@ -3269,15 +3293,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const doRipple = FORMA.params.ripple !== false;
         const contrast = Number(FORMA.params.contrast) || 1.0;
 
-        const legVals = [0.1, 0.32, 0.54, 0.74, 0.94];
+        const legVals = [0.1, 0.3, 0.5, 0.72, 0.94];
         scDots.forEach((d, i) => {
           d.style.background = tierColor(legVals[i], ar, ag, ab);
         });
 
-        // Diagonal glowing wave ribbon sweeping continuously across columns
-        const waveFront = ((elapsed * 5.6) % (COLS + 10)) - 5;
-        const autoCol = FORMA.clamp(Math.floor(((elapsed * 3.8) % COLS)), 0, COLS - 1);
-        const autoRow = Math.floor(elapsed * 1.4) % ROWS;
+        // Dramatic sweeping diagonal sapphire spotlight ribbon
+        const waveFront = ((elapsed * 7.8) % (COLS + 12)) - 4;
+        const autoCol = FORMA.clamp(Math.floor(((elapsed * 4.5) % COLS)), 0, COLS - 1);
+        const autoRow = Math.floor(elapsed * 1.8) % ROWS;
         const activeIdx = hoverIdx >= 0 ? hoverIdx : (autoRow * COLS + autoCol);
         const aRow = Math.floor(activeIdx / COLS);
         const aCol = activeIdx % COLS;
@@ -3285,19 +3309,22 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             const idx = r * COLS + c;
-            const diagPos = c + r * 0.75;
+            const diagPos = c + r * 0.7;
             const dist = Math.abs(diagPos - waveFront);
-            const boost = doRipple ? Math.exp(-dist * dist * 0.16) * 0.56 : 0;
-            const inten = FORMA.clamp((baseData[idx] + boost) * contrast, 0.05, 1);
+            const waveBoost = doRipple ? Math.exp(-dist * dist * 0.1) * 0.72 : 0;
+            const hoverDist = hoverIdx >= 0 ? Math.hypot(c - aCol, r - aRow) : 99;
+            const hoverBoost = hoverIdx >= 0 ? Math.exp(-hoverDist * hoverDist * 0.16) * 0.68 : 0;
+            const boost = Math.max(waveBoost, hoverBoost);
+            const inten = FORMA.clamp((baseData[idx] * 0.56 + boost) * contrast, 0.05, 1);
             const isFocus = idx === activeIdx && hoverIdx >= 0;
 
             const dot = dots[idx];
-            dot.style.background = tierColor(isFocus ? 0.96 : inten, ar, ag, ab);
+            dot.style.background = tierColor(isFocus ? 0.98 : inten, ar, ag, ab);
             dot.style.transform = isFocus
-              ? 'scale(1.18)'
-              : (boost > 0.25 ? 'scale(' + (1 + boost * 0.12).toFixed(3) + ')' : 'scale(1)');
-            dot.style.boxShadow = (inten > 0.8 || isFocus)
-              ? ('0 0 ' + (isFocus ? 12 : 9) + 'px rgba(' + ar + ',' + ag + ',' + ab + ',0.72)')
+              ? 'scale(1.22)'
+              : (boost > 0.2 ? 'scale(' + (1 + boost * 0.16).toFixed(3) + ')' : 'scale(1)');
+            dot.style.boxShadow = (inten > 0.68 || isFocus)
+              ? ('0 0 ' + (isFocus ? 16 : Math.round(8 + inten * 8)) + 'px rgba(' + ar + ',' + ag + ',' + ab + ',' + (isFocus ? 0.92 : (inten * 0.78).toFixed(2)) + ')')
               : 'none';
           }
         }
@@ -3369,13 +3396,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .cmp-card {
-        width: min(404px, calc(100% - 28px));
+        width: min(418px, calc(100% - 26px));
         padding: 18px 22px 16px;
         border-radius: 20px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.075), 0 3px 10px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 20px 48px rgba(15, 23, 42, 0.075), 0 4px 12px rgba(15, 23, 42, 0.035);
         cursor: pointer;
         user-select: none;
       }
@@ -3441,7 +3470,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .cmp-bars-wrap {
         position: relative;
         width: 100%;
-        height: 122px;
+        height: 132px;
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -3449,13 +3478,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .cmp-pair {
         display: flex;
         align-items: flex-end;
-        gap: 6px;
-        height: 94px;
+        gap: 6.5px;
+        height: 102px;
       }
       .cmp-bar {
-        width: 24px;
-        height: 94px;
-        border-radius: 7px 7px 4px 4px;
+        width: 26px;
+        height: 102px;
+        border-radius: 7.5px 7.5px 4px 4px;
         transform-origin: center bottom;
         will-change: transform;
       }
@@ -3521,6 +3550,9 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const sprB = stages[0].v2.map((v) => new FORMA.Spring(v, { stiffness: Number(FORMA.params.stiffness) || 185, damping: 18 }));
       const sprM = stages[0].mult.map((v) => new FORMA.Spring(v, { stiffness: 160, damping: 20 }));
 
+      const groups = Array.from(card.querySelectorAll('.cmp-group'));
+      let hoverGroup = -1;
+
       function applyStage(i) {
         idx = i;
         const st = stages[i];
@@ -3531,6 +3563,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         }
       }
 
+      groups.forEach((g, k) => {
+        g.addEventListener('pointerenter', () => {
+          hoverGroup = k;
+          idle.markInput();
+          applyStage((k + 1) % stages.length);
+          sprB[k].impulse(1.6);
+        });
+      });
+      card.addEventListener('pointerleave', () => { hoverGroup = -1; });
       card.addEventListener('click', () => {
         idle.markInput();
         applyStage((idx + 1) % stages.length);
@@ -3565,19 +3606,24 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         const showDelta = FORMA.params.showDelta !== false;
         for (let k = 0; k < 3; k++) {
+          const isFocus = hoverGroup === k;
+          const dim = hoverGroup >= 0 && !isFocus;
           const a = FORMA.clamp(sprA[k].step(dt), 0.14, 1.04);
-          const b = FORMA.clamp(sprB[k].step(dt), 0.18, 1.05);
+          const b = FORMA.clamp(sprB[k].step(dt) + (isFocus ? 0.05 : 0), 0.18, 1.06);
           const m = Math.max(1.0, sprM[k].step(dt));
+          groups[k].style.opacity = dim ? '0.52' : '1';
           barA[k].style.transform = 'scaleY(' + a.toFixed(4) + ')';
           barB[k].style.background = grad;
-          barB[k].style.boxShadow = '0 6px 14px rgba(' + ar + ',' + ag + ',' + ab + ',0.24)';
+          barB[k].style.boxShadow = isFocus
+            ? ('0 10px 22px rgba(' + ar + ',' + ag + ',' + ab + ',0.38)')
+            : ('0 6px 14px rgba(' + ar + ',' + ag + ',' + ab + ',0.24)');
           barB[k].style.transform = 'scaleY(' + b.toFixed(4) + ')';
 
-          const topH = Math.max(a, b) * 94;
+          const topH = Math.max(a, b) * 102;
           pills[k].textContent = m.toFixed(1) + 'x';
           pills[k].style.color = accent;
           pills[k].style.opacity = showDelta ? '1' : '0';
-          pills[k].style.transform = 'translate3d(-50%, ' + (-(topH + 8)).toFixed(1) + 'px, 0)';
+          pills[k].style.transform = 'translate3d(-50%, ' + (-(topH + 10)).toFixed(1) + 'px, 0) scale(' + (isFocus ? 1.08 : 1) + ')';
         }
       });
     `,
@@ -3625,15 +3671,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 13px;
-        padding: 15px 28px 15px 22px;
+        gap: 15px;
+        padding: 16px 32px 16px 24px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #171c28 0%, #0d1018 100%);
-        border: 1px solid rgba(255, 255, 255, 0.11);
+        background: linear-gradient(180deg, #161b27 0%, #0b0e16 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         box-shadow:
-          0 20px 46px rgba(0, 0, 0, 0.65),
-          -8px 0 32px rgba(56, 189, 248, 0.16),
-          inset 0 1px 0 rgba(255, 255, 255, 0.13);
+          0 22px 50px rgba(0, 0, 0, 0.68),
+          -8px 0 36px rgba(56, 189, 248, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
         cursor: pointer;
         will-change: transform;
       }
@@ -3644,20 +3690,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .live-halo {
         position: absolute;
-        left: -6px;
+        left: -8px;
         top: 50%;
-        width: 76px;
-        height: 76px;
-        margin-top: -38px;
+        width: 90px;
+        height: 90px;
+        margin-top: -45px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.18) 42%, rgba(14, 165, 233, 0) 74%);
-        filter: blur(11px);
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.58) 0%, rgba(14, 165, 233, 0.2) 42%, rgba(14, 165, 233, 0) 74%);
+        filter: blur(13px);
         pointer-events: none;
       }
       .live-beacon {
         position: relative;
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -3666,13 +3712,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        border: 1.5px solid #38bdf8;
+        border: 1.6px solid #38bdf8;
         will-change: transform, opacity;
       }
       .live-dot {
         position: relative;
-        width: 8px;
-        height: 8px;
+        width: 8.5px;
+        height: 8.5px;
         border-radius: 50%;
         background: #ffffff;
         box-shadow: 0 0 10px #38bdf8, 0 0 18px #0ea5e9;
@@ -3680,19 +3726,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .live-digits {
         display: inline-flex;
         align-items: center;
-        font-size: 25px;
+        font-size: 28px;
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #f8fafc;
-        height: 30px;
-        line-height: 30px;
+        height: 34px;
+        line-height: 34px;
         overflow: hidden;
       }
       [data-theme="light"] .live-digits { color: #0f172a; }
       .live-slot {
         position: relative;
         width: 0.62em;
-        height: 30px;
+        height: 34px;
         overflow: hidden;
       }
       .live-slot.is-comma {
@@ -3710,11 +3756,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         will-change: transform;
       }
       .live-strip span {
-        height: 30px;
-        line-height: 30px;
+        height: 34px;
+        line-height: 34px;
       }
       .live-lbl {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 500;
         color: #64748b;
         margin-left: -3px;
@@ -3744,16 +3790,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
 
       const idle = FORMA.createIdleController(pill, 1800);
-      let count = 1285;
+      let count = 1284;
       let tickAccum = 0;
-      const steps = [1285, 1286, 1289, 1284, 1288, 1291];
+      const steps = [1284, 1286, 1291, 1285, 1289, 1294];
       let stepIdx = 0;
+      let hovered = false;
 
       const digitSprings = [
-        new FORMA.Spring(1, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(2, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(8, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(5, { stiffness: 220, damping: 24 })
+        new FORMA.Spring(1, { stiffness: 260, damping: 26 }),
+        new FORMA.Spring(2, { stiffness: 260, damping: 26 }),
+        new FORMA.Spring(8, { stiffness: 260, damping: 26 }),
+        new FORMA.Spring(4, { stiffness: 260, damping: 26 })
       ];
       const strips = [];
 
@@ -3787,12 +3834,22 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         }
       }
 
+      pill.addEventListener('pointerenter', () => {
+        hovered = true;
+        idle.markInput();
+        scaleSpring.set(1.018);
+        setCount(count + 2);
+      });
+      pill.addEventListener('pointerleave', () => {
+        hovered = false;
+        scaleSpring.set(1);
+      });
       pill.addEventListener('pointerdown', () => { idle.markInput(); scaleSpring.set(0.96); });
-      window.addEventListener('pointerup', () => { scaleSpring.set(1); });
+      window.addEventListener('pointerup', () => { scaleSpring.set(hovered ? 1.018 : 1); });
       pill.addEventListener('click', () => {
         idle.markInput();
-        scaleSpring.impulse(0.9);
-        setCount(count + 5);
+        scaleSpring.impulse(1.1);
+        setCount(count + 7);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -3807,18 +3864,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const accent = String(FORMA.params.accent || '#38bdf8');
         const [ar, ag, ab] = hexToRgb(accent);
         ring.style.borderColor = accent;
-        dot.style.boxShadow = '0 0 8px ' + accent + ', 0 0 16px rgba(' + ar + ',' + ag + ',' + ab + ',0.75)';
-        halo.style.background = 'radial-gradient(circle, rgba(' + ar + ',' + ag + ',' + ab + ',0.5) 0%, rgba(' + ar + ',' + ag + ',' + ab + ',0) 72%)';
+        dot.style.boxShadow = '0 0 10px ' + accent + ', 0 0 22px rgba(' + ar + ',' + ag + ',' + ab + ',' + (hovered ? '0.95' : '0.78') + ')';
+        halo.style.background = 'radial-gradient(circle, rgba(' + ar + ',' + ag + ',' + ab + ',' + (hovered ? '0.82' : '0.56') + ') 0%, rgba(' + ar + ',' + ag + ',' + ab + ',0) 72%)';
         regionEl.style.display = Boolean(FORMA.params.showRegion) ? 'inline-block' : 'none';
 
         // Sonar pulse ring
-        const p = (Math.max(0, elapsed) * 0.85) % 1;
-        ring.style.transform = 'scale(' + (0.85 + p * 1.45).toFixed(3) + ')';
-        ring.style.opacity = ((1 - p) * 0.72).toFixed(3);
+        const p = (Math.max(0, elapsed) * 0.92) % 1;
+        ring.style.transform = 'scale(' + (0.85 + p * (hovered ? 1.85 : 1.5)).toFixed(3) + ')';
+        ring.style.opacity = ((1 - p) * (hovered ? 0.9 : 0.75)).toFixed(3);
 
         for (let i = 0; i < 4; i++) {
-          const d = digitSprings[i].step(dt);
-          strips[i].style.transform = 'translate3d(0, ' + (-d * 30).toFixed(2) + 'px, 0)';
+          const d = FORMA.clamp(digitSprings[i].step(dt), 0, 9);
+          strips[i].style.transform = 'translate3d(0, ' + (-d * 34).toFixed(2) + 'px, 0)';
         }
 
         const sc = scaleSpring.step(dt);
@@ -3858,7 +3915,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .hwg-card {
-        width: min(404px, calc(100% - 28px));
+        width: min(408px, calc(100% - 26px));
         padding: 18px 20px 18px;
         border-radius: 20px;
         background: #ffffff;
@@ -3945,12 +4002,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const dotEl = document.getElementById('hwgDot');
       const detailEl = document.getElementById('hwgDetail');
 
-      const COLS = 12, ROWS = 4;
+      const COLS = 12, ROWS = 5;
       const levels = [
-        2, 1, 5, 11, 14, 7, 13, 4, 2, 12, 6, 3,
-        4, 6, 15, 8, 5, 11, 14, 9, 13, 3, 15, 7,
-        3, 12, 7, 4, 10, 6, 14, 16, 8, 18, 12, 5,
-        1, 4, 9, 11, 6, 8, 12, 5, 14, 7, 10, 3
+        1, 2, 5, 11, 14, 4, 13, 2, 1, 12, 6, 2,
+        4, 6, 15, 2, 5, 11, 14, 8, 13, 2, 15, 7,
+        2, 12, 7, 1, 10, 6, 14, 16, 8, 18, 12, 4,
+        1, 4, 9, 11, 2, 8, 12, 5, 14, 7, 10, 2,
+        3, 8, 2, 13, 7, 1, 10, 15, 4, 9, 6, 11
       ];
       const cells = [];
 
@@ -3967,7 +4025,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
 
       const idle = FORMA.createIdleController(card, 2000);
-      const tour = [18, 18, 33, 32, 16, 20, 29];
+      const tour = [18, 33, 45, 20, 38, 14, 53];
       let hoverIdx = -1;
       const rxSpring = new FORMA.Spring(0, { stiffness: 240, damping: 24 });
       const rySpring = new FORMA.Spring(0, { stiffness: 240, damping: 24 });
@@ -3999,7 +4057,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         const activeIdx = hoverIdx >= 0
           ? hoverIdx
-          : (scan ? tour[Math.floor(elapsed * 0.92) % tour.length] : 18);
+          : (scan ? tour[Math.floor(elapsed * 1.15) % tour.length] : 18);
 
         for (let i = 0; i < cells.length; i++) {
           const cnt = levels[i];
@@ -4072,8 +4130,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .sg-stage {
         position: relative;
-        width: min(360px, calc(100% - 28px));
-        height: min(260px, calc(100% - 24px));
+        width: min(378px, calc(100% - 24px));
+        height: min(274px, calc(100% - 20px));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -4091,14 +4149,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         left: 0;
         right: 0;
         top: 50%;
-        transform: translateY(-20%);
+        transform: translateY(-18%);
         display: flex;
         flex-direction: column;
         align-items: center;
         pointer-events: none;
       }
       .sg-score {
-        font-size: 46px;
+        font-size: 50px;
         font-weight: 700;
         letter-spacing: -0.04em;
         line-height: 1;
@@ -4182,9 +4240,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         syncSize();
         if (idle.idle) {
-          // Smoothly sweeps 54 -> 92 -> 75 -> 34
-          const wave = 64 + 30 * Math.sin(elapsed * 1.15 - 0.55);
-          spring.set(FORMA.clamp(wave, 26, 94));
+          const wave = 58 + 36 * Math.sin(elapsed * 1.48 - 0.55);
+          spring.set(FORMA.clamp(wave, 20, 96));
         }
 
         const val = FORMA.clamp(spring.step(dt), 4, 100);
@@ -4206,7 +4263,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         const cx = w * 0.5;
         const cy = h * 0.62;
-        const radius = Math.min(w * 0.34, h * 0.48);
+        const radius = Math.min(w * 0.34, h * 0.49);
         const startA = Math.PI * 0.96;
         const endA = Math.PI * 2.04;
         const span = endA - startA;
@@ -4214,7 +4271,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         // Ambient sapphire core glow
         if (bloomOn) {
           const amb = ctx.createRadialGradient(cx, cy - radius * 0.15, 8, cx, cy, radius * 1.25);
-          amb.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.16 : 0.08) + ')');
+          amb.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.18 : 0.08) + ')');
           amb.addColorStop(0.65, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.04 : 0.02) + ')');
           amb.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = amb;
@@ -4229,8 +4286,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           const a = startA + span * t;
           const isLead = i === activeTick;
           const isLit = i <= activeTick;
-          const rIn = radius - (isLead ? 14 : 11);
-          const rOut = radius + (isLead ? 12 : 8);
+          const rIn = radius - (isLead ? 16 : 12);
+          const rOut = radius + (isLead ? 14 : 9);
 
           const x1 = cx + Math.cos(a) * rIn;
           const y1 = cy + Math.sin(a) * rIn;
@@ -4240,13 +4297,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           if (isLead && bloomOn) {
             const mx = (x1 + x2) * 0.5;
             const my = (y1 + y2) * 0.5;
-            const flare = ctx.createRadialGradient(mx, my, 1, mx, my, 24);
-            flare.addColorStop(0, 'rgba(255,255,255,0.9)');
-            flare.addColorStop(0.32, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.72)');
+            const flare = ctx.createRadialGradient(mx, my, 1, mx, my, 28);
+            flare.addColorStop(0, 'rgba(255,255,255,0.95)');
+            flare.addColorStop(0.32, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.78)');
             flare.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = flare;
             ctx.beginPath();
-            ctx.arc(mx, my, 24, 0, Math.PI * 2);
+            ctx.arc(mx, my, 28, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -4254,7 +4311,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
           ctx.lineCap = 'round';
-          ctx.lineWidth = isLead ? 4.0 : 3.2;
+          ctx.lineWidth = isLead ? 4.8 : 3.6;
 
           if (isLead) {
             ctx.strokeStyle = dark ? '#ffffff' : 'rgb(' + ar + ',' + ag + ',' + ab + ')';
@@ -4335,8 +4392,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .kpi-card {
-        width: min(376px, calc(100% - 28px));
-        padding: 18px 20px 18px;
+        width: min(386px, calc(100% - 26px));
+        padding: 20px 22px 20px;
         border-radius: 20px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
@@ -4353,7 +4410,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
       }
       .kpi-cat {
         font-size: 11.5px;
@@ -4398,7 +4455,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
       }
       .kpi-num-row {
         display: inline-flex;
@@ -4408,24 +4465,24 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       [data-theme="dark"] .kpi-num-row { color: #f8fafc; }
       .kpi-cur {
-        font-size: 20px;
+        font-size: 22px;
         font-weight: 600;
         color: #94a3b8;
       }
       .kpi-odo {
         display: inline-flex;
         align-items: center;
-        font-size: 27px;
+        font-size: 30px;
         font-weight: 700;
         letter-spacing: -0.025em;
-        height: 32px;
-        line-height: 32px;
+        height: 36px;
+        line-height: 36px;
         overflow: hidden;
       }
       .kpi-slot {
         position: relative;
-        width: 0.6em;
-        height: 32px;
+        width: 0.61em;
+        height: 36px;
         overflow: hidden;
         transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
       }
@@ -4448,8 +4505,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         will-change: transform;
       }
       .kpi-strip span {
-        height: 32px;
-        line-height: 32px;
+        height: 36px;
+        line-height: 36px;
       }
       .kpi-badge {
         display: inline-flex;
@@ -4514,15 +4571,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         { digits: [1, 2, 8, 4, 5, 0], hasLead: true, delta: 18.6, prior: '108.3k', bar: 0.78 }
       ];
       let idx = 0;
-      let timer = 0.65;
+      let timer = 0;
       const idle = FORMA.createIdleController(card, 1800);
 
       // 6 digit slots + 1 comma (X X X , X X X)
       const digitSlots = [];
       const strips = [];
-      const digitSprings = periods[0].digits.map((d) => new FORMA.Spring(d, { stiffness: 175, damping: 21 }));
-      const pctSpring = new FORMA.Spring(periods[0].delta, { stiffness: 175, damping: 21 });
-      const barSpring = new FORMA.Spring(periods[0].bar, { stiffness: 165, damping: 20 });
+      const digitSprings = periods[0].digits.map((d) => new FORMA.Spring(d, { stiffness: 240, damping: 26 }));
+      const pctSpring = new FORMA.Spring(periods[0].delta, { stiffness: 220, damping: 24 });
+      const barSpring = new FORMA.Spring(periods[0].bar, { stiffness: 190, damping: 22 });
 
       for (let pos = 0; pos < 7; pos++) {
         const slot = document.createElement('div');
@@ -4604,8 +4661,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         barFill.style.transform = 'scaleX(' + bw.toFixed(4) + ')';
 
         for (let i = 0; i < 6; i++) {
-          const v = digitSprings[i].step(dt);
-          strips[i].style.transform = 'translate3d(0, ' + (-v * 32).toFixed(2) + 'px, 0)';
+          const v = FORMA.clamp(digitSprings[i].step(dt), 0, 9);
+          strips[i].style.transform = 'translate3d(0, ' + (-v * 36).toFixed(2) + 'px, 0)';
         }
       });
     `,
@@ -4642,12 +4699,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .stor-card {
-        width: min(420px, calc(100% - 26px));
-        padding: 18px 20px 16px;
+        width: min(432px, calc(100% - 26px));
+        padding: 19px 22px 18px;
         border-radius: 20px;
-        background: linear-gradient(180deg, #141923 0%, #0b0e15 100%);
+        background: linear-gradient(180deg, #131822 0%, #090c13 100%);
         border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 26px 58px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         user-select: none;
       }
       [data-theme="light"] .stor-card {
@@ -4658,15 +4715,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        margin-bottom: 14px;
+        margin-bottom: 15px;
       }
       .stor-title {
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 650;
         color: #f1f5f9;
       }
       .stor-usage {
-        font-size: 11px;
+        font-size: 11.5px;
         color: #64748b;
       }
       .stor-usage strong {
@@ -4675,16 +4732,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .stor-bar-wrap {
         padding: 4px 0;
-        margin-bottom: 14px;
+        margin-bottom: 15px;
       }
       .stor-bar {
         display: flex;
         gap: 5px;
-        height: 16px;
+        height: 18px;
         align-items: center;
       }
       .stor-seg {
-        height: 11px;
+        height: 13px;
         border-radius: 6px;
         cursor: pointer;
         position: relative;
@@ -4800,6 +4857,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         leg.addEventListener('click', click);
       });
 
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const nx = FORMA.clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 0.999);
+        hoverIdx = Math.floor(nx * items.length);
+        idle.markInput();
+      });
+      card.addEventListener('click', (e) => {
+        const r = card.getBoundingClientRect();
+        const nx = FORMA.clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 0.999);
+        activeIdx = Math.floor(nx * items.length);
+        idle.markInput();
+        scaleSprings[activeIdx].impulse(1.6);
+      });
       card.addEventListener('pointerleave', () => { hoverIdx = -1; });
 
       FORMA.onUpdate(({ params }) => {
@@ -4810,7 +4880,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       FORMA.createLoop(({ dt }) => {
         if (idle.idle) {
           timer += dt;
-          if (timer > 0.92) {
+          if (timer > 0.88) {
             timer = 0;
             activeIdx = (activeIdx + 1) % items.length;
           }
@@ -4818,7 +4888,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           timer = 0;
         }
 
-        const focus = activeIdx;
+        const focus = hoverIdx >= 0 ? hoverIdx : activeIdx;
         const rad = Number(FORMA.params.radius) || 6;
         const showPct = Boolean(FORMA.params.showPct);
 
@@ -4881,13 +4951,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       </div>
     `,
     css: `
+      body { background: #f8f9fb; }
+      [data-theme="dark"] body, body[data-theme="dark"] { background: #040406; }
       .up-card {
-        width: min(444px, calc(100% - 26px));
-        padding: 16px 20px 18px;
+        width: min(452px, calc(100% - 26px));
+        padding: 18px 20px 20px;
         border-radius: 20px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.075), 0 3px 10px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.075), 0 3px 10px rgba(15, 23, 42, 0.03);
         user-select: none;
       }
       [data-theme="dark"] .up-card {
@@ -4927,7 +4999,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       [data-theme="dark"] .up-pct { color: #f8fafc; }
       .up-plot {
         position: relative;
-        padding-top: 28px;
+        padding-top: 34px;
       }
       .up-tip {
         position: absolute;
@@ -4964,13 +5036,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: grid;
         grid-template-columns: repeat(24, 1fr);
         gap: 5px;
-        height: 44px;
+        height: 50px;
         align-items: end;
         cursor: ew-resize;
       }
       .up-bar {
-        height: 30px;
-        border-radius: 4px;
+        height: 36px;
+        border-radius: 4.5px;
         will-change: transform, background;
         transform-origin: center bottom;
       }
@@ -5015,10 +5087,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         idle.markInput();
       }
 
-      barsWrap.addEventListener('pointermove', updateHover);
-      barsWrap.addEventListener('pointerdown', (e) => { updateHover(e); });
-      barsWrap.addEventListener('pointerleave', () => { hoverIdx = -1; });
-      barsWrap.addEventListener('click', (e) => {
+      card.addEventListener('pointermove', updateHover);
+      card.addEventListener('pointerdown', (e) => { updateHover(e); });
+      card.addEventListener('pointerleave', () => { hoverIdx = -1; });
+      card.addEventListener('click', (e) => {
         updateHover(e);
         if (hoverIdx >= 0) {
           days[hoverIdx].degraded = !days[hoverIdx].degraded;
@@ -5064,8 +5136,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
             const topB = Math.min(255, Math.round(mb + (255 - mb) * 0.45));
             el.style.background = 'linear-gradient(180deg, rgb(' + topR + ',' + topG + ',' + topB + ') 0%, rgb(' + mr + ',' + mg + ',' + mb + ') 100%)';
           }
-          const liftY = -w * 8.5;
-          const scaleY = (isDegraded ? 0.86 : 1) + w * 0.16;
+          const liftY = -w * 12.5;
+          const scaleY = (isDegraded ? 0.86 : 1) + w * 0.2;
           el.style.transform = 'translate3d(0, ' + liftY.toFixed(2) + 'px, 0) scaleY(' + scaleY.toFixed(3) + ')';
           el.style.boxShadow = w > 0.65 && !isDegraded
             ? ('0 4px 10px rgba(' + deepR + ',' + deepG + ',' + deepB + ',0.32)')
@@ -5125,16 +5197,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         user-select: none;
       }
       .ecg-pill {
-        width: min(334px, calc(100vw - 36px));
-        height: 58px;
-        padding: 0 20px 0 18px;
+        width: min(408px, calc(100vw - 28px));
+        height: 76px;
+        padding: 0 26px 0 24px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #161b26 0%, #0b0e16 100%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+        background: linear-gradient(180deg, #161b26 0%, #0a0d15 100%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.13);
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 18px;
         cursor: pointer;
         will-change: transform;
       }
@@ -5144,17 +5216,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
       }
       .ecg-dot {
-        width: 5.5px;
-        height: 5.5px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background: #ffffff;
-        box-shadow: 0 0 8px #38bdf8, 0 0 14px #0ea5e9;
+        box-shadow: 0 0 10px #38bdf8, 0 0 18px #0ea5e9;
         flex-shrink: 0;
       }
       .ecg-viz {
         flex: 1;
-        height: 36px;
-        min-width: 140px;
+        height: 48px;
+        min-width: 160px;
       }
       #ecgCanvas {
         width: 100%;
@@ -5164,20 +5236,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .ecg-readout {
         display: inline-flex;
         align-items: baseline;
-        gap: 2.5px;
+        gap: 3px;
         flex-shrink: 0;
-        min-width: 42px;
+        min-width: 48px;
         justify-content: flex-end;
       }
       .ecg-readout strong {
-        font-size: 14.5px;
+        font-size: 18px;
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #f8fafc;
       }
       [data-theme="light"] .ecg-readout strong { color: #0f172a; }
       .ecg-readout span {
-        font-size: 9.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #64748b;
       }
@@ -5205,18 +5277,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
       function ecgWave(p) {
         const m = ((p % 1) + 1) % 1;
-        // Organic smooth telemetry heartbeat curve
-        const pWave = Math.exp(-Math.pow((m - 0.18) / 0.055, 2)) * 0.22;
-        const qDip = -Math.exp(-Math.pow((m - 0.34) / 0.025, 2)) * 0.2;
-        const rPeak = Math.exp(-Math.pow((m - 0.41) / 0.036, 2)) * 0.92;
-        const sDip = -Math.exp(-Math.pow((m - 0.48) / 0.032, 2)) * 0.3;
-        const tWave = Math.exp(-Math.pow((m - 0.68) / 0.08, 2)) * 0.28;
-        return pWave + qDip + rPeak + sDip + tWave;
+        // Smooth organic latency telemetry wave
+        const swell = Math.sin(p * Math.PI * 2) * 0.24 + Math.sin(p * Math.PI * 4.3 + 0.8) * 0.14;
+        const crest = Math.exp(-Math.pow((m - 0.52) / 0.13, 2)) * 0.54;
+        const trough = -Math.exp(-Math.pow((m - 0.24) / 0.11, 2)) * 0.26;
+        return swell + crest + trough;
       }
 
       // Pre-fill buffer so t=0.45s already has a full elegant wave
       for (let i = 0; i < SAMPLES; i++) {
-        phase += 0.022;
+        phase += 0.017;
         buf.push(ecgWave(phase));
       }
 
@@ -5231,12 +5301,23 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         }
       }
 
+      let hovered = false;
+      pill.addEventListener('pointerenter', () => {
+        hovered = true;
+        idle.markInput();
+        spikeEnergy = 0.52;
+        scaleSpring.set(1.016);
+      });
+      pill.addEventListener('pointerleave', () => {
+        hovered = false;
+        scaleSpring.set(1);
+      });
       pill.addEventListener('pointerdown', () => { idle.markInput(); scaleSpring.set(0.96); });
-      window.addEventListener('pointerup', () => { scaleSpring.set(1); });
+      window.addEventListener('pointerup', () => { scaleSpring.set(hovered ? 1.016 : 1); });
       pill.addEventListener('click', () => {
         idle.markInput();
-        spikeEnergy = 0.85;
-        scaleSpring.impulse(0.9);
+        spikeEnergy = 0.95;
+        scaleSpring.impulse(1.0);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -5351,8 +5432,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .fun-card {
-        width: min(414px, calc(100% - 28px));
-        padding: 14px 16px;
+        width: min(414px, calc(100% - 26px));
+        padding: 15px 17px;
         border-radius: 20px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
@@ -5372,10 +5453,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         top: 0;
         left: 0;
         right: 0;
-        height: 36px;
+        height: 38px;
         border-radius: 12px;
-        background: rgba(59, 130, 246, 0.075);
-        border: 1px solid rgba(37, 99, 235, 0.12);
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.13);
         pointer-events: none;
         will-change: transform, height;
       }
@@ -5388,19 +5469,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         z-index: 1;
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
       }
       .fun-row {
         display: grid;
-        grid-template-columns: 62px 1fr 44px;
+        grid-template-columns: 64px 1fr 44px;
         align-items: center;
         gap: 12px;
-        height: 36px;
+        height: 38px;
         padding: 0 12px;
         cursor: pointer;
       }
       .fun-name {
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 550;
         color: #64748b;
         transition: color 160ms ease, font-weight 160ms ease;
@@ -5412,7 +5493,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       [data-theme="dark"] .fun-name { color: #94a3b8; }
       [data-theme="dark"] .fun-row.is-active .fun-name { color: #f8fafc; }
       .fun-track {
-        height: 8.5px;
+        height: 9.5px;
         border-radius: 999px;
         background: #f1f5f9;
         overflow: hidden;
@@ -5492,6 +5573,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         });
       });
 
+      card.addEventListener('pointermove', (e) => {
+        const r = rowsWrap.getBoundingClientRect();
+        const ny = FORMA.clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 0.999);
+        const idx = Math.floor(ny * stages.length);
+        hoverRow = idx;
+        activeRow = idx;
+        idle.markInput();
+      });
       rowsWrap.addEventListener('pointerleave', () => { hoverRow = -1; });
 
       FORMA.onUpdate(({ params }) => {
@@ -5502,7 +5591,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       FORMA.createLoop(({ dt }) => {
         if (idle.idle) {
           timer += dt;
-          if (timer > 0.86) {
+          if (timer > 1.35) {
             timer = 0;
             activeRow = (activeRow + 1) % stages.length;
           }
@@ -5579,14 +5668,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
             </linearGradient>
           </defs>
           <g transform="rotate(-90 110 110)">
-            <circle class="gr-track" cx="110" cy="110" r="82" stroke-width="11"/>
-            <circle id="grRing0" cx="110" cy="110" r="82" stroke-width="11" stroke="url(#grG0)" fill="none" stroke-linecap="round"/>
+            <circle class="gr-track" cx="110" cy="110" r="84" stroke-width="13"/>
+            <circle id="grRing0" cx="110" cy="110" r="84" stroke-width="13" stroke="url(#grG0)" fill="none" stroke-linecap="round"/>
 
-            <circle class="gr-track" cx="110" cy="110" r="65" stroke-width="11"/>
-            <circle id="grRing1" cx="110" cy="110" r="65" stroke-width="11" stroke="url(#grG1)" fill="none" stroke-linecap="round"/>
+            <circle class="gr-track" cx="110" cy="110" r="65" stroke-width="13"/>
+            <circle id="grRing1" cx="110" cy="110" r="65" stroke-width="13" stroke="url(#grG1)" fill="none" stroke-linecap="round"/>
 
-            <circle class="gr-track" cx="110" cy="110" r="48" stroke-width="11"/>
-            <circle id="grRing2" cx="110" cy="110" r="48" stroke-width="11" stroke="url(#grG2)" fill="none" stroke-linecap="round"/>
+            <circle class="gr-track" cx="110" cy="110" r="46" stroke-width="13"/>
+            <circle id="grRing2" cx="110" cy="110" r="46" stroke-width="13" stroke="url(#grG2)" fill="none" stroke-linecap="round"/>
           </g>
         </svg>
         <div class="gr-center">
@@ -5598,12 +5687,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .gr-tile {
         position: relative;
-        width: min(240px, calc(100% - 28px));
-        height: min(240px, calc(100% - 24px));
-        border-radius: 28px;
-        background: linear-gradient(180deg, #141924 0%, #0a0d14 100%);
+        width: min(252px, calc(100% - 28px));
+        height: min(252px, calc(100% - 24px));
+        border-radius: 30px;
+        background: linear-gradient(180deg, #131823 0%, #090c13 100%);
         border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -5615,8 +5704,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
       }
       .gr-svg {
-        width: 82%;
-        height: 82%;
+        width: 85%;
+        height: 85%;
         overflow: visible;
       }
       .gr-track {
@@ -5638,12 +5727,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         line-height: 1;
       }
       #grPct {
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 700;
         letter-spacing: -0.03em;
       }
       .gr-sym {
-        font-size: 11px;
+        font-size: 11.5px;
         font-weight: 600;
         color: #94a3b8;
         margin-left: 1px;
@@ -5661,24 +5750,33 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const pctEl = document.getElementById('grPct');
       const ringEls = [0, 1, 2].map((i) => document.getElementById('grRing' + i));
 
-      const radii = [82, 65, 48];
-      const glows = ['rgba(59,130,246,0.55)', 'rgba(56,189,248,0.55)', 'rgba(186,230,253,0.45)'];
+      const radii = [84, 65, 46];
+      const glows = ['rgba(59,130,246,0.62)', 'rgba(56,189,248,0.62)', 'rgba(186,230,253,0.5)'];
       const sets = [
         [0.92, 0.84, 0.76],
-        [0.74, 0.68, 0.62],
+        [0.72, 0.66, 0.58],
         [0.96, 0.88, 0.82]
       ];
       let setIdx = 0;
       let timer = 0;
 
       const idle = FORMA.createIdleController(card, 2300);
-      const springs = radii.map((_, i) => new FORMA.Spring(0.06, { stiffness: (Number(FORMA.params.stiffness) || 135) - i * 12, damping: 18 }));
+      const springs = radii.map((_, i) => new FORMA.Spring(0.22 - i * 0.04, { stiffness: (Number(FORMA.params.stiffness) || 135) - i * 12, damping: 18 }));
 
       radii.forEach((r, i) => {
         ringEls[i].setAttribute('stroke-dasharray', (2 * Math.PI * r).toFixed(2));
         springs[i].set(sets[0][i]);
       });
 
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const nx = FORMA.clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1);
+        const ny = FORMA.clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1);
+        springs[0].set(FORMA.clamp(0.45 + nx * 0.5, 0.3, 0.98));
+        springs[1].set(FORMA.clamp(0.4 + (1 - ny) * 0.5, 0.28, 0.95));
+        springs[2].set(FORMA.clamp(0.35 + ((nx + 1 - ny) * 0.5) * 0.52, 0.22, 0.92));
+        idle.markInput();
+      });
       card.addEventListener('click', () => {
         idle.markInput();
         setIdx = (setIdx + 1) % sets.length;
@@ -5693,7 +5791,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       FORMA.createLoop(({ dt }) => {
         if (idle.idle && FORMA.params.autoCycle !== false) {
           timer += dt;
-          if (timer > 3.1) {
+          if (timer > 1.25) {
             timer = 0;
             setIdx = (setIdx + 1) % sets.length;
             sets[setIdx].forEach((v, k) => springs[k].set(v));
@@ -5746,14 +5844,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           </div>
         </div>
         <div class="spk-plot" id="spkPlot">
-          <svg viewBox="0 0 330 76" class="spk-svg" preserveAspectRatio="none">
+          <svg viewBox="0 0 330 116" class="spk-svg" preserveAspectRatio="none">
             <defs>
               <linearGradient id="spkGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" id="spkTop" stop-color="#2563eb" stop-opacity="0.16"/>
+                <stop offset="0%" id="spkTop" stop-color="#2563eb" stop-opacity="0.18"/>
                 <stop offset="100%" id="spkBot" stop-color="#2563eb" stop-opacity="0"/>
               </linearGradient>
               <clipPath id="spkClipLeft">
-                <rect id="spkClipRect" x="0" y="0" width="140" height="76"/>
+                <rect id="spkClipRect" x="0" y="0" width="140" height="116"/>
               </clipPath>
             </defs>
             <path id="spkBgLine" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -5761,18 +5859,18 @@ export const MOTION_GROUP_10: ComponentItem[] = [
               <path id="spkArea" fill="url(#spkGrad)"/>
               <path id="spkLine" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
-            <line id="spkCursor" y1="12" y2="70" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>
-            <circle id="spkFoot" cy="70" r="2"/>
-            <circle id="spkGlow" r="8" opacity="0.2"/>
-            <circle id="spkDot" r="3.8" stroke-width="2.2"/>
+            <line id="spkCursor" y1="12" y2="108" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+            <circle id="spkFoot" cy="108" r="2.2"/>
+            <circle id="spkGlow" r="9.5" opacity="0.22"/>
+            <circle id="spkDot" r="4.4" stroke-width="2.4"/>
           </svg>
         </div>
       </div>
     `,
     css: `
       .spk-card {
-        width: min(382px, calc(100% - 28px));
-        padding: 18px 20px 14px;
+        width: min(404px, calc(100% - 26px));
+        padding: 20px 22px 16px;
         border-radius: 20px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
@@ -5788,10 +5886,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
       }
       .spk-label {
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #94a3b8;
       }
@@ -5804,13 +5902,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       [data-theme="dark"] .spk-val-row { color: #f8fafc; }
       #spkVal {
-        font-size: 25px;
+        font-size: 28px;
         font-weight: 700;
         letter-spacing: -0.03em;
         line-height: 1.05;
       }
       .spk-sym {
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 600;
         color: #94a3b8;
       }
@@ -5840,7 +5938,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         color: #38bdf8;
       }
       .spk-plot {
-        height: 78px;
+        height: 94px;
         cursor: ew-resize;
         touch-action: none;
       }
@@ -5856,6 +5954,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       [data-theme="dark"] #spkDot { fill: #12151e; }
     `,
     js: `
+      const card = document.getElementById('spkCard');
       const plot = document.getElementById('spkPlot');
       const bgLineEl = document.getElementById('spkBgLine');
       const areaEl = document.getElementById('spkArea');
@@ -5875,11 +5974,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         79.2, 81.4, 80.1, 83.5, 82.8, 86.2, 91.5, 94.2, 93.1, 91.2, 92.4, 91.4, 90.6
       ];
       const minV = 74, maxV = 98;
-      const W = 330, H = 76;
+      const W = 330, H = 116;
 
       const pts = series.map((v, i) => ({
         x: (i / (series.length - 1)) * W,
-        y: 66 - ((v - minV) / (maxV - minV)) * 54
+        y: 102 - ((v - minV) / (maxV - minV)) * 86
       }));
 
       let pathD = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
@@ -5898,15 +5997,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       lineEl.setAttribute('d', pathD);
       areaEl.setAttribute('d', pathD + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z');
 
-      const idle = FORMA.createIdleController(plot, 2000);
+      const idle = FORMA.createIdleController(card, 2000);
       const uSpring = new FORMA.Spring(0.3, { stiffness: 200, damping: 24 });
 
       function scrub(e) {
         const r = plot.getBoundingClientRect();
         uSpring.set(FORMA.clamp((e.clientX - r.left) / Math.max(1, r.width), 0.04, 0.96));
       }
-      plot.addEventListener('pointerdown', (e) => { idle.markInput(); scrub(e); });
-      plot.addEventListener('pointermove', (e) => {
+      card.addEventListener('pointerdown', (e) => { idle.markInput(); scrub(e); });
+      card.addEventListener('pointermove', (e) => {
         if (e.buttons > 0 || e.pointerType === 'mouse') { idle.markInput(); scrub(e); }
       });
 
@@ -5936,7 +6035,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const sf = frac * frac * (3 - 2 * frac);
         const val = FORMA.lerp(series[i0], series[i1], sf);
         const px = u * W;
-        const py = 66 - ((val - minV) / (maxV - minV)) * 54;
+        const py = 102 - ((val - minV) / (maxV - minV)) * 86;
 
         clipRect.setAttribute('width', px.toFixed(1));
         cursorEl.setAttribute('x1', px.toFixed(1));
@@ -5990,14 +6089,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .dnt-card {
-        width: min(414px, calc(100% - 26px));
-        padding: 18px 20px;
+        width: min(408px, calc(100% - 26px));
+        padding: 20px 22px;
         border-radius: 22px;
-        background: linear-gradient(180deg, #131823 0%, #0a0d14 100%);
+        background: linear-gradient(180deg, #121722 0%, #090c13 100%);
         border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: grid;
-        grid-template-columns: 146px 1fr;
+        grid-template-columns: 152px 1fr;
         gap: 18px;
         align-items: center;
         user-select: none;
@@ -6008,8 +6107,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .dnt-viz {
         position: relative;
-        width: 146px;
-        height: 146px;
+        width: 152px;
+        height: 152px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -6025,7 +6124,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         pointer-events: none;
       }
       .dnt-pct {
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 700;
         letter-spacing: -0.03em;
         line-height: 1;
@@ -6033,7 +6132,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .dnt-cat {
         margin-top: 4px;
-        font-size: 8px;
+        font-size: 8.5px;
         font-weight: 700;
         letter-spacing: 0.14em;
         color: #64748b;
@@ -6041,13 +6140,13 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .dnt-tabs {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
       }
       .dnt-tab {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 9px 12px;
+        padding: 9.5px 12px;
         border-radius: 11px;
         border: 1px solid transparent;
         background: transparent;
@@ -6149,7 +6248,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const enter = () => {
           idle.markInput();
           hoverIdx = i;
-          tabEls.forEach((b, k) => b.classList.toggle('is-hover', k === hoverIdx));
+          selectSeg(i);
         };
         const leave = () => {
           if (hoverIdx === i) {
@@ -6194,14 +6293,14 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           timer = 0;
         }
 
-        const baseW = Number(FORMA.params.thickness) || 13;
+        const baseW = (Number(FORMA.params.thickness) || 13) + 2;
         for (let i = 0; i < segs.length; i++) {
           const boost = FORMA.clamp(widthSprings[i].step(dt), -0.05, 1.2);
           const isHover = i === hoverIdx && i !== activeIdx;
-          const sw = baseW - 2 + boost * 5.5 + (isHover ? 1.2 : 0);
+          const sw = baseW - 2 + boost * 6.5 + (isHover ? 1.4 : 0);
           arcEls[i].setAttribute('stroke-width', sw.toFixed(2));
-          arcEls[i].style.opacity = String(isHover ? Math.max(0.26 + boost * 0.74, 0.56) : (0.26 + boost * 0.74));
-          arcEls[i].style.filter = boost > 0.35 ? ('drop-shadow(0 0 ' + (10 * boost).toFixed(1) + 'px ' + segs[i].glow + ')') : 'none';
+          arcEls[i].style.opacity = String(isHover ? Math.max(0.28 + boost * 0.72, 0.58) : (0.28 + boost * 0.72));
+          arcEls[i].style.filter = boost > 0.3 ? ('drop-shadow(0 0 ' + (13 * boost).toFixed(1) + 'px ' + segs[i].glow + ')') : 'none';
         }
 
         pctEl.textContent = Math.round(pctSpring.step(dt)) + '%';
@@ -6266,15 +6365,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .pf-row-card {
-        width: min(414px, calc(100% - 26px));
-        height: 76px;
-        padding: 0 18px 0 16px;
-        border-radius: 18px;
+        width: min(426px, calc(100% - 26px));
+        height: 80px;
+        padding: 0 19px 0 17px;
+        border-radius: 19px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
         box-shadow: 0 16px 38px rgba(15, 23, 42, 0.075), 0 3px 10px rgba(15, 23, 42, 0.03);
         display: grid;
-        grid-template-columns: 36px 86px 1fr 78px;
+        grid-template-columns: 38px 88px 1fr 80px;
         align-items: center;
         gap: 12px;
         cursor: ew-resize;
@@ -6287,8 +6386,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         box-shadow: 0 22px 48px rgba(0, 0, 0, 0.46);
       }
       .pf-icon {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         background: #0f172a;
         display: flex;
@@ -6301,7 +6400,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         border: 1px solid rgba(255, 255, 255, 0.1);
       }
       .pf-sym {
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 750;
         color: #0f172a;
         letter-spacing: -0.01em;
@@ -6316,7 +6415,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .pf-spark {
         width: 100%;
-        height: 34px;
+        height: 38px;
       }
       .pf-spark svg {
         width: 100%;
@@ -6329,17 +6428,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         text-align: right;
       }
       .pf-price {
-        font-size: 13.5px;
+        font-size: 14px;
         font-weight: 750;
         color: #0f172a;
       }
       [data-theme="dark"] .pf-price { color: #f8fafc; }
       .pf-delta {
-        margin-top: 3px;
+        margin-top: 4px;
         display: inline-block;
-        font-size: 9.5px;
+        font-size: 10.5px;
         font-weight: 700;
-        padding: 2px 7px;
+        padding: 2.5px 8px;
         border-radius: 999px;
         background: #eff6ff;
         border: 1px solid rgba(37, 99, 235, 0.14);
@@ -6364,17 +6463,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       const priceEl = document.getElementById('pfPrice');
       const deltaEl = document.getElementById('pfDelta');
 
-      const baseSeries = [138.2, 138.9, 138.6, 139.8, 140.4, 140.1, 141.6, 142.38, 141.91, 142.15, 142.61, 142.45, 142.84];
+      const baseSeries = [138.2, 138.9, 138.4, 139.2, 138.7, 139.9, 140.5, 139.8, 140.9, 141.8, 141.2, 142.4, 141.9, 142.2, 142.8, 142.3, 142.6, 142.9];
       const openPrice = 138.05;
       const W = 132, H = 34;
 
       let dollarMode = Boolean(FORMA.params.showDollar);
       const idle = FORMA.createIdleController(card, 2000);
-      const uSpring = new FORMA.Spring(0.42, { stiffness: 200, damping: 24 });
+      const uSpring = new FORMA.Spring(0.42, { stiffness: 220, damping: 24 });
 
       function scrub(e) {
-        const r = spark.getBoundingClientRect();
-        uSpring.set(FORMA.clamp((e.clientX - r.left) / Math.max(1, r.width), 0.06, 0.94));
+        const r = card.getBoundingClientRect();
+        uSpring.set(FORMA.clamp((e.clientX - r.left - r.width * 0.28) / Math.max(1, r.width * 0.5), 0.06, 0.94));
       }
 
       card.addEventListener('pointerdown', (e) => { idle.markInput(); scrub(e); });
@@ -6483,10 +6582,10 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     `,
     css: `
       .ob-card {
-        width: min(414px, calc(100% - 26px));
-        padding: 15px 18px 16px;
+        width: min(418px, calc(100% - 26px));
+        padding: 16px 18px 16px;
         border-radius: 20px;
-        background: linear-gradient(180deg, #131823 0%, #090c13 100%);
+        background: linear-gradient(180deg, #121722 0%, #080b12 100%);
         border: 1px solid rgba(255, 255, 255, 0.09);
         box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         user-select: none;
@@ -6516,7 +6615,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
         align-items: center;
-        padding: 5px 8px;
+        padding: 5.5px 8px;
         border-radius: 6px;
         overflow: hidden;
         font-size: 10.5px;
@@ -6636,15 +6735,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const scale = Number(FORMA.params.depthScale) || 1.0;
 
         tickAccum += dt;
-        if (tickAccum >= 0.36) {
+        if (tickAccum >= 0.48) {
           tickAccum = 0;
           asks.forEach((r, i) => {
-            const target = r.base + Math.sin(elapsed * (1.4 + i * 0.45) + i * 1.3) * 0.72 * vol;
-            r.size = FORMA.clamp(FORMA.lerp(r.size, target, 0.55), 0.85, 4.6);
+            const target = r.base + Math.sin(elapsed * (1.1 + i * 0.35) + i * 1.3) * 0.42 * vol;
+            r.size = FORMA.clamp(FORMA.lerp(r.size, target, 0.45), 0.85, 4.6);
           });
           bids.forEach((r, i) => {
-            const target = r.base + Math.cos(elapsed * (1.3 + i * 0.5) + i * 1.1) * 0.78 * vol;
-            r.size = FORMA.clamp(FORMA.lerp(r.size, target, 0.55), 0.85, 4.8);
+            const target = r.base + Math.cos(elapsed * (1.0 + i * 0.4) + i * 1.1) * 0.45 * vol;
+            r.size = FORMA.clamp(FORMA.lerp(r.size, target, 0.45), 0.85, 4.8);
           });
         }
 

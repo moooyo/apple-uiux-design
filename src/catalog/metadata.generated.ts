@@ -9,8 +9,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃快捷分享栏",
     "titleEn": "Quick Share Sheet",
-    "summaryZh": "WebGL2 SDF 水平液态玻璃分享托盘与 4 枚 SF 风格矢量图标，阻尼弹簧驱动速度拉伸凸面透镜平滑掠过，并联动弹出下方磨砂确认胶囊。",
-    "summaryEn": "WebGL2 SDF horizontal glass tray with 4 crisp SF-grade action icons; a velocity-stretched convex lens glides with damped spring physics and syncs with a floating frosted confirmation pill.",
+    "summaryZh": "WebGL2 多层 SDF 水平液态玻璃分享托盘与 4 枚 SF 风格矢量图标，悬停滑移与连续拖拽驱动高折射色散凸面透镜掠过，并联动弹出下方磨砂确认胶囊。",
+    "summaryEn": "Multi-layer WebGL2 SDF horizontal glass tray with 4 crisp SF-grade action icons; hover-glide and continuous drag drive a chromatic-dispersive convex crystal lens synced with a floating frosted confirmation pill.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -29,8 +29,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果智能液态玻璃共鸣球胶囊",
     "titleEn": "Apple Intelligence Resonance Orb Pill",
-    "summaryZh": "纯净液态玻璃胶囊左嵌虹彩流体等离子晶球，随 Listening 与 Thinking 语音语义状态自然切换，右侧五段虹彩声波柱实时跳动。",
-    "summaryEn": "Crystal Liquid Glass capsule housing a swirling iridescent plasma orb that shifts smoothly across Listening, Thinking, and Responding states with a 5-bar chromatic voice cadence meter.",
+    "summaryZh": "纯净液态玻璃胶囊左嵌虹彩流体等离子晶球，点击在 Listening / Thinking / Ready 三态间流转，右侧五段虹彩声波柱与就绪绿点阵列实时响应。",
+    "summaryEn": "Crystal Liquid Glass capsule housing an optically refracted iridescent plasma orb cycling across Listening, Thinking, and Ready states with a 5-bar chromatic voice cadence meter and green ready dots.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -49,8 +49,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃来电接听胶囊",
     "titleEn": "Incoming Call Answer Pill",
-    "summaryZh": "悬浮磨砂来电胶囊两侧配猩红挂断与苹果绿接听晶球按钮，绿侧伴随脉冲声波环与红绿双色环境光晕，点击平滑变形为通话计时态。",
-    "summaryEn": "Floating crystal call pill with glossy crimson Decline and Apple-green Accept orb buttons, dual-tone ambient halos, pulsing answer sonar rings, and smooth morph into an active call timer.",
+    "summaryZh": "悬浮磨砂来电胶囊两侧配猩红挂断与苹果绿接听晶球按钮，绿侧伴随脉冲声波环与红绿双色环境光晕；点击接听平滑收束为左侧绿标、等宽计时与 7 柱实时通话声波。",
+    "summaryEn": "Floating crystal call pill with gemstone crimson Decline and Apple-green Accept glass orb buttons, dual-tone ambient halos, and pulsing sonar rings that smoothly collapse into a connected timer pill with a 7-bar live waveform.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -68,8 +68,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃双语实时翻译卡片",
     "titleEn": "Bilingual Live Translate Card",
-    "summaryZh": "上下双层悬浮液态玻璃翻译卡片，中央悬浮苹果蓝麦克风晶球并向两侧辐射实时声纹刻度，自动或点击切换多国实时译文。",
-    "summaryEn": "Dual stacked floating Liquid Glass translation cards bridged by a luminous Apple-blue microphone orb flanked by live soundwave ticks, seamlessly cycling target languages.",
+    "summaryZh": "上下双层悬浮液态玻璃翻译卡片，中央悬浮晶透苹果蓝麦克风宝石球并向两侧辐射声纹刻度，点击实时切换德 / 法 / 西多国译文。",
+    "summaryEn": "Dual stacked floating Liquid Glass translation cards bridged by a luminous Apple-blue gemstone microphone orb flanked by reactive soundwave ticks cycling German, French, and Spanish translations.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -86,8 +86,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃输入态气泡",
     "titleEn": "Typing Indicator Bubble",
-    "summaryZh": "极简雕塑感液态玻璃聊天气泡与双液滴尾迹，内嵌三枚高光蓝宝石玻璃微球按相位差柔和起伏，呈现纯净的物理折射光泽。",
-    "summaryEn": "Sculptural floating Liquid Glass typing bubble with dual SDF tail droplets and three glossy sapphire crystal spheres bobbing in fluid phase-offset wave motion.",
+    "summaryZh": "雕塑感液态玻璃聊天气泡与双液滴尾迹，内嵌三枚高光蓝宝石微球按相位起伏；点击气泡无缝液态变形为苹果蓝宝石玻璃已发送消息「On my way!」。",
+    "summaryEn": "Sculptural floating Liquid Glass typing bubble with dual tail droplets and three glossy sapphire spheres bobbing in phase; clicking morphs smoothly into a luminous Apple-blue gemstone message pill (\"On my way!\").",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -105,8 +105,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃 AirDrop 隔空投送轨道",
     "titleEn": "AirDrop Orbit Transfer",
-    "summaryZh": "居中悬浮圆形液态玻璃目标头像环绕同心雷达波纹，蓝色文件徽章沿轨道靠拢吸附后触发径向液态进度环完成隔空投送。",
-    "summaryEn": "Centered floating Liquid Glass recipient avatar encircled by concentric radar rings; a glowing blue photo badge docks into the disc to trigger a smooth radial transfer arc.",
+    "summaryZh": "居中悬浮圆形液态玻璃目标头像环绕同心雷达波纹，蓝色文件徽章沿轨道液态融合吸附后触发径向蓝色进度环，投送完成绽放苹果绿雷达波与绿色完成对勾。",
+    "summaryEn": "Centered floating Liquid Glass recipient avatar encircled by concentric radar rings; a glowing blue photo badge liquid-docks via SDF fusion, sweeps a crisp blue radial progress arc, and resolves into a vivid Apple-green Sent checkmark state.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -124,8 +124,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃隔空投屏选择器",
     "titleEn": "Screen Mirroring Selector",
-    "summaryZh": "三行纯净磨砂设备列表（Studio Display / Apple TV 4K / Living Room），配纵向滑移 WebGL2 凸面折射选中胶囊与实时蓝光投屏声波。",
-    "summaryEn": "Clean three-row frosted AirPlay device list (Studio Display, Apple TV 4K, Living Room) with a sliding WebGL2 convex selection glass pill and live blue mirroring bars.",
+    "summaryZh": "三行纯净磨砂设备列表（Studio Display / Apple TV 4K / Living Room），悬停滑移与纵向拖拽驱动 WebGL2 凸面折射色散选中胶囊，实时折射设备图标与蓝光投屏声波。",
+    "summaryEn": "Clean three-row frosted AirPlay device list (Studio Display, Apple TV 4K, Living Room) with a hover-gliding, draggable WebGL2 convex crystal selection pill that optically refracts row icons and live blue mirroring bars.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -143,8 +143,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "iMessage 液态玻璃表情回应栏",
     "titleEn": "iMessage Reaction Bar",
-    "summaryZh": "悬浮于蓝色 iMessage 气泡上方的晶透液态玻璃回应胶囊，内置 5 枚高饱和度矢量 Tapback 符号，过冲透镜放大选中项并实时贴附至消息气泡右上角。",
-    "summaryEn": "Floating crystal Tapback bar above an Apple-blue iMessage bubble featuring 5 crisp vector glyphs (Heart, Thumbs Up, Sparkle, !!, Check) with a spring-overshooting bubble lens and attached message badge.",
+    "summaryZh": "初始呈现纯净苹果蓝「Looks amazing」消息气泡，悬停或点击后上方弹浮晶透液态玻璃 5 符号 Tapback 栏，凸面圆镜随指针滑移折射放大符号并贴附至气泡右上角。",
+    "summaryEn": "Starts as a clean Apple-blue \"Looks amazing\" iMessage pill; hovering or clicking springs open a floating 5-symbol Liquid Glass Tapback tray above with a chromatic convex magnifying lens and corner badge.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -163,8 +163,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "液态玻璃按住录音发送气泡",
     "titleEn": "Hold-to-Record Voice Note Bubble",
-    "summaryZh": "圆形液态玻璃麦克风按住展开为录音胶囊，内置红点等宽计时与 17 柱蓝色声纹波，右侧弹出晶透蓝光发送箭头球，并支持弹性左滑取消。",
-    "summaryEn": "Circular glass mic orb expanding into a recording capsule with pulsing red timer dot, 17-bar blue audio waveform, spring-popped blue Send orb, and elastic slide-to-cancel.",
+    "summaryZh": "圆形液态玻璃麦克风按住展开为录音胶囊，内置红点等宽计时与 17 柱蓝色声纹波，右侧液态拉丝分离出蓝宝石发送箭头球与确认涟漪环，并支持弹性左滑取消。",
+    "summaryEn": "Circular glass mic orb expanding into a recording capsule with pulsing red timer dot, 17-bar blue audio waveform, SDF liquid-separated blue Send orb with sonar ring, and elastic slide-to-cancel.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -181,8 +181,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃响铃静音胶囊",
     "titleEn": "Silent / Ringer Action Capsule",
-    "summaryZh": "悬浮液态玻璃响铃/静音状态胶囊，响铃态绽放温暖琥珀光晕与钟摆声波铃铛，静音态切换为珊瑚红光晕与倾斜静音划痕。",
-    "summaryEn": "Floating Liquid Glass Ringer/Silent HUD capsule transitioning between warm amber Ring mode (pendulum bell + acoustic waves) and vivid coral-red Silent mode (slashed bell + red aura).",
+    "summaryZh": "紧凑悬浮液态玻璃响铃/静音胶囊，静音态呈现浓郁珊瑚红环境光晕与倾斜划痕铃铛，点击无缝切换为温暖琥珀光晕与钟摆声波响铃，并支持弹性拖拽拉扯。",
+    "summaryEn": "Compact floating Liquid Glass Ringer/Silent HUD capsule transitioning smoothly between vivid coral-red Silent mode and warm golden-amber Ring mode with pendulum bell physics and elastic drag pull.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -200,8 +200,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃个人热点链环开关",
     "titleEn": "Personal Hotspot Link Toggle",
-    "summaryZh": "晶透磨砂胶囊左侧内嵌双互锁热点链环，右侧配备原生 iOS 液态玻璃拨动开关；开启瞬间双环磁吸咬合、3 柱信号亮起并绽放苹果绿光晕。",
-    "summaryEn": "Crystal capsule pairing interlocking twin hotspot chain rings on the left with a tactile iOS glass toggle on the right; switching On magnetically locks the rings with a 3-bar signal icon and Apple-green aura.",
+    "summaryZh": "晶透磨砂圆角模块左侧内嵌双互锁热点链环，右侧配备原生 iOS 液态玻璃拨动开关；默认关闭态清透克制，点击开启瞬间双环磁吸咬合、3 柱信号亮起并绽放苹果绿光晕。",
+    "summaryEn": "Crystal rounded-rect tile pairing twin hotspot chain rings on the left with a tactile iOS glass toggle on the right; starts calmly Off and magnetically interlocks on click with a 3-bar signal icon and lush Apple-green aura.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -218,8 +218,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-comms",
     "titleZh": "苹果液态玻璃专注模式切换器",
     "titleEn": "Focus Mode Switcher",
-    "summaryZh": "悬浮水平液态玻璃专注图标栏（勿扰 / 工作 / 个人 / 睡眠），配速度拉伸凸面选中透镜与下方联动状态胶囊，随切换实时变换语义环境光晕。",
-    "summaryEn": "Horizontal Liquid Glass Focus bar (Do Not Disturb, Work, Personal, Sleep) with a velocity-stretched convex selection pill, synced floating status capsule, and semantic ambient aura.",
+    "summaryZh": "悬浮水平液态玻璃专注图标栏（勿扰 / 工作 / 个人 / 睡眠），悬停滑移与连续拖拽驱动高折射色散凸面透镜掠过，联动下方状态胶囊并变换浓郁语义环境光晕。",
+    "summaryEn": "Horizontal Liquid Glass Focus bar (Do Not Disturb, Work, Personal, Sleep) with a hover-gliding, draggable chromatic convex crystal lens, synced floating status capsule, and rich semantic ambient aura.",
     "tags": [
       "液态玻璃",
       "苹果风",
@@ -336,7 +336,8 @@ export const CATALOG_META: CatalogMeta[] = [
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-design.ts"
+    "moduleKey": "./apple/apple-design.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-photo-split-prism",
@@ -391,7 +392,8 @@ export const CATALOG_META: CatalogMeta[] = [
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-design.ts"
+    "moduleKey": "./apple/apple-design.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-photo-deck",
@@ -407,7 +409,8 @@ export const CATALOG_META: CatalogMeta[] = [
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-design.ts"
+    "moduleKey": "./apple/apple-design.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-tip-wheel",
@@ -628,7 +631,8 @@ export const CATALOG_META: CatalogMeta[] = [
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-finance-audio.ts"
+    "moduleKey": "./apple/apple-finance-audio.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-upload-pipeline",
@@ -884,15 +888,16 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "苹果液态玻璃空间钛金悬浮通行卡",
     "titleEn": "Spatial Titanium Floating Pass",
     "summaryZh": "纯白画廊悬浮 3D 指针倾斜虹彩磨砂玻璃通行卡，内置流动的青绿与冰蓝全息光泽、脉动 NFC 非接图标、金属芯片与 3D 悬浮 Apple Pay Ready 胶囊。",
-    "summaryEn": "3D pointer-tilting frosted iridescent glass Spatial Pass card on a pure gallery stage with drifting holographic sheen, pulsing NFC glyph, metallic chip, and floating Apple Pay Ready pill.",
+    "summaryEn": "3D pointer-tilting frosted iridescent WebGL2 Liquid Glass Spatial Pass card on a pure gallery stage with drifting holographic sheen, pulsing NFC glyph, metallic chip, and floating Apple Pay Ready crystal pill.",
     "tags": [
       "液态玻璃",
       "苹果风",
-      "苹果灰"
+      "WebGL2"
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-hardware.ts"
+    "moduleKey": "./apple/apple-hardware.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-split-sidebar",
@@ -900,15 +905,17 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "apple-hardware",
     "titleZh": "苹果液态玻璃分栏边栏拖拽器",
     "titleEn": "macOS Split Sidebar Resizer",
-    "summaryZh": "双层浮雕晶透 macOS 液态玻璃分栏窗口，独立左右白玻面板间悬浮垂直玻璃拖拽胶囊，折叠为图标轨时右侧 Design Library 自动重排为三列卡片网格。",
-    "summaryEn": "Double-bezel crystal macOS Liquid Glass split window with a floating vertical pill drag handle; collapsing the sidebar smoothly reflows Design Library cards from 2 to 3 columns.",
+    "summaryZh": "双独立悬浮晶透 macOS 液态玻璃分栏面板，中间悬浮垂直玻璃拖拽胶囊，折叠为图标轨时右侧 Design Library 自动重排为三列卡片网格。",
+    "summaryEn": "Dual independent floating crystal macOS WebGL2 Liquid Glass split panes with a vertical glass pill drag handle; collapsing into an icon rail reflows Design Library cards from 2 to 3 columns.",
     "tags": [
       "液态玻璃",
-      "苹果风"
+      "苹果风",
+      "WebGL2"
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./apple/apple-hardware.ts"
+    "moduleKey": "./apple/apple-hardware.ts",
+    "usesWebGL": true
   },
   {
     "slug": "apple-glass-undo-scrub",
@@ -1823,8 +1830,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "精密阻尼旋钮",
     "titleEn": "Precision Damped Dial",
-    "summaryZh": "暗黑硬件径向刻度阻尼旋钮，配备蓝宝石辉光弧线、旋转发光游标点与弹簧阻尼惯性。",
-    "summaryEn": "Dark hardware radial tick dial with glowing sapphire arc, luminous bezel pip, and damped rotational physics.",
+    "summaryZh": "暗黑硬件径向刻度阻尼旋钮，配备电光蓝至冰白渐变弧线、指针高斯波峰动态刻度、旋转发光游标与连续极角阻尼惯性。",
+    "summaryEn": "Dark hardware radial tick dial with electric-blue-to-ice-white arc, dynamic Gaussian tick-length crest, luminous pip, and polar atan2 damped inertia.",
     "tags": [
       "暗黑质感",
       "微交互",
@@ -1840,8 +1847,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "磁力游标精密刻度尺",
     "titleEn": "Magnetic Vernier Scrubber",
-    "summaryZh": "暗黑悬浮游标焦距标尺，中央光学准星附带蓝宝石光晕，靠近整刻度自动触发磁吸顿挫。",
-    "summaryEn": "Dark floating optical vernier focal-length ruler with glowing sapphire reticle and magnetic detent snaps.",
+    "summaryZh": "暗黑悬浮游标焦距标尺，中央光学准星附带蓝宝石光晕与高斯波峰刻度，靠近整刻度自动触发磁吸顿挫。",
+    "summaryEn": "Dark floating optical vernier focal-length ruler on HiDPI Canvas with Gaussian tick crest, sapphire reticle bloom, and magnetic detents.",
     "tags": [
       "暗黑质感",
       "微交互",
@@ -1874,8 +1881,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "触觉微动矩阵键",
     "titleEn": "Haptic Tactile Keypad",
-    "summaryZh": "3×3 暗黑阳极铝机械微动按键矩阵，中心环键配八向发光点阵与斜面物理下沉反馈。",
-    "summaryEn": "3x3 anodized dark aluminum tactile matrix with central glowing ring key, dot keycaps, and spring-damped depression.",
+    "summaryZh": "3×3 暗黑阳极铝机械微动按键矩阵，中心环键配八向发光点阵、悬停光晕追踪与弹簧下沉反馈。",
+    "summaryEn": "3x3 anodized dark aluminum tactile matrix on HiDPI Canvas with central ring key, hover illumination, and spring-damped depression.",
     "tags": [
       "暗黑质感",
       "微交互"
@@ -1939,7 +1946,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "相机双段快门键",
     "titleEn": "Dual-Stage Camera Shutter",
     "summaryZh": "暗黑悬浮机械双段快门键，半按点亮四段蓝宝石对焦环，全按物理下沉并释放光学快门波纹。",
-    "summaryEn": "Floating obsidian dual-stage shutter button with segmented cyan AF lock arcs, dome depression, and optical shockwave flash.",
+    "summaryEn": "Floating obsidian dual-stage shutter button with segmented cyan AF lock arcs, pearlescent dome depression, and optical shockwave flash.",
     "tags": [
       "暗黑质感",
       "微交互"
@@ -1954,8 +1961,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "阻尼棘轮旋钮",
     "titleEn": "Damped Detent Wheel",
-    "summaryZh": "纯白工业雕塑棘轮刻度拨盘，12 段磁吸卡点伴随外环微刻度蓝光脉冲与内凹盘点位跟随。",
-    "summaryEn": "Sculptural ceramic-white rotary detent wheel snapping across 12 notches with glowing blue outer ticks and graphite dish pip.",
+    "summaryZh": "纯白工业雕塑棘轮刻度拨盘，12 段磁吸卡点伴随外环微刻度蓝光脉冲、弧形尾迹与内凹盘点位跟随。",
+    "summaryEn": "Sculptural ceramic-white rotary detent wheel on HiDPI Canvas snapping across 12 notches with glowing blue outer ticks and graphite dish pip.",
     "tags": [
       "极简硬件",
       "微交互"
@@ -1970,8 +1977,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "磁吸液态胶囊切换器",
     "titleEn": "Magnetic Pill Switcher",
-    "summaryZh": "暗黑液态玻璃图标胶囊停靠栏，蓝宝石半透明指示胶囊随速度弹性拉伸并磁吸跟随指针。",
-    "summaryEn": "Obsidian smoked-glass icon dock pill with luminous liquid-sapphire indicator stretching fluidly across 4 minimal icons.",
+    "summaryZh": "暗黑液态玻璃图标胶囊停靠栏，蓝宝石半透明指示胶囊带顶部光学高光炫斑，随速度弹性拉伸并磁吸跟随指针。",
+    "summaryEn": "Obsidian smoked-glass icon dock pill with luminous liquid-sapphire indicator, top specular rim flare, and magnetic hover tracking.",
     "tags": [
       "暗黑质感",
       "液态玻璃",
@@ -2004,8 +2011,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "光学物理拨弦",
     "titleEn": "Optical Physics Pluck Strings",
-    "summaryZh": "7 根无框暗夜光学琴弦，蓝宝石光球或光标扫过瞬间触发真实阻尼简谐拨弦振动与余辉。",
-    "summaryEn": "7 frameless obsidian luminous harp strings plucked by a glowing cyan plectrum orb or cursor with damped harmonic vibration.",
+    "summaryZh": "7 根无框暗夜光学琴弦，蓝宝石光球或光标扫过瞬间触发真实阻尼简谐拨弦振动与多层光学余辉。",
+    "summaryEn": "7 frameless obsidian luminous harp strings on HiDPI Canvas plucked by a glowing cyan plectrum orb or cursor with damped harmonic resonance.",
     "tags": [
       "光学材质",
       "暗黑质感",
@@ -2055,8 +2062,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "液态玻璃长按确认键",
     "titleEn": "Hold-to-Confirm Glass Pill",
-    "summaryZh": "悬浮冰蓝液态玻璃长按部署胶囊，充能时冰蓝液面推进并沿边界运行高光彗星，满格跃迁为 Deployed · LIVE。",
-    "summaryEn": "Translucent ice-blue Liquid Glass press-and-hold deploy capsule with perimeter comet trace transitioning into Deployed · LIVE.",
+    "summaryZh": "悬浮冰蓝液态玻璃长按部署胶囊，默认显示 Hold to Deploy，充能时冰蓝液面推进并沿上下边缘运行双高光彗星，满格跃迁为 Deployed · LIVE。",
+    "summaryEn": "Translucent ice-blue Liquid Glass press-and-hold deploy capsule transitioning from Hold to Deploy with dual perimeter comets into Deployed · LIVE.",
     "tags": [
       "微交互",
       "液态玻璃"
@@ -2071,8 +2078,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "磁吸边界金属高光按钮",
     "titleEn": "Specular Border Magnetic CTA",
-    "summaryZh": "暗夜黑曜石胶囊行动按钮，白炽金属高光彗星沿跑道边框平滑巡航并实时磁吸追踪指针方位。",
-    "summaryEn": "Obsidian stadium CTA over a faint dark micro-grid with an orbiting white-hot specular rim flare and magnetic pull.",
+    "summaryZh": "暗夜黑曜石胶囊行动按钮，白炽金属高光彗星与深蓝光晕沿跑道边框巡航并磁吸追踪指针方位。",
+    "summaryEn": "Obsidian stadium CTA over a faint dark micro-grid with an orbiting white-hot specular rim flare, sapphire ambient glow, and magnetic pull.",
     "tags": [
       "暗黑质感",
       "光学材质",
@@ -2089,8 +2096,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "滑动解锁激光轨道",
     "titleEn": "Laser Track Slide Unlock",
-    "summaryZh": "暗夜精密刻蚀激光滑轨，拖拽旋钮拉出白炽冷蓝激光束并逐格点亮上下微刻度，抵达终点确认 AUTHORIZED。",
-    "summaryEn": "Machined obsidian laser unlock rail with etched micro-ticks, blazing white-cyan beam trail, and AUTHORIZED · CONFIRMED lock.",
+    "summaryZh": "暗夜精密刻蚀激光滑轨，拖拽旋钮拉出白炽冷蓝激光束与垂直光幕并逐格点亮上下微刻度，抵达终点确认 AUTHORIZED。",
+    "summaryEn": "Machined obsidian laser unlock rail with etched micro-ticks, blazing white-cyan beam trail + vertical scan curtain, and AUTHORIZED lock.",
     "tags": [
       "暗黑质感",
       "微交互"
@@ -2105,8 +2112,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "下载进度胶囊形态变形键",
     "titleEn": "Morphing Download Progress Button",
-    "summaryZh": "陶瓷白环形同步进度表盘，从 0% 至 100% 蓄满后丝滑展开为 Saved to Local 确认胶囊。",
-    "summaryEn": "Ceramic-white circular sync dial charging from 0% to 100% before morphing elastically into a Saved to Local pill.",
+    "summaryZh": "黑曜石 Download Kit 按钮点击后弹性变形为陶瓷白环形同步进度表盘，蓄满后展开为 Saved to Local 确认胶囊。",
+    "summaryEn": "Obsidian Download Kit pill morphing elastically into a ceramic-white circular sync dial and expanding into a Saved to Local confirmation pill.",
     "tags": [
       "微交互",
       "加载状态",
@@ -2139,8 +2146,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "二段确认碎纸销毁钮",
     "titleEn": "Two-Stage Shred Delete Button",
-    "summaryZh": "极简陶瓷白双段确认胶囊，点击 Confirm 后按钮底部实时吐出冰蓝碎纸条并坍缩为 Removed 确认徽章。",
-    "summaryEn": "Minimalist split Cancel / Confirm capsule shredding icy-blue micro paper strips from its underside before morphing into Removed.",
+    "summaryZh": "极简陶瓷白双段确认胶囊，点击 Remove 展开 Cancel / Confirm，点击 Confirm 后按钮底部实时吐出冰蓝碎纸条并坍缩为 Removed。",
+    "summaryEn": "Minimalist ceramic Remove pill expanding into Cancel / Confirm, shredding icy-blue micro paper strips below before morphing into Removed.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -2155,8 +2162,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "环形进度上传按钮",
     "titleEn": "Circular Ring Upload Button",
-    "summaryZh": "暗黑阳极铝环形上传按钮，进度满格瞬间伴随扩散光学波纹平滑展开为 Done / Upload 黑曜石胶囊。",
-    "summaryEn": "Dark anodized circular upload progress ring with glowing cyan comet tip expanding elastically into Done and Upload capsules.",
+    "summaryZh": "暗黑阳极铝上传胶囊，点击变形为精密刻度环形上传表盘，进度满格伴随扩散光学波纹平滑展开为 Done 胶囊。",
+    "summaryEn": "Dark anodized Upload capsule morphing into a radial micro-ticked upload ring with glowing cyan comet tip and Done completion ripple.",
     "tags": [
       "暗黑质感",
       "微交互",
@@ -2172,8 +2179,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "瞬态复制形变胶囊",
     "titleEn": "Transient Copy Morph Chip",
-    "summaryZh": "纯白陶瓷代码指令复制胶囊，点击触发液态蓝徽章扩展、复制图标旋转消隐与弹簧对勾一笔绘制。",
-    "summaryEn": "Ceramic-white CLI copy pill whose action badge cross-morphs into a glossy liquid-blue Copied checkmark with spring recoil.",
+    "summaryZh": "纯白陶瓷代码指令复制胶囊，点击触发冰蓝液态玻璃波纹扫过与磨砂蓝 Copied 徽章对勾绘制。",
+    "summaryEn": "Ceramic-white CLI copy pill whose action badge morphs into a frosted ice-blue Copied pill with sweeping sky-blue Liquid Glass sheen.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -2188,8 +2195,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "阻尼滑轨确认条",
     "titleEn": "Damped Slide-to-Act Rail",
-    "summaryZh": "暗黑阳极铝水平阻尼确认滑轨，抵达 82% 末端触发磁吸锁定、液态蓝轨迹点亮与扩散确认波纹。",
-    "summaryEn": "Dark anodized horizontal confirmation rail with shimmering chevrons, magnetic end-lock detent, and luminous confirmation ripple.",
+    "summaryZh": "暗黑阳极铝水平阻尼确认滑轨，配双箭头金属滑块与液态蓝轨迹填充，抵达 82% 末端触发磁吸锁定与扩散波纹。",
+    "summaryEn": "Dark anodized horizontal confirmation rail with metallic double-chevron puck, electric-blue glass trail fill, and magnetic end-lock.",
     "tags": [
       "暗黑质感",
       "微交互",
@@ -2205,8 +2212,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "分体弹性双态按钮",
     "titleEn": "Split Elastic Action Button",
-    "summaryZh": "纯白舞台上的液态蓝分体主行动胶囊，右侧箭头独立触发陶瓷白悬浮下拉菜单并伴随弹性展开与选中指示。",
-    "summaryEn": "Glossy royal-blue split capsule CTA paired with a ceramic-white spring-expanding secondary menu and active selection indicator.",
+    "summaryZh": "冷白舞台上的黑曜石分体主行动胶囊，右侧独立箭头键触发陶瓷白悬浮下拉菜单并伴随弹性展开与冰蓝高亮选中项。",
+    "summaryEn": "Obsidian split Publish CTA with discrete chevron trigger and spring-expanding ceramic dropdown menu on a cool studio stage.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -2238,7 +2245,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "触感阻尼音量滑柱",
     "titleEn": "Tactile Volume Rocker Pill",
     "summaryZh": "纯白立式控制中心液态蓝音量滑柱，上下拖拽触及极限产生对数橡皮筋拉伸并实时切换扬声器声波与静音态。",
-    "summaryEn": "Vertical ceramic-white Control Center volume capsule with liquid royal-blue fill, rubber-band over-stretch, and dynamic speaker icon.",
+    "summaryEn": "Vertical ceramic-white Control Center volume capsule with liquid cyan-to-royal-blue fill, rubber-band over-stretch, and dynamic speaker icon.",
     "tags": [
       "极简硬件",
       "微交互",
@@ -2254,8 +2261,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "倍速刻度胶囊切换器",
     "titleEn": "Playback Speed Dial Pill",
-    "summaryZh": "暗黑阳极铝倍速游标标尺，支持 0.5× 至 2.0× 磁吸微调，中央蓝宝石光学准星伴随实时数值胶囊与刻度辉光。",
-    "summaryEn": "Dark machined playback speed vernier console (0.5x to 2.0x) with floating numeric badge, glowing cyan needle, and magnetic stops.",
+    "summaryZh": "暗黑阳极铝倍速游标标尺，支持 0.5× 至 2.0× 磁吸微调，中央蓝宝石光学准星伴随实时数值胶囊与高斯刻度辉光。",
+    "summaryEn": "Dark machined playback speed vernier console (0.5x to 2.0x) on HiDPI Canvas with floating readout badge, cyan bloom, and magnetic stops.",
     "tags": [
       "暗黑质感",
       "微交互"
@@ -2270,8 +2277,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "液态充能电量胶囊",
     "titleEn": "Fluid Charging Battery Capsule",
-    "summaryZh": "暗黑透光硬件充能电池胶囊，内含蓝宝石渐变涌动波浪液面、微光充能星泡与居中闪电百分比读数。",
-    "summaryEn": "Dark smoked-glass battery capsule with luminous sapphire-cyan undulating fluid wave, sparkling micro-bubbles, and crisp bolt readout.",
+    "summaryZh": "暗黑透光硬件充能电池胶囊，内含蓝宝石渐变双层涌动波浪液面、微光充能星泡与居中闪电百分比读数。",
+    "summaryEn": "Dark smoked-glass battery capsule on HiDPI Canvas with luminous sapphire-cyan double undulating fluid wave, sparkling bubbles, and bolt readout.",
     "tags": [
       "暗黑质感",
       "光学材质",
@@ -2287,8 +2294,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "instruments",
     "titleZh": "日夜主题日月蚀切钮",
     "titleEn": "Sun-Moon Eclipse Theme Toggle",
-    "summaryZh": "悬浮纯白雕塑双环圆形主题切钮，在蓝宝石双星新月与深空黑曜石八芒烈日之间丝滑完成日蚀形变。",
-    "summaryEn": "Sculpted circular ceramic medallion smoothly eclipsing between a royal-blue crescent moon with stars and an obsidian radiating sun.",
+    "summaryZh": "悬浮纯白雕塑双环圆形主题切钮，从深空黑曜石八芒烈日丝滑日蚀形变为蓝宝石双星新月。",
+    "summaryEn": "Sculpted circular ceramic medallion smoothly eclipsing from an obsidian radiating sun into a royal-blue crescent moon with diamond stars.",
     "tags": [
       "极简硬件",
       "微交互",
@@ -2499,8 +2506,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "3d-ambient",
     "titleZh": "丝绸白纸焦散光影波纹",
     "titleEn": "Silk Paper Caustics",
-    "summaryZh": "浅冰蓝丝绸纸面上游移着折射焦散光网与星芒节点，斜向柔白日光带轻盈掠过。",
-    "summaryEn": "Refracted silk caustic light mesh with four-point star nodes washed by drifting diagonal white sunbeams.",
+    "summaryZh": "浅冰蓝丝绸纸面上游移着有机折射焦散光影，斜向柔白日光带轻盈掠过，指针与点击激起清澈水波涟漪。",
+    "summaryEn": "Organic refracted silk-water caustics washed by sweeping diagonal white sunbeams with interactive circular water ripples.",
     "tags": [
       "背景材质",
       "光学材质"
@@ -2562,8 +2569,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "3d-ambient",
     "titleZh": "微颗粒发光坐标网格幕",
     "titleEn": "Luminous Micro Coordinate Grid",
-    "summaryZh": "纯白建筑坐标细网格随冷蓝雷达光晕平滑游移点亮，向外扩散精密同心波环与十字微点。",
-    "summaryEn": "Crisp white architectural coordinate grid illuminated by a gliding blue radar halo with concentric pulse rings.",
+    "summaryZh": "纯白建筑坐标细网格随冷蓝雷达光晕平滑游移点亮，交点绽放精密十字准星与点击脉冲波环。",
+    "summaryEn": "Crisp architectural coordinate grid illuminated by a gliding blue radar halo with luminous plus crosshairs and click ripples.",
     "tags": [
       "背景材质",
       "微交互"
@@ -3064,8 +3071,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "ai-agent",
     "titleZh": "一键提示词增强光束钮",
     "titleEn": "One-Click Prompt Enhance Beam",
-    "summaryZh": "暗黑悬浮金属胶囊按钮，高能冰蓝彗星光束沿圆角边缘疾驰环绕后丝滑切换至 Enhanced ✓ 状态。",
-    "summaryEn": "Obsidian floating pill button with a high-energy cyan comet orbiting its rim before settling into Enhanced ✓.",
+    "summaryZh": "暗黑悬浮金属胶囊按钮，高能冰蓝彗星光束沿圆角边缘疾驰环绕并绽放星芒耀斑。",
+    "summaryEn": "Obsidian floating pill button with a high-energy cyan comet orbiting its rim with star-flare specular bloom.",
     "tags": [
       "AI 交互",
       "暗黑质感"
@@ -3127,8 +3134,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "ai-agent",
     "titleZh": "实时语音听写浮动胶囊",
     "titleEn": "Live Voice Dictation Pill",
-    "summaryZh": "暗黑紧凑听写悬浮胶囊，左侧发光蓝停止钮、11 条实时声学频谱波形与右侧秒表读数，结束平滑转为校验对勾。",
-    "summaryEn": "Compact obsidian dictation pill with glowing blue stop trigger, 11-bar cyan waveform, and verified idle checkmark.",
+    "summaryZh": "暗黑紧凑听写悬浮胶囊，左侧麦克风平滑切换至发光蓝停止钮、13 条实时声学频谱波形与右侧秒表读数。",
+    "summaryEn": "Compact obsidian dictation pill morphing from mic standby to glowing blue stop button with reactive 13-bar cyan waveform.",
     "tags": [
       "AI 交互",
       "暗黑质感"
@@ -3566,8 +3573,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "nav-overlays",
     "titleZh": "粘滞液滴底部 Tab 栏",
     "titleEn": "Gooey Droplet Bottom Tabbar",
-    "summaryZh": "纯白悬浮胶囊底栏结合 SVG 液态粘滞滤镜与双弹簧冰蓝液滴，在 Explore、Motion、Saved、Studio 间流畅拉丝融合。",
-    "summaryEn": "Pure white floating pill tab bar with an SVG metaball gooey ice-blue droplet stretching between Explore, Motion, Saved, and Studio.",
+    "summaryZh": "纯白悬浮胶囊底栏搭载实时 Canvas SDF 液态玻璃融球，纯白玻璃核伴随电光蓝晕、顶部月牙高光、卫星液滴裂变与蒸发残留光环。",
+    "summaryEn": "Pure white floating pill tab bar powered by a real-time Canvas SDF liquid-glass metaball with glowing white core, electric cyan halo, specular crescent, and satellite droplet fission.",
     "tags": [
       "微交互",
       "弹簧动画",
@@ -3925,8 +3932,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "状态变形确认胶囊",
     "titleEn": "State-Morph Check Capsule",
-    "summaryZh": "极简暗黑旋转圆环以弹性弹簧展开为高光钴蓝确认胶囊，并流畅绘制纯白对勾徽标。",
-    "summaryEn": "Dark circular spinner morphing smoothly into a luminous cobalt-blue glass capsule with a drawn white checkmark.",
+    "summaryZh": "黑曜石交互胶囊在待机滑条箭头、圆形旋转加载环与深海蓝发光对勾徽标三态之间流畅弹簧变形。",
+    "summaryEn": "Obsidian action capsule spring-morphing smoothly across idle arrow pill, circular cyan spinner, and luminous cobalt verified checkmark.",
     "tags": [
       "加载状态",
       "微交互"
@@ -3973,8 +3980,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "玻璃折射扫光骨架屏",
     "titleEn": "Refractive Glass Skeleton",
-    "summaryZh": "编辑级内容卡片骨架屏，表面由一道带有高对比银蓝棱镜边缘的斜向光学折射带连续扫过，点击可平滑解析为真实内容。",
-    "summaryEn": "Editorial card skeleton swept by a high-contrast diagonal optical refraction prism band; click to resolve into real content.",
+    "summaryZh": "编辑级内容卡片骨架屏，表面由高对比青蓝棱镜色散光学折射带连续扫过，悬停可偏折光束、点击发射额外色散扫描。",
+    "summaryEn": "Editorial card skeleton swept by a high-contrast diagonal chromatic prism refraction band with hover tilt and click pulse sweeps.",
     "tags": [
       "加载状态",
       "光学材质"
@@ -4005,8 +4012,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "液滴莫比乌斯循环进度环",
     "titleEn": "Mobius Liquid Loop Spinner",
-    "summaryZh": "纯白舞台上晶莹剔透的双壁玻璃莫比乌斯管道，一束发光液态蔚蓝流体沿无限拓扑回路持续流动。",
-    "summaryEn": "A luminous azure liquid ribbon gliding seamlessly through a hollow translucent glass infinity tube on a pure light stage.",
+    "summaryZh": "冷灰舞台上晶莹剔透的双壁玻璃莫比乌斯管道，一束发光液态蔚蓝流体与亮白液滴沿无限拓扑回路持续流动。",
+    "summaryEn": "A luminous cyan-azure liquid ribbon and bright leading droplet gliding through a wide hollow translucent glass infinity loop.",
     "tags": [
       "加载状态",
       "光学材质"
@@ -4037,7 +4044,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "极简呼吸几何空状态卡",
     "titleEn": "Breathing Geometric Empty State",
-    "summaryZh": "纯白编辑级空状态卡片，上方三层轻盈叠卡围绕呼吸发光的天蓝星芒玻璃徽标舒缓浮动，底部配深邃黑曜石胶囊按钮。",
+    "summaryZh": "冷灰舞台上的编辑级纯白空状态卡片，上方三层轻盈磨砂叠卡围绕呼吸发光的天蓝星芒玻璃徽标舒缓浮动，底部配黑曜石胶囊按钮。",
     "summaryEn": "Serene editorial empty-state card featuring softly fanning translucent cards behind a breathing sky-blue sparkle glass badge and obsidian pill CTA.",
     "tags": [
       "加载状态",
@@ -4069,8 +4076,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "液态吞噬文件拖放上传区",
     "titleEn": "Liquid Absorb File Dropzone",
-    "summaryZh": "文件卡片移入时虚线上传区四边产生磁性凹陷液态吸附形变，松手吞噬后平滑过渡为实时进度条与蓝调完成徽标。",
-    "summaryEn": "Technical blueprint dropzone warping concavely with magnetic suction as a file card enters, then absorbing it into a live upload bar and verified state.",
+    "summaryZh": "冷灰技术网格舞台上的液态拖放上传区：悬停移入时四边呈磁性凹陷吸附形变并泛起水波，点击吞噬文件展开实时蓝色进度条。",
+    "summaryEn": "Technical blueprint dropzone warping concavely with magnetic surface tension on hover and absorbing the file into a live blue upload progress bar on click.",
     "tags": [
       "拖拽传输",
       "微交互"
@@ -4101,8 +4108,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "弹性看板卡片跨列重排",
     "titleEn": "Elastic Kanban Reorder",
-    "summaryZh": "双列极简白瓷看板，高亮蓝框任务卡以微倾浮空态跨列滑行，目标列同步撑开虚线落位槽并实时更新计数徽章。",
-    "summaryEn": "Clean 2-column kanban board where a sky-highlighted card lifts with subtle tilt across columns into an elastic dashed drop slot.",
+    "summaryZh": "冷灰舞台上的双列极简白瓷看板，悬停或拖拽时高亮蓝框任务卡微倾浮空跨列滑行，目标列弹性撑开虚线落位槽并同步计数。",
+    "summaryEn": "Clean 2-column kanban board on Canvas where the sky-highlighted card lifts with tilt on hover or drag into an elastic dashed drop slot.",
     "tags": [
       "拖拽传输",
       "弹簧动画"
@@ -4135,8 +4142,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "压缩归档折叠坍缩动效",
     "titleEn": "Archive Fold Collapse",
-    "summaryZh": "五张暗调玻璃文件卡在深空舞台上优雅聚拢折叠为带发光钴蓝封带的 3D 等轴测 .ZIP 压缩立方体，并实时汇报压缩率。",
-    "summaryEn": "Five dark glass file cards folding into a glowing 3D isometric obsidian-and-cobalt sealed .ZIP archive cube with live compression delta.",
+    "summaryZh": "五张暗调玻璃文件卡在深空舞台上优雅聚拢折叠为带发光电光蓝封带与轨道标注的 3D 等轴测 .ZIP 压缩立方体。",
+    "summaryEn": "Five dark glass file cards folding into a large luminous 3D isometric obsidian-and-cobalt sealed .ZIP cube with blueprint rings and live compression delta.",
     "tags": [
       "拖拽传输",
       "暗黑质感",
@@ -4168,8 +4175,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "状态流转同步徽章",
     "titleEn": "Sync State Morph Pill",
-    "summaryZh": "深空暗黑玻璃同步胶囊，由带实时激光底边进度与百分比的 Syncing 态弹性收缩变形为精巧蓝勾 Synced 徽章。",
-    "summaryEn": "Dark glass Syncing pill with live percentage and glowing cyan laser progress underline that springs cleanly into a compact Synced capsule.",
+    "summaryZh": "深空暗黑玻璃同步胶囊，由极简云端 Idle 态悬停展开为带实时激光进度与百分比的 Syncing 态，点击确认收拢为蓝勾 Synced 徽章。",
+    "summaryEn": "Dark obsidian glass pill morphing from a calm Idle cloud badge on hover into a wide Syncing laser-progress capsule and on click into a verified Synced pill.",
     "tags": [
       "加载状态",
       "暗黑质感",
@@ -4201,8 +4208,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "精工文件下载进度条",
     "titleEn": "Precision Download Queue Bar",
-    "summaryZh": "极简纯白水平下载进度条胶囊，左侧环形下载箭头与右侧百分比在抵达 100% 时优雅变形为钴蓝确认勾选与 Open 按钮。",
-    "summaryEn": "Compact white download bar with circular arrow ring and tabular percentage that morphs cleanly into a blue checkmark and Open pill at 100%.",
+    "summaryZh": "纯白舞台上的水平下载进度条胶囊，左侧环形下载箭头与右侧百分比在抵达 100% 时优雅变形为钴蓝确认勾选与 Open 按钮。",
+    "summaryEn": "Crisp white download capsule on Canvas with circular arrow ring, glowing progress bar, and tabular percentage morphing into a blue checkmark and Open pill at 100%.",
     "tags": [
       "加载状态",
       "拖拽传输"
@@ -4233,8 +4240,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "分块路径追踪渲染进度盒",
     "titleEn": "Path-Trace Tile Render Box",
-    "summaryZh": "深空路径追踪视窗，带四角白框激光扫描线的 4×3 渲染分块逐块将经纬线框球体收敛为通透蓝宝石光学着色球。",
-    "summaryEn": "Dark path-tracing viewport where 4x3 bracketed laser-scanned buckets resolve a wireframe sphere into a photoreal glowing sapphire studio orb.",
+    "summaryZh": "深空路径追踪视窗，双并发四角白框激光扫描分块逐块将经纬线框球体收敛为高对比蓝宝石光学着色球。",
+    "summaryEn": "Dark path-tracing viewport where twin concurrent bracketed laser-scanned buckets resolve a wireframe sphere into a photoreal glowing sapphire studio orb.",
     "tags": [
       "加载状态",
       "设计工具",
@@ -4265,8 +4272,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "loading-drag",
     "titleZh": "双栏视口拖拽分屏器",
     "titleEn": "Dual-Pane Split Resizer",
-    "summaryZh": "深空暗黑工作室双栏分屏视窗，中央发光蓝调触感手柄支持自由拖拽与中心磁吸，右侧弯曲图表与 Bento 卡片随宽度自适应流式重排。",
-    "summaryEn": "Dark studio split-pane window with a glowing cyan tactile resizer pill, top-right ratio badge, and a responsive curve-chart bento pane.",
+    "summaryZh": "深空暗黑工作室双栏分屏视窗，中央发光蓝调触感手柄支持自由拖拽与中心磁吸，右侧弯曲图表与 2×2 Bento 卡片随宽度自适应流式重排。",
+    "summaryEn": "Dark studio split-pane window on Canvas with a glowing cyan tactile resizer pill, top-right ratio badge, and responsive curve-chart bento pane.",
     "tags": [
       "设计工具",
       "暗黑质感",
@@ -4323,7 +4330,8 @@ export const CATALOG_META: CatalogMeta[] = [
     ],
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "light",
-    "moduleKey": "./motion/group08-typography.ts"
+    "moduleKey": "./motion/group08-typography.ts",
+    "usesWebGL": true
   },
   {
     "slug": "motion-scramble-reveal",
@@ -4364,7 +4372,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "极细冷光路径描边签名",
     "titleEn": "Laser Path Stroke Signature",
     "summaryZh": "极暗深空舞台上，炽白冷蓝激光星芒沿连绵手写书法曲线逐段灼刻签名路径，落笔点睛并伴随霓虹辉光。",
-    "summaryEn": "Pure-black minimal SVG cursive calligraphy etched by a star-flared cold-blue laser tip.",
+    "summaryEn": "Pure-black minimal cursive calligraphy etched on canvas by a star-flared cold-blue laser tip.",
     "tags": [
       "暗黑质感",
       "光学材质"
@@ -4380,7 +4388,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "顶部丝带书签下拉针",
     "titleEn": "Silk Bookmark Ribbon Pin",
     "summaryZh": "极简杂志卡片顶端的钴蓝丝绸书签带，可下拉或点击触发弹簧锁止并伴随丝绒高光掠过与收藏圆点点亮。",
-    "summaryEn": "Minimal editorial card with a cobalt silk bookmark ribbon latching downward on a damped spring with satin sheen.",
+    "summaryEn": "Minimal editorial portrait card with a cobalt silk bookmark ribbon latching downward on a damped spring with satin sheen.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -5378,7 +5386,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "creative-media",
     "titleZh": "液态声学共振条",
     "titleEn": "Liquid Acoustic Resonance Bars",
-    "summaryZh": "19 根无边框液态蓝光声学胶囊柱与微弱地面倒影，平滑巡航的高斯波峰可随指针实时共振放大。",
+    "summaryZh": "25 根无边框液态蓝光声学胶囊柱与微弱地面倒影，平滑巡航的高斯波峰可随指针实时共振放大。",
     "summaryEn": "Borderless floating cobalt-blue acoustic capsule bars with soft floor reflections and a cursor-steered Gaussian wave packet.",
     "tags": [
       "暗黑质感",
@@ -6754,8 +6762,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "弹性呼吸输入中气泡",
     "titleEn": "Elastic Breathing Typing Bubble",
-    "summaryZh": "纯净陶瓷白对话气泡内三枚立体蓝宝石光点波浪跃动，随后丝滑延展变形为已发送确认消息。",
-    "summaryEn": "Sculptural porcelain chat bubble with 3 glossy blue wave spheres morphing smoothly into a delivered message with check badge.",
+    "summaryZh": "纯净陶瓷白对话气泡内三枚立体蓝宝石光点波浪跃动，悬停与点击触发弹性波峰与冰蓝光晕涟漪。",
+    "summaryEn": "Sculptural porcelain chat bubble with 3 glossy 3D sapphire wave spheres, ambient floor reflections and interactive elastic wave impulses.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -6789,7 +6797,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "多人实时协同光标标签",
     "titleEn": "Multiplayer Presence Cursors",
     "summaryZh": "纯净白色双栏协同画板内，Vane 与 Maya 双光标丝滑巡游并实时切换蓝色四角锚点选中框。",
-    "summaryEn": "Crisp white dual-card canvas with smoothly gliding Vane & Maya cursors and animated blue corner-handle selection frame.",
+    "summaryEn": "Crisp white dual-card canvas with smoothly gliding Vane & Maya cursors, motion trails and animated blue corner-handle selection frame.",
     "tags": [
       "微交互",
       "弹簧动画",
@@ -6823,8 +6831,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "消息双勾已读状态演化",
     "titleEn": "Read Receipt Tick Morph",
-    "summaryZh": "极简纯净消息气泡平滑演绎单勾已发送、双勾已送达到蓝宝石辉光已读状态。",
-    "summaryEn": "Minimalist white message bubble animating single tick Sent -> double tick Delivered -> luminous sapphire Read.",
+    "summaryZh": "极简纯净消息气泡平滑演绎发送中、单勾已发送、双勾已送达到蓝宝石辉光已读状态。",
+    "summaryEn": "Minimalist porcelain message bubble animating Sending clock -> single tick Sent -> double tick Delivered -> luminous sapphire Read.",
     "tags": [
       "微交互",
       "弹簧动画"
@@ -6839,7 +6847,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "画布评论锚点展开卡",
     "titleEn": "Canvas Comment Pin Popover",
-    "summaryZh": "暗黑编号水滴评论锚点在点击时弹性展开与收起，呈现精炼的协同审阅批注浮层。",
+    "summaryZh": "暗黑编号水滴评论锚点在点击或悬停时弹性展开与收起，呈现精炼的协同审阅批注浮层。",
     "summaryEn": "Dark teardrop numbered comment pin smoothly morphing into a crisp review comment popover card.",
     "tags": [
       "暗黑质感",
@@ -6857,8 +6865,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "协同头像扇形展开组",
     "titleEn": "Collaborator Avatar Fan Stack",
-    "summaryZh": "暗黑舞台上的团队成员头像在激活时轻盈抬升并点亮蓝宝石光环，同步浮现成员实时状态标签。",
-    "summaryEn": "Dark floating team avatar stack with luminous sapphire focus lift, neighbor spread and floating live status pill.",
+    "summaryZh": "暗黑舞台上的重叠成员头像栈在激活时平滑扇形展开并点亮蓝宝石光环，同步浮现成员实时状态标签。",
+    "summaryEn": "Dark overlapping team avatar stack fanning into an arc with luminous sapphire focus halo and floating live status pill.",
     "tags": [
       "暗黑质感",
       "暗色模式",
@@ -6892,7 +6900,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "CSV 字段映射连线微件",
     "titleEn": "CSV Column Mapper Wires",
     "summaryZh": "暗黑玻璃数据映射面板以交叉流光贝塞尔连线与脉冲光点连接源列与目标 Schema 字段。",
-    "summaryEn": "Dark obsidian CSV source-to-schema mapper with glowing crossed bezier wires and traveling light packets.",
+    "summaryEn": "Dark obsidian CSV source-to-schema mapper with glowing crossed bezier wires and luminous traveling light packets.",
     "tags": [
       "暗黑质感",
       "暗色模式",
@@ -6961,8 +6969,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "工单 SLA 响应倒计时条",
     "titleEn": "Ticket SLA Countdown Bar",
-    "summaryZh": "暗黑玻璃 SLA 倒计时微件实时读秒，搭配蓝宝石发光进度条与高亮前导光珠脉冲。",
-    "summaryEn": "Dark obsidian SLA First Response countdown widget with ticking HH:MM:SS clock and glowing sapphire-cyan progress bar.",
+    "summaryZh": "暗黑玻璃 SLA 倒计时微件实时读秒，搭配蓝宝石发光进度条与高亮前导光珠脉冲，支持悬停预览与点击拖拽模拟。",
+    "summaryEn": "Dark obsidian SLA First Response countdown widget with ticking HH:MM:SS clock, interactive scrubbing and luminous sapphire-cyan progress comet.",
     "tags": [
       "暗黑质感",
       "暗色模式",
@@ -7119,7 +7127,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "titleZh": "候补队列排位跃升卡",
     "titleEn": "Waitlist Rank Boost Card",
     "summaryZh": "暗黑玻璃先享候补排位卡片内置三位机械纵滚里程表数字轮、跃升增幅徽章与底部发光进位进度条。",
-    "summaryEn": "Dark obsidian early-access rank card with 3-drum vertical mechanical odometer (#310 -> #084), boost delta pill and glowing progress rail.",
+    "summaryEn": "Dark obsidian early-access rank card with bold 3-drum vertical mechanical odometer (#410 -> #108 -> #012), boost delta pill and glowing progress rail.",
     "tags": [
       "暗黑质感",
       "暗色模式",
@@ -7152,8 +7160,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "collab-saas",
     "titleZh": "更新日志未读展开条",
     "titleEn": "Unread Changelog Dot Pill",
-    "summaryZh": "暗黑玻璃胶囊内置呼吸蓝宝石未读光点，丝滑横向伸展浮现 Read → 快捷阅读芯片。",
-    "summaryEn": "Dark obsidian release pill with glowing sapphire unread dot smoothly expanding a horizontal Read -> action chip.",
+    "summaryZh": "暗黑玻璃胶囊内置呼吸蓝宝石未读光点，丝滑横向伸展浮现 Read → 快捷阅读芯片与辉光光晕。",
+    "summaryEn": "Dark obsidian release pill with glowing sapphire unread dot smoothly unfolding a horizontal Read -> action segment and volumetric aura.",
     "tags": [
       "暗黑质感",
       "暗色模式",
@@ -7692,8 +7700,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "lifestyle-iot",
     "titleZh": "经验值满槽跃升胶囊",
     "titleEn": "XP Level-Up Burst Bar",
-    "summaryZh": "暗黑流光经验胶囊条，经验槽冲破 100% 瞬间触发菱形等级徽章脉冲与数字垂直滚轮跃升。",
-    "summaryEn": "Dark luminous XP capsule surging to 100% with glowing comet tip, diamond emblem burst, and vertical level digit roll.",
+    "summaryZh": "暗黑流光经验胶囊条，经验槽冲破 100% 瞬间触发圆形光环等级徽章脉冲与数字垂直滚轮跃升。",
+    "summaryEn": "Dark luminous XP capsule surging to 100% with glowing comet tip, circular level crest burst, and vertical level digit roll.",
     "tags": [
       "微交互",
       "暗黑质感",

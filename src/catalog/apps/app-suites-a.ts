@@ -1,13 +1,40 @@
 import type { AppSuiteItem } from '../../engine/types';
 
 const COMMON_IOS_BASE = `
+.ios-status {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 14px 2px 0;
+  flex-shrink: 0;
+  color: var(--app-ink);
+  user-select: none;
+}
+.ios-time {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.ios-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ios-status-icons svg {
+  display: block;
+  fill: currentColor;
+}
 .ios-screen {
   position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 38px 16px 12px;
+  padding: 0 22px 18px;
   overflow: hidden;
   background: var(--app-bg);
   color: var(--app-ink);
@@ -16,30 +43,30 @@ const COMMON_IOS_BASE = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   flex-shrink: 0;
 }
 .ios-eyebrow {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--app-muted);
 }
 .ios-title {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
   margin-top: 2px;
 }
 .ios-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
+  gap: 6px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
@@ -57,7 +84,7 @@ const COMMON_IOS_BASE = `
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .ios-tabbar {
   margin-top: 10px;
@@ -73,14 +100,18 @@ const COMMON_IOS_BASE = `
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
   color: var(--app-muted);
   opacity: 0.72;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 .ios-tab svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.7;
@@ -93,8 +124,8 @@ const COMMON_IOS_BASE = `
   font-weight: 600;
 }
 .ios-home-pill {
-  width: 96px;
-  height: 3.5px;
+  width: 120px;
+  height: 4px;
   border-radius: 999px;
   background: var(--app-ink);
   opacity: 0.18;
@@ -110,16 +141,27 @@ const COMMON_IOS_BASE = `
 }
 `;
 
+function buildIosStatusBar(): string {
+  return `<div class="ios-status" aria-hidden="true">
+  <span class="ios-time tabular">9:41</span>
+  <span class="ios-status-icons">
+    <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0.5" y="7" width="2.6" height="3.5" rx="0.8"/><rect x="4.5" y="5" width="2.6" height="5.5" rx="0.8"/><rect x="8.5" y="2.8" width="2.6" height="7.7" rx="0.8"/><rect x="12.5" y="0.6" width="2.6" height="9.9" rx="0.8"/></svg>
+    <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 9.2a1.35 1.35 0 1 1 0 2.7 1.35 1.35 0 0 1 0-2.7zm-3.5-2.1a5.4 5.4 0 0 1 7 0 .75.75 0 0 1-1.02 1.1 3.9 3.9 0 0 0-4.96 0 .75.75 0 1 1-1.02-1.1zm-2.8-2.6a9.3 9.3 0 0 1 12.6 0 .75.75 0 0 1-1.03 1.09 7.8 7.8 0 0 0-10.54 0 .75.75 0 1 1-1.03-1.09z"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="1" width="20.6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.15" opacity="0.4"/><rect x="2.6" y="2.8" width="16.8" height="6.4" rx="1.6"/><path d="M22.8 4.1c.85.22 1.4.96 1.4 1.9s-.55 1.68-1.4 1.9V4.1z" opacity="0.45"/></svg>
+  </span>
+</div>`;
+}
+
 const LUMEN_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="light"] {
   --app-bg: #f6f4ef;
   --app-surface: #ffffff;
-  --app-surface-2: #ece9e2;
+  --app-surface-2: #eae7e0;
   --app-ink: #141414;
   --app-muted: #8a867e;
   --app-line: rgba(20, 20, 20, 0.06);
-  --app-shadow: 0 6px 20px rgba(24, 20, 14, 0.055), 0 1px 3px rgba(24, 20, 14, 0.03);
+  --app-shadow: 0 8px 24px rgba(24, 20, 14, 0.055), 0 1px 4px rgba(24, 20, 14, 0.03);
   --pill-active-bg: #141414;
   --pill-active-fg: #ffffff;
 }
@@ -130,7 +172,7 @@ ${COMMON_IOS_BASE}
   --app-ink: #f5f2ec;
   --app-muted: #938d84;
   --app-line: rgba(255, 250, 240, 0.09);
-  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --app-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   --pill-active-bg: #f5f2ec;
   --pill-active-fg: #121110;
 }
@@ -140,21 +182,21 @@ ${COMMON_IOS_BASE}
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 38px 16px 12px;
+  padding: 0 22px 20px;
   overflow: hidden;
   background: var(--app-bg);
   color: var(--app-ink);
 }
 .lumen-dock {
   margin-top: auto;
-  padding: 4px;
+  padding: 6px;
   border-radius: 999px;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
   position: relative;
   z-index: 5;
@@ -164,17 +206,21 @@ ${COMMON_IOS_BASE}
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 4px;
+  gap: 4px;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
   border-radius: 999px;
-  font-size: 8.5px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--app-muted);
-  transition: background-color 180ms ease, color 180ms ease;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
 }
+.lumen-tab:active { transform: scale(0.96); }
 .lumen-tab svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.65;
@@ -188,8 +234,8 @@ ${COMMON_IOS_BASE}
 }
 .lumen-toggle {
   position: relative;
-  width: 38px;
-  height: 22px;
+  width: 50px;
+  height: 28px;
   border-radius: 999px;
   border: none;
   background: var(--app-surface-2);
@@ -202,20 +248,20 @@ ${COMMON_IOS_BASE}
 }
 .lumen-toggle i {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 [data-theme="dark"] .lumen-toggle.on i {
   background: #141414;
 }
 .lumen-toggle.on i {
-  transform: translateX(16px);
+  transform: translateX(22px);
 }
 `;
 
@@ -231,7 +277,7 @@ function buildLumenDock(activeIndex: number): string {
   return `<nav class="lumen-dock" aria-label="Lumen Navigation">${labels
     .map(
       (label, i) =>
-        `<div class="lumen-tab${i === activeIndex ? ' active' : ''}">${LUMEN_ICONS[i]}<span>${label}</span></div>`
+        `<button type="button" class="lumen-tab${i === activeIndex ? ' active' : ''}" aria-current="${i === activeIndex ? 'page' : 'false'}">${LUMEN_ICONS[i]}<span>${label}</span></button>`
     )
     .join('')}</nav>`;
 }
@@ -266,20 +312,20 @@ ${COMMON_IOS_BASE}
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 38px 16px 12px;
+  padding: 0 22px 20px;
   overflow: hidden;
   background: var(--app-bg);
   color: var(--app-ink);
 }
 .pulse-dock {
   margin-top: auto;
-  padding: 4px;
+  padding: 6px;
   border-radius: 999px;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
   position: relative;
   z-index: 5;
@@ -290,16 +336,21 @@ ${COMMON_IOS_BASE}
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 2px 7px;
+  gap: 4px;
+  padding: 10px 4px 12px;
+  border: none;
+  background: transparent;
   border-radius: 999px;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 500;
   color: var(--app-muted);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
 }
+.pulse-tab:active { transform: scale(0.96); }
 .pulse-tab svg {
-  width: 13.5px;
-  height: 13.5px;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.65;
@@ -314,36 +365,45 @@ ${COMMON_IOS_BASE}
 .pulse-tab.active::after {
   content: '';
   position: absolute;
-  bottom: 2px;
-  width: 3px;
-  height: 3px;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: var(--pulse-em);
-  box-shadow: 0 0 6px var(--pulse-em);
+  box-shadow: 0 0 8px var(--pulse-em);
 }
 .pulse-seg {
-  padding: 3px;
+  padding: 4px;
   border-radius: 999px;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
 }
 .pulse-seg-btn {
-  padding: 6px 4px;
+  padding: 10px 6px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--app-muted);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   transition: background-color 160ms ease, color 160ms ease;
 }
 .pulse-seg-btn.active {
   background: var(--app-surface-2);
   color: var(--app-ink);
+}
+.em-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pulse-em);
+  box-shadow: 0 0 10px var(--pulse-em);
+  display: inline-block;
+  flex-shrink: 0;
 }
 `;
 
@@ -359,7 +419,7 @@ function buildPulseDock(activeIndex: number): string {
   return `<nav class="pulse-dock" aria-label="Pulse Navigation">${labels
     .map(
       (label, i) =>
-        `<div class="pulse-tab${i === activeIndex ? ' active' : ''}">${PULSE_ICONS[i]}<span>${label}</span></div>`
+        `<button type="button" class="pulse-tab${i === activeIndex ? ' active' : ''}" aria-current="${i === activeIndex ? 'page' : 'false'}">${PULSE_ICONS[i]}<span>${label}</span></button>`
     )
     .join('')}</nav>`;
 }
@@ -392,14 +452,14 @@ ${COMMON_IOS_BASE}
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 38px 18px 14px;
+  padding: 0 24px 22px;
   overflow: hidden;
   background: var(--app-bg);
   color: var(--app-ink);
 }
 .kohi-nav {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   flex-shrink: 0;
@@ -409,12 +469,17 @@ ${COMMON_IOS_BASE}
 .kohi-tab {
   position: relative;
   text-align: center;
-  padding-bottom: 6px;
-  font-size: 9.5px;
+  padding: 4px 0 9px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
   font-weight: 500;
   color: var(--app-muted);
   letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 160ms ease, transform 140ms ease;
 }
+.kohi-tab:active { transform: scale(0.96); }
 .kohi-tab.active {
   color: var(--app-ink);
   font-weight: 700;
@@ -425,8 +490,8 @@ ${COMMON_IOS_BASE}
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: 13px;
-  height: 1.8px;
+  width: 22px;
+  height: 2.5px;
   border-radius: 999px;
   background: var(--kohi-accent);
 }
@@ -435,7 +500,10 @@ ${COMMON_IOS_BASE}
 function buildKohiNav(activeIndex: number): string {
   const labels = ['Brew', 'Beans', 'Taste', 'Cup'];
   return `<nav class="kohi-nav" aria-label="Kohi Navigation">${labels
-    .map((l, i) => `<div class="kohi-tab${i === activeIndex ? ' active' : ''}">${l}</div>`)
+    .map(
+      (l, i) =>
+        `<button type="button" class="kohi-tab${i === activeIndex ? ' active' : ''}" aria-current="${i === activeIndex ? 'page' : 'false'}">${l}</button>`
+    )
     .join('')}</nav>`;
 }
 
@@ -465,20 +533,20 @@ ${COMMON_IOS_BASE}
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 38px 16px 14px;
+  padding: 0 22px 22px;
   overflow: hidden;
   background: var(--app-bg);
   color: var(--app-ink);
 }
 .ev-dock {
   margin: auto auto 0;
-  width: 82%;
-  height: 38px;
-  padding: 0 8px;
+  width: 78%;
+  height: 54px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: rgba(16, 20, 27, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  background: rgba(16, 20, 27, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
@@ -489,14 +557,19 @@ ${COMMON_IOS_BASE}
 .ev-tab {
   position: relative;
   height: 100%;
+  border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   color: rgba(244, 247, 251, 0.36);
+  cursor: pointer;
+  transition: color 160ms ease, transform 140ms ease;
 }
+.ev-tab:active { transform: scale(0.94); }
 .ev-tab svg {
-  width: 14.5px;
-  height: 14.5px;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.65;
@@ -509,14 +582,14 @@ ${COMMON_IOS_BASE}
 .ev-tab.active::after {
   content: '';
   position: absolute;
-  bottom: 5px;
+  bottom: 7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 11px;
-  height: 1.8px;
+  width: 16px;
+  height: 2.4px;
   border-radius: 999px;
   background: var(--ev-blue);
-  box-shadow: 0 0 8px var(--ev-blue);
+  box-shadow: 0 0 10px var(--ev-blue);
 }
 `;
 
@@ -528,8 +601,10 @@ const VEKTOR_ICONS: [string, string, string, string] = [
 ];
 
 function buildVektorDock(activeIndex: number): string {
+  const labels = ['Cockpit', 'Cabin', 'Charge', 'Key'];
   return `<nav class="ev-dock" aria-label="Vektor Navigation">${VEKTOR_ICONS.map(
-    (ic, i) => `<div class="ev-tab${i === activeIndex ? ' active' : ''}">${ic}</div>`
+    (ic, i) =>
+      `<button type="button" class="ev-tab${i === activeIndex ? ' active' : ''}" aria-label="${labels[i]}" aria-current="${i === activeIndex ? 'page' : 'false'}">${ic}</button>`
   ).join('')}</nav>`;
 }
 
@@ -572,9 +647,10 @@ export const APP_SUITES_A: AppSuiteItem[] = [
         html: `
 <div class="lumen-screen s1-wrap">
   <canvas id="lampCanvas"></canvas>
+  ${buildIosStatusBar()}
   <header class="s1-top">
     <div class="lumen-wordmark">lumen.</div>
-    <button id="pwrBtn" class="pwr-circle tactile" aria-label="Toggle power">
+    <button type="button" id="pwrBtn" class="pwr-circle tactile" aria-label="Toggle power">
       <svg viewBox="0 0 24 24"><path d="M12 3.5v7.5"/><path d="M7.4 6.6a7.5 7.5 0 1 0 9.2 0"/></svg>
     </button>
   </header>
@@ -585,7 +661,7 @@ export const APP_SUITES_A: AppSuiteItem[] = [
         <div class="s1-room">Living Room</div>
         <div class="s1-mood" id="moodTxt">Reading</div>
       </div>
-      <div class="s1-pct tabular"><span id="briNum">90</span>%</div>
+      <div class="s1-pct tabular"><span id="briNum">96</span>%</div>
     </div>
     <div id="briTrack" class="bri-pill tactile">
       <div id="briFill" class="bri-fill">
@@ -597,14 +673,14 @@ export const APP_SUITES_A: AppSuiteItem[] = [
       <div id="kelTrack" class="kel-pill tactile">
         <div id="kelThumb" class="kel-thumb"></div>
       </div>
-      <span class="kel-val tabular" id="kelVal">4150K</span>
+      <span class="kel-val tabular" id="kelVal">4400K</span>
     </div>
   </div>
   ${buildLumenDock(0)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.s1-wrap { padding-top: 38px; }
+.s1-wrap { padding-top: 0; }
 #lampCanvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 0;
@@ -612,20 +688,21 @@ ${LUMEN_THEME_CSS}
 .s1-top {
   position: relative; z-index: 4;
   display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px;
   flex-shrink: 0;
 }
 .lumen-wordmark {
-  font-size: 16px; font-weight: 700; letter-spacing: -0.04em;
+  font-size: 20px; font-weight: 700; letter-spacing: -0.04em;
   color: var(--app-ink);
 }
 .pwr-circle {
-  width: 30px; height: 30px; border-radius: 50%; border: none;
+  width: 40px; height: 40px; border-radius: 50%; border: none;
   background: var(--pill-active-bg); color: var(--pill-active-fg);
   display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
 }
 .pwr-circle svg {
-  width: 14px; height: 14px; stroke: currentColor; fill: none;
+  width: 18px; height: 18px; stroke: currentColor; fill: none;
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .pwr-circle.off {
@@ -633,59 +710,59 @@ ${LUMEN_THEME_CSS}
   box-shadow: none;
 }
 .s1-spacer {
-  position: relative; z-index: 3; flex: 1; min-height: 240px;
+  position: relative; z-index: 3; flex: 1; min-height: 280px;
   cursor: ns-resize; touch-action: none;
 }
 .s1-controls {
   position: relative; z-index: 4;
-  display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 14px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  margin-bottom: 18px; flex-shrink: 0;
 }
 .s1-meta {
   display: flex; align-items: flex-end; justify-content: space-between;
   padding: 0 2px;
 }
-.s1-room { font-size: 15.5px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
-.s1-mood { font-size: 10px; color: var(--app-muted); margin-top: 2px; }
-.s1-pct { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.s1-room { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.s1-mood { font-size: 13px; color: var(--app-muted); margin-top: 3px; font-weight: 500; }
+.s1-pct { font-size: 34px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
 .bri-pill {
-  position: relative; height: 32px; border-radius: 999px;
+  position: relative; height: 48px; border-radius: 999px;
   background: rgba(20, 20, 20, 0.08);
   overflow: hidden; touch-action: none;
 }
 [data-theme="dark"] .bri-pill { background: rgba(255, 255, 255, 0.1); }
 .bri-fill {
-  position: absolute; left: 0; top: 0; bottom: 0; min-width: 34px;
+  position: absolute; left: 0; top: 0; bottom: 0; min-width: 48px;
   border-radius: 999px; background: var(--pill-active-bg);
   color: var(--pill-active-fg);
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 10px 0 11px; pointer-events: none;
+  padding: 0 14px 0 15px; pointer-events: none;
 }
 .bri-sun {
-  width: 13px; height: 13px; stroke: currentColor; fill: none;
-  stroke-width: 1.8; stroke-linecap: round; opacity: 0.92;
+  width: 18px; height: 18px; stroke: currentColor; fill: none;
+  stroke-width: 1.85; stroke-linecap: round; opacity: 0.92;
 }
 .bri-bar {
-  width: 2px; height: 12px; border-radius: 999px;
-  background: currentColor; opacity: 0.5;
+  width: 2.5px; height: 18px; border-radius: 999px;
+  background: currentColor; opacity: 0.55;
 }
-.kel-row { display: flex; align-items: center; gap: 10px; }
+.kel-row { display: flex; align-items: center; gap: 12px; }
 .kel-pill {
-  position: relative; flex: 1; height: 18px; border-radius: 999px;
+  position: relative; flex: 1; height: 28px; border-radius: 999px;
   background: linear-gradient(90deg, #f39c44 0%, #f9cf92 36%, #f4efe8 66%, #cbe1f7 100%);
   box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.07);
   touch-action: none;
 }
 .kel-thumb {
-  position: absolute; top: 50%; width: 17px; height: 17px;
+  position: absolute; top: 50%; width: 24px; height: 24px;
   border-radius: 50%; background: #ffffff;
-  border: 1.5px solid rgba(20, 20, 20, 0.55);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  border: 2px solid rgba(20, 20, 20, 0.72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   transform: translate(-50%, -50%); pointer-events: none;
 }
 .kel-val {
-  font-size: 9.5px; font-weight: 500; color: var(--app-muted);
-  min-width: 34px; text-align: right;
+  font-size: 12px; font-weight: 500; color: var(--app-muted);
+  min-width: 44px; text-align: right;
 }
 `,
         js: `
@@ -702,8 +779,8 @@ const kelTrack = document.getElementById('kelTrack');
 const kelThumb = document.getElementById('kelThumb');
 
 let isOn = true;
-const briSpring = new FORMA.Spring(0.76, { stiffness: 210, damping: 24 });
-const kelSpring = new FORMA.Spring(0.24, { stiffness: 210, damping: 24 });
+const briSpring = new FORMA.Spring(0.81, { stiffness: 210, damping: 24 });
+const kelSpring = new FORMA.Spring(0.29, { stiffness: 210, damping: 24 });
 const pwrSpring = new FORMA.Spring(1, { stiffness: 180, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3600);
 
@@ -779,8 +856,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (idle.idle && isOn) {
-    briSpring.set(0.76 + Math.sin(elapsed * 0.65) * 0.032);
-    kelSpring.set(0.24 + Math.sin(elapsed * 0.44 + 0.5) * 0.045);
+    briSpring.set(0.81 + Math.sin(elapsed * 0.55) * 0.025);
+    kelSpring.set(0.29 + Math.sin(elapsed * 0.42 + 0.3) * 0.032);
   }
   const bVal = FORMA.clamp(briSpring.step(dt), 0, 1);
   const kVal = FORMA.clamp(kelSpring.step(dt), 0, 1);
@@ -793,165 +870,159 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
 
   // Full-bleed warm gallery alabaster background
-  ctx.fillStyle = dark ? '#0f0e0c' : '#f6f4ef';
+  ctx.fillStyle = dark ? '#0f0e0c' : '#f7f4ee';
   ctx.fillRect(0, 0, w, h);
 
   const cx = w * 0.5;
-  const domeCy = h * 0.372;
-  const domeR = w * 0.258;
-  const baseTopY = domeCy + domeR * 0.68;
-  const baseW = w * 0.196;
-  const baseH = h * 0.174;
+  const domeCy = h * 0.338;
+  const domeR = w * 0.275;
+  const baseTopY = domeCy + domeR * 0.72;
+  const baseW = w * 0.214;
+  const baseH = h * 0.160;
   const baseBotY = baseTopY + baseH;
 
   // 1. Broad architectural wall light wash behind & around the lamp
   if (b > 0.01) {
-    const breathe = 1 + Math.sin(elapsed * 1.25) * 0.02;
-    const wash = ctx.createRadialGradient(cx, domeCy + 6, domeR * 0.14, cx, domeCy + 18, w * 1.14 * breathe);
-    const alpha0 = Math.min(0.95, (dark ? 0.38 : 0.72) * b * glowMul);
-    const alpha1 = Math.min(0.78, (dark ? 0.18 : 0.38) * b * glowMul);
-    const alpha2 = Math.min(0.45, (dark ? 0.06 : 0.14) * b * glowMul);
+    const breathe = 1 + Math.sin(elapsed * 1.25) * 0.018;
+    const wash = ctx.createRadialGradient(cx, domeCy + 10, domeR * 0.16, cx, domeCy + 28, w * 1.22 * breathe);
+    const alpha0 = Math.min(0.92, (dark ? 0.38 : 0.62) * b * glowMul);
+    const alpha1 = Math.min(0.72, (dark ? 0.18 : 0.32) * b * glowMul);
+    const alpha2 = Math.min(0.40, (dark ? 0.06 : 0.11) * b * glowMul);
     wash.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha0.toFixed(3) + ')');
-    wash.addColorStop(0.36, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
-    wash.addColorStop(0.68, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha2.toFixed(3) + ')');
+    wash.addColorStop(0.38, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
+    wash.addColorStop(0.72, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha2.toFixed(3) + ')');
     wash.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, w, h * 0.80);
+    ctx.fillRect(0, 0, w, h * 0.85);
 
-    // Secondary soft downward pool directly beneath the dome shade
-    const underPool = ctx.createRadialGradient(cx, domeCy + domeR * 0.42, 4, cx, domeCy + domeR * 0.55, domeR * 1.55);
-    underPool.addColorStop(0, 'rgba(255,244,224,' + (0.42 * b).toFixed(3) + ')');
-    underPool.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.22 * b).toFixed(3) + ')');
+    const underPool = ctx.createRadialGradient(cx, domeCy + domeR * 0.40, 6, cx, domeCy + domeR * 0.56, domeR * 1.6);
+    underPool.addColorStop(0, 'rgba(255,248,234,' + (0.46 * b).toFixed(3) + ')');
+    underPool.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.20 * b).toFixed(3) + ')');
     underPool.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = underPool;
-    ctx.fillRect(0, domeCy - 10, w, baseBotY - domeCy + 40);
+    ctx.fillRect(0, domeCy - 12, w, baseBotY - domeCy + 48);
   }
 
-  // 2. Layered studio contact shadow (broad penumbra + tight dark umbra)
-  const shPen = ctx.createRadialGradient(cx, baseBotY + 5, 2, cx, baseBotY + 5, baseW * 1.24);
-  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,42,28,0.22)');
-  shPen.addColorStop(0.48, dark ? 'rgba(0,0,0,0.28)' : 'rgba(54,42,28,0.085)');
+  // 2. Layered studio contact shadow
+  const shPen = ctx.createRadialGradient(cx, baseBotY + 6, 3, cx, baseBotY + 6, baseW * 1.32);
+  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,42,28,0.20)');
+  shPen.addColorStop(0.50, dark ? 'rgba(0,0,0,0.26)' : 'rgba(54,42,28,0.07)');
   shPen.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shPen;
   ctx.beginPath();
-  ctx.ellipse(cx, baseBotY + 5, baseW * 1.20, 13.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseBotY + 6, baseW * 1.28, 16, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const shUmb = ctx.createRadialGradient(cx, baseBotY + 3.5, 1, cx, baseBotY + 3.5, baseW * 0.62);
-  shUmb.addColorStop(0, dark ? 'rgba(0,0,0,0.85)' : 'rgba(28,22,16,0.38)');
-  shUmb.addColorStop(0.7, dark ? 'rgba(0,0,0,0.45)' : 'rgba(28,22,16,0.16)');
+  const shUmb = ctx.createRadialGradient(cx, baseBotY + 4, 2, cx, baseBotY + 4, baseW * 0.64);
+  shUmb.addColorStop(0, dark ? 'rgba(0,0,0,0.85)' : 'rgba(28,22,16,0.36)');
+  shUmb.addColorStop(0.72, dark ? 'rgba(0,0,0,0.44)' : 'rgba(28,22,16,0.14)');
   shUmb.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shUmb;
   ctx.beginPath();
-  ctx.ellipse(cx, baseBotY + 3.8, baseW * 0.56, 5.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseBotY + 4.2, baseW * 0.58, 6.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. Slender brushed-steel stem with warm upper reflection
-  const stemW = baseW * 0.195;
+  // 3. Slender brushed-steel stem
+  const stemW = baseW * 0.205;
   const stemG = ctx.createLinearGradient(cx - stemW / 2, 0, cx + stemW / 2, 0);
-  stemG.addColorStop(0, '#625d56');
-  stemG.addColorStop(0.24, '#e6e2da');
-  stemG.addColorStop(0.46, '#f6f3ec');
-  stemG.addColorStop(0.68, '#8a847c');
-  stemG.addColorStop(0.88, '#4e4943');
-  stemG.addColorStop(1, '#7a756d');
+  stemG.addColorStop(0, '#6a655e');
+  stemG.addColorStop(0.26, '#e9e5dd');
+  stemG.addColorStop(0.48, '#f8f5ef');
+  stemG.addColorStop(0.70, '#8d877f');
+  stemG.addColorStop(0.88, '#55504a');
+  stemG.addColorStop(1, '#7e7971');
   ctx.fillStyle = stemG;
-  ctx.fillRect(cx - stemW / 2, domeCy + 3, stemW, baseTopY - domeCy + 2);
+  ctx.fillRect(cx - stemW / 2, domeCy + 4, stemW, baseTopY - domeCy + 3);
 
   if (b > 0.02) {
-    const stemGlow = ctx.createLinearGradient(0, domeCy + 6, 0, baseTopY);
-    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.72 * b).toFixed(3) + ')');
-    stemGlow.addColorStop(0.6, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.26 * b).toFixed(3) + ')');
+    const stemGlow = ctx.createLinearGradient(0, domeCy + 8, 0, baseTopY);
+    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.65 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(0.6, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.24 * b).toFixed(3) + ')');
     stemGlow.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = stemGlow;
-    ctx.fillRect(cx - stemW / 2, domeCy + 6, stemW, baseTopY - domeCy - 3);
+    ctx.fillRect(cx - stemW / 2, domeCy + 8, stemW, baseTopY - domeCy - 4);
   }
 
-  // 4. Machined satin-anodized brushed stainless steel cylindrical base
+  // 4. Machined satin brushed stainless cylindrical base
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - baseW / 2, baseTopY);
   ctx.lineTo(cx - baseW / 2, baseBotY);
-  ctx.ellipse(cx, baseBotY, baseW / 2, 5.2, 0, Math.PI, 0, true);
+  ctx.ellipse(cx, baseBotY, baseW / 2, 6.2, 0, Math.PI, 0, true);
   ctx.lineTo(cx + baseW / 2, baseTopY);
   ctx.closePath();
 
   const cylG = ctx.createLinearGradient(cx - baseW / 2, 0, cx + baseW / 2, 0);
-  cylG.addColorStop(0, '#5a5650');
-  cylG.addColorStop(0.10, '#8d8880');
-  cylG.addColorStop(0.24, '#dbd7cf');
-  cylG.addColorStop(0.35, '#f2efe7');
-  cylG.addColorStop(0.48, '#b4afa6');
-  cylG.addColorStop(0.68, '#6a655e');
-  cylG.addColorStop(0.84, '#948f86');
-  cylG.addColorStop(0.94, '#b8b3aa');
-  cylG.addColorStop(1, '#54504a');
+  cylG.addColorStop(0, '#625d56');
+  cylG.addColorStop(0.12, '#969189');
+  cylG.addColorStop(0.26, '#e2ded6');
+  cylG.addColorStop(0.38, '#f5f2ea');
+  cylG.addColorStop(0.52, '#bab5ac');
+  cylG.addColorStop(0.70, '#726d66');
+  cylG.addColorStop(0.86, '#9c978e');
+  cylG.addColorStop(0.95, '#bfbab1');
+  cylG.addColorStop(1, '#5a5650');
   ctx.fillStyle = cylG;
   ctx.fill();
 
-  // Ultra-fine vertical brushed stainless grain inside clipped cylinder
   ctx.clip();
-  for (let gx = -baseW / 2 + 1.2; gx < baseW / 2; gx += 1.9) {
-    const shade = ((Math.sin(gx * 13.3) * 0.5 + 0.5) > 0.5) ? 'rgba(255,255,255,0.05)' : 'rgba(26,22,18,0.045)';
+  for (let gx = -baseW / 2 + 1.4; gx < baseW / 2; gx += 2.1) {
+    const shade = ((Math.sin(gx * 13.3) * 0.5 + 0.5) > 0.5) ? 'rgba(255,255,255,0.05)' : 'rgba(26,22,18,0.04)';
     ctx.fillStyle = shade;
-    ctx.fillRect(cx + gx, baseTopY, 0.85, baseH + 8);
+    ctx.fillRect(cx + gx, baseTopY, 0.9, baseH + 10);
   }
 
-  // Warm downward ambient reflection on upper cylinder
   if (b > 0.02) {
     const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.72);
-    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.42 * b).toFixed(3) + ')');
-    cylBounce.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.16 * b).toFixed(3) + ')');
+    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.36 * b).toFixed(3) + ')');
+    cylBounce.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.14 * b).toFixed(3) + ')');
     cylBounce.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = cylBounce;
-    ctx.fillRect(cx - baseW / 2, baseTopY, baseW, baseH + 8);
+    ctx.fillRect(cx - baseW / 2, baseTopY, baseW, baseH + 10);
   }
 
-  // Subtle vertical darkening at the very bottom foot contact
-  const footSh = ctx.createLinearGradient(0, baseBotY - 12, 0, baseBotY + 6);
+  const footSh = ctx.createLinearGradient(0, baseBotY - 14, 0, baseBotY + 8);
   footSh.addColorStop(0, 'rgba(20,16,12,0)');
-  footSh.addColorStop(1, 'rgba(20,16,12,0.24)');
+  footSh.addColorStop(1, 'rgba(20,16,12,0.22)');
   ctx.fillStyle = footSh;
-  ctx.fillRect(cx - baseW / 2, baseBotY - 12, baseW, 18);
+  ctx.fillRect(cx - baseW / 2, baseBotY - 14, baseW, 22);
   ctx.restore();
 
-  // Cylinder machined beveled top cap ellipse (subtle recessed rim)
   const capG = ctx.createLinearGradient(cx - baseW / 2, baseTopY, cx + baseW / 2, baseTopY);
-  capG.addColorStop(0, '#78736c');
-  capG.addColorStop(0.32, '#e4e0d8');
-  capG.addColorStop(0.68, '#ada8a0');
-  capG.addColorStop(1, '#68635c');
+  capG.addColorStop(0, '#7e7971');
+  capG.addColorStop(0.34, '#ebe7df');
+  capG.addColorStop(0.70, '#b3aea6');
+  capG.addColorStop(1, '#6e6962');
   ctx.fillStyle = capG;
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, baseW / 2, 3.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, baseW / 2, 4.2, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 0.75;
+  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+  ctx.lineWidth = 0.85;
   ctx.stroke();
 
-  // Dark recessed collar ring where stem enters cylinder
-  ctx.fillStyle = 'rgba(30,26,22,0.48)';
+  ctx.fillStyle = 'rgba(30,26,22,0.46)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, stemW * 0.78, 1.9, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, stemW * 0.78, 2.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 5. Frosted Opaline Glass Dome Shade (creamy translucent blown glass with warm inner subsurface core)
+  // 5. Frosted Opaline Glass Dome Shade (creamy white translucent blown glass)
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, domeCy, domeR, Math.PI, 0, false);
-  ctx.bezierCurveTo(cx + domeR, domeCy + 8.5, cx + domeR * 0.56, domeCy + 10.5, cx, domeCy + 10.5);
-  ctx.bezierCurveTo(cx - domeR * 0.56, domeCy + 10.5, cx - domeR, domeCy + 8.5, cx - domeR, domeCy);
+  ctx.bezierCurveTo(cx + domeR, domeCy + 10.5, cx + domeR * 0.56, domeCy + 13, cx, domeCy + 13);
+  ctx.bezierCurveTo(cx - domeR * 0.56, domeCy + 13, cx - domeR, domeCy + 10.5, cx - domeR, domeCy);
   ctx.closePath();
 
   const shadeG = ctx.createRadialGradient(
-    cx - domeR * 0.08, domeCy - domeR * 0.22, domeR * 0.06,
-    cx, domeCy + domeR * 0.08, domeR * 1.14
+    cx - domeR * 0.08, domeCy - domeR * 0.28, domeR * 0.06,
+    cx, domeCy + domeR * 0.06, domeR * 1.18
   );
   if (b > 0.03) {
-    shadeG.addColorStop(0, '#fffdf9');
-    shadeG.addColorStop(0.38, 'rgb(' + Math.round(FORMA.lerp(248, 255, b)) + ',' + Math.round(FORMA.lerp(245, Math.min(251, cg + 42), b)) + ',' + Math.round(FORMA.lerp(238, Math.min(238, cb + 68), b)) + ')');
-    shadeG.addColorStop(0.76, 'rgb(' + Math.round(FORMA.lerp(234, Math.min(252, cr), b)) + ',' + Math.round(FORMA.lerp(228, Math.min(238, cg + 22), b)) + ',' + Math.round(FORMA.lerp(218, Math.min(214, cb + 42), b)) + ')');
-    shadeG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(214, Math.round(cr * 0.91), b)) + ',' + Math.round(FORMA.lerp(208, Math.round(cg * 0.87 + 16), b)) + ',' + Math.round(FORMA.lerp(198, Math.round(cb * 0.84 + 28), b)) + ')');
+    shadeG.addColorStop(0, '#ffffff');
+    shadeG.addColorStop(0.45, 'rgb(' + Math.round(FORMA.lerp(249, 255, b)) + ',' + Math.round(FORMA.lerp(247, Math.min(252, cg + 38), b)) + ',' + Math.round(FORMA.lerp(242, Math.min(244, cb + 76), b)) + ')');
+    shadeG.addColorStop(0.82, 'rgb(' + Math.round(FORMA.lerp(238, Math.min(253, cr), b)) + ',' + Math.round(FORMA.lerp(234, Math.min(244, cg + 28), b)) + ',' + Math.round(FORMA.lerp(226, Math.min(228, cb + 54), b)) + ')');
+    shadeG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(224, Math.round(cr * 0.94 + 12), b)) + ',' + Math.round(FORMA.lerp(218, Math.round(cg * 0.90 + 20), b)) + ',' + Math.round(FORMA.lerp(210, Math.round(cb * 0.88 + 34), b)) + ')');
   } else {
     shadeG.addColorStop(0, dark ? '#3e3c39' : '#f4f1eb');
     shadeG.addColorStop(0.75, dark ? '#292724' : '#ded9cf');
@@ -960,42 +1031,38 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = shadeG;
   ctx.fill();
 
-  // Warm inner core bulb radiance blooming softly inside lower center of opal glass
   if (b > 0.05) {
     ctx.save();
     ctx.clip();
-    const core = ctx.createRadialGradient(cx, domeCy - domeR * 0.02, 2, cx, domeCy + domeR * 0.02, domeR * 0.78);
-    core.addColorStop(0, 'rgba(255,252,242,' + (0.78 * b).toFixed(3) + ')');
-    core.addColorStop(0.52, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.32 * b).toFixed(3) + ')');
+    const core = ctx.createRadialGradient(cx, domeCy - domeR * 0.04, 3, cx, domeCy + domeR * 0.02, domeR * 0.82);
+    core.addColorStop(0, 'rgba(255,253,246,' + (0.84 * b).toFixed(3) + ')');
+    core.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.24 * b).toFixed(3) + ')');
     core.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = core;
     ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
 
-    // Subtle matte glass thickness falloff near dome perimeter
-    const rimShade = ctx.createRadialGradient(cx, domeCy - domeR * 0.08, domeR * 0.72, cx, domeCy, domeR * 1.04);
+    const rimShade = ctx.createRadialGradient(cx, domeCy - domeR * 0.1, domeR * 0.78, cx, domeCy, domeR * 1.06);
     rimShade.addColorStop(0, 'rgba(0,0,0,0)');
-    rimShade.addColorStop(1, dark ? 'rgba(0,0,0,0.20)' : 'rgba(148,128,104,0.12)');
+    rimShade.addColorStop(1, dark ? 'rgba(0,0,0,0.18)' : 'rgba(155,140,120,0.08)');
     ctx.fillStyle = rimShade;
     ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
     ctx.restore();
   }
 
-  // Ultra-soft glass edge contour (no harsh gray stroke)
-  ctx.strokeStyle = b > 0.05 ? 'rgba(188,168,142,0.11)' : 'rgba(20,20,20,0.08)';
-  ctx.lineWidth = 0.65;
+  ctx.strokeStyle = b > 0.05 ? 'rgba(188,172,152,0.10)' : 'rgba(20,20,20,0.08)';
+  ctx.lineWidth = 0.7;
   ctx.stroke();
 
-  // Underside luminous opaline diffuser lip
-  const lipG = ctx.createRadialGradient(cx, domeCy + 6, 2, cx, domeCy + 6, domeR * 0.96);
-  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,252,242,' + (0.82 + b * 0.18).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
-  lipG.addColorStop(0.64, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.34 + b * 0.44).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
-  lipG.addColorStop(1, 'rgba(184,162,136,0.28)');
+  const lipG = ctx.createRadialGradient(cx, domeCy + 7.5, 3, cx, domeCy + 7.5, domeR * 0.96);
+  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,253,246,' + (0.86 + b * 0.14).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
+  lipG.addColorStop(0.68, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.28 + b * 0.36).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
+  lipG.addColorStop(1, 'rgba(190,174,154,0.22)');
   ctx.fillStyle = lipG;
   ctx.beginPath();
-  ctx.ellipse(cx, domeCy + 6.2, domeR * 0.96, 5.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, domeCy + 7.5, domeR * 0.96, 6.8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(155,136,114,0.16)';
-  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = 'rgba(160,145,126,0.13)';
+  ctx.lineWidth = 0.65;
   ctx.stroke();
   ctx.restore();
 });
@@ -1010,23 +1077,24 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: '2x2 architectural room light gallery & Living Room switch',
         html: `
 <div class="lumen-screen">
+  ${buildIosStatusBar()}
   <header class="s2-head">
     <div class="s2-title">Scenes</div>
   </header>
   <div class="s2-grid" id="sceneGrid">
-    <button class="sc-item tactile" data-idx="0">
+    <button type="button" class="sc-item tactile" data-idx="0">
       <div class="sc-thumb"><canvas class="sc-cv" data-room="0"></canvas></div>
       <div class="sc-foot"><span>Morning</span><i class="sc-dot"></i></div>
     </button>
-    <button class="sc-item tactile active" data-idx="1">
+    <button type="button" class="sc-item tactile active" data-idx="1">
       <div class="sc-thumb"><canvas class="sc-cv" data-room="1"></canvas></div>
       <div class="sc-foot"><span>Reading</span><i class="sc-dot"></i></div>
     </button>
-    <button class="sc-item tactile" data-idx="2">
+    <button type="button" class="sc-item tactile" data-idx="2">
       <div class="sc-thumb"><canvas class="sc-cv" data-room="2"></canvas></div>
       <div class="sc-foot"><span>Cinema</span><i class="sc-dot"></i></div>
     </button>
-    <button class="sc-item tactile" data-idx="3">
+    <button type="button" class="sc-item tactile" data-idx="3">
       <div class="sc-thumb"><canvas class="sc-cv" data-room="3"></canvas></div>
       <div class="sc-foot"><span>Night</span><i class="sc-dot"></i></div>
     </button>
@@ -1037,58 +1105,58 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <div class="room-name">Living Room</div>
       <div class="room-spec tabular" id="roomSpec">82% · 3200K</div>
     </div>
-    <button id="roomSwitch" class="lumen-toggle on tactile" aria-label="Toggle Living Room"><i></i></button>
+    <button type="button" id="roomSwitch" class="lumen-toggle on tactile" aria-label="Toggle Living Room"><i></i></button>
   </div>
   ${buildLumenDock(1)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.s2-head { margin-bottom: 12px; flex-shrink: 0; }
-.s2-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.s2-head { margin: 10px 0 18px; flex-shrink: 0; }
+.s2-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .s2-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px;
   flex-shrink: 0;
 }
 .sc-item {
   border: none; background: transparent; padding: 0; text-align: left;
-  color: var(--app-ink); display: flex; flex-direction: column; gap: 6px;
+  color: var(--app-ink); display: flex; flex-direction: column; gap: 8px;
 }
 .sc-thumb {
-  position: relative; width: 100%; aspect-ratio: 1 / 0.98;
-  border-radius: 16px; overflow: hidden;
-  box-shadow: 0 5px 14px rgba(20, 16, 12, 0.11);
+  position: relative; width: 100%; aspect-ratio: 1 / 1.02;
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(20, 16, 12, 0.12);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 .sc-item.active .sc-thumb {
-  box-shadow: 0 0 0 1.25px rgba(20, 20, 20, 0.72), 0 6px 16px rgba(20, 16, 12, 0.14);
+  box-shadow: 0 0 0 1.6px rgba(20, 20, 20, 0.78), 0 8px 20px rgba(20, 16, 12, 0.15);
 }
 .sc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sc-foot {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 2px; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
+  padding: 0 2px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em;
 }
 .sc-dot {
-  width: 6px; height: 6px; border-radius: 50%;
+  width: 7px; height: 7px; border-radius: 50%;
   background: #ea7a1a; opacity: 0; transform: scale(0.5);
   transition: opacity 180ms ease, transform 200ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .sc-item.active .sc-dot { opacity: 1; transform: scale(1); }
 .room-bar {
-  margin-top: 14px; padding: 11px 13px; border-radius: 17px;
+  margin-top: 22px; padding: 15px 18px; border-radius: 22px;
   background: var(--app-surface); border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
-  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 14px; flex-shrink: 0;
 }
 .room-orb {
-  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
   background: radial-gradient(circle at 35% 32%, #fff8eb 0%, #f6ba6e 56%, #d97706 100%);
-  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.34);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.36);
   transition: opacity 200ms ease, filter 200ms ease;
 }
 .room-orb.off { opacity: 0.35; filter: grayscale(0.9); box-shadow: none; }
 .room-copy { flex: 1; min-width: 0; }
-.room-name { font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; }
-.room-spec { font-size: 9.5px; color: var(--app-muted); margin-top: 1px; }
+.room-name { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+.room-spec { font-size: 12px; color: var(--app-muted); margin-top: 2px; }
 `,
         js: `
 const SCENES = [
@@ -1576,6 +1644,7 @@ FORMA.createLoop(({ elapsed }) => {
         subtitleEn: 'Borderless precision tick ring & tactile ceramic thermostat disc',
         html: `
 <div class="lumen-screen">
+  ${buildIosStatusBar()}
   <header class="s3-head">
     <div class="s3-title">Climate</div>
     <div class="s3-indoor tabular">Indoor 21.5°</div>
@@ -1589,14 +1658,14 @@ FORMA.createLoop(({ elapsed }) => {
       </div>
     </div>
     <div class="s3-steppers">
-      <button id="minusBtn" class="cir-step tactile" aria-label="Decrease">−</button>
-      <button id="plusBtn" class="cir-step tactile" aria-label="Increase">+</button>
+      <button type="button" id="minusBtn" class="cir-step tactile" aria-label="Decrease">−</button>
+      <button type="button" id="plusBtn" class="cir-step tactile" aria-label="Increase">+</button>
     </div>
   </div>
   <div class="seg-bar" id="modePills">
-    <button class="seg-btn tactile active" data-mode="Cool">Cool</button>
-    <button class="seg-btn tactile" data-mode="Heat">Heat</button>
-    <button class="seg-btn tactile" data-mode="Eco">Eco</button>
+    <button type="button" class="seg-btn tactile active" data-mode="Cool">Cool</button>
+    <button type="button" class="seg-btn tactile" data-mode="Heat">Heat</button>
+    <button type="button" class="seg-btn tactile" data-mode="Eco">Eco</button>
   </div>
   ${buildLumenDock(2)}
 </div>`,
@@ -1604,16 +1673,17 @@ FORMA.createLoop(({ elapsed }) => {
 ${LUMEN_THEME_CSS}
 .s3-head {
   display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.s3-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-.s3-indoor { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.s3-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.s3-indoor { font-size: 13px; color: var(--app-muted); font-weight: 500; }
 .s3-body {
   flex: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 14px;
+  align-items: center; justify-content: center; gap: 22px;
 }
 .s3-dial {
-  position: relative; width: 230px; height: 230px;
+  position: relative; width: 286px; height: 286px;
   display: flex; align-items: center; justify-content: center;
 }
 #dialCanvas {
@@ -1621,37 +1691,37 @@ ${LUMEN_THEME_CSS}
   cursor: grab; touch-action: none;
 }
 .ceramic-disc {
-  position: relative; z-index: 2; width: 132px; height: 132px;
+  position: relative; z-index: 2; width: 184px; height: 184px;
   border-radius: 50%; background: var(--app-surface);
-  box-shadow: 0 16px 38px rgba(24, 20, 14, 0.085), 0 2px 6px rgba(24, 20, 14, 0.04), inset 0 1px 0 rgba(255,255,255,0.85);
+  box-shadow: 0 22px 48px rgba(24, 20, 14, 0.095), 0 3px 10px rgba(24, 20, 14, 0.045), inset 0 1px 0 rgba(255,255,255,0.9);
   border: 1px solid var(--app-line);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   pointer-events: none;
 }
-.disc-temp { font-size: 32px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-.disc-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 5px; font-weight: 500; }
-.s3-steppers { display: flex; align-items: center; gap: 18px; }
+.disc-temp { font-size: 46px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.disc-sub { font-size: 12.5px; color: var(--app-muted); margin-top: 7px; font-weight: 500; }
+.s3-steppers { display: flex; align-items: center; gap: 26px; }
 .cir-step {
-  width: 34px; height: 34px; border-radius: 50%;
+  width: 46px; height: 46px; border-radius: 50%;
   border: 1px solid var(--app-line); background: var(--app-surface);
   box-shadow: var(--app-shadow); color: var(--app-ink);
-  font-size: 17px; font-weight: 400; line-height: 1;
+  font-size: 21px; font-weight: 400; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .seg-bar {
-  padding: 3px; border-radius: 999px; background: var(--app-surface-2);
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
-  margin-bottom: 14px; flex-shrink: 0;
+  padding: 5px; border-radius: 999px; background: var(--app-surface-2);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  margin-bottom: 18px; flex-shrink: 0;
 }
 .seg-btn {
-  padding: 8px 4px; border-radius: 999px; border: none;
+  padding: 13px 6px; border-radius: 999px; border: none;
   background: transparent; color: var(--app-muted);
-  font-size: 11px; font-weight: 600;
+  font-size: 13.5px; font-weight: 600;
   transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 .seg-btn.active {
   background: var(--app-surface); color: var(--app-ink);
-  box-shadow: 0 2px 8px rgba(20, 18, 14, 0.08);
+  box-shadow: 0 3px 10px rgba(20, 18, 14, 0.08);
 }
 `,
         js: `
@@ -1663,7 +1733,7 @@ const minusBtn = document.getElementById('minusBtn');
 const plusBtn = document.getElementById('plusBtn');
 const pills = Array.from(document.querySelectorAll('.seg-btn'));
 
-const MIN_T = 16, MAX_T = 28;
+const MIN_T = 16, MAX_T = 30;
 const MODE_META = {
   Cool: { label: 'Cooling', color: '#1b85d8', def: 22.0 },
   Heat: { label: 'Heating', color: '#d97706', def: 23.5 },
@@ -1703,7 +1773,7 @@ canvas.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.52) * 0.22);
+    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.52) * 0.16);
   }
   const t = tempSpring.step(dt);
   tempVal.textContent = t.toFixed(1);
@@ -1718,16 +1788,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2, cy = h / 2;
-  const outerR = Math.min(w, h) * 0.452;
+  const outerR = Math.min(w, h) * 0.458;
   const start = Math.PI * 0.75, span = Math.PI * 1.5;
   const ratio = FORMA.clamp((t - MIN_T) / (MAX_T - MIN_T), 0, 1);
   const tickColor = MODE_META[mode].color;
   const dark = FORMA.theme === 'dark';
 
-  // Subtle ambient halo behind active arc
   const halo = ctx.createRadialGradient(cx, cy, outerR * 0.52, cx, cy, outerR * 1.02);
   halo.addColorStop(0, 'rgba(27,133,216,0)');
-  halo.addColorStop(0.75, mode === 'Cool' ? 'rgba(27,133,216,0.04)' : mode === 'Heat' ? 'rgba(217,119,6,0.045)' : 'rgba(16,185,129,0.04)');
+  halo.addColorStop(0.75, mode === 'Cool' ? 'rgba(27,133,216,0.045)' : mode === 'Heat' ? 'rgba(217,119,6,0.045)' : 'rgba(16,185,129,0.045)');
   halo.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = halo;
   ctx.beginPath(); ctx.arc(cx, cy, outerR * 1.02, 0, Math.PI * 2); ctx.fill();
@@ -1739,10 +1808,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const a = start + tr * span;
     const isLit = i <= headIdx;
     const isHead = i === headIdx;
-    const inner = outerR - (isHead ? 15.5 : 9.5);
-    const outer = outerR + (isHead ? 2.5 : 0);
-    ctx.strokeStyle = isLit ? tickColor : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(20,20,20,0.12)');
-    ctx.lineWidth = isHead ? 2.3 : 1.15;
+    const inner = outerR - (isHead ? 19 : 11.5);
+    const outer = outerR + (isHead ? 3.5 : 0);
+    ctx.strokeStyle = isLit ? tickColor : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(20,20,20,0.13)');
+    ctx.lineWidth = isHead ? 2.8 : 1.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
@@ -1761,6 +1830,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Live wattage contour chart & whole-home switch cards',
         html: `
 <div class="lumen-screen">
+  ${buildIosStatusBar()}
   <header class="s4-head">
     <div class="s4-title">Home</div>
     <div class="s4-status" id="homeState">Active</div>
@@ -1779,14 +1849,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
         <div class="sw-name">All Lights</div>
         <div class="sw-sub tabular" id="lightsSub">82% · 3200K</div>
       </div>
-      <button id="swLights" class="lumen-toggle on tactile" aria-label="Toggle All Lights"><i></i></button>
+      <button type="button" id="swLights" class="lumen-toggle on tactile" aria-label="Toggle All Lights"><i></i></button>
     </div>
     <div class="sw-card">
       <div>
         <div class="sw-name">Away Mode</div>
         <div class="sw-sub">Lights off · Climate Eco</div>
       </div>
-      <button id="swAway" class="lumen-toggle tactile" aria-label="Toggle Away Mode"><i></i></button>
+      <button type="button" id="swAway" class="lumen-toggle tactile" aria-label="Toggle Away Mode"><i></i></button>
     </div>
   </div>
   ${buildLumenDock(3)}
@@ -1795,37 +1865,38 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${LUMEN_THEME_CSS}
 .s4-head {
   display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.s4-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-.s4-status { font-size: 10px; color: var(--app-muted); font-weight: 500; }
-.s4-hero { margin: 14px 0 12px; flex-shrink: 0; }
-.s4-watt { font-size: 36px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-.s4-watt small { font-size: 14px; font-weight: 500; color: var(--app-muted); margin-left: 3px; }
-.s4-sub { font-size: 10px; color: var(--app-muted); margin-top: 4px; }
+.s4-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.s4-status { font-size: 13px; color: var(--app-muted); font-weight: 500; }
+.s4-hero { margin: 24px 0 22px; flex-shrink: 0; }
+.s4-watt { font-size: 52px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.s4-watt small { font-size: 19px; font-weight: 500; color: var(--app-muted); margin-left: 5px; }
+.s4-sub { font-size: 13px; color: var(--app-muted); margin-top: 7px; font-weight: 500; }
 .chart-card {
-  height: 142px; padding: 14px 14px 10px; border-radius: 18px;
+  height: 176px; padding: 18px 18px 14px; border-radius: 22px;
   background: var(--app-surface); border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
   display: flex; flex-direction: column; flex-shrink: 0;
 }
-#curveCanvas { flex: 1; width: 100%; cursor: ew-resize; touch-action: none; }
+#curveCanvas { flex: 1; min-height: 0; width: 100%; cursor: ew-resize; touch-action: none; }
 .chart-axis {
   display: flex; justify-content: space-between;
-  font-size: 8.5px; color: var(--app-muted); margin-top: 4px;
+  font-size: 11px; color: var(--app-muted); margin-top: 10px; font-weight: 500;
 }
 .switch-stack {
-  display: flex; flex-direction: column; gap: 9px;
-  margin-top: 12px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 18px; flex-shrink: 0;
 }
 .sw-card {
-  padding: 12px 14px; border-radius: 16px;
+  padding: 18px 18px; border-radius: 22px;
   background: var(--app-surface); border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
   display: flex; align-items: center; justify-content: space-between;
 }
-.sw-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
-.sw-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
+.sw-name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; }
+.sw-sub { font-size: 12px; color: var(--app-muted); margin-top: 3px; }
 `,
         js: `
 const canvas = document.getElementById('curveCanvas');
@@ -1993,6 +2064,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: '3D brushed titanium ring, readiness 92 & HRV recovery metrics',
         html: `
 <div class="pulse-screen">
+  ${buildIosStatusBar()}
   <header class="p1-head">
     <div class="p1-brand"><span class="em-dot"></span><span>pulse.</span></div>
     <div class="p1-pill"><span class="em-dot"></span><span>Peak</span></div>
@@ -2018,8 +2090,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   </div>
   <div class="p1-grad-line"><i id="gradFill"></i></div>
   <div class="p1-actions">
-    <button id="startBtn" class="p1-cta tactile">Start Training</button>
-    <button id="nightBtn" class="p1-icon-btn tactile" aria-label="Sleep Mode">
+    <button type="button" id="startBtn" class="p1-cta tactile">Start Training</button>
+    <button type="button" id="nightBtn" class="p1-icon-btn tactile" aria-label="Sleep Mode">
       <svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.6 6.6 0 0 0 9.5 9.5z"/></svg>
     </button>
   </div>
@@ -2029,27 +2101,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${PULSE_THEME_CSS}
 .p1-head {
   display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px;
   flex-shrink: 0;
 }
 .p1-brand {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 19px; font-weight: 700; letter-spacing: -0.035em;
 }
 .em-dot {
-  width: 5.5px; height: 5.5px; border-radius: 50%;
+  width: 7px; height: 7px; border-radius: 50%;
   background: var(--pulse-em);
-  box-shadow: 0 0 8px var(--pulse-em);
+  box-shadow: 0 0 10px var(--pulse-em);
 }
 .p1-pill {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(16, 217, 129, 0.11);
-  border: 1px solid rgba(16, 217, 129, 0.24);
-  font-size: 9.5px; font-weight: 600; color: var(--app-ink);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 13px; border-radius: 999px;
+  background: rgba(16, 217, 129, 0.12);
+  border: 1px solid rgba(16, 217, 129, 0.28);
+  font-size: 12px; font-weight: 600; color: var(--app-ink);
 }
 .p1-stage {
-  position: relative; flex: 1; min-height: 230px;
-  margin: 4px -16px;
+  position: relative; flex: 1; min-height: 280px;
+  margin: 4px -22px;
 }
 #ringCanvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -2057,41 +2130,41 @@ ${PULSE_THEME_CSS}
 }
 .p1-stats {
   display: flex; align-items: flex-end; justify-content: space-between;
-  margin-bottom: 10px; flex-shrink: 0;
+  margin-bottom: 14px; flex-shrink: 0;
 }
-.p1-lbl { font-size: 10px; color: var(--app-muted); font-weight: 500; margin-bottom: 2px; }
-.p1-big { font-size: 40px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.96; }
-.p1-right-metrics { display: flex; gap: 18px; padding-bottom: 3px; }
+.p1-lbl { font-size: 13px; color: var(--app-muted); font-weight: 500; margin-bottom: 4px; }
+.p1-big { font-size: 64px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.92; }
+.p1-right-metrics { display: flex; gap: 22px; padding-bottom: 4px; }
 .p1-m { text-align: right; }
-.p1-m b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -0.02em; }
-.p1-m span { display: block; font-size: 9px; color: var(--app-muted); margin-top: 1px; }
+.p1-m b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.p1-m span { display: block; font-size: 12px; color: var(--app-muted); margin-top: 2px; }
 .p1-grad-line {
-  height: 2.5px; width: 100%; border-radius: 999px;
+  height: 3.5px; width: 100%; border-radius: 999px;
   background: var(--app-surface-2); overflow: hidden;
-  margin-bottom: 13px; flex-shrink: 0;
+  margin-bottom: 18px; flex-shrink: 0;
 }
 .p1-grad-line i {
   display: block; width: 92%; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, #10d981 0%, #2dd4bf 55%, #38bdf8 100%);
-  box-shadow: 0 0 10px rgba(16, 217, 129, 0.55);
+  box-shadow: 0 0 12px rgba(16, 217, 129, 0.55);
 }
 .p1-actions {
-  display: flex; align-items: center; gap: 9px;
-  margin-bottom: 14px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 18px; flex-shrink: 0;
 }
 .p1-cta {
-  flex: 1; height: 38px; border-radius: 999px; border: none;
+  flex: 1; height: 52px; border-radius: 999px; border: none;
   background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
-  font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+  font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
 }
 .p1-icon-btn {
-  width: 38px; height: 38px; border-radius: 50%;
+  width: 52px; height: 52px; border-radius: 50%;
   border: 1px solid var(--app-line); background: var(--app-surface);
   color: var(--app-ink); display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
 .p1-icon-btn svg {
-  width: 15px; height: 15px; stroke: currentColor; fill: none;
+  width: 20px; height: 20px; stroke: currentColor; fill: none;
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 .p1-icon-btn.active { border-color: var(--pulse-em); color: var(--pulse-em); }
@@ -2102,8 +2175,8 @@ const ctx = canvas.getContext('2d');
 const startBtn = document.getElementById('startBtn');
 const nightBtn = document.getElementById('nightBtn');
 
-let yaw = -0.62;
-let pitch = 0.24;
+let yaw = 0.76;
+let pitch = 0.16;
 let yawVel = 0;
 let dragging = false;
 let lastX = 0, lastY = 0;
@@ -2229,8 +2302,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
     yawVel *= Math.exp(-dt * 4);
     yaw += yawVel * dt;
     if (idle.idle) {
-      yaw = -0.58 + Math.sin(elapsed * 0.52) * 0.16;
-      pitch = 0.24 + Math.cos(elapsed * 0.40) * 0.06;
+      yaw = 0.76 + Math.sin(elapsed * 0.52) * 0.14;
+      pitch = 0.16 + Math.cos(elapsed * 0.40) * 0.05;
     }
   }
 
@@ -2246,14 +2319,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillRect(0, 0, w, h);
 
   // Delicate tilted 3D orbital telemetry track (back half drawn behind ring, front half drawn after)
-  const orbitR = Math.min(w, h) * 0.435;
+  const orbitR = Math.min(w, h) * 0.43;
+  const beadAngle = 2.48 + Math.sin(elapsed * 0.45) * 0.12;
   const drawOrbitHalf = (isFront) => {
     ctx.save();
-    ctx.translate(cx, cy + 4);
-    ctx.rotate(-0.46);
-    // Subtle hairline orbital ellipse
-    ctx.strokeStyle = isFront ? 'rgba(210,230,224,0.16)' : 'rgba(210,230,224,0.08)';
-    ctx.lineWidth = 0.65;
+    ctx.translate(cx, cy + 12);
+    ctx.rotate(-0.32);
+    ctx.strokeStyle = isFront ? 'rgba(210,230,224,0.18)' : 'rgba(210,230,224,0.09)';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.ellipse(0, 0, orbitR, orbitR * 0.34, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : Math.PI * 2);
     ctx.stroke();
@@ -2265,27 +2338,45 @@ FORMA.createLoop(({ dt, elapsed }) => {
       if ((isFront && sa < 0) || (!isFront && sa >= 0)) continue;
       const ca = Math.cos(a);
       const isMaj = i % 8 === 0;
-      const r0 = orbitR - (isMaj ? 1.5 : 0);
-      const r1 = orbitR + (isMaj ? 6.5 : 3.2);
-      const alpha = isFront ? 0.16 + sa * 0.28 : 0.08 + (1 + sa) * 0.08;
+      const r0 = orbitR - (isMaj ? 2.0 : 0);
+      const r1 = orbitR + (isMaj ? 8.5 : 4.2);
+      const alpha = isFront ? 0.18 + sa * 0.30 : 0.08 + (1 + sa) * 0.09;
       ctx.strokeStyle = i % 16 === 0 ? accent : 'rgba(218,232,226,' + alpha.toFixed(2) + ')';
-      ctx.lineWidth = isMaj ? 0.95 : 0.6;
+      ctx.lineWidth = isMaj ? 1.15 : 0.75;
       ctx.beginPath();
       ctx.moveTo(ca * r0, sa * r0 * 0.34);
       ctx.lineTo(ca * r1, sa * r1 * 0.34);
       ctx.stroke();
+    }
+    // Luminous emerald orbital telemetry bead on front-left arc
+    if (isFront) {
+      const bx = Math.cos(beadAngle) * orbitR;
+      const by = Math.sin(beadAngle) * orbitR * 0.34;
+      const glow = ctx.createRadialGradient(bx, by, 1, bx, by, 22);
+      glow.addColorStop(0, '#ecfdf5');
+      glow.addColorStop(0.28, accent + 'cc');
+      glow.addColorStop(0.65, accent + '36');
+      glow.addColorStop(1, accent + '00');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(bx, by, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   };
   drawOrbitHalf(false);
 
   // High-resolution smooth beveled 3D Grade-5 Titanium Smart Ring
-  const R_OUT = Math.min(w, h) * 0.295;
-  const HALF_W = R_OUT * 0.355;
+  const R_OUT = Math.min(w, h) * 0.272;
+  const HALF_W = R_OUT * 0.44;
   const SEGS = 88;
   const P_LEN = RING_PROFILE.length;
-  const roll = -0.32;
-  const fov = 440;
+  const roll = -0.24;
+  const fov = 460;
 
   function project(x0, y0, z0) {
     const [x, y, z] = rot3(x0, y0, z0, pitch, yaw, roll);
@@ -2413,13 +2504,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Live optical BPM, phosphor ECG oscilloscope & intensity zones',
         html: `
 <div class="pulse-screen">
+  ${buildIosStatusBar()}
   <header class="p2-head">
     <div class="p2-title">Train</div>
   </header>
   <div class="pulse-seg" id="actSeg">
-    <button class="pulse-seg-btn tactile active" data-act="0">Run</button>
-    <button class="pulse-seg-btn tactile" data-act="1">Cycle</button>
-    <button class="pulse-seg-btn tactile" data-act="2">Lift</button>
+    <button type="button" class="pulse-seg-btn tactile active" data-act="0">Run</button>
+    <button type="button" class="pulse-seg-btn tactile" data-act="1">Cycle</button>
+    <button type="button" class="pulse-seg-btn tactile" data-act="2">Lift</button>
   </div>
   <div class="p2-bpm-row">
     <div class="p2-bpm-left">
@@ -2438,64 +2530,64 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <span class="tabular" id="strainTxt">Strain 11.4</span>
     </div>
     <div class="zone-bar" id="zoneBar">
-      <button class="z-seg tactile" data-z="0" style="background:#8e97a4"></button>
-      <button class="z-seg tactile" data-z="1" style="background:#38a7e8"></button>
-      <button class="z-seg tactile active" data-z="2" style="background:#10d981"></button>
-      <button class="z-seg tactile" data-z="3" style="background:#5a4022"></button>
-      <button class="z-seg tactile" data-z="4" style="background:#4b2126"></button>
+      <button type="button" class="z-seg tactile" data-z="0" style="background:#8e97a4" aria-label="Zone 1"></button>
+      <button type="button" class="z-seg tactile" data-z="1" style="background:#38a7e8" aria-label="Zone 2"></button>
+      <button type="button" class="z-seg tactile active" data-z="2" style="background:#10d981" aria-label="Zone 3"></button>
+      <button type="button" class="z-seg tactile" data-z="3" style="background:#5a4022" aria-label="Zone 4"></button>
+      <button type="button" class="z-seg tactile" data-z="4" style="background:#4b2126" aria-label="Zone 5"></button>
       <div class="z-knob" id="zKnob"></div>
     </div>
   </div>
-  <button id="sessBtn" class="p2-cta tactile">Start Session</button>
+  <button type="button" id="sessBtn" class="p2-cta tactile">Start Session</button>
   ${buildPulseDock(1)}
 </div>`,
         css: `
 ${PULSE_THEME_CSS}
-.p2-head { margin-bottom: 10px; flex-shrink: 0; }
-.p2-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p2-head { margin: 10px 0 14px; flex-shrink: 0; }
+.p2-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .p2-bpm-row {
   display: flex; align-items: center; justify-content: space-between;
-  margin-top: 18px; flex-shrink: 0;
+  margin-top: 26px; flex-shrink: 0;
 }
-.p2-bpm-left { display: flex; align-items: baseline; gap: 6px; }
+.p2-bpm-left { display: flex; align-items: baseline; gap: 8px; }
 .p2-bpm-left .em-dot { align-self: center; }
-.p2-bpm { font-size: 42px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.95; }
-.p2-unit { font-size: 11px; color: var(--app-muted); font-weight: 500; }
+.p2-bpm { font-size: 58px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.94; }
+.p2-unit { font-size: 16px; color: var(--app-muted); font-weight: 500; }
 .p2-zone {
-  padding: 4px 9px; border-radius: 999px;
+  padding: 7px 14px; border-radius: 999px;
   background: rgba(16, 217, 129, 0.14);
-  border: 1px solid rgba(16, 217, 129, 0.3);
-  color: var(--pulse-em); font-size: 9px; font-weight: 600;
+  border: 1px solid rgba(16, 217, 129, 0.32);
+  color: var(--pulse-em); font-size: 12px; font-weight: 600;
 }
 .p2-ecg-wrap {
-  position: relative; flex: 1; min-height: 120px;
-  margin: 8px -16px 4px;
+  position: relative; flex: 0 0 218px;
+  margin: 12px -22px 8px;
 }
 #ecgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.p2-int { margin-bottom: 14px; flex-shrink: 0; }
+.p2-int { margin-bottom: 24px; flex-shrink: 0; }
 .p2-int-head {
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 9.5px; color: var(--app-muted); margin-bottom: 8px;
+  font-size: 13px; color: var(--app-muted); margin-bottom: 12px;
 }
 .p2-int-head span:last-child { color: var(--app-ink); font-weight: 600; }
 .zone-bar {
-  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-  height: 14px; align-items: center;
+  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  height: 26px; align-items: center;
 }
 .z-seg {
-  height: 12px; border-radius: 999px; border: none; padding: 0; opacity: 0.85;
+  height: 24px; border-radius: 999px; border: none; padding: 0; opacity: 0.9;
 }
 .z-knob {
-  position: absolute; top: 50%; width: 17px; height: 17px;
+  position: absolute; top: 50%; width: 22px; height: 22px;
   border-radius: 50%; background: #ffffff;
-  box-shadow: 0 0 12px rgba(16, 217, 129, 0.7), 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 14px rgba(16, 217, 129, 0.72), 0 2px 6px rgba(0, 0, 0, 0.45);
   transform: translate(-50%, -50%); pointer-events: none;
   transition: left 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .p2-cta {
-  width: 100%; height: 38px; border-radius: 999px; border: none;
+  width: 100%; height: 52px; border-radius: 999px; border: none;
   background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
-  font-size: 11.5px; font-weight: 700; margin-bottom: 16px; flex-shrink: 0;
+  font-size: 15px; font-weight: 700; margin-bottom: 48px; flex-shrink: 0;
 }
 `,
         js: `
@@ -2568,31 +2660,33 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const accent = FORMA.params.accent || '#10d981';
   const midY = h * 0.56;
-  const amp = h * 0.29;
+  const amp = h * 0.24;
 
   // Ambient emerald glow behind waveform
-  const mist = ctx.createRadialGradient(w * 0.52, midY, 8, w * 0.52, midY, w * 0.56);
+  const mist = ctx.createRadialGradient(w * 0.52, midY, 8, w * 0.52, midY, w * 0.54);
   mist.addColorStop(0, accent + '20');
   mist.addColorStop(0.6, accent + '08');
   mist.addColorStop(1, accent + '00');
   ctx.fillStyle = mist;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle medical-grade dark ECG micro-grid
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+  // Subtle band-limited dark ECG micro-grid
+  const gridTop = midY - amp * 1.15;
+  const gridBot = midY + amp * 1.05;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
   ctx.lineWidth = 0.7;
-  const gridStep = 22;
+  const gridStep = 26;
   ctx.beginPath();
   for (let gx = gridStep; gx < w; gx += gridStep) {
-    ctx.moveTo(gx, 10); ctx.lineTo(gx, h - 10);
+    ctx.moveTo(gx, gridTop); ctx.lineTo(gx, gridBot);
   }
-  for (let gy = 14; gy < h - 8; gy += gridStep) {
-    ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy);
+  for (let gy = gridTop; gy <= gridBot; gy += gridStep) {
+    ctx.moveTo(0, gy); ctx.lineTo(w, gy);
   }
   ctx.stroke();
 
   // Horizontal stroke gradient fading from left to crisp bright right phosphor tip
-  const tipX = w - 16;
+  const tipX = w - 18;
   const lineG = ctx.createLinearGradient(0, 0, tipX, 0);
   lineG.addColorStop(0, accent + '06');
   lineG.addColorStop(0.24, accent + '66');
@@ -2601,11 +2695,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   ctx.save();
   ctx.strokeStyle = lineG;
-  ctx.lineWidth = 1.55;
+  ctx.lineWidth = 2.0;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 8;
+  ctx.shadowBlur = 10;
   ctx.beginPath();
   let lastY = midY;
   for (let x = 0; x <= tipX; x += 1.25) {
@@ -2618,20 +2712,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.stroke();
 
   // Luminous leading phosphor dot with outer bloom
-  const tipBloom = ctx.createRadialGradient(tipX, lastY, 1, tipX, lastY, 14);
+  const tipBloom = ctx.createRadialGradient(tipX, lastY, 1, tipX, lastY, 18);
   tipBloom.addColorStop(0, '#ecfdf5');
   tipBloom.addColorStop(0.32, accent + 'aa');
   tipBloom.addColorStop(1, accent + '00');
   ctx.fillStyle = tipBloom;
   ctx.beginPath();
-  ctx.arc(tipX, lastY, 14, 0, Math.PI * 2);
+  ctx.arc(tipX, lastY, 18, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 14;
   ctx.beginPath();
-  ctx.arc(tipX, lastY, 2.8, 0, Math.PI * 2);
+  ctx.arc(tipX, lastY, 3.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 });
@@ -2646,6 +2740,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Spectral vertical-bar sleep wave hypnogram & night presets',
         html: `
 <div class="pulse-screen">
+  ${buildIosStatusBar()}
   <header class="p3-head">
     <div class="p3-title">Sleep</div>
   </header>
@@ -2663,53 +2758,53 @@ FORMA.createLoop(({ dt, elapsed }) => {
     <div class="p3-st"><div class="p3-st-lbl"><i style="background:#38bdf8"></i>Core</div><b class="tabular" id="stCore">53%</b></div>
   </div>
   <div class="p3-cards" id="nightCards">
-    <button class="p3-card tactile" data-n="0"><b>Peak</b><span class="tabular">8h 36m</span></button>
-    <button class="p3-card tactile active" data-n="1"><b>Last Night</b><span class="tabular">7h 48m</span></button>
-    <button class="p3-card tactile" data-n="2"><b>Short</b><span class="tabular">5h 42m</span></button>
+    <button type="button" class="p3-card tactile" data-n="0"><b>Peak</b><span class="tabular">8h 36m</span></button>
+    <button type="button" class="p3-card tactile active" data-n="1"><b>Last Night</b><span class="tabular">7h 48m</span></button>
+    <button type="button" class="p3-card tactile" data-n="2"><b>Short</b><span class="tabular">5h 42m</span></button>
   </div>
   ${buildPulseDock(2)}
 </div>`,
         css: `
 ${PULSE_THEME_CSS}
-.p3-head { margin-bottom: 6px; flex-shrink: 0; }
-.p3-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p3-head { margin: 10px 0 8px; flex-shrink: 0; }
+.p3-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .p3-hero {
   display: flex; align-items: baseline; justify-content: space-between;
-  margin-bottom: 10px; flex-shrink: 0;
+  margin-bottom: 18px; flex-shrink: 0;
 }
-.p3-dur { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.p3-ready { font-size: 10px; font-weight: 600; color: var(--pulse-em); }
+.p3-dur { font-size: 38px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.p3-ready { font-size: 13px; font-weight: 600; color: var(--pulse-em); }
 .p3-wave-wrap {
-  position: relative; height: 148px; margin: 4px -10px 0; flex-shrink: 0;
+  position: relative; height: 224px; margin: 4px -22px 0; flex-shrink: 0;
 }
 #sleepCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
 .p3-axis {
   display: flex; justify-content: space-between;
-  font-size: 8.5px; color: var(--app-muted); margin-top: 6px; flex-shrink: 0;
+  font-size: 11px; color: var(--app-muted); margin-top: 12px; flex-shrink: 0;
 }
 .p3-stages {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  margin: 18px 0 18px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin: 28px 0 28px; flex-shrink: 0;
 }
 .p3-st-lbl {
-  display: flex; align-items: center; gap: 5px;
-  font-size: 9.5px; color: var(--app-muted); margin-bottom: 4px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--app-muted); margin-bottom: 6px;
 }
-.p3-st-lbl i { width: 4.5px; height: 4.5px; border-radius: 50%; display: inline-block; }
-.p3-st b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.p3-st-lbl i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.p3-st b { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; }
 .p3-cards {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
-  margin-bottom: 16px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-bottom: 22px; flex-shrink: 0;
 }
 .p3-card {
-  padding: 10px 6px; border-radius: 13px;
+  padding: 16px 8px; border-radius: 18px;
   background: var(--app-surface); border: 1px solid var(--app-line);
   color: var(--app-muted); text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
   transition: background-color 180ms ease, color 180ms ease;
 }
-.p3-card b { font-size: 10px; font-weight: 600; color: var(--app-ink); }
-.p3-card span { font-size: 8.5px; }
+.p3-card b { font-size: 13.5px; font-weight: 600; color: var(--app-ink); }
+.p3-card span { font-size: 11px; }
 .p3-card.active {
   background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
   border-color: transparent;
@@ -2837,13 +2932,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: '7-day luminous emerald bar chart & average/peak/streak telemetry',
         html: `
 <div class="pulse-screen">
+  ${buildIosStatusBar()}
   <header class="p4-head">
     <div class="p4-title">Trends</div>
   </header>
   <div class="pulse-seg" id="metricSeg">
-    <button class="pulse-seg-btn tactile active" data-m="0">Readiness</button>
-    <button class="pulse-seg-btn tactile" data-m="1">HRV</button>
-    <button class="pulse-seg-btn tactile" data-m="2">Strain</button>
+    <button type="button" class="pulse-seg-btn tactile active" data-m="0">Readiness</button>
+    <button type="button" class="pulse-seg-btn tactile" data-m="1">HRV</button>
+    <button type="button" class="pulse-seg-btn tactile" data-m="2">Strain</button>
   </div>
   <div class="p4-hero">
     <div class="p4-val tabular" id="dayVal">92</div>
@@ -2853,13 +2949,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
     <canvas id="trendCanvas"></canvas>
   </div>
   <div class="p4-days" id="daysRow">
-    <button class="d-btn tactile" data-d="0">M</button>
-    <button class="d-btn tactile" data-d="1">T</button>
-    <button class="d-btn tactile" data-d="2">W</button>
-    <button class="d-btn tactile" data-d="3">T</button>
-    <button class="d-btn tactile" data-d="4">F</button>
-    <button class="d-btn tactile" data-d="5">S</button>
-    <button class="d-btn tactile active" data-d="6">S</button>
+    <button type="button" class="d-btn tactile" data-d="0">M</button>
+    <button type="button" class="d-btn tactile" data-d="1">T</button>
+    <button type="button" class="d-btn tactile" data-d="2">W</button>
+    <button type="button" class="d-btn tactile" data-d="3">T</button>
+    <button type="button" class="d-btn tactile" data-d="4">F</button>
+    <button type="button" class="d-btn tactile" data-d="5">S</button>
+    <button type="button" class="d-btn tactile active" data-d="6">S</button>
   </div>
   <div class="p4-foot">
     <div class="p4-stat"><span>Average</span><b class="tabular" id="stAvg">88</b></div>
@@ -2870,35 +2966,35 @@ FORMA.createLoop(({ dt, elapsed }) => {
 </div>`,
         css: `
 ${PULSE_THEME_CSS}
-.p4-head { margin-bottom: 10px; flex-shrink: 0; }
-.p4-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p4-head { margin: 10px 0 14px; flex-shrink: 0; }
+.p4-title { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .p4-hero {
   display: flex; align-items: baseline; justify-content: space-between;
-  margin: 18px 0 12px; flex-shrink: 0;
+  margin: 26px 0 20px; flex-shrink: 0;
 }
-.p4-val { font-size: 34px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-.p4-day { font-size: 10px; color: var(--app-muted); font-weight: 500; }
-.p4-chart { position: relative; height: 152px; flex-shrink: 0; }
+.p4-val { font-size: 46px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.p4-day { font-size: 13px; color: var(--app-muted); font-weight: 500; }
+.p4-chart { position: relative; height: 224px; flex-shrink: 0; }
 #trendCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .p4-days {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
-  margin: 8px 0 22px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+  margin: 14px 0 32px; flex-shrink: 0;
 }
 .d-btn {
-  height: 22px; width: 22px; margin: 0 auto; border-radius: 6px;
+  height: 28px; width: 28px; margin: 0 auto; border-radius: 8px;
   border: none; background: transparent; color: var(--app-muted);
-  font-size: 9px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .d-btn.active {
   background: var(--pulse-cta-bg); color: var(--pulse-cta-fg); font-weight: 700;
 }
 .p4-foot {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  margin-bottom: 16px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-bottom: 18px; flex-shrink: 0;
 }
-.p4-stat span { display: block; font-size: 9.5px; color: var(--app-muted); margin-bottom: 3px; }
-.p4-stat b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.p4-stat span { display: block; font-size: 12.5px; color: var(--app-muted); margin-bottom: 4px; }
+.p4-stat b { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; }
 .p4-stat:nth-child(2) { text-align: center; }
 .p4-stat:nth-child(3) { text-align: right; }
 `,
@@ -2915,7 +3011,7 @@ const dBtns = Array.from(document.querySelectorAll('.d-btn'));
 
 const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Today'];
 const SERIES = [
-  { vals: [80, 86, 74, 88, 95, 86, 92], max: 105, avg: '88', peak: '95', str: '14d', unit: '' },
+  { vals: [80, 86, 74, 88, 95, 86, 92], max: 122, avg: '88', peak: '95', str: '14d', unit: '' },
   { vals: [64, 71, 62, 76, 82, 69, 74], max: 96,  avg: '71 ms', peak: '82 ms', str: '9d', unit: '' },
   { vals: [10.4, 13.8, 8.2, 14.6, 16.1, 11.2, 12.8], max: 19, avg: '12.4', peak: '16.1', str: '6d', unit: '' },
 ];
@@ -3048,6 +3144,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         html: `
 <div class="kohi-screen k1-wrap">
   <canvas id="brewCanvas"></canvas>
+  ${buildIosStatusBar()}
   <header class="k1-head">
     <div class="k1-title">Yirgacheffe</div>
     <div class="k1-temp"><i class="k-dot"></i><span class="tabular">93°</span></div>
@@ -3057,12 +3154,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
     <div class="k1-weight-row">
       <div class="k1-grams tabular"><span id="gramTxt">240</span>g</div>
       <div class="k1-dose">
-        <button id="doseDown" class="k-step tactile" aria-label="Decrease dose">−</button>
+        <button type="button" id="doseDown" class="k-step tactile" aria-label="Decrease dose">−</button>
         <span class="tabular" id="doseTxt">15g</span>
-        <button id="doseUp" class="k-step tactile" aria-label="Increase dose">+</button>
+        <button type="button" id="doseUp" class="k-step tactile" aria-label="Increase dose">+</button>
       </div>
     </div>
-    <button id="pourBtn" class="k1-bar tactile">
+    <button type="button" id="pourBtn" class="k1-bar tactile">
       <div id="pourFill" class="k1-bar-fill"></div>
       <span class="k1-bar-lbl"><i class="k-dot"></i><span id="pourLabel">Pouring</span></span>
     </button>
@@ -3078,52 +3175,53 @@ ${KOHI_THEME_CSS}
 .k1-head {
   position: relative; z-index: 4;
   display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.k1-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
+.k1-title { font-size: 25px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .k1-temp {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 999px;
   background: var(--app-surface); border: 1px solid var(--app-line);
-  box-shadow: 0 3px 10px rgba(28, 20, 12, 0.05);
-  font-size: 9.5px; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(28, 20, 12, 0.06);
+  font-size: 13px; font-weight: 600;
 }
 .k-dot {
-  width: 4.5px; height: 4.5px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: #df7d24; display: inline-block;
 }
 .k1-spacer { position: relative; z-index: 3; flex: 1; cursor: pointer; }
 .k1-bottom {
   position: relative; z-index: 4;
-  display: flex; flex-direction: column; gap: 11px;
-  margin-bottom: 12px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 16px;
+  margin-bottom: 18px; flex-shrink: 0;
 }
 .k1-weight-row {
   display: flex; align-items: center; justify-content: space-between;
 }
-.k1-grams { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.k1-dose { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; }
+.k1-grams { font-size: 46px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.k1-dose { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
 .k-step {
-  width: 22px; height: 22px; border-radius: 50%;
+  width: 32px; height: 32px; border-radius: 50%;
   border: 1px solid var(--app-line); background: var(--app-surface-2);
-  color: var(--app-ink); font-size: 13px; line-height: 1;
+  color: var(--app-ink); font-size: 18px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .k1-bar {
-  position: relative; width: 100%; height: 36px; border-radius: 999px;
+  position: relative; width: 100%; height: 52px; border-radius: 999px;
   border: none; background: #1e1611; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   padding: 0;
 }
 .k1-bar-fill {
   position: absolute; left: 0; top: 0; bottom: 0; width: 82%;
-  background: linear-gradient(90deg, #52280d 0%, #7d4119 100%);
+  background: linear-gradient(90deg, #5c2e10 0%, #86471c 100%);
   pointer-events: none;
 }
 .k1-bar-lbl {
   position: relative; z-index: 2;
-  display: inline-flex; align-items: center; gap: 6px;
-  color: #fff8f0; font-size: 10.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px;
+  color: #fff8f0; font-size: 14px; font-weight: 600;
 }
 `,
         js: `
@@ -3138,7 +3236,7 @@ const pourTap = document.getElementById('pourTap');
 
 let dose = 15;
 let pouring = true;
-let progress = 0.84;
+let progress = 0.64;
 const ripples = [{ r: 4, a: 0.85 }, { r: 14, a: 0.45 }];
 
 function syncDose() {
@@ -3185,12 +3283,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = sun;
   ctx.fillRect(0, 0, w, h * 0.68);
 
-  const cx = w * 0.47;
-  const coneTopY = h * 0.305;
-  const coneBotY = h * 0.432;
-  const serverTopY = h * 0.452;
-  const serverBotY = h * 0.638;
-  const srvW = w * 0.345;
+  const cx = w * 0.46;
+  const coneTopY = h * 0.268;
+  const coneBotY = h * 0.415;
+  const serverTopY = h * 0.435;
+  const serverBotY = h * 0.642;
+  const srvW = w * 0.375;
 
   // 1. Soft studio floor contact shadow + warm amber glass caustic bounce
   const sh = ctx.createRadialGradient(cx, serverBotY + 6, 4, cx, serverBotY + 6, srvW * 0.96);
@@ -3233,19 +3331,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // 3. Borosilicate Glass Carafe C-handle (right side with crystal glass inner reflection)
   ctx.save();
-  ctx.strokeStyle = dark ? 'rgba(235,230,224,0.32)' : 'rgba(138,128,118,0.32)';
-  ctx.lineWidth = 6.2;
+  ctx.strokeStyle = dark ? 'rgba(235,230,224,0.34)' : 'rgba(138,128,118,0.34)';
+  ctx.lineWidth = 8.2;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx + srvW * 0.48, serverTopY + 11);
+  ctx.moveTo(cx + srvW * 0.48, serverTopY + 13);
   ctx.bezierCurveTo(
-    cx + srvW * 0.89, serverTopY + 9,
-    cx + srvW * 0.89, serverBotY - 12,
-    cx + srvW * 0.50, serverBotY - 15
+    cx + srvW * 0.90, serverTopY + 10,
+    cx + srvW * 0.90, serverBotY - 12,
+    cx + srvW * 0.50, serverBotY - 16
   );
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.82)';
-  ctx.lineWidth = 1.9;
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 2.4;
   ctx.stroke();
   ctx.restore();
 
@@ -3412,12 +3510,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Warm directional stoneware studio shading (lit softly from upper-right)
   const cerG = ctx.createLinearGradient(cx - topW, coneTopY, cx + topW, coneBotY);
-  cerG.addColorStop(0, '#cfc6b8');
-  cerG.addColorStop(0.18, '#e3dcd0');
-  cerG.addColorStop(0.46, '#f6f2eb');
-  cerG.addColorStop(0.74, '#fffcf7');
-  cerG.addColorStop(0.92, '#ede6da');
-  cerG.addColorStop(1, '#d3c9ba');
+  cerG.addColorStop(0, '#c2b8aa');
+  cerG.addColorStop(0.22, '#dcd4c8');
+  cerG.addColorStop(0.50, '#eee8de');
+  cerG.addColorStop(0.76, '#f8f4ed');
+  cerG.addColorStop(0.92, '#dfd7ca');
+  cerG.addColorStop(1, '#c4b9aa');
   ctx.fillStyle = cerG;
   ctx.fill();
 
@@ -3451,12 +3549,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Warm recessed ceramic cone interior + crisp glazed porcelain rim
   const inG = ctx.createRadialGradient(cx + 8, coneTopY, 2, cx, coneTopY, topW);
-  inG.addColorStop(0, '#c6b8a5');
-  inG.addColorStop(0.65, '#dcd2c4');
-  inG.addColorStop(1, '#ede6db');
+  inG.addColorStop(0, '#9a8e80');
+  inG.addColorStop(0.65, '#bfb4a5');
+  inG.addColorStop(1, '#dcd3c6');
   ctx.fillStyle = inG;
   ctx.beginPath();
-  ctx.ellipse(cx, coneTopY, topW, 6.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, coneTopY, topW, 8.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#fbf8f3';
   ctx.lineWidth = 2.2;
@@ -3476,6 +3574,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Stacked travertine stone bean cards with botanical sunlight shadows',
         html: `
 <div class="kohi-screen">
+  ${buildIosStatusBar()}
   <header class="k2-head">
     <div class="k2-title">Beans</div>
     <div class="k2-dots" id="deckDots">
@@ -3493,7 +3592,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <div class="k2-name" id="beanName">Yirgacheffe</div>
       <div class="k2-spec tabular" id="beanSpec">93° · 1:16</div>
     </div>
-    <button id="nextBtn" class="k2-next tactile">Next →</button>
+    <button type="button" id="nextBtn" class="k2-next tactile">Next →</button>
   </div>
   ${buildKohiNav(1)}
 </div>`,
@@ -3501,45 +3600,46 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${KOHI_THEME_CSS}
 .k2-head {
   display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.k2-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
-.k2-dots { display: flex; align-items: center; gap: 4px; }
+.k2-title { font-size: 25px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.k2-dots { display: flex; align-items: center; gap: 6px; }
 .k2-dots i {
-  width: 4px; height: 4px; border-radius: 999px;
+  width: 5px; height: 5px; border-radius: 999px;
   background: var(--app-muted); opacity: 0.45;
   transition: width 220ms ease, opacity 220ms ease, background-color 220ms ease;
 }
-.k2-dots i.on { width: 13px; background: var(--app-ink); opacity: 1; }
+.k2-dots i.on { width: 18px; background: var(--app-ink); opacity: 1; }
 .k2-deck {
   position: relative; flex: 1;
   display: flex; align-items: center; justify-content: center;
-  margin: 10px 0;
+  margin: 12px 0;
 }
 .deck-back {
-  position: absolute; width: 206px; height: 214px; border-radius: 22px;
+  position: absolute; width: 300px; height: 356px; border-radius: 28px;
   background: linear-gradient(145deg, #c8bfb0 0%, #b3a796 100%);
-  transform: rotate(6.5deg) translate(9px, 4px);
-  box-shadow: 0 12px 26px rgba(32, 24, 16, 0.10);
+  transform: rotate(5.8deg) translate(11px, 6px);
+  box-shadow: 0 18px 36px rgba(32, 24, 16, 0.12);
 }
 .deck-front {
-  position: relative; z-index: 2; width: 212px; height: 220px;
-  border-radius: 22px; overflow: hidden; cursor: pointer;
-  box-shadow: 0 18px 36px rgba(32, 24, 16, 0.16), 0 3px 8px rgba(32, 24, 16, 0.08);
+  position: relative; z-index: 2; width: 308px; height: 364px;
+  border-radius: 28px; overflow: hidden; cursor: pointer;
+  box-shadow: 0 24px 48px rgba(32, 24, 16, 0.18), 0 4px 12px rgba(32, 24, 16, 0.08);
   transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
   will-change: transform;
 }
 #beansCanvas { width: 100%; height: 100%; display: block; }
 .k2-foot {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 14px; flex-shrink: 0;
+  margin-bottom: 18px; flex-shrink: 0;
 }
-.k2-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
-.k2-spec { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
+.k2-name { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
+.k2-spec { font-size: 13px; color: var(--app-muted); margin-top: 3px; }
 .k2-next {
-  padding: 8px 15px; border-radius: 999px; border: none;
+  padding: 13px 24px; border-radius: 999px; border: none;
   background: var(--kohi-dark); color: var(--app-bg);
-  font-size: 10.5px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 `,
         js: `
@@ -3665,7 +3765,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const bx = w * 0.50 + Math.cos(ang) * rad;
     const by = h * 0.52 + Math.sin(ang) * rad * 0.94;
     const rot = rand(s + 2.8) * Math.PI * 2;
-    const rx = 8.4 + rand(s + 4.1) * 2.6;
+    const rx = 12.2 + rand(s + 4.1) * 3.8;
     const ry = rx * (0.66 + rand(s + 5.2) * 0.08);
     beans.push({ bx, by, rot, rx, ry });
   }
@@ -3738,6 +3838,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Overhead porcelain cup with interactive topographic crema swirl',
         html: `
 <div class="kohi-screen">
+  ${buildIosStatusBar()}
   <header class="k3-head">
     <div class="k3-title">Taste</div>
     <div class="k3-origin">Yirgacheffe</div>
@@ -3757,18 +3858,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${KOHI_THEME_CSS}
 .k3-head {
   display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.k3-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
-.k3-origin { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.k3-title { font-size: 25px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.k3-origin { font-size: 13.5px; color: var(--app-muted); font-weight: 500; }
 .k3-stage {
   flex: 1; display: flex; align-items: center; justify-content: center;
 }
 .porcelain-cup {
-  position: relative; width: 204px; height: 204px;
-  border-radius: 50%; padding: 6.5px;
+  position: relative; width: 316px; height: 316px;
+  border-radius: 50%; padding: 11px;
   background: linear-gradient(145deg, #ffffff 0%, #efebe4 100%);
-  box-shadow: 0 22px 44px rgba(38, 24, 12, 0.14), 0 4px 10px rgba(38, 24, 12, 0.06);
+  box-shadow: 0 28px 56px rgba(38, 24, 12, 0.16), 0 5px 14px rgba(38, 24, 12, 0.07);
   cursor: grab; touch-action: none;
 }
 #swirlCanvas {
@@ -3776,10 +3878,10 @@ ${KOHI_THEME_CSS}
 }
 .k3-foot {
   display: flex; align-items: baseline; justify-content: space-between;
-  margin-bottom: 14px; flex-shrink: 0;
+  margin-bottom: 18px; flex-shrink: 0;
 }
-.k3-note { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-.k3-spec { font-size: 11px; font-weight: 600; color: var(--kohi-accent); }
+.k3-note { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+.k3-spec { font-size: 16.5px; font-weight: 600; color: var(--kohi-accent); }
 `,
         js: `
 const cupRing = document.getElementById('cupRing');
@@ -3816,12 +3918,11 @@ cupRing.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    pxS.set(-0.22 + Math.cos(elapsed * 0.55) * 0.14);
-    pyS.set(-0.20 + Math.sin(elapsed * 0.45) * 0.14);
+    pxS.set(-0.24 + Math.cos(elapsed * 0.52) * 0.10);
+    pyS.set(-0.22 + Math.sin(elapsed * 0.42) * 0.10);
   }
   const px = pxS.step(dt), py = pyS.step(dt);
 
-  // Find nearest sensory region
   let best = REGIONS[0], bestD = 99;
   for (const reg of REGIONS) {
     const d = Math.hypot(px - reg.x, py - reg.y);
@@ -3832,7 +3933,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 160), h = Math.max(rect.height, 160);
+  const w = Math.max(rect.width, 220), h = Math.max(rect.height, 220);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
@@ -3842,36 +3943,36 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const rx = cx + px * R * 0.72;
   const ry = cy + py * R * 0.72;
 
-  // Luminous golden-honey to rich chestnut-espresso crema radial fill
-  const crema = ctx.createRadialGradient(rx * 0.72 + cx * 0.28, ry * 0.72 + cy * 0.28, 4, cx, cy, R * 1.02);
-  crema.addColorStop(0, '#e9ad54');
-  crema.addColorStop(0.28, '#cc8432');
-  crema.addColorStop(0.62, '#8f4d18');
-  crema.addColorStop(0.88, '#54270a');
-  crema.addColorStop(1, '#311404');
+  // Luminous golden-honey to rich chestnut-caramel crema radial fill
+  const crema = ctx.createRadialGradient(rx * 0.65 + cx * 0.35, ry * 0.65 + cy * 0.35, 8, cx, cy, R * 1.04);
+  crema.addColorStop(0, '#dfa04a');
+  crema.addColorStop(0.36, '#b9782e');
+  crema.addColorStop(0.70, '#854e1d');
+  crema.addColorStop(0.92, '#5a3111');
+  crema.addColorStop(1, '#3d1e08');
   ctx.fillStyle = crema;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle inner porcelain cup lip occlusion shadow
-  const rimSh = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R);
+  const rimSh = ctx.createRadialGradient(cx, cy, R * 0.80, cx, cy, R);
   rimSh.addColorStop(0, 'rgba(0,0,0,0)');
-  rimSh.addColorStop(1, 'rgba(18,7,1,0.44)');
+  rimSh.addColorStop(1, 'rgba(24,10,2,0.34)');
   ctx.fillStyle = rimSh;
   ctx.fillRect(0, 0, w, h);
 
   // Delicate organic topographic swirl contour lines warped smoothly around probe
   const rings = 7;
   for (let k = 1; k <= rings; k++) {
-    const baseR = (k / (rings + 0.45)) * R * 1.06;
-    ctx.strokeStyle = 'rgba(255, 244, 222,' + (0.32 - k * 0.026).toFixed(3) + ')';
-    ctx.lineWidth = 0.85;
+    const baseR = (k / (rings + 0.35)) * R * 1.08;
+    ctx.strokeStyle = 'rgba(255, 246, 228,' + (0.34 - k * 0.025).toFixed(3) + ')';
+    ctx.lineWidth = 1.15;
     ctx.beginPath();
     const steps = 72;
     for (let i = 0; i <= steps; i++) {
       const a = (i / steps) * Math.PI * 2;
       const wobble =
-        Math.sin(a * 3 + elapsed * 0.65 + k * 0.85) * (3.6 + k * 1.05) +
-        Math.cos(a * 2 - elapsed * 0.42 + px * 2) * (4.4 + k * 0.75);
+        Math.sin(a * 3 + elapsed * 0.65 + k * 0.85) * (5.2 + k * 1.5) +
+        Math.cos(a * 2 - elapsed * 0.42 + px * 2) * (6.4 + k * 1.1);
       const r = baseR + wobble;
       const ox = FORMA.lerp(rx, cx, k / (rings + 1));
       const oy = FORMA.lerp(ry, cy, k / (rings + 1));
@@ -3885,12 +3986,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Crisp floating white circular tasting probe reticle
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.94)';
-  ctx.lineWidth = 1.65;
-  ctx.shadowColor = 'rgba(0,0,0,0.24)';
-  ctx.shadowBlur = 6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = 'rgba(0,0,0,0.22)';
+  ctx.shadowBlur = 8;
   ctx.beginPath();
-  ctx.arc(rx, ry, 11.5, 0, Math.PI * 2);
+  ctx.arc(rx, ry, 17, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 });
@@ -3905,6 +4006,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Floating minimalist liquid vessel card & live multi-cup scaler',
         html: `
 <div class="kohi-screen">
+  ${buildIosStatusBar()}
   <header class="k4-head">
     <div class="k4-title">Cup</div>
     <div class="k4-origin">Yirgacheffe</div>
@@ -3918,7 +4020,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   </div>
   <div class="k4-foot">
     <div class="k4-count" id="cupCount">2 Cups</div>
-    <button id="addCupBtn" class="k4-add tactile">+ Add Cup</button>
+    <button type="button" id="addCupBtn" class="k4-add tactile">+ Add Cup</button>
   </div>
   ${buildKohiNav(3)}
 </div>`,
@@ -3926,40 +4028,41 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${KOHI_THEME_CSS}
 .k4-head {
   display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.k4-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
-.k4-origin { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.k4-title { font-size: 25px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.k4-origin { font-size: 13.5px; color: var(--app-muted); font-weight: 500; }
 .k4-stage {
   flex: 1; display: flex; align-items: center; justify-content: center;
 }
 .cup-card {
-  position: relative; width: 166px; height: 248px;
-  border-radius: 26px; background: var(--app-surface);
-  box-shadow: 0 22px 44px rgba(32, 20, 10, 0.11), 0 3px 10px rgba(32, 20, 10, 0.05);
+  position: relative; width: 262px; height: 362px;
+  border-radius: 34px; background: var(--app-surface);
+  box-shadow: 0 28px 56px rgba(32, 20, 10, 0.13), 0 4px 14px rgba(32, 20, 10, 0.06);
   border: 1px solid var(--app-line);
   overflow: hidden; cursor: pointer;
 }
 .cup-grams {
   position: relative; z-index: 3; text-align: center;
-  margin-top: 26px; font-size: 30px; font-weight: 700;
+  margin-top: 38px; font-size: 46px; font-weight: 700;
   letter-spacing: -0.045em; line-height: 1;
 }
 #liqCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
 .cup-state {
-  position: absolute; bottom: 16px; left: 0; right: 0; z-index: 3;
-  text-align: center; font-size: 9.5px; font-weight: 600;
-  color: rgba(255, 246, 236, 0.92); letter-spacing: 0.02em;
+  position: absolute; bottom: 26px; left: 0; right: 0; z-index: 3;
+  text-align: center; font-size: 13.5px; font-weight: 600;
+  color: rgba(255, 246, 236, 0.94); letter-spacing: 0.015em;
 }
 .k4-foot {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 14px; flex-shrink: 0;
+  margin-bottom: 18px; flex-shrink: 0;
 }
-.k4-count { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.k4-count { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
 .k4-add {
-  padding: 8px 14px; border-radius: 999px; border: none;
+  padding: 13px 22px; border-radius: 999px; border: none;
   background: var(--kohi-dark); color: var(--app-bg);
-  font-size: 10px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 `,
         js: `
@@ -4033,10 +4136,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.lineTo(w, h);
   ctx.closePath();
   const liqG = ctx.createLinearGradient(0, baseY - 6, 0, h);
-  liqG.addColorStop(0, '#e08632');
-  liqG.addColorStop(0.22, '#ab4d16');
-  liqG.addColorStop(0.64, '#5e2409');
-  liqG.addColorStop(1, '#2c0f03');
+  liqG.addColorStop(0, '#e3903d');
+  liqG.addColorStop(0.25, '#b65b22');
+  liqG.addColorStop(0.68, '#743412');
+  liqG.addColorStop(1, '#471d08');
   ctx.fillStyle = liqG;
   ctx.fill();
 
@@ -4090,6 +4193,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         html: `
 <div class="ev-screen e1-wrap">
   <canvas id="evCanvas"></canvas>
+  ${buildIosStatusBar()}
   <header class="e1-head">
     <div class="e1-range tabular">486<small>km</small></div>
     <div class="e1-soc">
@@ -4100,14 +4204,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   </header>
   <div class="e1-spacer" id="carTap"></div>
   <div class="e1-ctrls">
-    <button id="btnLock" class="e-cir tactile active" aria-label="Toggle Lock">
+    <button type="button" id="btnLock" class="e-cir tactile active" aria-label="Toggle Lock">
       <svg viewBox="0 0 24 24"><rect x="6" y="10.5" width="12" height="9.5" rx="2.5"/><path id="lockArc" d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
     </button>
-    <button id="btnClim" class="e-temp-pill tactile">
+    <button type="button" id="btnClim" class="e-temp-pill tactile">
       <i class="c-dot"></i>
       <span class="tabular" id="climVal">20.5°</span>
     </button>
-    <button id="btnTrunk" class="e-cir tactile" aria-label="Toggle Trunk">
+    <button type="button" id="btnTrunk" class="e-cir tactile" aria-label="Toggle Trunk">
       <svg viewBox="0 0 24 24"><path d="M4 15h14l2-5-5-2-2 3H5z"/><path d="M15 8l2-3"/></svg>
     </button>
   </div>
@@ -4119,48 +4223,49 @@ ${VEKTOR_THEME_CSS}
 .e1-head {
   position: relative; z-index: 4;
   display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
   flex-shrink: 0;
 }
-.e1-range { font-size: 22px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
-.e1-range small { font-size: 9.5px; color: var(--app-muted); margin-left: 3px; font-weight: 400; }
+.e1-range { font-size: 38px; font-weight: 300; letter-spacing: -0.035em; line-height: 1; }
+.e1-range small { font-size: 14px; color: var(--app-muted); margin-left: 4px; font-weight: 400; }
 .e1-soc {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 999px;
   background: rgba(14, 24, 34, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.24);
-  font-size: 9px; font-weight: 600; color: #e2f2fc;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 12.5px; font-weight: 600; color: #e2f2fc;
 }
-.e1-soc .bolt { width: 9px; height: 9px; fill: var(--ev-blue); stroke: none; }
+.e1-soc .bolt { width: 12px; height: 12px; fill: var(--ev-blue); stroke: none; }
 .mini-bat {
-  width: 14px; height: 7px; border-radius: 2px;
-  border: 1px solid rgba(56, 189, 248, 0.5); padding: 1px; display: inline-flex;
+  width: 20px; height: 10px; border-radius: 3px;
+  border: 1.2px solid rgba(56, 189, 248, 0.55); padding: 1.5px; display: inline-flex;
 }
-.mini-bat i { width: 82%; height: 100%; border-radius: 1px; background: var(--ev-blue); display: block; }
+.mini-bat i { width: 82%; height: 100%; border-radius: 1.5px; background: var(--ev-blue); display: block; }
 .e1-spacer { position: relative; z-index: 3; flex: 1; cursor: pointer; }
 .e1-ctrls {
   position: relative; z-index: 4;
-  display: flex; align-items: center; justify-content: center; gap: 12px;
-  margin-bottom: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin-bottom: 22px; flex-shrink: 0;
 }
 .e-cir {
-  width: 34px; height: 34px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(20, 24, 31, 0.86); color: #dce5f0;
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 24, 31, 0.88); color: #dce5f0;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .e-cir svg {
-  width: 13.5px; height: 13.5px; stroke: currentColor; fill: none;
+  width: 20px; height: 20px; stroke: currentColor; fill: none;
   stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
 }
-.e-cir.active { border-color: rgba(56, 189, 248, 0.45); color: #ffffff; }
+.e-cir.active { border-color: rgba(56, 189, 248, 0.48); color: #ffffff; }
 .e-temp-pill {
-  height: 34px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(20, 24, 31, 0.86); color: #f4f7fb;
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 10.5px; font-weight: 500;
+  height: 52px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 24, 31, 0.88); color: #f4f7fb;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 15px; font-weight: 500;
 }
-.c-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--ev-blue); box-shadow: 0 0 7px var(--ev-blue); }
+.c-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ev-blue); box-shadow: 0 0 9px var(--ev-blue); }
 `,
         js: `
 const canvas = document.getElementById('evCanvas');
@@ -4278,18 +4383,18 @@ function drawTopDownGT(ctx, cx, cy, s, elapsed, beam, accent, bMul, trunkOpen) {
 
   ctx.save();
   bodyPath();
-  // Studio metallic titanium-silver body base gradient
+  // Studio metallic gunmetal-silver body base gradient
   const silverG = ctx.createLinearGradient(-59, 0, 59, 0);
-  silverG.addColorStop(0, '#2a303a');
-  silverG.addColorStop(0.10, '#8d96a4');
-  silverG.addColorStop(0.20, '#e3e8ef');
-  silverG.addColorStop(0.32, '#b6becb');
-  silverG.addColorStop(0.47, '#7d8694');
-  silverG.addColorStop(0.54, '#8d96a4');
-  silverG.addColorStop(0.69, '#dce2ea');
-  silverG.addColorStop(0.82, '#eceff5');
-  silverG.addColorStop(0.92, '#7d8694');
-  silverG.addColorStop(1, '#242a33');
+  silverG.addColorStop(0, '#1c212a');
+  silverG.addColorStop(0.10, '#6e7886');
+  silverG.addColorStop(0.20, '#c8d1dc');
+  silverG.addColorStop(0.32, '#8b95a4');
+  silverG.addColorStop(0.47, '#586270');
+  silverG.addColorStop(0.54, '#6a7482');
+  silverG.addColorStop(0.69, '#c2cbd7');
+  silverG.addColorStop(0.82, '#d5dde7');
+  silverG.addColorStop(0.92, '#68717f');
+  silverG.addColorStop(1, '#191e26');
   ctx.fillStyle = silverG;
   ctx.fill();
   ctx.clip();
@@ -4533,7 +4638,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.globalAlpha = 1;
   }
 
-  drawTopDownGT(ctx, cx, cy, Math.min(w / 245, h / 540) * 0.96, elapsed, beam, accent, bMul, trunkOpen);
+  drawTopDownGT(ctx, cx, cy, Math.min(w / 252, h / 500) * 0.96, elapsed, beam, accent, bMul, trunkOpen);
 });
 `,
       },
@@ -4547,16 +4652,17 @@ FORMA.createLoop(({ dt, elapsed }) => {
         html: `
 <div class="ev-screen e2-wrap">
   <canvas id="airCanvas"></canvas>
+  ${buildIosStatusBar()}
   <header class="e2-head">
-    <button id="tDown" class="e2-step tactile" aria-label="Decrease temp">−</button>
+    <button type="button" id="tDown" class="e2-step tactile" aria-label="Decrease temp">−</button>
     <div class="e2-temp tabular"><span id="tVal">20.5</span>°</div>
-    <button id="tUp" class="e2-step tactile" aria-label="Increase temp">+</button>
+    <button type="button" id="tUp" class="e2-step tactile" aria-label="Increase temp">+</button>
   </header>
   <div class="e2-seats">
-    <button id="seatL" class="seat-btn tactile active" aria-label="Driver seat heat">
+    <button type="button" id="seatL" class="seat-btn tactile active" aria-label="Driver seat heat">
       <svg viewBox="0 0 24 24"><path d="M8 14c-1-1.5-1-3.2 0-4.8M12 14c-1-1.5-1-3.2 0-4.8M16 14c-1-1.5-1-3.2 0-4.8M6 17h12"/></svg>
     </button>
-    <button id="seatR" class="seat-btn tactile" aria-label="Passenger seat heat">
+    <button type="button" id="seatR" class="seat-btn tactile" aria-label="Passenger seat heat">
       <svg viewBox="0 0 24 24"><path d="M8 14c-1-1.5-1-3.2 0-4.8M12 14c-1-1.5-1-3.2 0-4.8M16 14c-1-1.5-1-3.2 0-4.8M6 17h12"/></svg>
     </button>
   </div>
@@ -4568,37 +4674,37 @@ ${VEKTOR_THEME_CSS}
 .e2-head {
   position: relative; z-index: 4;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 2px; flex-shrink: 0;
+  padding: 0 2px; margin-top: 10px; flex-shrink: 0;
 }
 .e2-step {
-  width: 28px; height: 28px; border-radius: 50%;
+  width: 42px; height: 42px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(16, 20, 28, 0.72); color: #e2eaf4;
-  font-size: 14px; font-weight: 400; line-height: 1;
+  background: rgba(16, 20, 28, 0.78); color: #e2eaf4;
+  font-size: 20px; font-weight: 400; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.e2-temp { font-size: 30px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.e2-temp { font-size: 50px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
 .e2-seats {
   position: relative; z-index: 4; flex: 1;
-  display: flex; align-items: center; justify-content: center; gap: 38px;
-  padding-top: 26px;
+  display: flex; align-items: center; justify-content: center; gap: 58px;
+  padding-top: 24px;
 }
 .seat-btn {
-  width: 38px; height: 38px; border-radius: 50%;
+  width: 54px; height: 54px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(16, 22, 30, 0.72); color: rgba(255, 255, 255, 0.55);
+  background: rgba(16, 22, 30, 0.74); color: rgba(255, 255, 255, 0.58);
   display: inline-flex; align-items: center; justify-content: center;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
 }
 .seat-btn svg {
-  width: 16px; height: 16px; stroke: currentColor; fill: none;
-  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  width: 22px; height: 22px; stroke: currentColor; fill: none;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
 .seat-btn.active {
-  background: rgba(234, 88, 12, 0.24);
-  border-color: rgba(249, 115, 22, 0.78);
+  background: rgba(234, 88, 12, 0.28);
+  border-color: rgba(249, 115, 22, 0.82);
   color: #fb923c;
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.42);
+  box-shadow: 0 0 28px rgba(249, 115, 22, 0.48);
 }
 `,
         js: `
@@ -4634,7 +4740,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = '#030508';
   ctx.fillRect(0, 0, w, h);
 
-  const cx = w * 0.5, cy = h * 0.54;
+  const cx = w * 0.5, cy = h * 0.525;
   const accent = FORMA.params.accent || '#38bdf8';
   const warm = t >= 23.0;
   const flowCol = warm ? '#fb923c' : accent;
@@ -4642,7 +4748,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   // 1. Macro Close-Up Top-Down Sculpted Liquid-Silver GT Body, Fenders & Panoramic Roof
   ctx.save();
   ctx.translate(cx, cy);
-  const s = (w / 122);
+  const s = (w / 130);
   ctx.scale(s, s);
 
   // Aerodynamic sculpted side mirrors with dark stems & metallic caps
@@ -4787,29 +4893,29 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Top & bottom obsidian vignette masks so macro car emerges smoothly beneath temp header
   ctx.fillStyle = '#030508';
-  ctx.fillRect(0, 0, w, 74);
-  const topMask = ctx.createLinearGradient(0, 72, 0, h * 0.24);
+  ctx.fillRect(0, 0, w, 126);
+  const topMask = ctx.createLinearGradient(0, 124, 0, h * 0.25);
   topMask.addColorStop(0, '#030508');
   topMask.addColorStop(1, 'rgba(3,5,8,0)');
   ctx.fillStyle = topMask;
-  ctx.fillRect(0, 72, w, h * 0.20);
+  ctx.fillRect(0, 124, w, h * 0.14);
 
-  const botMask = ctx.createLinearGradient(0, h * 0.72, 0, h * 0.89);
+  const botMask = ctx.createLinearGradient(0, h * 0.78, 0, h * 0.91);
   botMask.addColorStop(0, 'rgba(3,5,8,0)');
   botMask.addColorStop(1, '#030508');
   ctx.fillStyle = botMask;
-  ctx.fillRect(0, h * 0.70, w, h * 0.30);
+  ctx.fillRect(0, h * 0.76, w, h * 0.24);
 
   // 2. Graceful Curving Laminar Cabin Airflow Ribbons (fanning smoothly from windshield vents across cabin)
-  const lanes = [-1.0, -0.72, -0.45, -0.18, 0.18, 0.45, 0.72, 1.0];
+  const lanes = [-1.0, -0.72, -0.44, -0.16, 0.16, 0.44, 0.72, 1.0];
   const bMul = Number(FORMA.params.beam || 1);
   lanes.forEach((normX, i) => {
-    const startY = h * 0.23;
-    const endY = h * 0.79;
-    const x0 = cx + normX * 26;
-    const x1 = cx + normX * 52 + Math.sin(elapsed * 1.3 + i * 0.8) * 3.5;
-    const x2 = cx + normX * 48 - Math.sin(elapsed * 1.1 + i * 0.6) * 3.0;
-    const x3 = cx + normX * 34;
+    const startY = h * 0.27;
+    const endY = h * 0.78;
+    const x0 = cx + normX * 42;
+    const x1 = cx + normX * 84 + Math.sin(elapsed * 1.3 + i * 0.8) * 4.5;
+    const x2 = cx + normX * 76 - Math.sin(elapsed * 1.1 + i * 0.6) * 3.5;
+    const x3 = cx + normX * 50;
 
     // Soft translucent aerodynamic airflow channel ribbon
     const railG = ctx.createLinearGradient(0, startY, 0, endY);
@@ -4833,12 +4939,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
     ctx.save();
     ctx.strokeStyle = streakG;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.65;
     ctx.lineCap = 'round';
     ctx.shadowColor = flowCol;
     ctx.shadowBlur = 10 * bMul;
-    ctx.setLineDash([62, 46]);
-    ctx.lineDashOffset = -elapsed * (66 + (i % 3) * 10) - i * 31;
+    ctx.setLineDash([210, 100]);
+    ctx.lineDashOffset = -elapsed * (58 + (i % 3) * 10) - i * 42;
     ctx.beginPath();
     ctx.moveTo(x0, startY);
     ctx.bezierCurveTo(x1, h * 0.42, x2, h * 0.62, x3, endY);
@@ -4873,6 +4979,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: 'Side-profile GT coupe, 800V segmented battery bar & draggable cap',
         html: `
 <div class="ev-screen e3-wrap">
+  ${buildIosStatusBar()}
   <header class="e3-head">
     <div class="e3-soc tabular"><span id="socNum">82</span><small>%</small></div>
     <div class="e3-right">
@@ -4883,7 +4990,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="e3-stage" id="chgStage">
     <canvas id="chgCanvas"></canvas>
   </div>
-  <button id="chgPill" class="e3-pill tactile">
+  <button type="button" id="chgPill" class="e3-pill tactile">
     <svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></svg>
     <span class="tabular" id="kwTxt">248 kW · Charging</span>
   </button>
@@ -4893,27 +5000,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
 ${VEKTOR_THEME_CSS}
 .e3-head {
   display: flex; align-items: flex-start; justify-content: space-between;
+  margin-top: 12px;
   flex-shrink: 0;
 }
-.e3-soc { font-size: 34px; font-weight: 300; letter-spacing: -0.045em; line-height: 0.95; }
-.e3-soc small { font-size: 13px; color: var(--app-muted); margin-left: 2px; font-weight: 400; }
-.e3-right { text-align: right; padding-top: 3px; }
-.e3-km { font-size: 11.5px; font-weight: 500; }
-.e3-eta { font-size: 9.5px; color: var(--ev-blue); margin-top: 2px; font-weight: 500; }
+.e3-soc { font-size: 54px; font-weight: 300; letter-spacing: -0.045em; line-height: 0.94; }
+.e3-soc small { font-size: 21px; color: var(--app-muted); margin-left: 3px; font-weight: 400; }
+.e3-right { text-align: right; padding-top: 6px; }
+.e3-km { font-size: 16.5px; font-weight: 500; }
+.e3-eta { font-size: 13px; color: var(--ev-blue); margin-top: 3px; font-weight: 500; }
 .e3-stage {
-  position: relative; flex: 1; min-height: 280px;
-  margin: 0 -16px; cursor: ew-resize; touch-action: none;
+  position: relative; flex: 1; min-height: 300px;
+  margin: 0 -22px; cursor: ew-resize; touch-action: none;
 }
 #chgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .e3-pill {
-  margin: 0 auto 22px; padding: 10px 22px; border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.30);
-  background: rgba(10, 26, 40, 0.62); color: #e6f4fc;
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 10.5px; font-weight: 500; flex-shrink: 0;
-  box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
+  margin: 0 auto 48px; height: 54px; padding: 0 34px; border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: rgba(10, 26, 40, 0.68); color: #e6f4fc;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 14.5px; font-weight: 500; flex-shrink: 0;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.16);
 }
-.e3-pill svg { width: 10px; height: 10px; fill: var(--ev-blue); stroke: none; }
+.e3-pill svg { width: 14px; height: 14px; fill: var(--ev-blue); stroke: none; }
 `,
         js: `
 const canvas = document.getElementById('chgCanvas');
@@ -4990,173 +5098,171 @@ function drawWheel(ctx, x, y, r, rot) {
 }
 
 function drawSideGT(ctx, cx, baseY, w, accent, elapsed) {
-  const carW = w * 0.89;
+  const carW = w * 0.92;
+  const carH = carW * 0.224;
   const x0 = cx - carW * 0.5;
-  const wheelR = carW * 0.095;
+  const wheelR = carW * 0.084;
   const rearWX = x0 + carW * 0.21;
-  const frontWX = x0 + carW * 0.805;
+  const frontWX = x0 + carW * 0.81;
   const wheelY = baseY - wheelR;
 
   // Floor contact shadow & subtle electric cyan underbody studio reflection
-  const ug = ctx.createRadialGradient(cx, baseY + 6, 10, cx, baseY + 12, carW * 0.54);
-  ug.addColorStop(0, accent + '38');
+  const ug = ctx.createRadialGradient(cx, baseY + 10, 12, cx, baseY + 16, carW * 0.55);
+  ug.addColorStop(0, accent + '36');
   ug.addColorStop(0.55, accent + '12');
   ug.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = ug;
   ctx.beginPath();
-  ctx.ellipse(cx, baseY + 12, carW * 0.54, 24, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseY + 16, carW * 0.55, 28, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = 'rgba(0,0,0,0.92)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseY + 2, carW * 0.49, 6.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseY + 3, carW * 0.50, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Low-slung Flagship 4-Door GT Fastback Coupe Silhouette (facing right)
+  // Sculpted Flagship GT Fastback Coupe Silhouette (facing right, true automotive proportions)
   function sideBodyPath() {
     ctx.beginPath();
-    ctx.moveTo(x0 + carW * 0.015, wheelY - 3);
-    // Sculpted rear diffuser & sharp ducktail spoiler lip
-    ctx.lineTo(x0 + carW * 0.008, wheelY - 21);
-    ctx.quadraticCurveTo(x0 + carW * 0.025, wheelY - 29, x0 + carW * 0.10, wheelY - 32);
-    // Sweeping low coupe fastback roofline
-    ctx.bezierCurveTo(x0 + carW * 0.26, wheelY - 48, x0 + carW * 0.46, wheelY - 50, x0 + carW * 0.65, wheelY - 32);
+    ctx.moveTo(x0 + carW * 0.02, wheelY - carH * 0.04);
+    ctx.lineTo(x0 + carW * 0.008, wheelY - carH * 0.34);
+    ctx.quadraticCurveTo(x0 + carW * 0.028, wheelY - carH * 0.48, x0 + carW * 0.11, wheelY - carH * 0.54);
+    // Dramatic sweeping fastback coupe roofline peaking above B-pillar
+    ctx.bezierCurveTo(x0 + carW * 0.28, wheelY - carH * 0.90, x0 + carW * 0.49, wheelY - carH * 0.94, x0 + carW * 0.68, wheelY - carH * 0.53);
     // Long low sloping sports hood & muscular front fender peak
-    ctx.bezierCurveTo(x0 + carW * 0.78, wheelY - 30, x0 + carW * 0.93, wheelY - 25, x0 + carW * 0.992, wheelY - 12);
+    ctx.bezierCurveTo(x0 + carW * 0.80, wheelY - carH * 0.48, x0 + carW * 0.94, wheelY - carH * 0.38, x0 + carW * 0.992, wheelY - carH * 0.16);
     // Aerodynamic front nose & splitter
-    ctx.quadraticCurveTo(x0 + carW * 0.99, wheelY + 2, x0 + carW * 0.91, wheelY + 3.5);
-    ctx.lineTo(x0 + carW * 0.075, wheelY + 3.5);
-    ctx.quadraticCurveTo(x0 + carW * 0.02, wheelY + 2, x0 + carW * 0.015, wheelY - 3);
+    ctx.quadraticCurveTo(x0 + carW * 0.99, wheelY + carH * 0.06, x0 + carW * 0.90, wheelY + carH * 0.08);
+    ctx.lineTo(x0 + carW * 0.08, wheelY + carH * 0.08);
+    ctx.quadraticCurveTo(x0 + carW * 0.025, wheelY + carH * 0.05, x0 + carW * 0.02, wheelY - carH * 0.04);
     ctx.closePath();
   }
 
   ctx.save();
   sideBodyPath();
-  // Photorealistic multi-band studio silver metallic automotive paint reflection
-  const paintG = ctx.createLinearGradient(0, wheelY - 50, 0, wheelY + 4);
-  paintG.addColorStop(0.00, '#f2f6fa');
-  paintG.addColorStop(0.24, '#d3dbe5');
-  paintG.addColorStop(0.42, '#8b95a4');
-  paintG.addColorStop(0.52, '#3d4552'); // crisp dark studio horizon reflection
-  paintG.addColorStop(0.64, '#c2ccd8'); // bright lower door reflection
-  paintG.addColorStop(0.80, '#5a6372');
-  paintG.addColorStop(0.92, '#242a34');
-  paintG.addColorStop(1.00, '#10141a');
+  const paintG = ctx.createLinearGradient(0, wheelY - carH * 0.94, 0, wheelY + carH * 0.10);
+  paintG.addColorStop(0.00, '#f4f7fb');
+  paintG.addColorStop(0.22, '#d5dde7');
+  paintG.addColorStop(0.42, '#8f99a8');
+  paintG.addColorStop(0.54, '#3a4250');
+  paintG.addColorStop(0.68, '#c6d0dc');
+  paintG.addColorStop(0.82, '#5c6574');
+  paintG.addColorStop(0.93, '#232934');
+  paintG.addColorStop(1.00, '#0f131a');
   ctx.fillStyle = paintG;
   ctx.fill();
   ctx.clip();
 
-  // Horizontal studio front/rear light wrap
   const hWrap = ctx.createLinearGradient(x0, 0, x0 + carW, 0);
   hWrap.addColorStop(0, 'rgba(0,0,0,0.34)');
-  hWrap.addColorStop(0.18, 'rgba(255,255,255,0.10)');
-  hWrap.addColorStop(0.58, 'rgba(255,255,255,0.16)');
-  hWrap.addColorStop(0.88, 'rgba(255,255,255,0.08)');
-  hWrap.addColorStop(1, 'rgba(0,0,0,0.32)');
+  hWrap.addColorStop(0.18, 'rgba(255,255,255,0.12)');
+  hWrap.addColorStop(0.56, 'rgba(255,255,255,0.18)');
+  hWrap.addColorStop(0.88, 'rgba(255,255,255,0.10)');
+  hWrap.addColorStop(1, 'rgba(0,0,0,0.34)');
   ctx.fillStyle = hWrap;
-  ctx.fillRect(x0, wheelY - 54, carW, 60);
+  ctx.fillRect(x0, wheelY - carH, carW, carH * 1.15);
 
-  // Crisp upper shoulder beltline highlight + sculpted lower sill crease
-  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
-  ctx.lineWidth = 1.1;
+  // Crisp upper shoulder beltline highlight
+  ctx.strokeStyle = 'rgba(255,255,255,0.74)';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.04, wheelY - 24);
-  ctx.bezierCurveTo(x0 + carW * 0.34, wheelY - 28, x0 + carW * 0.68, wheelY - 24, x0 + carW * 0.94, wheelY - 16);
+  ctx.moveTo(x0 + carW * 0.04, wheelY - carH * 0.42);
+  ctx.bezierCurveTo(x0 + carW * 0.34, wheelY - carH * 0.49, x0 + carW * 0.68, wheelY - carH * 0.42, x0 + carW * 0.94, wheelY - carH * 0.25);
   ctx.stroke();
 
-  // Lower sculpted rocker side-skirt shadow scoop
-  ctx.strokeStyle = 'rgba(10,14,20,0.65)';
-  ctx.lineWidth = 2.0;
+  // Sculpted lower rocker shadow scoop
+  ctx.strokeStyle = 'rgba(8,12,18,0.68)';
+  ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.32, wheelY - 4);
-  ctx.lineTo(x0 + carW * 0.68, wheelY - 5);
+  ctx.moveTo(x0 + carW * 0.31, wheelY - carH * 0.06);
+  ctx.lineTo(x0 + carW * 0.69, wheelY - carH * 0.08);
   ctx.stroke();
 
-  // Subtle door panel shutlines & flush aerodynamic door handles
-  ctx.strokeStyle = 'rgba(16,20,28,0.42)';
-  ctx.lineWidth = 0.75;
+  // Door panel shutlines & flush handles
+  ctx.strokeStyle = 'rgba(16,20,28,0.44)';
+  ctx.lineWidth = 0.95;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.43, wheelY - 29); ctx.lineTo(x0 + carW * 0.42, wheelY - 3);
-  ctx.moveTo(x0 + carW * 0.65, wheelY - 27); ctx.lineTo(x0 + carW * 0.66, wheelY - 4);
+  ctx.moveTo(x0 + carW * 0.44, wheelY - carH * 0.50); ctx.lineTo(x0 + carW * 0.43, wheelY - carH * 0.03);
+  ctx.moveTo(x0 + carW * 0.66, wheelY - carH * 0.46); ctx.lineTo(x0 + carW * 0.67, wheelY - carH * 0.05);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(220,230,242,0.55)';
-  ctx.fillRect(x0 + carW * 0.36, wheelY - 22, 6, 1.4);
-  ctx.fillRect(x0 + carW * 0.54, wheelY - 22, 6, 1.4);
+  ctx.fillStyle = 'rgba(224,234,246,0.6)';
+  ctx.fillRect(x0 + carW * 0.36, wheelY - carH * 0.36, 9, 2);
+  ctx.fillRect(x0 + carW * 0.54, wheelY - carH * 0.36, 9, 2);
   ctx.restore();
 
-  // Dark tinted greenhouse side windows with satin-aluminum trim & angled glass sky glint
+  // Dark tinted greenhouse side windows
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.19, wheelY - 29.5);
-  ctx.bezierCurveTo(x0 + carW * 0.32, wheelY - 44.5, x0 + carW * 0.48, wheelY - 45.5, x0 + carW * 0.635, wheelY - 30.5);
-  ctx.quadraticCurveTo(x0 + carW * 0.42, wheelY - 28.5, x0 + carW * 0.19, wheelY - 29.5);
+  ctx.moveTo(x0 + carW * 0.20, wheelY - carH * 0.52);
+  ctx.bezierCurveTo(x0 + carW * 0.33, wheelY - carH * 0.84, x0 + carW * 0.50, wheelY - carH * 0.86, x0 + carW * 0.655, wheelY - carH * 0.54);
+  ctx.quadraticCurveTo(x0 + carW * 0.43, wheelY - carH * 0.49, x0 + carW * 0.20, wheelY - carH * 0.52);
   ctx.closePath();
-  const winG = ctx.createLinearGradient(x0 + carW * 0.20, wheelY - 46, x0 + carW * 0.62, wheelY - 28);
+  const winG = ctx.createLinearGradient(x0 + carW * 0.20, wheelY - carH * 0.86, x0 + carW * 0.64, wheelY - carH * 0.48);
   winG.addColorStop(0, '#0a0e16');
-  winG.addColorStop(0.45, '#1b2432');
-  winG.addColorStop(0.55, '#0c111a');
-  winG.addColorStop(1, '#141b26');
+  winG.addColorStop(0.45, '#1d2736');
+  winG.addColorStop(0.56, '#0c111a');
+  winG.addColorStop(1, '#141c28');
   ctx.fillStyle = winG;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(232,240,248,0.56)';
-  ctx.lineWidth = 0.95;
+  ctx.strokeStyle = 'rgba(232,240,248,0.58)';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
-  // Glossy black B-pillar & C-pillar divider
+  // Glossy black B-pillar divider
   ctx.strokeStyle = '#0c1018';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 3.0;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.44, wheelY - 44);
-  ctx.lineTo(x0 + carW * 0.42, wheelY - 29);
+  ctx.moveTo(x0 + carW * 0.45, wheelY - carH * 0.83);
+  ctx.lineTo(x0 + carW * 0.43, wheelY - carH * 0.50);
   ctx.stroke();
-  // Wing mirror silhouette on A-pillar corner
-  ctx.fillStyle = '#adb7c6';
+  // Wing mirror on A-pillar corner
+  ctx.fillStyle = '#aeb8c7';
   ctx.beginPath();
-  ctx.ellipse(x0 + carW * 0.61, wheelY - 30.5, 4.2, 2.2, -0.15, 0, Math.PI * 2);
+  ctx.ellipse(x0 + carW * 0.625, wheelY - carH * 0.53, 6.2, 3.2, -0.15, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   // Rear crimson LED tail lamp & front ice-blue matrix headlamp
   ctx.save();
   ctx.strokeStyle = '#f43f5e';
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.shadowColor = '#f43f5e';
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.012, wheelY - 22.5);
-  ctx.lineTo(x0 + carW * 0.075, wheelY - 22.5);
+  ctx.moveTo(x0 + carW * 0.012, wheelY - carH * 0.37);
+  ctx.lineTo(x0 + carW * 0.08, wheelY - carH * 0.37);
   ctx.stroke();
 
   ctx.strokeStyle = '#e6f6ff';
-  ctx.lineWidth = 2.0;
+  ctx.lineWidth = 2.6;
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 14;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.90, wheelY - 19);
-  ctx.lineTo(x0 + carW * 0.985, wheelY - 15);
+  ctx.moveTo(x0 + carW * 0.90, wheelY - carH * 0.30);
+  ctx.lineTo(x0 + carW * 0.985, wheelY - carH * 0.22);
   ctx.stroke();
   ctx.restore();
 
   // Deep wheel arch cutouts + detailed 10-spoke GT turbine wheels
   ctx.fillStyle = '#030508';
   ctx.beginPath();
-  ctx.arc(rearWX, wheelY + 1.5, wheelR + 3.2, 0, Math.PI * 2);
-  ctx.arc(frontWX, wheelY + 1.5, wheelR + 3.2, 0, Math.PI * 2);
+  ctx.arc(rearWX, wheelY + 2, wheelR + 4.5, 0, Math.PI * 2);
+  ctx.arc(frontWX, wheelY + 2, wheelR + 4.5, 0, Math.PI * 2);
   ctx.fill();
-  drawWheel(ctx, rearWX, wheelY + 1.5, wheelR, 0.25);
-  drawWheel(ctx, frontWX, wheelY + 1.5, wheelR, 0.52);
+  drawWheel(ctx, rearWX, wheelY + 2, wheelR, 0.25);
+  drawWheel(ctx, frontWX, wheelY + 2, wheelR, 0.52);
 
-  // Subtle glowing charging port node right behind the front fender
-  const portX = x0 + carW * 0.70;
-  const portY = wheelY - 19;
-  const pGlow = ctx.createRadialGradient(portX, portY, 0.5, portX, portY, 12);
-  pGlow.addColorStop(0, '#e0f4ff');
-  pGlow.addColorStop(0.35, accent + 'bb');
+  // Subtle glowing charging port node right behind front fender
+  const portX = x0 + carW * 0.695;
+  const portY = wheelY - carH * 0.32;
+  const pGlow = ctx.createRadialGradient(portX, portY, 1, portX, portY, 18);
+  pGlow.addColorStop(0, '#e6f6ff');
+  pGlow.addColorStop(0.35, accent + 'cc');
   pGlow.addColorStop(1, accent + '00');
   ctx.fillStyle = pGlow;
-  ctx.beginPath(); ctx.arc(portX, portY, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(portX, portY, 18, 0, Math.PI * 2); ctx.fill();
 
-  return { portX, portY };
+  return { portX, portY, roofTopY: wheelY - carH * 0.94 };
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
@@ -5181,32 +5287,30 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const cx = w * 0.5;
   const accent = FORMA.params.accent || '#38bdf8';
   const bMul = Number(FORMA.params.beam || 1);
-  const carBaseY = h * 0.50;
+  const carBaseY = h * 0.51;
 
-  // 1. Draw low-slung photorealistic side-profile GT coupe
+  // 1. Draw sculptural side-profile GT coupe
   const port = drawSideGT(ctx, cx, carBaseY, w, accent, elapsed);
 
-  // 2. Sleek 800V Segmented Gradient Battery Pill Bar (tightly packed luminous cells)
-  const padX = 18;
+  // 2. Sleek 800V Segmented Gradient Battery Pill Bar
+  const padX = 24;
   const barW = w - padX * 2;
-  const barY = h * 0.635;
-  const barH = 12;
+  const barY = h * 0.615;
+  const barH = 18;
   const segs = 18;
-  const gap = 1.4;
+  const gap = 2.2;
   const segW = (barW - gap * (segs - 1)) / segs;
   const litSegs = Math.round(soc * segs);
 
-  // Atmospheric electric-blue glow beneath battery bar
-  const barGlow = ctx.createRadialGradient(cx, barY + barH / 2, 10, cx, barY + 8, barW * 0.58);
-  barGlow.addColorStop(0, accent + '36');
+  const barGlow = ctx.createRadialGradient(cx, barY + barH / 2, 12, cx, barY + 10, barW * 0.60);
+  barGlow.addColorStop(0, accent + '38');
   barGlow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = barGlow;
-  ctx.fillRect(0, barY - 22, w, 68);
+  ctx.fillRect(0, barY - 28, w, 86);
 
-  // Recessed outer dark capsule housing behind cells
   ctx.fillStyle = 'rgba(255,255,255,0.06)';
   ctx.beginPath();
-  ctx.roundRect(padX - 2, barY - 2, barW + 4, barH + 4, 6);
+  ctx.roundRect(padX - 3, barY - 3, barW + 6, barH + 6, 9);
   ctx.fill();
 
   for (let i = 0; i < segs; i++) {
@@ -5229,25 +5333,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
       }
       ctx.fillStyle = cellG;
       ctx.shadowColor = accent;
-      ctx.shadowBlur = (isHead ? 16 : 6) * bMul;
+      ctx.shadowBlur = (isHead ? 18 : 7) * bMul;
       if (charging) {
         const wave = 0.84 + Math.sin(elapsed * 4.5 - i * 0.42) * 0.16;
         ctx.globalAlpha = isHead ? 1 : wave;
       }
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillStyle = 'rgba(255,255,255,0.075)';
     }
-    const rad = i === 0 ? [4, 1.5, 1.5, 4] : i === segs - 1 ? [1.5, 4, 4, 1.5] : 1.5;
+    const rad = i === 0 ? [6, 2, 2, 6] : i === segs - 1 ? [2, 6, 6, 2] : 2;
     ctx.beginPath();
     ctx.roundRect(sx, barY, segW, barH, rad);
     ctx.fill();
     ctx.restore();
   }
 
-  // 3. Glowing charge-port energy stream & cascading particles from fender port to active charge head
+  // 3. Glowing charge-port energy stream & cascading particles
   if (charging) {
     const headX = padX + (litSegs - 0.5) * (segW + gap);
-    const ctrlX = (port.portX + headX) * 0.5 - 6;
+    const ctrlX = (port.portX + headX) * 0.5 - 8;
     const ctrlY = (port.portY + barY) * 0.52;
     ctx.save();
     const arcG = ctx.createLinearGradient(port.portX, port.portY, headX, barY);
@@ -5255,61 +5359,60 @@ FORMA.createLoop(({ dt, elapsed }) => {
     arcG.addColorStop(0.5, accent + '88');
     arcG.addColorStop(1, '#e0f4ff');
     ctx.strokeStyle = arcG;
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.6;
     ctx.shadowColor = accent;
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.moveTo(port.portX, port.portY);
     ctx.quadraticCurveTo(ctrlX, ctrlY, headX, barY);
     ctx.stroke();
 
-    // 3 cascading luminous energy particles arcing along the charge stream
     for (let p = 0; p < 3; p++) {
       const tBead = (elapsed * 0.82 + p / 3) % 1;
       const u = 1 - tBead;
       const bx = u * u * port.portX + 2 * u * tBead * ctrlX + tBead * tBead * headX;
       const by = u * u * port.portY + 2 * u * tBead * ctrlY + tBead * tBead * barY;
-      const pG = ctx.createRadialGradient(bx, by, 0.5, bx, by, 7);
+      const pG = ctx.createRadialGradient(bx, by, 1, bx, by, 9);
       pG.addColorStop(0, '#ffffff');
       pG.addColorStop(0.4, accent + 'cc');
       pG.addColorStop(1, accent + '00');
       ctx.fillStyle = pG;
       ctx.beginPath();
-      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.arc(bx, by, 9, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // 4. Vertical Charge Limit Cap Marker (pill above + hairline + km below)
+  // 4. Vertical Charge Limit Cap Marker (pill right above hood + hairline + km below)
   const capX = padX + cap * barW;
+  const pillW = 54, pillH = 26;
+  const pillY = Math.max(18, port.roofTopY - 58);
+  const pillX = FORMA.clamp(capX - pillW / 2, 16, w - pillW - 16);
+
   ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.1;
   ctx.beginPath();
-  ctx.moveTo(capX, 28);
-  ctx.lineTo(capX, barY + barH + 14);
+  ctx.moveTo(capX, pillY + pillH);
+  ctx.lineTo(capX, barY + barH + 18);
   ctx.stroke();
 
-  // Cap pill badge above
-  const pillW = 36, pillH = 18;
-  const pillX = FORMA.clamp(capX - pillW / 2, 12, w - pillW - 12);
   ctx.fillStyle = 'rgba(18, 22, 30, 0.92)';
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+  ctx.lineWidth = 1.1;
   ctx.beginPath();
-  ctx.roundRect(pillX, 12, pillW, pillH, 9);
+  ctx.roundRect(pillX, pillY, pillW, pillH, 13);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#f4f7fb';
-  ctx.font = '600 8.5px -apple-system, sans-serif';
+  ctx.font = '600 12px -apple-system, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(capPct + '%', pillX + pillW / 2, 24);
+  ctx.fillText(capPct + '%', pillX + pillW / 2, pillY + 17);
 
-  // Target km label below bar
   ctx.fillStyle = '#768499';
-  ctx.font = '500 8.5px -apple-system, sans-serif';
+  ctx.font = '500 12px -apple-system, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(capKm + ' km', Math.min(w - 14, capX + 12), barY + barH + 26);
+  ctx.fillText(capKm + ' km', Math.min(w - 18, capX + 18), barY + barH + 38);
 });
 `,
       },
@@ -5322,6 +5425,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         subtitleEn: '3D sculpted brushed-titanium UWB smart key fob & proximity radar',
         html: `
 <div class="ev-screen e4-wrap">
+  ${buildIosStatusBar()}
   <header class="e4-head">
     <span class="e4-dot" id="keyDot"></span>
     <span id="keyState">Locked</span>
@@ -5331,13 +5435,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   </div>
   <div class="e4-actions">
     <div class="e4-act">
-      <button id="btnFrunk" class="e-cir tactile" aria-label="Open Frunk">
+      <button type="button" id="btnFrunk" class="e-cir tactile" aria-label="Open Frunk">
         <svg viewBox="0 0 24 24"><path d="M4 15h15l-2-5-5-2-2 3H5z"/><path d="M8 8L6 5"/></svg>
       </button>
       <span>Frunk</span>
     </div>
     <div class="e4-act">
-      <button id="btnRear" class="e-cir tactile" aria-label="Open Trunk">
+      <button type="button" id="btnRear" class="e-cir tactile" aria-label="Open Trunk">
         <svg viewBox="0 0 24 24"><path d="M4 15h14l2-5-5-2-2 3H5z"/><path d="M16 8l2-3"/></svg>
       </button>
       <span>Trunk</span>
@@ -5348,34 +5452,34 @@ FORMA.createLoop(({ dt, elapsed }) => {
         css: `
 ${VEKTOR_THEME_CSS}
 .e4-head {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 12px; font-weight: 500; color: #dbe4f0;
-  margin-top: 2px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 18px; font-weight: 500; color: #dbe4f0;
+  margin-top: 14px; flex-shrink: 0;
 }
 .e4-dot {
-  width: 4.5px; height: 4.5px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: #6c7788; transition: background-color 200ms ease, box-shadow 200ms ease;
 }
-.e4-dot.unlocked { background: var(--ev-blue); box-shadow: 0 0 8px var(--ev-blue); }
+.e4-dot.unlocked { background: var(--ev-blue); box-shadow: 0 0 10px var(--ev-blue); }
 .e4-stage {
-  position: relative; flex: 1; min-height: 290px;
-  margin: 0 -16px; cursor: pointer; touch-action: none;
+  position: relative; flex: 1; min-height: 340px;
+  margin: 0 -22px; cursor: pointer; touch-action: none;
 }
 #keyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .e4-actions {
-  display: flex; align-items: center; justify-content: center; gap: 28px;
-  margin-bottom: 22px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 38px;
+  margin-bottom: 46px; flex-shrink: 0;
 }
-.e4-act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.e4-act span { font-size: 8.5px; color: var(--app-muted); font-weight: 500; }
+.e4-act { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.e4-act span { font-size: 12.5px; color: var(--app-muted); font-weight: 500; }
 .e-cir {
-  width: 34px; height: 34px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(20, 24, 31, 0.86); color: #dce5f0;
+  width: 58px; height: 58px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 24, 31, 0.88); color: #dce5f0;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .e-cir svg {
-  width: 13.5px; height: 13.5px; stroke: currentColor; fill: none;
+  width: 22px; height: 22px; stroke: currentColor; fill: none;
   stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
 }
 .e-cir.active { border-color: rgba(56, 189, 248, 0.55); color: var(--ev-blue); }
@@ -5413,16 +5517,16 @@ btnFrunk.addEventListener('click', () => { btnFrunk.classList.toggle('active'); 
 btnRear.addEventListener('click', () => { btnRear.classList.toggle('active'); pings.push({ r: 30, a: 0.8 }); });
 
 function fobPath(ctx, w, h) {
-  // Sculpted luxury automotive smart-key contour (chamfered crown, flared upper shoulders, tapered ergonomic waist)
+  // Angular faceted architectural titanium smart-key monolith
   ctx.beginPath();
   ctx.moveTo(0, -h * 0.50);
-  ctx.bezierCurveTo(w * 0.36, -h * 0.50, w * 0.54, -h * 0.39, w * 0.53, -h * 0.22);
-  ctx.bezierCurveTo(w * 0.52, -h * 0.06, w * 0.45, h * 0.06, w * 0.44, h * 0.22);
-  ctx.bezierCurveTo(w * 0.44, h * 0.36, w * 0.38, h * 0.47, w * 0.24, h * 0.50);
-  ctx.bezierCurveTo(w * 0.12, h * 0.52, -w * 0.12, h * 0.52, -w * 0.24, h * 0.50);
-  ctx.bezierCurveTo(-w * 0.38, h * 0.47, -w * 0.44, h * 0.36, -w * 0.44, h * 0.22);
-  ctx.bezierCurveTo(-w * 0.45, h * 0.06, -w * 0.52, -h * 0.06, -w * 0.53, -h * 0.22);
-  ctx.bezierCurveTo(-w * 0.54, -h * 0.39, -w * 0.36, -h * 0.50, 0, -h * 0.50);
+  ctx.bezierCurveTo(w * 0.30, -h * 0.50, w * 0.44, -h * 0.42, w * 0.49, -h * 0.24);
+  ctx.lineTo(w * 0.47, h * 0.16);
+  ctx.bezierCurveTo(w * 0.45, h * 0.35, w * 0.36, h * 0.47, w * 0.20, h * 0.50);
+  ctx.bezierCurveTo(w * 0.09, h * 0.515, -w * 0.09, h * 0.515, -w * 0.20, h * 0.50);
+  ctx.bezierCurveTo(-w * 0.36, h * 0.47, -w * 0.45, h * 0.35, -w * 0.47, h * 0.16);
+  ctx.lineTo(-w * 0.49, -h * 0.24);
+  ctx.bezierCurveTo(-w * 0.44, -h * 0.42, -w * 0.30, -h * 0.50, 0, -h * 0.50);
   ctx.closePath();
 }
 
@@ -5447,48 +5551,66 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const bMul = Number(FORMA.params.beam || 1);
 
   // Subtle dark ambient metallic halo behind key
-  const halo = ctx.createRadialGradient(cx, cy, 14, cx, cy, 128);
-  halo.addColorStop(0, 'rgba(130, 178, 220, 0.10)');
-  halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.035)');
+  const halo = ctx.createRadialGradient(cx, cy, 18, cx, cy, 185);
+  halo.addColorStop(0, 'rgba(130, 178, 220, 0.11)');
+  halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.04)');
   halo.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle concentric UWB halo circles
   ctx.strokeStyle = 'rgba(255,255,255,0.036)';
-  ctx.lineWidth = 0.9;
-  [82, 114].forEach((rad) => {
+  ctx.lineWidth = 1.0;
+  [124, 172].forEach((rad) => {
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
   });
 
   // Tilted 3D UWB radar orbit split cleanly into back half (behind fob) and front half (in front of fob)
-  const orbR = 98;
+  const orbR = 154;
+  const uwbDotAngle = 2.65 + Math.sin(elapsed * 0.45) * 0.18;
   const drawUwbOrbit = (isFront) => {
     ctx.save();
-    ctx.translate(cx, cy + 6);
+    ctx.translate(cx, cy + 8);
     ctx.rotate(-0.34);
-    ctx.strokeStyle = isFront ? 'rgba(186,216,242,0.18)' : 'rgba(186,216,242,0.08)';
-    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = isFront ? 'rgba(186,216,242,0.20)' : 'rgba(186,216,242,0.08)';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.ellipse(0, 0, orbR, orbR * 0.34, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : Math.PI * 2);
     ctx.stroke();
 
-    const ticks = 76;
+    const ticks = 84;
     for (let i = 0; i < ticks; i++) {
       const a = (i / ticks) * Math.PI * 2 + elapsed * 0.24;
       const sa = Math.sin(a);
       if ((isFront && sa < 0) || (!isFront && sa >= 0)) continue;
       const ca = Math.cos(a);
       const isMaj = i % 12 === 0;
-      const r0 = orbR - (isMaj ? 2 : 0);
-      const r1 = orbR + (isMaj ? 5.5 : 2.6);
-      const alpha = isFront ? 0.16 + sa * 0.34 : 0.08 + (1 + sa) * 0.08;
-      ctx.strokeStyle = i % 19 === 0 ? accent : 'rgba(192,220,244,' + alpha.toFixed(2) + ')';
-      ctx.lineWidth = isMaj ? 1.0 : 0.6;
+      const r0 = orbR - (isMaj ? 2.5 : 0);
+      const r1 = orbR + (isMaj ? 7.5 : 3.6);
+      const alpha = isFront ? 0.18 + sa * 0.36 : 0.08 + (1 + sa) * 0.09;
+      ctx.strokeStyle = i % 21 === 0 ? accent : 'rgba(192,220,244,' + alpha.toFixed(2) + ')';
+      ctx.lineWidth = isMaj ? 1.2 : 0.75;
       ctx.beginPath();
       ctx.moveTo(ca * r0, sa * r0 * 0.34);
       ctx.lineTo(ca * r1, sa * r1 * 0.34);
       ctx.stroke();
+    }
+    if (isFront) {
+      const bx = Math.cos(uwbDotAngle) * orbR;
+      const by = Math.sin(uwbDotAngle) * orbR * 0.34;
+      const trailG = ctx.createRadialGradient(bx, by, 1, bx, by, 24);
+      trailG.addColorStop(0, '#e0f4ff');
+      trailG.addColorStop(0.28, accent + 'cc');
+      trailG.addColorStop(0.65, accent + '34');
+      trailG.addColorStop(1, accent + '00');
+      ctx.fillStyle = trailG;
+      ctx.beginPath();
+      ctx.arc(bx, by, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   };
@@ -5496,12 +5618,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Interactive UWB ping pulses
   for (let i = pings.length - 1; i >= 0; i--) {
-    pings[i].r += dt * 115;
+    pings[i].r += dt * 135;
     pings[i].a -= dt * 1.1;
     if (pings[i].a <= 0) { pings.splice(i, 1); continue; }
     ctx.strokeStyle = accent;
     ctx.globalAlpha = pings[i].a;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(cx, cy, pings[i].r, 0, Math.PI * 2);
     ctx.stroke();
@@ -5509,26 +5631,26 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
 
   // 3D Sculpted Brushed Warm-Titanium & Obsidian-Sapphire Smart Key Fob
-  const fw = 78, fh = 186;
+  const fw = 104, fh = 266;
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(0.12 + tx * 0.12);
+  ctx.translate(cx - 4, cy);
+  ctx.rotate(0.08 + tx * 0.12);
 
-  // Multi-slice extruded 3D titanium side flank (creates genuine machined billet thickness)
-  const depthX = 8 + tx * 7;
-  const depthY = 5 + ty * 5;
-  for (let s = 5; s >= 1; s--) {
-    const f = s / 5;
+  // Multi-slice extruded 3D titanium side flank
+  const depthX = 16 + tx * 11;
+  const depthY = 8 + ty * 6;
+  for (let s = 7; s >= 1; s--) {
+    const f = s / 7;
     ctx.save();
     ctx.translate(depthX * f, depthY * f);
-    fobPath(ctx, fw + 4 * f, fh + 2 * f);
+    fobPath(ctx, fw + 6 * f, fh + 3 * f);
     const sideG = ctx.createLinearGradient(-fw * 0.5, -fh * 0.5, fw * 0.5, fh * 0.5);
     sideG.addColorStop(0, '#3e3d3a');
-    sideG.addColorStop(0.22, '#9e9a90');
+    sideG.addColorStop(0.22, '#a8a399');
     sideG.addColorStop(0.45, '#595854');
-    sideG.addColorStop(0.68, '#b8b3a8');
+    sideG.addColorStop(0.68, '#c2bdb2');
     sideG.addColorStop(0.86, '#383836');
-    sideG.addColorStop(1, '#6f6c64');
+    sideG.addColorStop(1, '#75726a');
     ctx.fillStyle = sideG;
     ctx.fill();
     ctx.restore();
@@ -5536,18 +5658,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Outer machined satin-titanium chamfered bezel chassis
   fobPath(ctx, fw, fh);
-  const tiG = ctx.createLinearGradient(-fw * 0.65 + tx * 24, -fh * 0.45, fw * 0.65 + tx * 24, fh * 0.45);
+  const tiG = ctx.createLinearGradient(-fw * 0.65 + tx * 28, -fh * 0.45, fw * 0.65 + tx * 28, fh * 0.45);
   tiG.addColorStop(0, '#4f4e4b');
-  tiG.addColorStop(0.18, '#dcd8ce');
-  tiG.addColorStop(0.38, '#f5f2ea');
+  tiG.addColorStop(0.18, '#dfdacf');
+  tiG.addColorStop(0.38, '#f7f4ec');
   tiG.addColorStop(0.54, '#7d7b76');
-  tiG.addColorStop(0.76, '#cbc7be');
+  tiG.addColorStop(0.76, '#d0ccc3');
   tiG.addColorStop(0.92, '#8b8882');
   tiG.addColorStop(1, '#3e3e3c');
   ctx.fillStyle = tiG;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,253,248,0.52)';
-  ctx.lineWidth = 1.05;
+  ctx.strokeStyle = 'rgba(255,253,248,0.54)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
 
   // Inner dark recessed chamfer bevel surrounding the glass face
@@ -5559,7 +5681,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.save();
   fobPath(ctx, fw * 0.77, fh * 0.875);
   const obG = ctx.createLinearGradient(-fw * 0.38, -fh * 0.45, fw * 0.38, fh * 0.45);
-  obG.addColorStop(0, '#222833');
+  obG.addColorStop(0, '#242b36');
   obG.addColorStop(0.24, '#0c1017');
   obG.addColorStop(0.52, '#06080c');
   obG.addColorStop(0.80, '#121720');
@@ -5569,7 +5691,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clip();
 
   // Crisp curved upper studio softbox reflection across top of obsidian glass
-  const topGlint = ctx.createRadialGradient(0, -fh * 0.36, 2, 0, -fh * 0.30, fw * 0.62);
+  const topGlint = ctx.createRadialGradient(0, -fh * 0.36, 3, 0, -fh * 0.30, fw * 0.62);
   topGlint.addColorStop(0, 'rgba(232,244,255,0.34)');
   topGlint.addColorStop(0.52, 'rgba(180,206,232,0.08)');
   topGlint.addColorStop(1, 'rgba(255,255,255,0)');
@@ -5577,8 +5699,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillRect(-fw, -fh * 0.55, fw * 2, fh * 0.55);
 
   // Subtle moving diagonal sapphire glass reflection sheen
-  const sheenX = -8 + tx * 38;
-  const shG = ctx.createLinearGradient(sheenX - 24, -fh * 0.5, sheenX + 24, fh * 0.5);
+  const sheenX = -10 + tx * 46;
+  const shG = ctx.createLinearGradient(sheenX - 34, -fh * 0.5, sheenX + 34, fh * 0.5);
   shG.addColorStop(0, 'rgba(255,255,255,0)');
   shG.addColorStop(0.45, 'rgba(220,234,250,0.14)');
   shG.addColorStop(0.55, 'rgba(220,234,250,0.03)');
@@ -5589,34 +5711,34 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Subtle metallic inner glass rim catchlight
   fobPath(ctx, fw * 0.77, fh * 0.875);
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 0.9;
   ctx.stroke();
 
   // Top luminous ice-blue LED status slit
   ctx.save();
   ctx.fillStyle = unlocked ? '#a5f3fc' : '#e0f4ff';
   ctx.shadowColor = accent;
-  ctx.shadowBlur = (unlocked ? 14 : 9) * bMul;
+  ctx.shadowBlur = (unlocked ? 18 : 12) * bMul;
   ctx.beginPath();
-  ctx.roundRect(-7.5, -fh * 0.345, 15, 2.5, 1.25);
+  ctx.roundRect(-11, -fh * 0.345, 22, 3.6, 1.8);
   ctx.fill();
   ctx.restore();
 
   // Minimalist centered lock/unlock glyph etched into obsidian glass
   ctx.save();
-  ctx.strokeStyle = unlocked ? accent : 'rgba(232,240,250,0.52)';
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = unlocked ? accent : 'rgba(232,240,250,0.56)';
+  ctx.lineWidth = 1.9;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.roundRect(-5.5, -1, 11, 8.5, 2);
+  ctx.roundRect(-8.5, -1.5, 17, 13.5, 3);
   ctx.stroke();
   ctx.beginPath();
   if (unlocked) {
-    ctx.arc(0, -1, 3.4, Math.PI, Math.PI * 1.78, false);
+    ctx.arc(0, -1.5, 5.4, Math.PI, Math.PI * 1.78, false);
   } else {
-    ctx.arc(0, -1, 3.4, Math.PI, 0, false);
+    ctx.arc(0, -1.5, 5.4, Math.PI, 0, false);
   }
   ctx.stroke();
   ctx.restore();

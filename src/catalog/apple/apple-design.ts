@@ -29,6 +29,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #efeff4; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap {
         position: relative;
         width: 100%;
@@ -53,14 +55,27 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(stage, 2600);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
-      const radiusNorm = new FORMA.Spring(0.583, { stiffness: 170, damping: 22 });
-      const smoothSpring = new FORMA.Spring(Number(FORMA.params.smoothness ?? 60), { stiffness: 190, damping: 24 });
-      const handleScale = new FORMA.Spring(1, { stiffness: 320, damping: 22 });
+      // Resting state: R 8px (norm = 0), expands smoothly to R 36px on hover, cycles/drags up to R 72px+
+      const radiusNorm = new FORMA.Spring(0.0, { stiffness: 135, damping: 19 });
+      const smoothParam = new FORMA.Spring(Number(FORMA.params.smoothness ?? 60), { stiffness: 180, damping: 24 });
+      const handleScale = new FORMA.Spring(1, { stiffness: 310, damping: 22 });
+
+      const PRESET_RADII = [8, 36, 72];
+      const MIN_R_VAL = 8;
+      const MAX_R_VAL = 72;
 
       let dragging = false;
+      let dragHandleMode = false;
+      let pointerDownPos = null;
+      let pointerMoved = false;
+      let hovered = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
+      let presetIdx = 0;
       let dims = surface.resize();
 
       function syncFgSize() {
@@ -75,17 +90,21 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const size = Math.min(w * 0.48, h * 0.61, 355);
+        const size = Math.min(w * 0.31, h * 0.48, 224);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const left = cx - size / 2;
-        const top = cy - size / 2;
-        const minR = Math.max(8, size * 0.042);
-        const maxR = size * 0.36;
+        const left = cx - size * 0.5;
+        const top = cy - size * 0.5;
+        const minR = Math.max(8, size * 0.045);
+        const maxR = size * 0.415;
         return { size, cx, cy, left, top, minR, maxR };
       }
 
-      function updateFromPointer(clientX, clientY) {
+      function rValToNorm(rVal) {
+        return FORMA.clamp((rVal - MIN_R_VAL) / (MAX_R_VAL - MIN_R_VAL), 0, 1);
+      }
+
+      function updateFromHandlePointer(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         const px = clientX - rect.left;
         const py = clientY - rect.top;
@@ -98,29 +117,89 @@ export const APPLE_DESIGN: ComponentItem[] = [
       }
 
       canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const lay = getLayout(dims.width, dims.height);
+        const curR = FORMA.lerp(lay.minR, lay.maxR, FORMA.clamp(radiusNorm.value, 0, 1));
+        const hx = lay.left + curR;
+        const hy = lay.top + curR;
+        const distHandle = Math.hypot(px - hx, py - hy);
+
         dragging = true;
+        dragHandleMode = distHandle <= 34;
+        pointerDownPos = { x: px, y: py };
+        pointerMoved = false;
+        pointerX = px;
+        pointerY = py;
+        pointerActive = 1;
         canvas.classList.add('dragging');
         canvas.setPointerCapture(e.pointerId);
-        handleScale.set(1.16);
+        handleScale.set(1.14);
         idle.markInput();
-        updateFromPointer(e.clientX, e.clientY);
+
+        if (dragHandleMode) {
+          updateFromHandlePointer(e.clientX, e.clientY);
+        }
       });
+
       canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        pointerX = px;
+        pointerY = py;
+        pointerActive = 1;
+
+        if (!hovered) {
+          hovered = true;
+          idle.markInput();
+          if (radiusNorm.target < 0.08) {
+            presetIdx = 1;
+            radiusNorm.set(rValToNorm(36));
+          }
+        }
         if (!dragging) return;
         idle.markInput();
-        updateFromPointer(e.clientX, e.clientY);
+        if (pointerDownPos && Math.hypot(px - pointerDownPos.x, py - pointerDownPos.y) > 6) {
+          pointerMoved = true;
+        }
+        if (dragHandleMode) {
+          updateFromHandlePointer(e.clientX, e.clientY);
+        }
       });
+
       function endDrag() {
+        if (!dragging) return;
+        const wasClick = !dragHandleMode && !pointerMoved && pointerDownPos;
         dragging = false;
+        dragHandleMode = false;
         canvas.classList.remove('dragging');
         handleScale.set(1);
+
+        if (wasClick) {
+          const lay = getLayout(dims.width, dims.height);
+          const inCard = pointerDownPos.x >= lay.left - 24 && pointerDownPos.x <= lay.left + lay.size + 24 &&
+                         pointerDownPos.y >= lay.top - 24 && pointerDownPos.y <= lay.top + lay.size + 24;
+          if (inCard) {
+            const curVal = FORMA.lerp(MIN_R_VAL, MAX_R_VAL, FORMA.clamp(radiusNorm.target, 0, 1));
+            if (curVal < 22) presetIdx = 1;
+            else if (curVal < 54) presetIdx = 2;
+            else presetIdx = 0;
+            radiusNorm.set(rValToNorm(PRESET_RADII[presetIdx]));
+          }
+        }
       }
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = 0;
+        hovered = false;
+      });
 
       FORMA.onUpdate(({ params }) => {
         if (typeof params.smoothness === 'number') {
-          smoothSpring.set(params.smoothness);
+          smoothParam.set(params.smoothness);
         }
       });
 
@@ -130,62 +209,39 @@ export const APPLE_DESIGN: ComponentItem[] = [
       });
       ro.observe(canvas);
 
-      FORMA.createLoop(({ dt, elapsed }) => {
+      FORMA.createLoop(({ dt }) => {
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#0088ff');
-
-        if (idle.idle) {
-          // Starts at R 36px · 60% Smooth at t=0.45s, dips cleanly to ~8px around t=2.15s, glides back up
-          const phase = Math.max(0, elapsed - 0.35);
-          const wave = 0.583 - 0.55 * (0.5 - 0.5 * Math.cos(phase * 1.55));
-          radiusNorm.set(FORMA.clamp(wave, 0.02, 0.98));
-        }
+        const refractParam = Number(FORMA.params.refract ?? 0.026);
 
         const rn = FORMA.clamp(radiusNorm.step(dt), 0, 1);
-        const baseSm = smoothSpring.step(dt);
+        const baseSm = smoothParam.step(dt);
         const hs = handleScale.step(dt);
 
         const rPx = FORMA.lerp(lay.minR, lay.maxR, rn);
-        const displayR = Math.round(FORMA.lerp(8, 56, rn));
-        const displaySmooth = Math.round(FORMA.clamp(baseSm - 19 + rn * 32.5, 0, 100));
+        const displayR = Math.round(FORMA.lerp(MIN_R_VAL, MAX_R_VAL, rn));
+        // Exact iOS continuous curvature readout: 8px -> 41%, 36px -> 60%, 72px -> 84%
+        const smoothShift = baseSm - 60;
+        const displaySmooth = Math.round(FORMA.clamp(41 + ((displayR - 8) / 64) * 43 + smoothShift, 0, 100));
 
         const handleX = lay.left + rPx;
         const handleY = lay.top + rPx;
-        const knobR = Math.max(14, Math.min(22, lay.size * 0.088)) * hs;
+        const knobR = Math.max(10.5, Math.min(15.5, lay.size * 0.072)) * hs;
 
-        // 1) Pure gallery background + subtle corner drafting guides (refracted through glass bevel)
+        // 1) Pure Apple gallery stage + fine architectural corner drafting guides
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050508' : '#f4f5f9';
+          ctx.fillStyle = dark ? '#050508' : '#efeff4';
           ctx.fillRect(0, 0, bw, bh);
-
-          // Focused soft optical halo centered strictly behind card
-          const aura = ctx.createRadialGradient(lay.cx, lay.cy, lay.size * 0.14, lay.cx, lay.cy, lay.size * 0.85);
-          aura.addColorStop(0, dark ? (accent + '28') : 'rgba(147, 197, 253, 0.22)');
-          aura.addColorStop(0.62, dark ? (accent + '08') : 'rgba(191, 219, 254, 0.07)');
-          aura.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = aura;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Crisp soft physical elevation shadow underneath the square glass card
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.75)' : 'rgba(15, 23, 42, 0.13)';
-          ctx.shadowBlur = 32;
-          ctx.shadowOffsetY = 12;
-          ctx.fillStyle = dark ? '#0d1018' : '#ffffff';
-          ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.size, lay.size, rPx);
-          ctx.fill();
-          ctx.restore();
 
           // Delicate corner bounding extension lines & registration crosshairs
-          const ext = Math.max(24, lay.size * 0.15);
-          const cross = 5.5;
+          const ext = Math.max(16, lay.size * 0.13);
+          const cross = 4.5;
           ctx.save();
-          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.24)' : 'rgba(148,163,184,0.40)';
+          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.34)';
           ctx.lineWidth = 1;
-          ctx.setLineDash([3, 4]);
+          ctx.setLineDash([2.5, 3.5]);
           ctx.beginPath();
           ctx.moveTo(lay.left - ext, lay.top); ctx.lineTo(lay.left + lay.size + ext, lay.top);
           ctx.moveTo(lay.left - ext, lay.top + lay.size); ctx.lineTo(lay.left + lay.size + ext, lay.top + lay.size);
@@ -194,7 +250,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
           ctx.stroke();
 
           ctx.setLineDash([]);
-          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.42)' : 'rgba(100,116,139,0.52)';
+          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.38)' : 'rgba(100,116,139,0.44)';
           const corners = [
             [lay.left, lay.top],
             [lay.left + lay.size, lay.top],
@@ -211,138 +267,119 @@ export const APPLE_DESIGN: ComponentItem[] = [
           ctx.restore();
         });
 
-        // 2) WebGL2 SDF Physical Liquid Glass Card
-        surface.render([
-          { x: lay.cx, y: lay.cy, w: lay.size, h: lay.size, r: rPx },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0 = crystal handle knob on top, Slot 1 = main squircle glass card)
+        const glowAmt = 0.04 + rn * 0.78;
+        const refractPx = FORMA.clamp(refractParam * 620, 8, 32);
+        surface.renderLayers([
+          {
+            x: handleX,
+            y: handleY,
+            r: knobR,
+            circle: true,
+            refract: refractPx * 1.15,
+            dispersion: 0.24,
+            frost: 0.0,
+            bevel: Math.max(7, knobR * 0.62),
+            tintAlpha: dark ? 0.20 : 0.28,
+            rimOutline: 0.26,
+            shadowScale: 0.72,
+            glowColor: accent,
+            glowStrength: 0.42 + rn * 0.35,
+            convexMag: 0.16,
+          },
+          {
+            x: lay.cx,
+            y: lay.cy,
+            w: lay.size,
+            h: lay.size,
+            r: rPx,
+            refract: refractPx,
+            dispersion: 0.18,
+            frost: 1.6,
+            bevel: 18.0,
+            tintAlpha: dark ? 0.34 : 0.74,
+            rimOutline: 0.24,
+            shadowScale: 1.15,
+            glowColor: accent,
+            glowStrength: glowAmt,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: lay.size * 0.55,
+            lightAlpha: pointerActive * 0.45,
+          },
         ], {
-          time: elapsed,
           dark,
-          smoothK: 0.0,
-          bevelWidth: 0.052,
-          refract: Number(FORMA.params.refract ?? 0.026),
-          dispersion: 0.0036,
-          blurRadius: 1.6,
-          tintAlpha: dark ? 0.24 : 0.56,
-          accent,
-          glowColor: accent,
-          glowStrength: dark ? 0.30 : 0.0,
+          shadowMul: 1.18,
+          shadowX: 0,
+          shadowY: 12,
         });
 
-        // 3) Crisp DPR Foreground Overlay (sculpted bevel sheen, geometry guides, handle bead, typography)
+        // 3) Crisp DPR Foreground Overlay (tangent construction circle, corner arc, handle dot, telemetry)
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Sculpted 3D Liquid Glass bevel lip & subtle recessed specular contour
-        fgCtx.save();
-        const bevelGrad = fgCtx.createLinearGradient(lay.left, lay.top, lay.left + lay.size, lay.top + lay.size);
-        if (dark) {
-          bevelGrad.addColorStop(0, 'rgba(255,255,255,0.42)');
-          bevelGrad.addColorStop(0.5, 'rgba(255,255,255,0.12)');
-          bevelGrad.addColorStop(1, 'rgba(255,255,255,0.28)');
-        } else {
-          bevelGrad.addColorStop(0, 'rgba(255,255,255,0.98)');
-          bevelGrad.addColorStop(0.5, 'rgba(226,232,240,0.45)');
-          bevelGrad.addColorStop(1, 'rgba(255,255,255,0.92)');
+        // Dashed construction circle & radial tangent lines for top-left corner radius
+        if (rPx > 10) {
+          fgCtx.save();
+          fgCtx.strokeStyle = accent + (dark ? '88' : '66');
+          fgCtx.lineWidth = 1.15;
+          fgCtx.setLineDash([3, 3.5]);
+          fgCtx.beginPath();
+          fgCtx.arc(handleX, handleY, rPx, 0, Math.PI * 2);
+          fgCtx.stroke();
+
+          fgCtx.setLineDash([]);
+          fgCtx.strokeStyle = accent + (dark ? '78' : '58');
+          fgCtx.lineWidth = 1.1;
+          fgCtx.beginPath();
+          fgCtx.moveTo(handleX, handleY);
+          fgCtx.lineTo(lay.left, handleY);
+          fgCtx.moveTo(handleX, handleY);
+          fgCtx.lineTo(handleX, lay.top);
+          fgCtx.stroke();
+
+          // Highlighted solid top-left corner arc
+          fgCtx.strokeStyle = accent;
+          fgCtx.lineWidth = 2.1;
+          fgCtx.lineCap = 'round';
+          fgCtx.beginPath();
+          fgCtx.arc(handleX, handleY, rPx, Math.PI, Math.PI * 1.5);
+          fgCtx.stroke();
+
+          // Tangent anchor dots
+          fgCtx.fillStyle = accent;
+          fgCtx.beginPath();
+          fgCtx.arc(lay.left, handleY, 2.5, 0, Math.PI * 2);
+          fgCtx.arc(handleX, lay.top, 2.5, 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.restore();
         }
-        fgCtx.strokeStyle = bevelGrad;
-        fgCtx.lineWidth = 2.4;
-        fgCtx.beginPath();
-        fgCtx.roundRect(lay.left + 1.2, lay.top + 1.2, lay.size - 2.4, lay.size - 2.4, Math.max(2, rPx - 1));
-        fgCtx.stroke();
 
-        // Subtle inner optical bevel groove
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(148,163,184,0.18)';
-        fgCtx.lineWidth = 1.2;
-        fgCtx.beginPath();
-        fgCtx.roundRect(lay.left + 7, lay.top + 7, lay.size - 14, lay.size - 14, Math.max(2, rPx - 6));
-        fgCtx.stroke();
-        fgCtx.restore();
-
-        // Dashed construction circle for top-left corner radius
+        // Crisp accent core & specular ring on the WebGL2 glass handle knob
         fgCtx.save();
-        fgCtx.strokeStyle = accent + (dark ? '99' : '78');
-        fgCtx.lineWidth = 1.4;
-        fgCtx.setLineDash([4, 4]);
-        fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, rPx, 0, Math.PI * 2);
-        fgCtx.stroke();
-        fgCtx.restore();
-
-        // Radial tangent guide lines from handle center to top & left tangent points
-        fgCtx.save();
-        fgCtx.strokeStyle = accent + (dark ? '88' : '66');
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.96)';
         fgCtx.lineWidth = 1.3;
         fgCtx.beginPath();
-        fgCtx.moveTo(handleX, handleY);
-        fgCtx.lineTo(lay.left, handleY);
-        fgCtx.moveTo(handleX, handleY);
-        fgCtx.lineTo(handleX, lay.top);
+        fgCtx.arc(handleX, handleY, knobR - 0.8, 0, Math.PI * 2);
         fgCtx.stroke();
 
-        // Highlighted solid top-left corner arc
-        fgCtx.strokeStyle = accent;
-        fgCtx.lineWidth = 2.6;
-        fgCtx.lineCap = 'round';
-        fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, rPx, Math.PI, Math.PI * 1.5);
-        fgCtx.stroke();
-
-        // Tangent anchor dots
-        fgCtx.fillStyle = accent;
-        fgCtx.beginPath();
-        fgCtx.arc(lay.left, handleY, 3.3, 0, Math.PI * 2);
-        fgCtx.arc(handleX, lay.top, 3.3, 0, Math.PI * 2);
-        fgCtx.fill();
-        fgCtx.restore();
-
-        // Frosted 3D glass knob handle at (handleX, handleY)
-        fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.20)';
-        fgCtx.shadowBlur = 16;
-        fgCtx.shadowOffsetY = 5;
-        const knobGrad = fgCtx.createRadialGradient(
-          handleX - knobR * 0.3, handleY - knobR * 0.32, knobR * 0.08,
-          handleX, handleY, knobR
-        );
-        if (dark) {
-          knobGrad.addColorStop(0, 'rgba(255,255,255,0.94)');
-          knobGrad.addColorStop(0.55, 'rgba(203,213,225,0.36)');
-          knobGrad.addColorStop(1, 'rgba(15,23,42,0.58)');
-        } else {
-          knobGrad.addColorStop(0, '#ffffff');
-          knobGrad.addColorStop(0.64, '#f3f7fc');
-          knobGrad.addColorStop(1, '#dce7f5');
-        }
-        fgCtx.fillStyle = knobGrad;
-        fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, knobR, 0, Math.PI * 2);
-        fgCtx.fill();
-        fgCtx.restore();
-
-        // Specular ring + accent core dot
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.80)' : 'rgba(255,255,255,0.98)';
-        fgCtx.lineWidth = 1.8;
-        fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, knobR - 0.9, 0, Math.PI * 2);
-        fgCtx.stroke();
-
-        // Inner soft blue halo & solid center dot
-        const coreGlow = fgCtx.createRadialGradient(handleX, handleY, 1, handleX, handleY, knobR * 0.65);
+        const coreGlow = fgCtx.createRadialGradient(handleX, handleY, 1, handleX, handleY, knobR * 0.62);
         coreGlow.addColorStop(0, accent + '55');
         coreGlow.addColorStop(1, accent + '00');
         fgCtx.fillStyle = coreGlow;
         fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, knobR * 0.65, 0, Math.PI * 2);
+        fgCtx.arc(handleX, handleY, knobR * 0.62, 0, Math.PI * 2);
         fgCtx.fill();
 
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(handleX, handleY, Math.max(4.4, knobR * 0.27), 0, Math.PI * 2);
+        fgCtx.arc(handleX, handleY, Math.max(3.2, knobR * 0.27), 0, Math.PI * 2);
         fgCtx.fill();
+        fgCtx.restore();
 
-        // Centered razor-sharp single-line telemetry inside card: "R 36px · 60% Smooth"
-        const fontSize = Math.max(15, Math.min(21, lay.size * 0.082));
+        // Centered single-line telemetry inside card: "R 8px · 41% Smooth"
+        const fontSize = Math.max(11.5, Math.min(14.5, lay.size * 0.068));
         const leftStr = 'R ' + displayR + 'px';
         const rightStr = ' · ' + displaySmooth + '% Smooth';
         fgCtx.textBaseline = 'middle';
@@ -353,7 +390,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.font = '500 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const wRight = fgCtx.measureText(rightStr).width;
         const startX = lay.cx - (wLeft + wRight) * 0.5;
-        const textY = lay.cy + lay.size * 0.05;
+        const textY = lay.cy;
 
         fgCtx.font = '700 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
@@ -396,6 +433,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #ffffff; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: grab; touch-action: none; }
@@ -406,23 +445,27 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(stage, 2400);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
       const cols = 5;
       const rows = 3;
-      const sx = new FORMA.Spring(0, { stiffness: 210, damping: 21 });
-      const sy = new FORMA.Spring(0, { stiffness: 210, damping: 21 });
-      const tiltSpring = new FORMA.Spring(0, { stiffness: 260, damping: 18 });
+      const sx = new FORMA.Spring(0, { stiffness: 175, damping: 20 });
+      const sy = new FORMA.Spring(0, { stiffness: 175, damping: 20 });
+      const tiltSpring = new FORMA.Spring(0, { stiffness: 250, damping: 16 });
       const pulse = new FORMA.Spring(0, { stiffness: 170, damping: 16 });
 
       let dims = surface.resize();
       let dragging = false;
+      let hovered = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
       let lastSnapKey = '0,0';
-      let lastDemoIdx = 0;
+      let clickStopIdx = 0;
 
-      const demoStops = [
-        [0, 0], [1, 1], [3, 1], [4, 2], [2, 2], [4, 0]
+      const clickStops = [
+        [2, 1], [0, 2], [4, 2], [3, 0], [0, 0],
       ];
       const colStops = [0, 1, 2, 3, 4];
       const rowStops = [0, 1, 2];
@@ -439,17 +482,17 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const boardW = Math.min(w * 0.68, h * 1.0, 530);
-        const boardH = boardW * 0.60;
+        const boardW = Math.min(w * 0.56, h * 0.88, 380);
+        const boardH = boardW * 0.635;
         const cx = w * 0.5;
         const cy = h * 0.445;
-        const left = cx - boardW / 2;
-        const top = cy - boardH / 2;
-        const padX = boardW * 0.12;
-        const padY = boardH * 0.19;
+        const left = cx - boardW * 0.5;
+        const top = cy - boardH * 0.5;
+        const padX = boardW * 0.115;
+        const padY = boardH * 0.185;
         const cellW = (boardW - padX * 2) / (cols - 1);
         const cellH = (boardH - padY * 2) / (rows - 1);
-        const tileSize = Math.min(cellW * 0.76, cellH * 0.80, 72);
+        const tileSize = Math.min(cellW * 0.78, cellH * 0.82, 58);
         return { boardW, boardH, cx, cy, left, top, padX, padY, cellW, cellH, tileSize };
       }
 
@@ -465,29 +508,67 @@ export const APPLE_DESIGN: ComponentItem[] = [
         sy.set(FORMA.magneticSnap(rawY, rowStops, 0.34, strength));
       }
 
+      let downX = 0, downY = 0, movedDuringDrag = false;
+
       canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        downX = e.clientX - rect.left;
+        downY = e.clientY - rect.top;
+        movedDuringDrag = false;
         dragging = true;
         canvas.classList.add('dragging');
         canvas.setPointerCapture(e.pointerId);
         idle.markInput();
         pointerToGrid(e.clientX, e.clientY);
       });
+
       canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = 1;
+
+        if (!hovered) {
+          hovered = true;
+          idle.markInput();
+          // Smooth showcase glide from resting X1·Y1 to center X3·Y2 on first hover
+          if (Math.round(sx.target) === 0 && Math.round(sy.target) === 0) {
+            sx.set(2);
+            sy.set(1);
+            pulse.snap(1);
+            pulse.set(0);
+          }
+        }
         if (!dragging) return;
         idle.markInput();
+        if (Math.hypot(pointerX - downX, pointerY - downY) > 6) {
+          movedDuringDrag = true;
+        }
         pointerToGrid(e.clientX, e.clientY);
       });
+
       function release() {
         if (!dragging) return;
         dragging = false;
         canvas.classList.remove('dragging');
-        sx.set(Math.round(sx.target));
-        sy.set(Math.round(sy.target));
+        if (!movedDuringDrag) {
+          const rx = Math.round(sx.target);
+          const ry = Math.round(sy.target);
+          sx.set(rx);
+          sy.set(ry);
+        } else {
+          sx.set(Math.round(sx.target));
+          sy.set(Math.round(sy.target));
+        }
         pulse.snap(1);
         pulse.set(0);
       }
       canvas.addEventListener('pointerup', release);
       canvas.addEventListener('pointercancel', release);
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = 0;
+        hovered = false;
+      });
 
       const ro = new ResizeObserver(() => {
         dims = surface.resize();
@@ -495,29 +576,19 @@ export const APPLE_DESIGN: ComponentItem[] = [
       });
       ro.observe(canvas);
 
-      FORMA.createLoop(({ dt, elapsed }) => {
+      FORMA.createLoop(({ dt }) => {
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const g = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#0088ff');
-
-        if (idle.idle) {
-          const idx = Math.floor((Math.max(0, elapsed) + 0.35) / 1.05) % demoStops.length;
-          if (idx !== lastDemoIdx) {
-            lastDemoIdx = idx;
-            sx.set(demoStops[idx][0]);
-            sy.set(demoStops[idx][1]);
-            pulse.snap(1);
-            pulse.set(0);
-          }
-        }
+        const refractParam = Number(FORMA.params.refract ?? 0.028);
 
         const gx = sx.step(dt);
         const gy = sy.step(dt);
         const pVal = pulse.step(dt);
 
-        // Dynamic physical tilt while flying between grid points
-        const targetTilt = FORMA.clamp(sx.velocity * 0.065 + sy.velocity * 0.03, -0.34, 0.34);
+        // Velocity-driven physical inertia tilt while flying between grid points
+        const targetTilt = FORMA.clamp(sx.velocity * 0.095 + sy.velocity * 0.045, -0.42, 0.42);
         tiltSpring.set(targetTilt);
         const tilt = tiltSpring.step(dt);
 
@@ -535,40 +606,25 @@ export const APPLE_DESIGN: ComponentItem[] = [
 
         const tileX = g.left + g.padX + gx * g.cellW;
         const tileY = g.top + g.padY + gy * g.cellH;
-        const velStretch = 1 + FORMA.clamp(Math.abs(sx.velocity) * 0.014, 0, 0.12);
+        const velStretch = 1 + FORMA.clamp(Math.abs(sx.velocity) * 0.015, 0, 0.10);
 
-        // 1) Pure white gallery stage + board drop shadow + localized internal tile aura + grid
+        const pillW = Math.max(82, Math.min(104, g.boardW * 0.27));
+        const pillH = Math.max(26, Math.min(31, g.boardH * 0.135));
+        const pillCy = g.top + g.boardH + Math.max(22, h * 0.068);
+
+        // 1) Pure gallery stage + crisp internal grid lines & dots (baked so WebGL2 tile truly refracts them!)
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050508' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Crisp neutral elevation shadow strictly beneath the floating board (no muddy colored halo!)
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.72)' : 'rgba(15, 23, 42, 0.11)';
-          ctx.shadowBlur = 32;
-          ctx.shadowOffsetY = 12;
-          ctx.fillStyle = dark ? '#0f121a' : '#f8fafc';
-          ctx.beginPath();
-          ctx.roundRect(g.left, g.top, g.boardW, g.boardH, 24);
-          ctx.fill();
-          ctx.restore();
-
-          // Clip localized tile halo and grid neatly inside the board
+          // Clipped internal board grid & active crosshair beams so the tilted WebGL2 glass tile visibly refracts them
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(g.left, g.top, g.boardW, g.boardH, 24);
+          ctx.roundRect(g.left, g.top, g.boardW, g.boardH, 22);
           ctx.clip();
 
-          // Tight luminous blue aura strictly behind the active tile inside the board
-          const halo = ctx.createRadialGradient(tileX, tileY, 6, tileX, tileY, g.tileSize * 1.45);
-          halo.addColorStop(0, dark ? (accent + '48') : (accent + '2c'));
-          halo.addColorStop(0.55, dark ? (accent + '14') : (accent + '0c'));
-          halo.addColorStop(1, accent + '00');
-          ctx.fillStyle = halo;
-          ctx.fillRect(g.left, g.top, g.boardW, g.boardH);
-
-          // Subtle internal board grid lines & intersection dots
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.045)';
+          // Subtle internal board grid lines
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(15,23,42,0.048)';
           ctx.lineWidth = 1;
           for (let c = 0; c < cols; c++) {
             const lx = g.left + g.padX + c * g.cellW;
@@ -585,224 +641,163 @@ export const APPLE_DESIGN: ComponentItem[] = [
             ctx.stroke();
           }
 
+          // Active alignment beams drawn in bg so WebGL2 glass tile bends & disperses them
+          const beamX = lockedX ? (g.left + g.padX + nearX * g.cellW) : tileX;
+          const beamY = lockedY ? (g.top + g.padY + nearY * g.cellH) : tileY;
+
+          ctx.strokeStyle = accent + (lockedX ? 'b8' : '70');
+          ctx.lineWidth = lockedX ? 1.5 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(beamX, g.top + 8);
+          ctx.lineTo(beamX, g.top + g.boardH - 8);
+          ctx.stroke();
+
+          ctx.strokeStyle = accent + (lockedY ? 'b8' : '70');
+          ctx.lineWidth = lockedY ? 1.5 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(g.left + 8, beamY);
+          ctx.lineTo(g.left + g.boardW - 8, beamY);
+          ctx.stroke();
+
+          // Grid intersection dots
           for (let c = 0; c < cols; c++) {
             for (let r = 0; r < rows; r++) {
               const dx = g.left + g.padX + c * g.cellW;
               const dy = g.top + g.padY + r * g.cellH;
+              const onCross = (lockedX && c === nearX) || (lockedY && r === nearY);
               ctx.beginPath();
-              ctx.arc(dx, dy, 2.6, 0, Math.PI * 2);
-              ctx.fillStyle = dark ? 'rgba(255,255,255,0.26)' : 'rgba(148,163,184,0.55)';
+              ctx.arc(dx, dy, onCross ? 2.6 : 2.1, 0, Math.PI * 2);
+              ctx.fillStyle = onCross
+                ? (accent + 'cc')
+                : (dark ? 'rgba(255,255,255,0.24)' : 'rgba(148,163,184,0.52)');
               ctx.fill();
             }
           }
           ctx.restore();
         });
 
-        // 2) WebGL2 Physical Liquid Glass Board
-        surface.render([
-          { x: g.cx, y: g.cy, w: g.boardW, h: g.boardH, r: 24 },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0: tilted crystal tile on top, Slot 1: floating board, Slot 2: coordinate pill)
+        const refractPx = FORMA.clamp(refractParam * 640, 10, 34);
+        surface.renderLayers([
+          {
+            x: tileX,
+            y: tileY,
+            w: g.tileSize,
+            h: g.tileSize,
+            r: g.tileSize * 0.28,
+            rot: tilt,
+            sx: velStretch,
+            sy: 1 / Math.sqrt(velStretch),
+            refract: refractPx * 1.25,
+            dispersion: 0.28,
+            frost: 0.0,
+            bevel: 13.0,
+            tintAlpha: dark ? 0.16 : 0.22,
+            rimOutline: 0.26,
+            shadowScale: 0.85,
+            glowColor: accent,
+            glowStrength: 0.56,
+            convexMag: 0.18,
+          },
+          {
+            x: g.cx,
+            y: g.cy,
+            w: g.boardW,
+            h: g.boardH,
+            r: 22,
+            refract: refractPx * 0.65,
+            dispersion: 0.12,
+            frost: 0.0,
+            bevel: 18.0,
+            tintAlpha: dark ? 0.18 : 0.24,
+            rimOutline: 0.24,
+            shadowScale: 1.18,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: g.boardW * 0.45,
+            lightAlpha: pointerActive * 0.35,
+          },
+          {
+            x: g.cx,
+            y: pillCy,
+            w: pillW,
+            h: pillH,
+            r: pillH * 0.5,
+            refract: 10.0,
+            dispersion: 0.10,
+            frost: 1.2,
+            bevel: 9.0,
+            tintAlpha: dark ? 0.36 : 0.78,
+            rimOutline: 0.22,
+            shadowScale: 0.82,
+          },
         ], {
-          time: elapsed,
           dark,
-          smoothK: 0.0,
-          bevelWidth: 0.048,
-          refract: Number(FORMA.params.refract ?? 0.028),
-          dispersion: 0.0032,
-          blurRadius: 1.4,
-          tintAlpha: dark ? 0.22 : 0.54,
-          accent,
-          glowColor: accent,
-          glowStrength: dark ? 0.30 : 0.0,
+          shadowMul: 1.15,
+          shadowX: 0,
+          shadowY: 11,
         });
 
-        // 3) Crisp Foreground Overlay: sculpted board bevel, alignment beams, tilted glass tile, coordinate pill
+        // 3) Crisp Foreground Overlay: lock ripple, tile center dot, coordinate pill typography
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Sculpted glossy glass rim around the floating board
-        fgCtx.save();
-        const bRim = fgCtx.createLinearGradient(g.left, g.top, g.left, g.top + g.boardH);
-        if (dark) {
-          bRim.addColorStop(0, 'rgba(255,255,255,0.44)');
-          bRim.addColorStop(0.5, 'rgba(255,255,255,0.12)');
-          bRim.addColorStop(1, 'rgba(255,255,255,0.26)');
-        } else {
-          bRim.addColorStop(0, 'rgba(255,255,255,0.98)');
-          bRim.addColorStop(0.5, 'rgba(226,232,240,0.48)');
-          bRim.addColorStop(1, 'rgba(255,255,255,0.94)');
-        }
-        fgCtx.strokeStyle = bRim;
-        fgCtx.lineWidth = 2.4;
-        fgCtx.beginPath();
-        fgCtx.roundRect(g.left + 1.2, g.top + 1.2, g.boardW - 2.4, g.boardH - 2.4, 23);
-        fgCtx.stroke();
-
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(148,163,184,0.18)';
-        fgCtx.lineWidth = 1;
-        fgCtx.beginPath();
-        fgCtx.roundRect(g.left + 6, g.top + 6, g.boardW - 12, g.boardH - 12, 19);
-        fgCtx.stroke();
-        fgCtx.restore();
-
-        // Clip alignment beams neatly inside the board
-        fgCtx.save();
-        fgCtx.beginPath();
-        fgCtx.roundRect(g.left + 4, g.top + 4, g.boardW - 8, g.boardH - 8, 20);
-        fgCtx.clip();
-
-        // Crisp full-span horizontal & vertical alignment beams
-        const beamX = lockedX ? (g.left + g.padX + nearX * g.cellW) : tileX;
-        const beamY = lockedY ? (g.top + g.padY + nearY * g.cellH) : tileY;
-
-        fgCtx.strokeStyle = accent + (lockedX ? 'aa' : '66');
-        fgCtx.lineWidth = lockedX ? 1.5 : 1.1;
-        fgCtx.beginPath();
-        fgCtx.moveTo(beamX, g.top + 6);
-        fgCtx.lineTo(beamX, g.top + g.boardH - 6);
-        fgCtx.stroke();
-
-        fgCtx.strokeStyle = accent + (lockedY ? 'aa' : '66');
-        fgCtx.lineWidth = lockedY ? 1.5 : 1.1;
-        fgCtx.beginPath();
-        fgCtx.moveTo(g.left + 6, beamY);
-        fgCtx.lineTo(g.left + g.boardW - 6, beamY);
-        fgCtx.stroke();
-
-        // Highlight dots along active crosshair row & column
-        for (let c = 0; c < cols; c++) {
-          const dx = g.left + g.padX + c * g.cellW;
-          const dy = g.top + g.padY + nearY * g.cellH;
-          if (lockedY) {
-            fgCtx.fillStyle = accent + '99';
-            fgCtx.beginPath();
-            fgCtx.arc(dx, dy, 2.6, 0, Math.PI * 2);
-            fgCtx.fill();
-          }
-        }
-        for (let r = 0; r < rows; r++) {
-          const dx = g.left + g.padX + nearX * g.cellW;
-          const dy = g.top + g.padY + r * g.cellH;
-          if (lockedX) {
-            fgCtx.fillStyle = accent + '99';
-            fgCtx.beginPath();
-            fgCtx.arc(dx, dy, 2.6, 0, Math.PI * 2);
-            fgCtx.fill();
-          }
-        }
-
-        // Subtle lock-in ripple ring
+        // Subtle lock-in ripple ring clipped inside board
         if (pVal > 0.02) {
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(g.left + 4, g.top + 4, g.boardW - 8, g.boardH - 8, 19);
+          fgCtx.clip();
           const lx = g.left + g.padX + nearX * g.cellW;
           const ly = g.top + g.padY + nearY * g.cellH;
           fgCtx.beginPath();
-          fgCtx.arc(lx, ly, g.tileSize * 0.44 + (1 - pVal) * 20, 0, Math.PI * 2);
+          fgCtx.arc(lx, ly, g.tileSize * 0.42 + (1 - pVal) * 18, 0, Math.PI * 2);
           fgCtx.strokeStyle = accent;
           fgCtx.globalAlpha = pVal * 0.28;
-          fgCtx.lineWidth = 1.4;
+          fgCtx.lineWidth = 1.3;
           fgCtx.stroke();
-          fgCtx.globalAlpha = 1;
+          fgCtx.restore();
         }
-        fgCtx.restore();
 
-        // Floating velocity-tilted Liquid Glass Tile
+        // Crisp luminous center target dot + soft inner blue halo on the WebGL2 tilted glass tile
         const ts = g.tileSize;
         fgCtx.save();
         fgCtx.translate(tileX, tileY);
         fgCtx.rotate(tilt);
         fgCtx.scale(velStretch, 1 / Math.sqrt(velStretch));
 
-        // Tile elevation shadow + crisp optical glass fill
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.65)' : 'rgba(15,23,42,0.18)';
-        fgCtx.shadowBlur = 18;
-        fgCtx.shadowOffsetY = 7;
-        const tileGrad = fgCtx.createLinearGradient(-ts / 2, -ts / 2, ts / 2, ts / 2);
-        if (dark) {
-          tileGrad.addColorStop(0, 'rgba(255,255,255,0.26)');
-          tileGrad.addColorStop(0.5, 'rgba(30,41,59,0.74)');
-          tileGrad.addColorStop(1, 'rgba(15,23,42,0.84)');
-        } else {
-          tileGrad.addColorStop(0, 'rgba(255,255,255,0.97)');
-          tileGrad.addColorStop(0.55, 'rgba(241,247,255,0.86)');
-          tileGrad.addColorStop(1, 'rgba(218,236,255,0.82)');
-        }
-        fgCtx.fillStyle = tileGrad;
-        fgCtx.beginPath();
-        fgCtx.roundRect(-ts / 2, -ts / 2, ts, ts, ts * 0.28);
-        fgCtx.fill();
-        fgCtx.restore();
-
-        // Crisp specular glass rim & luminous center target dot on tilted tile
-        fgCtx.save();
-        fgCtx.translate(tileX, tileY);
-        fgCtx.rotate(tilt);
-        fgCtx.scale(velStretch, 1 / Math.sqrt(velStretch));
-
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.98)';
-        fgCtx.lineWidth = 2;
-        fgCtx.beginPath();
-        fgCtx.roundRect(-ts / 2 + 1, -ts / 2 + 1, ts - 2, ts - 2, ts * 0.27);
-        fgCtx.stroke();
-
-        fgCtx.strokeStyle = accent + (dark ? '66' : '44');
-        fgCtx.lineWidth = 1;
-        fgCtx.beginPath();
-        fgCtx.roundRect(-ts / 2, -ts / 2, ts, ts, ts * 0.28);
-        fgCtx.stroke();
-
-        // Inner soft blue optical glow & clean solid center dot
-        const innerGlow = fgCtx.createRadialGradient(0, 0, 1, 0, 0, ts * 0.42);
+        const innerGlow = fgCtx.createRadialGradient(0, 0, 1, 0, 0, ts * 0.40);
         innerGlow.addColorStop(0, accent + '48');
         innerGlow.addColorStop(1, accent + '00');
         fgCtx.fillStyle = innerGlow;
         fgCtx.beginPath();
-        fgCtx.arc(0, 0, ts * 0.42, 0, Math.PI * 2);
+        fgCtx.arc(0, 0, ts * 0.40, 0, Math.PI * 2);
         fgCtx.fill();
 
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(0, 0, 4.4, 0, Math.PI * 2);
+        fgCtx.arc(0, 0, 3.6, 0, Math.PI * 2);
         fgCtx.fill();
         fgCtx.restore();
 
-        // Bottom floating coordinate pill: "● X1·Y1"
-        const pillW = Math.max(96, Math.min(122, g.boardW * 0.27));
-        const pillH = Math.max(30, Math.min(36, g.boardH * 0.145));
-        const pillX = g.cx - pillW / 2;
-        const pillY = g.top + g.boardH + Math.max(16, h * 0.04);
-
-        fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.11)';
-        fgCtx.shadowBlur = 16;
-        fgCtx.shadowOffsetY = 5;
-        fgCtx.fillStyle = dark ? 'rgba(24,26,34,0.92)' : '#ffffff';
-        fgCtx.beginPath();
-        fgCtx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
-        fgCtx.fill();
-        fgCtx.restore();
-
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(15,23,42,0.08)';
-        fgCtx.lineWidth = 1;
-        fgCtx.beginPath();
-        fgCtx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
-        fgCtx.stroke();
-
-        const label = 'X' + (nearX + 1) + '·Y' + (nearY + 1);
-        const pf = Math.max(12, Math.min(14.5, pillH * 0.43));
+        // Bottom floating coordinate pill typography: "● X1·Y1"
+        const label = 'X' + (nearX + 1) + ' · Y' + (nearY + 1);
+        const pf = Math.max(10.5, Math.min(12.5, pillH * 0.41));
         fgCtx.font = '700 ' + pf + 'px "SF Mono", ui-monospace, monospace';
         const tw = fgCtx.measureText(label).width;
-        const totalW = 13 + tw;
-        const sx0 = g.cx - totalW / 2;
+        const totalW = 11 + tw;
+        const sx0 = g.cx - totalW * 0.5;
 
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(sx0 + 3.5, pillY + pillH / 2, 3.6, 0, Math.PI * 2);
+        fgCtx.arc(sx0 + 3, pillCy, 3.0, 0, Math.PI * 2);
         fgCtx.fill();
 
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
         fgCtx.textAlign = 'left';
         fgCtx.textBaseline = 'middle';
-        fgCtx.fillText(label, sx0 + 13, pillY + pillH / 2 + 0.5);
+        fgCtx.fillText(label, sx0 + 11, pillCy + 0.5);
 
         fgCtx.restore();
       });
@@ -837,6 +832,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #efeff4; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: pointer; touch-action: none; }
@@ -846,8 +843,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(stage, 2400);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
       const STOPS = [
         { val: 300, name: 'Light' },
@@ -856,13 +853,17 @@ export const APPLE_DESIGN: ComponentItem[] = [
         { val: 800, name: 'Heavy' },
       ];
 
-      const idxSpring = new FORMA.Spring(2, { stiffness: 210, damping: 23 });
-      const pressSpring = new FORMA.Spring(1, { stiffness: 320, damping: 22 });
+      // Resting state: 300 Light (index 0); glides smoothly to 600 Semibold (index 2) on hover
+      const idxSpring = new FORMA.Spring(0, { stiffness: 125, damping: 18 });
+      const pressSpring = new FORMA.Spring(1, { stiffness: 300, damping: 22 });
 
       let dims = surface.resize();
       let dragging = false;
-      let lastDemoStep = 0;
-      const demoOrder = [2, 0, 1, 3, 2];
+      let dragInDock = false;
+      let hovered = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
 
       function syncFgSize() {
         const dpr = dims.dpr || 1;
@@ -876,10 +877,10 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const cardW = Math.min(w * 0.76, h * 1.04, 580);
-        const cardH = Math.min(cardW * 0.48, h * 0.48);
-        const dockH = Math.max(54, Math.min(68, cardH * 0.30));
-        const gap = Math.max(18, Math.min(28, h * 0.045));
+        const cardW = Math.min(w * 0.56, h * 0.88, 368);
+        const cardH = Math.min(cardW * 0.415, h * 0.38);
+        const dockH = Math.max(42, Math.min(50, cardH * 0.32));
+        const gap = Math.max(16, Math.min(22, h * 0.048));
         const totalH = cardH + gap + dockH;
         const topY = (h - totalH) * 0.5;
         const cx = w * 0.5;
@@ -900,25 +901,52 @@ export const APPLE_DESIGN: ComponentItem[] = [
       }
 
       canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const py = e.clientY - rect.top;
+        const lay = getLayout(dims.width, dims.height);
         dragging = true;
+        dragInDock = Math.abs(py - lay.dockCy) <= lay.dockH * 0.82;
         canvas.setPointerCapture(e.pointerId);
         pressSpring.set(1.06);
         idle.markInput();
-        setFromPointer(e.clientX, false);
+        if (dragInDock) {
+          setFromPointer(e.clientX, false);
+        }
       });
+
       canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = 1;
+
+        if (!hovered) {
+          hovered = true;
+          idle.markInput();
+          if (Math.round(idxSpring.target) === 0) {
+            idxSpring.set(2);
+          }
+        }
+        if (!dragging || !dragInDock) return;
         idle.markInput();
         setFromPointer(e.clientX, false);
       });
+
       function endDrag() {
         if (!dragging) return;
         dragging = false;
         pressSpring.set(1);
-        idxSpring.set(Math.round(idxSpring.target));
+        if (dragInDock) {
+          idxSpring.set(Math.round(idxSpring.target));
+        }
+        dragInDock = false;
       }
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = 0;
+        hovered = false;
+      });
 
       const ro = new ResizeObserver(() => {
         dims = surface.resize();
@@ -934,153 +962,139 @@ export const APPLE_DESIGN: ComponentItem[] = [
         return FORMA.lerp(STOPS[i0].val, STOPS[i1].val, t);
       }
 
-      FORMA.createLoop(({ dt, elapsed }) => {
+      function labelForWeight(wVal) {
+        if (wVal < 360) return 'Light';
+        if (wVal < 470) return 'Regular';
+        if (wVal < 560) return 'Medium';
+        if (wVal < 700) return 'Semibold';
+        return 'Heavy';
+      }
+
+      FORMA.createLoop(({ dt }) => {
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#0088ff');
-
-        if (idle.idle) {
-          const step = Math.floor((Math.max(0, elapsed) + 0.35) / 1.05) % demoOrder.length;
-          if (step !== lastDemoStep) {
-            lastDemoStep = step;
-            idxSpring.set(demoOrder[step]);
-          }
-        }
+        const refractParam = Number(FORMA.params.refract ?? 0.026);
+        const dispParam = Number(FORMA.params.dispersion ?? 0.004);
 
         const fIdx = FORMA.clamp(idxSpring.step(dt), 0, 3);
         const ps = pressSpring.step(dt);
         const weight = interpWeight(fIdx);
-        const nearestIdx = Math.round(fIdx);
-        const stopInfo = STOPS[nearestIdx];
+        const weightLabel = labelForWeight(weight);
         const norm = (weight - 300) / 500;
 
         const thumbX = lay.dockLeft + (fIdx + 0.5) * lay.segW;
-        const thumbW = lay.segW * 0.88 * ps;
-        const thumbH = lay.dockH * 0.82 * ps;
-        const stretch = 1 + FORMA.clamp(Math.abs(idxSpring.velocity) * 0.032, 0, 0.16);
+        const thumbW = lay.segW * 0.86 * ps;
+        const thumbH = lay.dockH * 0.80 * ps;
+        const stretch = 1 + FORMA.clamp(Math.abs(idxSpring.velocity) * 0.036, 0, 0.20);
+        const cardR = Math.min(26, lay.cardH * 0.18);
 
-        // 1) Pure gallery stage + clean neutral elevation shadows + segmented dock rail
+        // 1) Pure Apple gallery stage + dock numbers baked into bg so the gliding WebGL2 glass pill visibly refracts them!
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050508' : '#f4f6fa';
+          ctx.fillStyle = dark ? '#050508' : '#efeff4';
           ctx.fillRect(0, 0, bw, bh);
 
-          const cardR = Math.min(30, lay.cardH * 0.18);
-          // Crisp airy elevation shadow under hero specimen card
+          // Subtle recessed dock track pill
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.72)' : 'rgba(15, 23, 42, 0.11)';
-          ctx.shadowBlur = 32;
-          ctx.shadowOffsetY = 12;
-          ctx.fillStyle = dark ? '#10131b' : '#ffffff';
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.68)';
           ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.cardW / 2, lay.cardCy - lay.cardH / 2, lay.cardW, lay.cardH, cardR);
+          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH * 0.5, lay.dockW, lay.dockH, lay.dockH * 0.5);
           ctx.fill();
-          ctx.restore();
-
-          // Subtle segmented dock tray with soft elevation shadow
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(15, 23, 42, 0.08)';
-          ctx.shadowBlur = 22;
-          ctx.shadowOffsetY = 8;
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.78)';
-          ctx.beginPath();
-          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH, lay.dockH / 2);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.save();
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.07)';
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
           ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH, lay.dockH / 2);
           ctx.stroke();
-
-          // Focused soft blue under-glow clipped strictly inside the dock tray behind active thumb
-          ctx.beginPath();
-          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH, lay.dockH / 2);
-          ctx.clip();
-          const glow = ctx.createRadialGradient(thumbX, lay.dockCy, 4, thumbX, lay.dockCy, lay.segW * 0.72);
-          glow.addColorStop(0, accent + (dark ? '44' : '2a'));
-          glow.addColorStop(1, accent + '00');
-          ctx.fillStyle = glow;
-          ctx.fillRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH);
-
-          // Subtle vertical dividers between segments
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
-          for (let i = 1; i < 4; i++) {
-            const dx = lay.dockLeft + i * lay.segW;
-            const distFromThumb = Math.abs(dx - thumbX);
-            if (distFromThumb > lay.segW * 0.56) {
-              ctx.beginPath();
-              ctx.moveTo(dx, lay.dockCy - lay.dockH * 0.16);
-              ctx.lineTo(dx, lay.dockCy + lay.dockH * 0.16);
-              ctx.stroke();
-            }
-          }
           ctx.restore();
+
+          // Bake dock numbers onto background so the crystal thumb physically magnifies & refracts them with chromatic edges!
+          const dockFont = Math.max(11, Math.min(13.5, lay.dockH * 0.285));
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < 4; i++) {
+            const sx0 = lay.dockLeft + (i + 0.5) * lay.segW;
+            const dist = Math.abs(fIdx - i);
+            const activeAmt = FORMA.clamp(1 - dist * 1.35, 0, 1);
+            ctx.font = (activeAmt > 0.45 ? '700 ' : '500 ') + dockFont + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+            ctx.fillStyle = activeAmt > 0.4
+              ? accent
+              : (dark ? 'rgba(255,255,255,0.46)' : '#64748b');
+            ctx.fillText(String(STOPS[i].val), sx0, lay.dockCy + 0.5);
+          }
         });
 
-        // 2) WebGL2 SDF Physical Liquid Glass Specimen Card + Gliding Pill Thumb
-        const cardR = Math.min(30, lay.cardH * 0.18);
-        surface.render([
-          { x: lay.cx, y: lay.cardCy, w: lay.cardW, h: lay.cardH, r: cardR },
-          { x: thumbX, y: lay.dockCy, w: thumbW, h: thumbH, r: thumbH / 2, stretchX: stretch },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0 = gliding crystal pill thumb, Slot 1 = hero specimen card, Slot 2 = dock tray)
+        const refractPx = FORMA.clamp(refractParam * 640, 10, 34);
+        const dispFrac = FORMA.clamp(dispParam * 48, 0.08, 0.45);
+        surface.renderLayers([
+          {
+            x: thumbX,
+            y: lay.dockCy,
+            w: thumbW,
+            h: thumbH,
+            r: thumbH * 0.5,
+            sx: stretch,
+            sy: 1 / Math.sqrt(stretch),
+            refract: refractPx * 1.15,
+            dispersion: dispFrac * 1.35,
+            frost: 0.0,
+            bevel: 11.0,
+            tintAlpha: dark ? 0.16 : 0.22,
+            rimOutline: 0.26,
+            shadowScale: 0.78,
+            glowColor: accent,
+            glowStrength: 0.72,
+            convexMag: 0.22,
+          },
+          {
+            x: lay.cx,
+            y: lay.cardCy,
+            w: lay.cardW,
+            h: lay.cardH,
+            r: cardR,
+            refract: refractPx * 0.85,
+            dispersion: dispFrac,
+            frost: 1.5,
+            bevel: 17.0,
+            tintAlpha: dark ? 0.34 : 0.76,
+            rimOutline: 0.24,
+            shadowScale: 1.15,
+            glowColor: accent,
+            glowStrength: 0.06 + norm * 0.20,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: lay.cardW * 0.42,
+            lightAlpha: pointerActive * 0.42,
+          },
+          {
+            x: lay.cx,
+            y: lay.dockCy,
+            w: lay.dockW,
+            h: lay.dockH,
+            r: lay.dockH * 0.5,
+            refract: 8.0,
+            dispersion: 0.08,
+            frost: 0.0,
+            bevel: 9.0,
+            tintAlpha: dark ? 0.12 : 0.14,
+            rimOutline: 0.16,
+            shadowScale: 0.75,
+          },
         ], {
-          time: elapsed,
           dark,
-          smoothK: 0.0,
-          bevelWidth: 0.052,
-          refract: Number(FORMA.params.refract ?? 0.026),
-          dispersion: Number(FORMA.params.dispersion ?? 0.004),
-          blurRadius: 1.5,
-          tintAlpha: dark ? 0.24 : 0.56,
-          accent,
-          glowColor: accent,
-          glowStrength: dark ? 0.28 : 0.0,
+          shadowMul: 1.12,
+          shadowX: 0,
+          shadowY: 10,
         });
 
-        // 3) Crisp Foreground Overlay: sculpted bevels, Hero "Aa", progress bar, weight badge, dock numbers
+        // 3) Crisp Foreground Overlay: Hero "Aa", sleek progress bar, live weight readout
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Sculpted 3D Liquid Glass bevel rim on Hero Specimen Card
-        const cLeft = lay.cx - lay.cardW / 2;
-        const cTop = lay.cardCy - lay.cardH / 2;
-        const rimG = fgCtx.createLinearGradient(cLeft, cTop, cLeft, cTop + lay.cardH);
-        if (dark) {
-          rimG.addColorStop(0, 'rgba(255,255,255,0.44)');
-          rimG.addColorStop(0.5, 'rgba(255,255,255,0.12)');
-          rimG.addColorStop(1, 'rgba(255,255,255,0.26)');
-        } else {
-          rimG.addColorStop(0, 'rgba(255,255,255,0.98)');
-          rimG.addColorStop(0.5, 'rgba(226,232,240,0.45)');
-          rimG.addColorStop(1, 'rgba(255,255,255,0.94)');
-        }
-        fgCtx.strokeStyle = rimG;
-        fgCtx.lineWidth = 2.4;
-        fgCtx.beginPath();
-        fgCtx.roundRect(cLeft + 1.2, cTop + 1.2, lay.cardW - 2.4, lay.cardH - 2.4, cardR - 1);
-        fgCtx.stroke();
-
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(148,163,184,0.16)';
-        fgCtx.lineWidth = 1;
-        fgCtx.beginPath();
-        fgCtx.roundRect(cLeft + 6, cTop + 6, lay.cardW - 12, lay.cardH - 12, Math.max(4, cardR - 5));
-        fgCtx.stroke();
-
-        // Crisp specular rim on gliding dock pill thumb
-        const twDraw = thumbW * stretch;
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.98)';
-        fgCtx.lineWidth = 1.8;
-        fgCtx.beginPath();
-        fgCtx.roundRect(thumbX - twDraw / 2 + 1, lay.dockCy - thumbH / 2 + 1, twDraw - 2, thumbH - 2, thumbH / 2);
-        fgCtx.stroke();
-
-        // Hero "Aa" glyph with continuous optical weight
-        const heroSize = Math.max(58, Math.min(118, lay.cardH * 0.56));
+        // Hero "Aa" glyph with smooth continuous weight interpolation
+        const heroSize = Math.max(44, Math.min(72, lay.cardH * 0.46));
         const cssW = Math.round(weight / 100) * 100;
-        const heroY = lay.cardCy - lay.cardH * 0.11;
+        const heroY = lay.cardCy - lay.cardH * 0.12;
         const ink = dark ? '#f8fafc' : '#111827';
 
         fgCtx.save();
@@ -1090,8 +1104,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.fillStyle = ink;
         fgCtx.fillText('Aa', lay.cx, heroY);
 
-        // Fine sub-pixel continuous weight interpolation for buttery morphs
-        const extraStroke = Math.max(0, (weight - 400) / 400) * (heroSize * 0.032);
+        const extraStroke = Math.max(0, (weight - 420) / 420) * (heroSize * 0.015);
         if (extraStroke > 0.08) {
           fgCtx.lineJoin = 'round';
           fgCtx.lineWidth = extraStroke;
@@ -1101,25 +1114,25 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.restore();
 
         // Sleek weight progress bar below "Aa"
-        const barW = Math.min(148, lay.cardW * 0.28);
-        const barH = 4;
-        const barX = lay.cx - barW / 2;
-        const barY = lay.cardCy + lay.cardH * 0.21;
+        const barW = Math.min(108, lay.cardW * 0.28);
+        const barH = 3.2;
+        const barX = lay.cx - barW * 0.5;
+        const barY = lay.cardCy + lay.cardH * 0.18;
         fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
         fgCtx.beginPath();
-        fgCtx.roundRect(barX, barY, barW, barH, 2);
+        fgCtx.roundRect(barX, barY, barW, barH, barH * 0.5);
         fgCtx.fill();
 
-        const fillW = Math.max(10, barW * (0.14 + norm * 0.86));
+        const fillW = Math.max(8, barW * (0.12 + norm * 0.88));
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.roundRect(barX, barY, fillW, barH, 2);
+        fgCtx.roundRect(barX, barY, fillW, barH, barH * 0.5);
         fgCtx.fill();
 
-        // Status readout: "● 600 · Semibold"
-        const subSize = Math.max(13.5, Math.min(17.5, lay.cardH * 0.088));
-        const numStr = String(Math.round(weight / 10) * 10);
-        const nameStr = ' · ' + stopInfo.name;
+        // Status readout: "● 300 · Light"
+        const subSize = Math.max(10.5, Math.min(13, lay.cardH * 0.085));
+        const numStr = String(Math.round(weight));
+        const nameStr = ' · ' + weightLabel;
         fgCtx.textBaseline = 'middle';
         fgCtx.textAlign = 'left';
 
@@ -1127,38 +1140,21 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const nw = fgCtx.measureText(numStr).width;
         fgCtx.font = '500 ' + subSize + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const tw = fgCtx.measureText(nameStr).width;
-        const lineY = lay.cardCy + lay.cardH * 0.355;
-        const startX = lay.cx - (14 + nw + tw) * 0.5;
+        const lineY = lay.cardCy + lay.cardH * 0.34;
+        const startX = lay.cx - (11 + nw + tw) * 0.5;
 
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(startX + 4, lineY, 4, 0, Math.PI * 2);
+        fgCtx.arc(startX + 3, lineY, 3.0, 0, Math.PI * 2);
         fgCtx.fill();
 
         fgCtx.font = '700 ' + subSize + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
-        fgCtx.fillText(numStr, startX + 14, lineY);
+        fgCtx.fillText(numStr, startX + 11, lineY);
 
         fgCtx.font = '500 ' + subSize + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? 'rgba(226,232,240,0.60)' : '#6b7280';
-        fgCtx.fillText(nameStr, startX + 14 + nw, lineY);
-
-        // Crisp numbers inside the 4 dock segments
-        const dockFont = Math.max(14, Math.min(17.5, lay.dockH * 0.30));
-        fgCtx.textAlign = 'center';
-        fgCtx.textBaseline = 'middle';
-        for (let i = 0; i < 4; i++) {
-          const sx0 = lay.dockLeft + (i + 0.5) * lay.segW;
-          const dist = Math.abs(fIdx - i);
-          const activeAmt = FORMA.clamp(1 - dist * 1.4, 0, 1);
-          fgCtx.font = (activeAmt > 0.5 ? '700 ' : '500 ') + dockFont + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          if (activeAmt > 0.4) {
-            fgCtx.fillStyle = accent;
-          } else {
-            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.48)' : '#64748b';
-          }
-          fgCtx.fillText(String(STOPS[i].val), sx0, lay.dockCy + 0.5);
-        }
+        fgCtx.fillText(nameStr, startX + 11 + nw, lineY);
 
         fgCtx.restore();
       });
@@ -1193,6 +1189,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #ffffff; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: grab; touch-action: none; }
@@ -1203,11 +1201,12 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
       const idle = FORMA.createIdleController(stage, 2500);
 
-      // Angle in radians: 0 = left (-x), PI/2 = top (-y), PI = right (+x), so display degrees: 45=top-left, 90=top, 135=top-right
-      const angleSpring = new FORMA.Spring(Math.PI * 0.25, { stiffness: 150, damping: 20 });
+      // Compass angle in radians: 0 = left (-x), PI/2 = top (-y), PI = right (+x)
+      // Starts around 150deg (top-right) and orbits smoothly counter-clockwise: 135deg Fill -> 92deg Top -> 44deg Key -> 13deg Side Key
+      const angleSpring = new FORMA.Spring(2.62, { stiffness: 150, damping: 20 });
       let dims = surface.resize();
       let dragging = false;
 
@@ -1223,8 +1222,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const cardSize = Math.min(w * 0.40, h * 0.52, 276);
-        const orbitR = cardSize * 0.78;
+        const cardSize = Math.min(w * 0.275, h * 0.435, 198);
+        const orbitR = cardSize * 0.80;
         const cx = w * 0.5;
         const cy = h * 0.5;
         return { cardSize, orbitR, cx, cy };
@@ -1235,9 +1234,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const px = clientX - rect.left;
         const py = clientY - rect.top;
         const lay = getLayout(dims.width, dims.height);
-        // Convert screen vector to compass angle where 0 = left, PI/2 = top, PI = right
         const raw = Math.atan2(-(py - lay.cy), -(px - lay.cx));
-        // Unwrap nearest equivalent angle to avoid spring spin-around
         let cur = angleSpring.value;
         let diff = raw - (cur % (Math.PI * 2));
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -1271,12 +1268,12 @@ export const APPLE_DESIGN: ComponentItem[] = [
       ro.observe(canvas);
 
       function getLightZone(deg) {
-        if (deg >= 20 && deg < 68) return 'Key Light';
+        if (deg < 24 || deg >= 336) return 'Side Key';
+        if (deg >= 24 && deg < 68) return 'Key Light';
         if (deg >= 68 && deg < 112) return 'Top Light';
-        if (deg >= 112 && deg < 165) return 'Fill Light';
-        if (deg >= 165 && deg < 220) return 'Side Light';
-        if (deg >= 220 && deg < 320) return 'Rim Light';
-        return 'Key Light';
+        if (deg >= 112 && deg < 156) return 'Fill Light';
+        if (deg >= 156 && deg < 204) return 'Side Fill';
+        return 'Rim Light';
       }
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -1285,11 +1282,10 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#f59e0b');
         const depth = Number(FORMA.params.shadowDepth ?? 1.0);
+        const refractParam = Number(FORMA.params.refract ?? 0.026);
 
         if (idle.idle) {
-          // Starts at 45° Key Light (top-left) at t=0.45s, then glides smoothly clockwise around the compass
-          const phase = Math.max(0, elapsed - 0.35);
-          const a = Math.PI * 0.25 + phase * 0.85;
+          const a = 2.62 - Math.max(0, elapsed) * 0.60;
           angleSpring.set(a);
         }
 
@@ -1304,35 +1300,36 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const zone = getLightZone(deg);
 
         // Directional cast shadow vector (strictly opposite the light orb)
-        const shX = -lx * 28 * depth;
-        const shY = -ly * 28 * depth;
+        const shX = -lx * 22 * depth;
+        const shY = -ly * 22 * depth;
+        const orbR = Math.max(13, Math.min(18, lay.cardSize * 0.095));
 
-        // 1) Pure gallery stage + orbital compass + warm sun bloom + physical directional shadow
+        // 1) Pure white gallery stage + subtle orbital compass + warm sunlit golden bloom + secondary soft penumbra
         surface.bakeBackground((ctx, bw, bh) => {
           ctx.fillStyle = dark ? '#050508' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Warm sunlit golden ambient bloom radiating tightly from sun orb
-          const bloom = ctx.createRadialGradient(orbX, orbY, 4, orbX, orbY, lay.orbitR * 0.92);
-          bloom.addColorStop(0, dark ? 'rgba(250, 204, 21, 0.38)' : 'rgba(250, 204, 21, 0.34)');
-          bloom.addColorStop(0.36, dark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(251, 191, 36, 0.14)');
+          // Soft sunlit champagne-gold ambient bloom radiating from the crystal sun orb
+          const bloom = ctx.createRadialGradient(orbX, orbY, 3, orbX, orbY, lay.orbitR * 1.0);
+          bloom.addColorStop(0, dark ? 'rgba(250, 204, 21, 0.28)' : 'rgba(250, 204, 21, 0.22)');
+          bloom.addColorStop(0.38, dark ? 'rgba(245, 158, 11, 0.10)' : 'rgba(251, 191, 36, 0.09)');
           bloom.addColorStop(1, 'rgba(251, 191, 36, 0)');
           ctx.fillStyle = bloom;
           ctx.fillRect(0, 0, bw, bh);
 
           // Crisp orbital compass ring & 8 cardinal/diagonal micro ticks
           ctx.save();
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.085)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(lay.cx, lay.cy, lay.orbitR, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.20)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(15,23,42,0.16)';
+          ctx.lineWidth = 1;
           for (let i = 0; i < 8; i++) {
             const ta = (i * Math.PI) / 4;
-            const len = (i % 2 === 0) ? 5 : 3;
+            const len = (i % 2 === 0) ? 4.5 : 2.8;
             const r0 = lay.orbitR - len;
             const r1 = lay.orbitR + len;
             ctx.beginPath();
@@ -1342,105 +1339,112 @@ export const APPLE_DESIGN: ComponentItem[] = [
           }
           ctx.restore();
 
-          // Deep soft directional penumbra shadow cast opposite light orb
+          // Deep soft directional far-penumbra shadow cast strictly opposite light orb
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.92)' : 'rgba(15,23,42,0.27)';
-          ctx.shadowBlur = 38 * depth;
-          ctx.shadowOffsetX = shX;
-          ctx.shadowOffsetY = shY;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.88)' : 'rgba(15,23,42,0.22)';
+          ctx.shadowBlur = 32 * depth;
+          ctx.shadowOffsetX = shX * 1.05;
+          ctx.shadowOffsetY = shY * 1.05;
           ctx.fillStyle = dark ? '#11131a' : '#ffffff';
           ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.cardSize / 2, lay.cy - lay.cardSize / 2, lay.cardSize, lay.cardSize, lay.cardSize * 0.22);
-          ctx.fill();
-          ctx.restore();
-
-          // Tight contact umbra shadow
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.94)' : 'rgba(15,23,42,0.18)';
-          ctx.shadowBlur = 15 * depth;
-          ctx.shadowOffsetX = shX * 0.48;
-          ctx.shadowOffsetY = shY * 0.48;
-          ctx.fillStyle = dark ? '#12151e' : '#ffffff';
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.cardSize / 2, lay.cy - lay.cardSize / 2, lay.cardSize, lay.cardSize, lay.cardSize * 0.22);
+          ctx.roundRect(lay.cx - lay.cardSize * 0.5, lay.cy - lay.cardSize * 0.5, lay.cardSize, lay.cardSize, lay.cardSize * 0.22);
           ctx.fill();
           ctx.restore();
         });
 
-        // 2) WebGL2 SDF Physical Liquid Glass Card + Orbiting Sun Glass Orb
-        const orbR = Math.max(16, Math.min(24, lay.cardSize * 0.105));
-        surface.render([
-          { x: lay.cx, y: lay.cy, w: lay.cardSize, h: lay.cardSize, r: lay.cardSize * 0.22 },
-          { x: orbX, y: orbY, r: orbR, circle: true },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0 = translucent golden crystal sun orb, Slot 1 = floating glass card)
+        const refractPx = FORMA.clamp(refractParam * 620, 10, 32);
+        surface.renderLayers([
+          {
+            x: orbX,
+            y: orbY,
+            r: orbR,
+            circle: true,
+            refract: refractPx * 1.25,
+            dispersion: 0.22,
+            frost: 0.0,
+            bevel: orbR * 0.65,
+            tintColor: '#facc15',
+            tintMix: 0.55,
+            tintAlpha: 0.42,
+            rimOutline: 0.22,
+            shadowScale: 0.55,
+            glowColor: accent,
+            glowStrength: 0.68,
+            convexMag: 0.24,
+          },
+          {
+            x: lay.cx,
+            y: lay.cy,
+            w: lay.cardSize,
+            h: lay.cardSize,
+            r: lay.cardSize * 0.22,
+            refract: refractPx * 0.9,
+            dispersion: 0.16,
+            frost: 1.4,
+            bevel: 16.0,
+            tintAlpha: dark ? 0.34 : 0.78,
+            rimOutline: 0.22,
+            shadowScale: 1.05 * depth,
+            lightX: orbX,
+            lightY: orbY,
+            lightR: lay.orbitR * 1.15,
+            lightAlpha: 0.65,
+          },
         ], {
-          time: elapsed,
           dark,
-          smoothK: 0.0,
-          bevelWidth: 0.052,
-          refract: Number(FORMA.params.refract ?? 0.026),
-          dispersion: 0.0034,
-          blurRadius: 1.5,
-          tintAlpha: dark ? 0.26 : 0.60,
-          accent,
-          glowColor: accent,
-          glowStrength: dark ? 0.34 : 0.0,
+          shadowMul: 1.15 * depth,
+          shadowX: shX * 0.7,
+          shadowY: shY * 0.7,
         });
 
-        // 3) Crisp Foreground Overlay: directional rim sheen, embedded 3D dial, degree readout, glowing sun core
+        // 3) Crisp Foreground Overlay: warm directional rim catchlight, embedded 3D dial, degree readout, luminous sun core
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Directional specular rim highlight facing the light orb + sculpted glass bevel
-        const cLeft = lay.cx - lay.cardSize / 2;
-        const cTop = lay.cy - lay.cardSize / 2;
+        // Warm directional specular rim highlight facing the light orb
+        const cLeft = lay.cx - lay.cardSize * 0.5;
+        const cTop = lay.cy - lay.cardSize * 0.5;
         const cRad = lay.cardSize * 0.22;
         const rimGrad = fgCtx.createLinearGradient(
-          lay.cx + lx * lay.cardSize * 0.65,
-          lay.cy + ly * lay.cardSize * 0.65,
-          lay.cx - lx * lay.cardSize * 0.65,
-          lay.cy - ly * lay.cardSize * 0.65
+          lay.cx + lx * lay.cardSize * 0.62,
+          lay.cy + ly * lay.cardSize * 0.62,
+          lay.cx - lx * lay.cardSize * 0.62,
+          lay.cy - ly * lay.cardSize * 0.62
         );
-        rimGrad.addColorStop(0, dark ? (accent + 'cc') : '#fef08a');
-        rimGrad.addColorStop(0.28, dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.98)');
-        rimGrad.addColorStop(0.72, dark ? 'rgba(255,255,255,0.08)' : 'rgba(203,213,225,0.55)');
-        rimGrad.addColorStop(1, dark ? 'rgba(255,255,255,0.04)' : 'rgba(148,163,184,0.32)');
+        rimGrad.addColorStop(0, dark ? (accent + 'cc') : 'rgba(254, 240, 138, 0.95)');
+        rimGrad.addColorStop(0.28, dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.86)');
+        rimGrad.addColorStop(0.72, 'rgba(255,255,255,0)');
+        rimGrad.addColorStop(1, 'rgba(255,255,255,0)');
         fgCtx.strokeStyle = rimGrad;
-        fgCtx.lineWidth = 2.4;
+        fgCtx.lineWidth = 2.0;
         fgCtx.beginPath();
-        fgCtx.roundRect(cLeft + 1.2, cTop + 1.2, lay.cardSize - 2.4, lay.cardSize - 2.4, cRad - 1);
-        fgCtx.stroke();
-
-        // Subtle inner glass bevel contour
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(148,163,184,0.16)';
-        fgCtx.lineWidth = 1;
-        fgCtx.beginPath();
-        fgCtx.roundRect(cLeft + 6, cTop + 6, lay.cardSize - 12, lay.cardSize - 12, Math.max(4, cRad - 5));
+        fgCtx.roundRect(cLeft + 1, cTop + 1, lay.cardSize - 2, lay.cardSize - 2, cRad - 1);
         fgCtx.stroke();
 
         // Embedded 3D spherical dial inside card
-        const dialR = lay.cardSize * 0.145;
-        const dialY = lay.cy - lay.cardSize * 0.085;
-        const ringR = dialR + 7;
+        const dialR = lay.cardSize * 0.14;
+        const dialY = lay.cy - lay.cardSize * 0.08;
+        const ringR = dialR + 6;
 
-        // Subtle outer compass groove around center sphere
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.28)';
-        fgCtx.lineWidth = 1.2;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.26)';
+        fgCtx.lineWidth = 1.1;
         fgCtx.beginPath();
         fgCtx.arc(lay.cx, dialY, ringR, 0, Math.PI * 2);
         fgCtx.stroke();
 
         fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.60)' : 'rgba(15,23,42,0.18)';
-        fgCtx.shadowBlur = 12;
-        fgCtx.shadowOffsetX = -lx * 5;
-        fgCtx.shadowOffsetY = -ly * 5;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.58)' : 'rgba(15,23,42,0.16)';
+        fgCtx.shadowBlur = 10;
+        fgCtx.shadowOffsetX = -lx * 4.5;
+        fgCtx.shadowOffsetY = -ly * 4.5;
         const dialGrad = fgCtx.createRadialGradient(
-          lay.cx + lx * dialR * 0.48, dialY + ly * dialR * 0.48, dialR * 0.08,
+          lay.cx + lx * dialR * 0.45, dialY + ly * dialR * 0.45, dialR * 0.08,
           lay.cx, dialY, dialR
         );
         if (dark) {
-          dialGrad.addColorStop(0, 'rgba(255,255,255,0.42)');
+          dialGrad.addColorStop(0, 'rgba(255,255,255,0.40)');
           dialGrad.addColorStop(0.55, 'rgba(51,65,85,0.82)');
           dialGrad.addColorStop(1, 'rgba(15,23,42,0.92)');
         } else {
@@ -1457,7 +1461,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         // Warm directional highlight arc + indicator dot on the dial groove pointing toward light
         const dirAngle = Math.atan2(ly, lx);
         fgCtx.strokeStyle = accent;
-        fgCtx.lineWidth = 2.4;
+        fgCtx.lineWidth = 2.0;
         fgCtx.lineCap = 'round';
         fgCtx.beginPath();
         fgCtx.arc(lay.cx, dialY, ringR, dirAngle - 0.42, dirAngle + 0.42);
@@ -1465,11 +1469,11 @@ export const APPLE_DESIGN: ComponentItem[] = [
 
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(lay.cx + Math.cos(dirAngle) * ringR, dialY + Math.sin(dirAngle) * ringR, 3, 0, Math.PI * 2);
+        fgCtx.arc(lay.cx + Math.cos(dirAngle) * ringR, dialY + Math.sin(dirAngle) * ringR, 2.4, 0, Math.PI * 2);
         fgCtx.fill();
 
         // Crisp degree + zone label inside lower half of card
-        const fs = Math.max(13, Math.min(17.5, lay.cardSize * 0.082));
+        const fs = Math.max(10.5, Math.min(13.5, lay.cardSize * 0.070));
         const degStr = deg + '°';
         const zoneStr = ' · ' + zone;
         fgCtx.textBaseline = 'middle';
@@ -1480,7 +1484,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.font = '500 ' + fs + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const zw = fgCtx.measureText(zoneStr).width;
         const tx = lay.cx - (dw + zw) * 0.5;
-        const ty = lay.cy + lay.cardSize * 0.245;
+        const ty = lay.cy + lay.cardSize * 0.24;
 
         fgCtx.font = '700 ' + fs + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
@@ -1490,29 +1494,18 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.fillStyle = dark ? 'rgba(226,232,240,0.62)' : '#6b7280';
         fgCtx.fillText(zoneStr, tx + dw, ty);
 
-        // Luminous warm sunlit glass orb foreground specular details
-        fgCtx.save();
-        fgCtx.shadowColor = 'rgba(245, 158, 11, 0.42)';
-        fgCtx.shadowBlur = 16;
-        const orbGrad = fgCtx.createRadialGradient(
-          orbX - orbR * 0.25, orbY - orbR * 0.28, orbR * 0.08,
-          orbX, orbY, orbR
+        // Translucent sunlit specular core inside the WebGL2 glass sun orb
+        const coreG = fgCtx.createRadialGradient(
+          orbX - orbR * 0.22, orbY - orbR * 0.25, 1,
+          orbX, orbY, orbR * 0.78
         );
-        orbGrad.addColorStop(0, '#ffffff');
-        orbGrad.addColorStop(0.35, '#fef08a');
-        orbGrad.addColorStop(0.75, '#facc15');
-        orbGrad.addColorStop(1, accent);
-        fgCtx.fillStyle = orbGrad;
+        coreG.addColorStop(0, 'rgba(255,255,255,0.96)');
+        coreG.addColorStop(0.45, 'rgba(254, 240, 138, 0.72)');
+        coreG.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+        fgCtx.fillStyle = coreG;
         fgCtx.beginPath();
-        fgCtx.arc(orbX, orbY, orbR * 0.84, 0, Math.PI * 2);
+        fgCtx.arc(orbX, orbY, orbR * 0.78, 0, Math.PI * 2);
         fgCtx.fill();
-        fgCtx.restore();
-
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.96)';
-        fgCtx.lineWidth = 1.8;
-        fgCtx.beginPath();
-        fgCtx.arc(orbX, orbY, orbR * 0.94, 0, Math.PI * 2);
-        fgCtx.stroke();
 
         fgCtx.restore();
       });
@@ -1547,6 +1540,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #efeff4; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: ew-resize; touch-action: none; }
@@ -1556,13 +1551,19 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(stage, 2400);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
-      const blurSpring = new FORMA.Spring(14, { stiffness: 185, damping: 23 });
-      const thumbScale = new FORMA.Spring(1, { stiffness: 320, damping: 22 });
+      // Resting state: 0px crystal clear; hover glides smoothly to 14px; click cycles [0, 14, 24] or dock scrubs 0..24px
+      const blurSpring = new FORMA.Spring(0, { stiffness: 130, damping: 19 });
+      const thumbScale = new FORMA.Spring(1, { stiffness: 300, damping: 22 });
       let dims = surface.resize();
       let dragging = false;
+      let dragInDock = false;
+      let hovered = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
 
       function syncFgSize() {
         const dpr = dims.dpr || 1;
@@ -1576,13 +1577,13 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const totalW = Math.min(w * 0.78, h * 1.18, 610);
-        const dockH = Math.max(50, Math.min(64, h * 0.115));
-        const gap = Math.max(20, Math.min(34, h * 0.055));
-        const glassH = Math.min(totalW * 0.49, h * 0.52, 286);
+        const totalW = Math.min(w * 0.59, h * 0.94, 400);
+        const dockH = Math.max(40, Math.min(48, h * 0.115));
+        const gap = Math.max(18, Math.min(28, h * 0.058));
+        const glassH = Math.min(totalW * 0.495, h * 0.46, 198);
         const refH = glassH * 0.86;
-        const refW = totalW * 0.56;
-        const glassW = totalW * 0.62;
+        const refW = totalW * 0.58;
+        const glassW = totalW * 0.59;
         const topY = (h - (glassH + gap + dockH)) * 0.5;
         const cx = w * 0.5;
 
@@ -1591,10 +1592,10 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const glassLeft = cx + totalW * 0.5 - glassW;
         const glassTop = topY;
 
-        const dockW = totalW;
+        const dockW = totalW * 0.96;
         const dockLeft = cx - dockW * 0.5;
         const dockCy = topY + glassH + gap + dockH * 0.5;
-        const trackPad = Math.max(58, dockW * 0.15);
+        const trackPad = Math.max(44, dockW * 0.135);
         const trackLeft = dockLeft + trackPad;
         const trackW = dockW - trackPad * 2;
         return {
@@ -1610,13 +1611,13 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const sw = lay.totalW;
         const sh = lay.glassH;
 
-        // Clean white/obsidian inner art canvas with subtle architectural grid
         ctx.fillStyle = dark ? '#11141f' : '#ffffff';
         ctx.fillRect(sx - 40, sy - 40, sw + 80, sh + 80);
 
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.055)' : 'rgba(15,23,42,0.045)';
+        // Clean architectural calibration grid
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.048)';
         ctx.lineWidth = 1;
-        const step = Math.max(14, Math.round(sh * 0.11));
+        const step = Math.max(12, Math.round(sh * 0.105));
         ctx.beginPath();
         for (let gx = sx; gx <= sx + sw; gx += step) {
           ctx.moveTo(gx, sy); ctx.lineTo(gx, sy + sh);
@@ -1626,10 +1627,10 @@ export const APPLE_DESIGN: ComponentItem[] = [
         }
         ctx.stroke();
 
-        // 1) Vivid Cobalt Blue Circle positioned right across the glass seam
-        const circleX = sx + sw * 0.34;
+        // 1) Vivid Cobalt Blue Circle straddling the glass seam
+        const circleX = sx + sw * 0.315;
         const circleY = sy + sh * 0.52;
-        const circleR = sh * 0.285;
+        const circleR = sh * 0.28;
         const blueGrad = ctx.createLinearGradient(circleX - circleR, circleY - circleR, circleX + circleR, circleY + circleR);
         blueGrad.addColorStop(0, '#1d9bf0');
         blueGrad.addColorStop(1, accent);
@@ -1640,36 +1641,35 @@ export const APPLE_DESIGN: ComponentItem[] = [
 
         // 2) Tilted Vivid Emerald Green Capsule bar across upper-right
         ctx.save();
-        ctx.translate(sx + sw * 0.57, sy + sh * 0.29);
+        ctx.translate(sx + sw * 0.58, sy + sh * 0.28);
         ctx.rotate(-0.22);
         const capW = sw * 0.38;
-        const capH = sh * 0.18;
-        const greenGrad = ctx.createLinearGradient(-capW / 2, 0, capW / 2, 0);
+        const capH = sh * 0.175;
+        const greenGrad = ctx.createLinearGradient(-capW * 0.5, 0, capW * 0.5, 0);
         greenGrad.addColorStop(0, '#4ade80');
         greenGrad.addColorStop(1, '#22c55e');
         ctx.fillStyle = greenGrad;
         ctx.beginPath();
-        ctx.roundRect(-capW / 2, -capH / 2, capW, capH, capH / 2);
+        ctx.roundRect(-capW * 0.5, -capH * 0.5, capW, capH, capH * 0.5);
         ctx.fill();
         ctx.restore();
 
         // 3) Rounded Warm Amber Triangle in lower-right
         const tx = sx + sw * 0.72;
-        const ty = sy + sh * 0.66;
-        const tr = sh * 0.22;
+        const ty = sy + sh * 0.65;
+        const tr = sh * 0.195;
         ctx.save();
-        ctx.fillStyle = '#fb923c';
         const triGrad = ctx.createLinearGradient(tx, ty - tr, tx, ty + tr);
         triGrad.addColorStop(0, '#fbbf24');
         triGrad.addColorStop(1, '#f97316');
         ctx.fillStyle = triGrad;
         ctx.lineJoin = 'round';
-        ctx.lineWidth = Math.max(8, tr * 0.34);
+        ctx.lineWidth = Math.max(7, tr * 0.34);
         ctx.strokeStyle = triGrad;
         ctx.beginPath();
         ctx.moveTo(tx, ty - tr * 0.85);
-        ctx.lineTo(tx + tr * 0.92, ty + tr * 0.68);
-        ctx.lineTo(tx - tr * 0.92, ty + tr * 0.68);
+        ctx.lineTo(tx + tr * 0.90, ty + tr * 0.66);
+        ctx.lineTo(tx - tr * 0.90, ty + tr * 0.66);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -1684,24 +1684,67 @@ export const APPLE_DESIGN: ComponentItem[] = [
         blurSpring.set(norm * 24);
       }
 
+      let blurDownX = 0, blurDownY = 0, blurMoved = false;
+
       canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        blurDownX = e.clientX - rect.left;
+        blurDownY = e.clientY - rect.top;
+        blurMoved = false;
+        const lay = getLayout(dims.width, dims.height);
         dragging = true;
+        dragInDock = Math.abs(blurDownY - lay.dockCy) <= lay.dockH * 0.85;
         canvas.setPointerCapture(e.pointerId);
         thumbScale.set(1.12);
         idle.markInput();
-        setFromClientX(e.clientX);
+        if (dragInDock) {
+          setFromClientX(e.clientX);
+        }
       });
+
       canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = 1;
+
+        if (!hovered) {
+          hovered = true;
+          idle.markInput();
+          if (blurSpring.target < 2) {
+            blurSpring.set(14);
+          }
+        }
         if (!dragging) return;
         idle.markInput();
-        setFromClientX(e.clientX);
+        if (Math.hypot(pointerX - blurDownX, pointerY - blurDownY) > 6) {
+          blurMoved = true;
+        }
+        if (dragInDock) {
+          setFromClientX(e.clientX);
+        }
       });
+
       function endDrag() {
+        if (!dragging) return;
+        const wasCardClick = !dragInDock && !blurMoved;
         dragging = false;
+        dragInDock = false;
         thumbScale.set(1);
+        if (wasCardClick) {
+          // Clicking glass card cycles crisp optical stops: 0px -> 14px -> 24px -> 0px
+          const cur = blurSpring.target;
+          if (cur < 6) blurSpring.set(14);
+          else if (cur < 20) blurSpring.set(24);
+          else blurSpring.set(0);
+        }
       }
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = 0;
+        hovered = false;
+      });
 
       const ro = new ResizeObserver(() => {
         dims = surface.resize();
@@ -1709,190 +1752,178 @@ export const APPLE_DESIGN: ComponentItem[] = [
       });
       ro.observe(canvas);
 
-      FORMA.createLoop(({ dt, elapsed }) => {
+      FORMA.createLoop(({ dt }) => {
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#0088ff');
-
-        if (idle.idle) {
-          // Starts cleanly near 14px at t=0.45s, dips to 0px, rises to 23px
-          const phase = Math.max(0, elapsed - 0.42);
-          const wave = 0.58 - 0.56 * Math.sin(phase * 1.18);
-          blurSpring.set(FORMA.clamp(wave, 0, 1) * 24);
-        }
+        const refractParam = Number(FORMA.params.refract ?? 0.030);
+        const dispParam = Number(FORMA.params.dispersion ?? 0.005);
 
         const blurPx = FORMA.clamp(blurSpring.step(dt), 0, 24);
         const ts = thumbScale.step(dt);
         const norm = blurPx / 24;
         const thumbX = lay.trackLeft + norm * lay.trackW;
-        const thumbR = Math.max(18, Math.min(25, lay.dockH * 0.44)) * ts;
+        const thumbR = Math.max(14, Math.min(18, lay.dockH * 0.41)) * ts;
 
-        // 1) Bake pure gallery stage + sharp reference card + blurred right glass content + slider dock
+        // 1) Pure Apple gallery stage + crisp reference card + full unblurred scene under right pane (GPU shader blurs it!) + slider track
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050508' : '#f4f6fa';
+          ctx.fillStyle = dark ? '#050508' : '#efeff4';
           ctx.fillRect(0, 0, bw, bh);
 
           // Left Crisp Reference Card with soft elevation shadow
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.10)';
-          ctx.shadowBlur = 26;
-          ctx.shadowOffsetY = 9;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.08)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetY = 8;
           ctx.fillStyle = dark ? '#11141f' : '#ffffff';
           ctx.beginPath();
-          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 24);
+          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 22);
           ctx.fill();
           ctx.restore();
 
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 24);
+          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 22);
           ctx.clip();
           drawGeometryScene(ctx, lay, dark, accent);
           ctx.restore();
 
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.05)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 24);
+          ctx.roundRect(lay.refLeft, lay.refTop, lay.refW, lay.refH, 22);
           ctx.stroke();
 
-          // Elevation drop shadow under right overlapping glass pane
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.70)' : 'rgba(15,23,42,0.14)';
-          ctx.shadowBlur = 32;
-          ctx.shadowOffsetY = 12;
-          ctx.fillStyle = dark ? '#11141f' : '#ffffff';
-          ctx.beginPath();
-          ctx.roundRect(lay.glassLeft, lay.glassTop, lay.glassW, lay.glassH, 28);
-          ctx.fill();
-          ctx.restore();
-
-          // Right Overlapping Frosted Pane (dynamically blurred artwork baked right under the WebGL2 glass lens!)
+          // Deep creamy Gaussian frost under the right overlapping WebGL2 glass pane (combined with GPU Vogel frost + bevel refraction)
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(lay.glassLeft, lay.glassTop, lay.glassW, lay.glassH, 28);
+          ctx.roundRect(lay.glassLeft, lay.glassTop, lay.glassW, lay.glassH, 24);
           ctx.clip();
-          ctx.filter = blurPx > 0.2 ? ('blur(' + (blurPx * 1.32).toFixed(1) + 'px)') : 'none';
+          ctx.filter = blurPx > 0.25 ? ('blur(' + (blurPx * 0.78).toFixed(1) + 'px)') : 'none';
           drawGeometryScene(ctx, lay, dark, accent);
           ctx.filter = 'none';
           ctx.restore();
 
-          // Bottom Slider Pill Dock
+          // Bottom Slider Pill Dock background + track (drawn in bg so the WebGL2 circular thumb optically refracts the blue-to-gray seam!)
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.08)';
-          ctx.shadowBlur = 22;
-          ctx.shadowOffsetY = 7;
-          ctx.fillStyle = dark ? 'rgba(24,26,34,0.88)' : 'rgba(255,255,255,0.92)';
+          ctx.fillStyle = dark ? 'rgba(24,26,34,0.86)' : 'rgba(255,255,255,0.82)';
           ctx.beginPath();
-          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH, lay.dockH / 2);
+          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH * 0.5, lay.dockW, lay.dockH, lay.dockH * 0.5);
           ctx.fill();
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
           ctx.restore();
 
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.07)';
-          ctx.lineWidth = 1;
+          // Slider track & active fill
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.11)';
           ctx.beginPath();
-          ctx.roundRect(lay.dockLeft, lay.dockCy - lay.dockH / 2, lay.dockW, lay.dockH, lay.dockH / 2);
-          ctx.stroke();
-
-          // Slider track & active fill (drawn in bg so the WebGL2 circular thumb optically refracts the seam!)
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
-          ctx.beginPath();
-          ctx.roundRect(lay.trackLeft, lay.dockCy - 4, lay.trackW, 8, 4);
+          ctx.roundRect(lay.trackLeft, lay.dockCy - 3.2, lay.trackW, 6.4, 3.2);
           ctx.fill();
 
-          const fillW = Math.max(6, thumbX - lay.trackLeft);
+          const fillW = Math.max(4, thumbX - lay.trackLeft);
           ctx.fillStyle = accent;
           ctx.beginPath();
-          ctx.roundRect(lay.trackLeft, lay.dockCy - 4, fillW, 8, 4);
+          ctx.roundRect(lay.trackLeft, lay.dockCy - 3.2, fillW, 6.4, 3.2);
           ctx.fill();
 
-          // Subtle track calibration dots
-          for (let i = 1; i <= 3; i++) {
-            const dx = lay.trackLeft + (i / 4) * lay.trackW;
-            ctx.fillStyle = dx < thumbX ? 'rgba(255,255,255,0.72)' : (dark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.18)');
-            ctx.beginPath();
-            ctx.arc(dx, lay.dockCy, 1.7, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          // Crisp "0px" & "24px" dock labels baked into bg so thumb refracts near edges
+          const df = Math.max(10, Math.min(12, lay.dockH * 0.255));
+          ctx.font = '600 ' + df + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          ctx.fillStyle = dark ? 'rgba(226,232,240,0.62)' : '#64748b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('0px', lay.dockLeft + (lay.trackLeft - lay.dockLeft) * 0.52, lay.dockCy + 0.5);
+          ctx.fillText('24px', lay.trackLeft + lay.trackW + (lay.dockLeft + lay.dockW - (lay.trackLeft + lay.trackW)) * 0.48, lay.dockCy + 0.5);
         });
 
-        // 2) WebGL2 SDF Physical Liquid Glass Pane + Circular Refracting Scrubber Thumb
-        surface.render([
-          { x: lay.glassLeft + lay.glassW / 2, y: lay.glassTop + lay.glassH / 2, w: lay.glassW, h: lay.glassH, r: 28 },
-          { x: thumbX, y: lay.dockCy, r: thumbR, circle: true },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0: crystal convex scrubber thumb, Slot 1: dynamically frosted overlapping pane, Slot 2: dock tray)
+        const refractPx = FORMA.clamp(refractParam * 640, 10, 34);
+        const dispFrac = FORMA.clamp(dispParam * 44, 0.10, 0.45);
+        surface.renderLayers([
+          {
+            x: thumbX,
+            y: lay.dockCy,
+            r: thumbR,
+            circle: true,
+            refract: refractPx * 1.15,
+            dispersion: dispFrac * 1.35,
+            frost: 0.0,
+            bevel: thumbR * 0.65,
+            tintAlpha: dark ? 0.14 : 0.18,
+            rimOutline: 0.26,
+            shadowScale: 0.80,
+            glowColor: accent,
+            glowStrength: 0.18 + norm * 0.58,
+            convexMag: 0.34,
+          },
+          {
+            x: lay.glassLeft + lay.glassW * 0.5,
+            y: lay.glassTop + lay.glassH * 0.5,
+            w: lay.glassW,
+            h: lay.glassH,
+            r: 24,
+            refract: refractPx * 0.88,
+            dispersion: dispFrac,
+            frost: blurPx * 0.36,
+            bevel: 17.0,
+            tintAlpha: dark ? (0.12 + norm * 0.16) : (0.10 + norm * 0.32),
+            rimOutline: 0.24,
+            shadowScale: 1.15,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: lay.glassW * 0.55,
+            lightAlpha: pointerActive * 0.35,
+          },
+          {
+            x: lay.cx,
+            y: lay.dockCy,
+            w: lay.dockW,
+            h: lay.dockH,
+            r: lay.dockH * 0.5,
+            refract: 8.0,
+            dispersion: 0.08,
+            frost: 0.0,
+            bevel: 9.0,
+            tintAlpha: dark ? 0.10 : 0.12,
+            rimOutline: 0.16,
+            shadowScale: 0.72,
+          },
         ], {
-          time: elapsed,
           dark,
-          smoothK: 0.0,
-          bevelWidth: 0.048,
-          refract: Number(FORMA.params.refract ?? 0.030),
-          dispersion: Number(FORMA.params.dispersion ?? 0.005),
-          blurRadius: 1.0,
-          tintAlpha: dark ? 0.14 : 0.22,
-          accent,
-          glowColor: accent,
-          glowStrength: dark ? 0.24 : 0.0,
+          shadowMul: 1.12,
+          shadowX: 0,
+          shadowY: 10,
         });
 
-        // 3) Crisp Foreground Overlay: sculpted double-rim glass bevel, "● Blur · 14px" pill badge, dock labels
+        // 3) Crisp Foreground Overlay: floating "● Blur · Npx" pill badge inside bottom-center of frosted pane
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        // Sculpted 3D Liquid Glass outer rim + inner lip on the overlapping frosted pane
-        const gRim = fgCtx.createLinearGradient(lay.glassLeft, lay.glassTop, lay.glassLeft + lay.glassW, lay.glassTop + lay.glassH);
-        if (dark) {
-          gRim.addColorStop(0, 'rgba(255,255,255,0.52)');
-          gRim.addColorStop(0.5, 'rgba(255,255,255,0.16)');
-          gRim.addColorStop(1, 'rgba(255,255,255,0.34)');
-        } else {
-          gRim.addColorStop(0, 'rgba(255,255,255,0.98)');
-          gRim.addColorStop(0.5, 'rgba(255,255,255,0.62)');
-          gRim.addColorStop(1, 'rgba(255,255,255,0.94)');
-        }
-        fgCtx.strokeStyle = gRim;
-        fgCtx.lineWidth = 2.4;
-        fgCtx.beginPath();
-        fgCtx.roundRect(lay.glassLeft + 1.2, lay.glassTop + 1.2, lay.glassW - 2.4, lay.glassH - 2.4, 27);
-        fgCtx.stroke();
-
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.45)';
-        fgCtx.lineWidth = 1.2;
-        fgCtx.beginPath();
-        fgCtx.roundRect(lay.glassLeft + 6, lay.glassTop + 6, lay.glassW - 12, lay.glassH - 12, 22);
-        fgCtx.stroke();
-
-        // Specular rim around circular refracting scrubber thumb
-        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.96)';
-        fgCtx.lineWidth = 1.8;
-        fgCtx.beginPath();
-        fgCtx.arc(thumbX, lay.dockCy, thumbR - 1, 0, Math.PI * 2);
-        fgCtx.stroke();
-
-        // Floating pill badge inside bottom-center of glass pane
-        const badgeW = Math.max(114, Math.min(148, lay.glassW * 0.46));
-        const badgeH = Math.max(32, Math.min(40, lay.glassH * 0.165));
+        const badgeW = Math.max(92, Math.min(116, lay.glassW * 0.46));
+        const badgeH = Math.max(26, Math.min(31, lay.glassH * 0.155));
         const badgeX = lay.glassLeft + (lay.glassW - badgeW) * 0.5;
-        const badgeY = lay.glassTop + lay.glassH - badgeH - Math.max(14, lay.glassH * 0.075);
+        const badgeY = lay.glassTop + lay.glassH - badgeH - Math.max(11, lay.glassH * 0.068);
 
         fgCtx.save();
-        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.10)';
-        fgCtx.shadowBlur = 14;
-        fgCtx.shadowOffsetY = 4;
-        fgCtx.fillStyle = dark ? 'rgba(24,26,34,0.88)' : 'rgba(255,255,255,0.94)';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.09)';
+        fgCtx.shadowBlur = 12;
+        fgCtx.shadowOffsetY = 3;
+        fgCtx.fillStyle = dark ? 'rgba(24,26,34,0.88)' : 'rgba(255,255,255,0.92)';
         fgCtx.beginPath();
-        fgCtx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+        fgCtx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH * 0.5);
         fgCtx.fill();
         fgCtx.restore();
 
         fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.98)';
-        fgCtx.lineWidth = 1.2;
+        fgCtx.lineWidth = 1.1;
         fgCtx.beginPath();
-        fgCtx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+        fgCtx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH * 0.5);
         fgCtx.stroke();
 
-        const bf = Math.max(12.5, Math.min(15.5, badgeH * 0.42));
+        const bf = Math.max(10.5, Math.min(12.5, badgeH * 0.41));
         const bLeft = 'Blur · ';
         const bRight = Math.round(blurPx) + 'px';
         fgCtx.textBaseline = 'middle';
@@ -1902,30 +1933,24 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const blw = fgCtx.measureText(bLeft).width;
         fgCtx.font = '700 ' + bf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         const brw = fgCtx.measureText(bRight).width;
-        const bsx = badgeX + (badgeW - (13 + blw + brw)) * 0.5;
+        const bsx = badgeX + (badgeW - (11 + blw + brw)) * 0.5;
         const bcy = badgeY + badgeH * 0.5;
 
+        fgCtx.save();
+        fgCtx.globalAlpha = 0.28 + norm * 0.72;
         fgCtx.fillStyle = accent;
         fgCtx.beginPath();
-        fgCtx.arc(bsx + 3.5, bcy, 3.6, 0, Math.PI * 2);
+        fgCtx.arc(bsx + 3, bcy, 3.0, 0, Math.PI * 2);
         fgCtx.fill();
+        fgCtx.restore();
 
         fgCtx.font = '500 ' + bf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? 'rgba(226,232,240,0.68)' : '#64748b';
-        fgCtx.fillText(bLeft, bsx + 13, bcy + 0.5);
+        fgCtx.fillText(bLeft, bsx + 11, bcy + 0.5);
 
         fgCtx.font = '700 ' + bf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
-        fgCtx.fillText(bRight, bsx + 13 + blw, bcy + 0.5);
-
-        // Crisp "0px" & "24px" dock labels
-        const df = Math.max(12.5, Math.min(15, lay.dockH * 0.28));
-        fgCtx.font = '600 ' + df + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-        fgCtx.fillStyle = dark ? 'rgba(226,232,240,0.68)' : '#475569';
-        fgCtx.textAlign = 'center';
-        fgCtx.textBaseline = 'middle';
-        fgCtx.fillText('0px', lay.dockLeft + (lay.trackLeft - lay.dockLeft) * 0.5, lay.dockCy + 0.5);
-        fgCtx.fillText('24px', lay.trackLeft + lay.trackW + (lay.dockLeft + lay.dockW - (lay.trackLeft + lay.trackW)) * 0.5, lay.dockCy + 0.5);
+        fgCtx.fillText(bRight, bsx + 11 + blw, bcy + 0.5);
 
         fgCtx.restore();
       });
@@ -1944,7 +1969,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     tags: ['液态玻璃', '苹果风'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '曲线主色', labelEn: 'Curve Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'duration', labelZh: '动效周期', labelEn: 'Cycle Duration', type: 'range', defaultValue: 1.25, min: 0.6, max: 2.4, step: 0.05, unit: 's' },
@@ -1952,276 +1977,97 @@ export const APPLE_DESIGN: ComponentItem[] = [
     ],
     designNotes: {
       intentZh: '以极低文字密度和纯粹光学质感将贝塞尔曲线控制柄斜率直接映射到右侧垂直光球的实时速度变化。',
-      intentEn: 'Connects dual glass tangent handles directly to a luminous vertical motion rail with trailing ghost dots.',
+      intentEn: 'Connects dual WebGL2 glass tangent handles directly to a luminous vertical motion rail with trailing ghost dots.',
       useCasesZh: ['动效系统调参工具', '浏览器 DevTools 曲线编辑器', '交互规范文档'],
       useCasesEn: ['Motion token authoring tools', 'DevTools easing editors', 'Interaction specification docs'],
-      engineeringZh: ['精确二分求解 cubic-bezier(x) 实时缓动值', '蓝紫渐变曲线与双 3D 玻璃控制柄直接拖拽', '垂直竞速轨道附带动态速度拖影'],
-      engineeringEn: ['Accurate cubic-bezier(x) solver driving vertical rail orb', 'Blue-to-purple gradient curve with draggable 3D glass handles', 'Dynamic multi-dot velocity trail on the vertical rail'],
+      engineeringZh: ['精确二分求解 cubic-bezier(x) 实时缓动值', 'WebGL2 四层 SDF 液态玻璃主卡、双控制柄与发光缓动球', '垂直竞速轨道附带动态速度拖影'],
+      engineeringEn: ['Accurate cubic-bezier(x) solver driving vertical rail orb', '4-slot WebGL2 SDF Liquid Glass card, dual tangent handles, and glowing rail orb', 'Dynamic multi-dot velocity trail on the vertical rail'],
     },
-    html: `
-      <div class="bez-card" id="bezCard">
-        <div class="bez-top">
-          <div class="presets">
-            <button class="preset" data-p="0"><span class="p-dot d0"></span>Spring</button>
-            <button class="preset active" data-p="1"><span class="p-dot d1"></span>Snappy</button>
-            <button class="preset" data-p="2"><span class="p-dot d2"></span>Silky</button>
-          </div>
-        </div>
-        <div class="bez-body">
-          <div class="bez-plot" id="plotWrap">
-            <svg class="bez-svg" viewBox="0 0 220 180" id="bezSvg">
-              <defs>
-                <linearGradient id="bezCurveGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="var(--accent)" />
-                  <stop offset="100%" stop-color="#a855f7" />
-                </linearGradient>
-              </defs>
-              <line class="diag" x1="22" y1="158" x2="198" y2="22" />
-              <line id="arm1" class="arm a1" x1="22" y1="158" x2="155" y2="152" />
-              <line id="arm2" class="arm a2" x1="198" y1="22" x2="58" y2="28" />
-              <path id="curvePath" class="curve" d="M 22 158 C 155 152, 58 28, 198 22" />
-              <circle cx="22" cy="158" r="4.2" class="anchor a1" />
-              <circle cx="198" cy="22" r="4.2" class="anchor a2" />
-            </svg>
-            <button class="g-handle h1" id="h1" aria-label="Control Point 1"><span class="h-core"></span></button>
-            <button class="g-handle h2" id="h2" aria-label="Control Point 2"><span class="h-core"></span></button>
-          </div>
-          <div class="bez-rail-col">
-            <div class="bez-rail">
-              <div class="rail-trail t3" id="tr3"></div>
-              <div class="rail-trail t2" id="tr2"></div>
-              <div class="rail-trail t1" id="tr1"></div>
-              <div class="rail-orb" id="railOrb"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `,
+    html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
-      #stage {
-        background: #f4f5f9;
-      }
-      [data-theme="dark"] #stage {
-        background: #050508;
-      }
-      .bez-card {
-        width: min(620px, 86vw);
-        padding: clamp(18px, 3.6vw, 28px);
-        border-radius: 30px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 24px 56px rgba(15, 23, 42, 0.09), 0 4px 14px rgba(15, 23, 42, 0.04);
-        display: flex;
-        flex-direction: column;
-        gap: clamp(14px, 2.6vw, 20px);
-      }
-      [data-theme="dark"] .bez-card {
-        background: #12141c;
-        border-color: rgba(255, 255, 255, 0.10);
-        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
-      }
-      .bez-top {
-        display: flex;
-        align-items: center;
-      }
-      .presets {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .preset {
-        border: none;
-        background: transparent;
-        color: #8e95a5;
-        font-family: inherit;
-        font-size: clamp(13.5px, 2.4vw, 16px);
-        font-weight: 600;
-        padding: 7px 15px;
-        border-radius: 999px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        cursor: pointer;
-        transition: background 180ms ease, color 180ms ease;
-      }
-      .preset.active {
-        background: #eef1f7;
-        color: #111827;
-      }
-      [data-theme="dark"] .preset.active {
-        background: rgba(255, 255, 255, 0.12);
-        color: #f8fafc;
-      }
-      .p-dot {
-        width: 8.5px;
-        height: 8.5px;
-        border-radius: 50%;
-        opacity: 0.35;
-        transition: opacity 180ms ease, transform 180ms ease;
-      }
-      .preset.active .p-dot {
-        opacity: 1;
-        transform: scale(1.1);
-      }
-      .p-dot.d0 { background: var(--accent); }
-      .p-dot.d1 { background: #a855f7; }
-      .p-dot.d2 { background: #34c759; }
-
-      .bez-body {
-        display: grid;
-        grid-template-columns: 1fr clamp(84px, 19vw, 128px);
-        gap: clamp(14px, 3vw, 24px);
-        align-items: stretch;
-      }
-      .bez-plot {
-        position: relative;
-        aspect-ratio: 220 / 180;
-        border-radius: 22px;
-        background: linear-gradient(180deg, #eceef3 0%, #f4f5f8 100%);
-        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
-        touch-action: none;
-      }
-      [data-theme="dark"] .bez-plot {
-        background: linear-gradient(180deg, #191c26 0%, #141720 100%);
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-      }
-      .bez-svg {
-        width: 100%;
-        height: 100%;
-        display: block;
-        overflow: visible;
-      }
-      .diag {
-        stroke: rgba(148, 163, 184, 0.34);
-        stroke-width: 1.25;
-        stroke-dasharray: 4 5;
-      }
-      .arm {
-        stroke-width: 1.65;
-        stroke-opacity: 0.45;
-      }
-      .arm.a1 { stroke: var(--accent); }
-      .arm.a2 { stroke: #a855f7; }
-      .curve {
-        fill: none;
-        stroke: url(#bezCurveGrad);
-        stroke-width: 4;
-        stroke-linecap: round;
-      }
-      .anchor.a1 { fill: var(--accent); }
-      .anchor.a2 { fill: #a855f7; }
-
-      .g-handle {
-        position: absolute;
-        width: clamp(36px, 6.8vw, 44px);
-        height: clamp(36px, 6.8vw, 44px);
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        border: 1.8px solid rgba(255, 255, 255, 0.98);
-        background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.98), rgba(242,246,253,0.88) 60%, rgba(216,227,244,0.80));
-        box-shadow:
-          0 10px 24px rgba(15, 23, 42, 0.17),
-          0 2px 6px rgba(15, 23, 42, 0.07),
-          inset 0 2px 4px rgba(255,255,255,0.98);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: grab;
-        padding: 0;
-        transition: box-shadow 140ms ease;
-      }
-      [data-theme="dark"] .g-handle {
-        border-color: rgba(255, 255, 255, 0.56);
-        background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.48), rgba(30,41,59,0.84) 70%);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58);
-      }
-      .g-handle:active { cursor: grabbing; }
-      .h-core {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-      .h1 .h-core {
-        background: var(--accent);
-        box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
-      }
-      .h2 .h-core {
-        background: #a855f7;
-        box-shadow: 0 0 0 5px rgba(168, 85, 247, 0.20);
-      }
-
-      .bez-rail-col {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px 0;
-      }
-      .bez-rail {
-        position: relative;
-        width: 9.5px;
-        height: 100%;
-        border-radius: 999px;
-        background: linear-gradient(180deg, #e2e6ef 0%, #edeff5 100%);
-        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.09);
-      }
-      [data-theme="dark"] .bez-rail {
-        background: rgba(255, 255, 255, 0.11);
-      }
-      .rail-orb {
-        position: absolute;
-        left: 50%;
-        width: clamp(32px, 6vw, 40px);
-        height: clamp(32px, 6vw, 40px);
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        background: radial-gradient(circle at 34% 26%, #bfdbfe 0%, #3b9eff 36%, var(--accent) 68%, #0051d5 100%);
-        border: 1.8px solid rgba(255, 255, 255, 0.80);
-        box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 48%, transparent), 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
-        will-change: top;
-      }
-      .rail-trail {
-        position: absolute;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        background: var(--accent);
-        pointer-events: none;
-        will-change: top, opacity;
-      }
-      .rail-trail.t1 { width: 19px; height: 19px; }
-      .rail-trail.t2 { width: 13px; height: 13px; }
-      .rail-trail.t3 { width: 8px; height: 8px; }
+      #stage { background: #efeff4; }
+      [data-theme="dark"] #stage { background: #050508; }
+      .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .gl-canvas { cursor: pointer; touch-action: none; }
+      .gl-canvas.dragging { cursor: grabbing; }
+      .fg-canvas { pointer-events: none; }
     `,
     js: `
-      const plotWrap = document.getElementById('plotWrap');
-      const h1 = document.getElementById('h1');
-      const h2 = document.getElementById('h2');
-      const arm1 = document.getElementById('arm1');
-      const arm2 = document.getElementById('arm2');
-      const curvePath = document.getElementById('curvePath');
-      const railOrb = document.getElementById('railOrb');
-      const tr1 = document.getElementById('tr1');
-      const tr2 = document.getElementById('tr2');
-      const tr3 = document.getElementById('tr3');
-      const presetsBtns = Array.from(stage.querySelectorAll('.preset'));
-
-      const idle = FORMA.createIdleController(stage, 2600);
+      const canvas = document.getElementById('gl');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
       const presets = [
-        { name: 'Spring', p: [0.16, 0.88, 0.32, 1.00] },
-        { name: 'Snappy', p: [0.76, 0.04, 0.22, 0.96] },
-        { name: 'Silky',  p: [0.42, 0.00, 0.20, 1.00] },
+        { name: 'Spring', dot: '#0088ff', p: [0.16, 0.88, 0.34, 1.00] },
+        { name: 'Snappy', dot: '#a855f7', p: [0.76, 0.04, 0.22, 0.96] },
+        { name: 'Silky',  dot: '#34c759', p: [0.42, 0.00, 0.20, 1.00] },
       ];
 
-      // Start on Snappy (classic S-curve like reference t=0.45s)
-      const x1s = new FORMA.Spring(0.76, { stiffness: 190, damping: 22 });
-      const y1s = new FORMA.Spring(0.04, { stiffness: 190, damping: 22 });
-      const x2s = new FORMA.Spring(0.22, { stiffness: 190, damping: 22 });
-      const y2s = new FORMA.Spring(0.96, { stiffness: 190, damping: 22 });
+      // Resting state: Spring preset active with continuous smooth vertical orb easing
+      const x1s = new FORMA.Spring(presets[0].p[0], { stiffness: 185, damping: 21 });
+      const y1s = new FORMA.Spring(presets[0].p[1], { stiffness: 185, damping: 21 });
+      const x2s = new FORMA.Spring(presets[0].p[2], { stiffness: 185, damping: 21 });
+      const y2s = new FORMA.Spring(presets[0].p[3], { stiffness: 185, damping: 21 });
 
+      let dims = surface.resize();
+      let activePreset = 0;
       let activeDrag = 0;
-      let lastIdlePreset = 0;
-      const idleSeq = [1, 0, 2];
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
+
+      function syncFgSize() {
+        const dpr = dims.dpr || 1;
+        const fw = Math.max(1, Math.round(dims.width * dpr));
+        const fh = Math.max(1, Math.round(dims.height * dpr));
+        if (fg.width !== fw || fg.height !== fh) {
+          fg.width = fw;
+          fg.height = fh;
+        }
+      }
+      syncFgSize();
+
+      function getLayout(w, h) {
+        const cardW = Math.min(w * 0.56, h * 0.88, 364);
+        const cardH = cardW * 0.655;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const left = cx - cardW * 0.5;
+        const top = cy - cardH * 0.5;
+        const pad = Math.max(13, cardW * 0.045);
+        const headerH = Math.max(24, cardH * 0.135);
+        const plotX = left + pad;
+        const plotY = top + pad + headerH + 6;
+        const plotW = cardW * 0.715;
+        const plotH = cardH - pad * 2 - headerH - 6;
+        const innerPadX = plotW * 0.11;
+        const innerPadY = plotH * 0.14;
+        const railX = plotX + plotW + (left + cardW - pad - (plotX + plotW)) * 0.55;
+        const railTop = plotY + 14;
+        const railBot = plotY + plotH - 14;
+        return {
+          cardW, cardH, cx, cy, left, top, pad, headerH,
+          plotX, plotY, plotW, plotH, innerPadX, innerPadY,
+          railX, railTop, railBot
+        };
+      }
+
+      function getPresetRects(lay) {
+        const pillH = Math.max(20, lay.headerH * 0.86);
+        const pillY = lay.top + lay.pad + (lay.headerH - pillH) * 0.5;
+        const widths = [62, 66, 54];
+        const rects = [];
+        let curX = lay.plotX;
+        for (let i = 0; i < 3; i++) {
+          const pw = widths[i] * (lay.cardW / 360);
+          rects.push({ x: curX, y: pillY, w: pw, h: pillH });
+          curX += pw + 4;
+        }
+        return rects;
+      }
 
       function sampleCubic(a, b, t) {
         const inv = 1 - t;
@@ -2240,82 +2086,122 @@ export const APPLE_DESIGN: ComponentItem[] = [
       }
 
       function applyPreset(idx) {
-        const pr = presets[idx];
+        activePreset = idx % presets.length;
+        const pr = presets[activePreset];
         x1s.set(pr.p[0]); y1s.set(pr.p[1]);
         x2s.set(pr.p[2]); y2s.set(pr.p[3]);
-        presetsBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
       }
 
-      presetsBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-          idle.markInput();
-          applyPreset(Number(b.dataset.p));
-        });
+      function bezierToScreen(lay, nx, ny) {
+        const iw = lay.plotW - lay.innerPadX * 2;
+        const ih = lay.plotH - lay.innerPadY * 2;
+        return {
+          x: lay.plotX + lay.innerPadX + nx * iw,
+          y: lay.plotY + lay.plotH - lay.innerPadY - ny * ih,
+        };
+      }
+
+      let bezDownPos = null;
+      let bezMoved = false;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const lay = getLayout(dims.width, dims.height);
+        bezDownPos = { x: px, y: py };
+        bezMoved = false;
+        idle.markInput();
+
+        // 1) Check preset buttons
+        const preRects = getPresetRects(lay);
+        for (let i = 0; i < preRects.length; i++) {
+          const r = preRects[i];
+          if (px >= r.x && px <= r.x + r.w && py >= r.y - 4 && py <= r.y + r.h + 4) {
+            applyPreset(i);
+            bezDownPos = null;
+            return;
+          }
+        }
+
+        // 2) Check glass handles h1 & h2
+        const p1 = bezierToScreen(lay, x1s.value, y1s.value);
+        const p2 = bezierToScreen(lay, x2s.value, y2s.value);
+        const d1 = Math.hypot(px - p1.x, py - p1.y);
+        const d2 = Math.hypot(px - p2.x, py - p2.y);
+        if (d1 <= 24 || d2 <= 24) {
+          activeDrag = d1 <= d2 ? 1 : 2;
+          activePreset = -1;
+          canvas.classList.add('dragging');
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
       });
 
-      function bindHandle(el, idx) {
-        el.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          activeDrag = idx;
-          el.setPointerCapture(e.pointerId);
-          idle.markInput();
-          presetsBtns.forEach((b) => b.classList.remove('active'));
-        });
-      }
-      bindHandle(h1, 1);
-      bindHandle(h2, 2);
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        pointerX = px;
+        pointerY = py;
+        pointerActive = 1;
 
-      window.addEventListener('pointermove', (e) => {
+        if (bezDownPos && Math.hypot(px - bezDownPos.x, py - bezDownPos.y) > 6) {
+          bezMoved = true;
+        }
         if (!activeDrag) return;
         idle.markInput();
-        const rect = plotWrap.getBoundingClientRect();
-        const padX = rect.width * (22 / 220);
-        const padY = rect.height * (22 / 180);
-        const innerW = rect.width - padX * 2;
-        const innerH = rect.height - padY * 2;
-        const nx = FORMA.clamp((e.clientX - rect.left - padX) / innerW, 0, 1);
-        const ny = FORMA.clamp(1 - (e.clientY - rect.top - padY) / innerH, -0.15, 1.15);
+        const lay = getLayout(dims.width, dims.height);
+        const iw = lay.plotW - lay.innerPadX * 2;
+        const ih = lay.plotH - lay.innerPadY * 2;
+        const nx = FORMA.clamp((px - (lay.plotX + lay.innerPadX)) / iw, 0, 1);
+        const ny = FORMA.clamp((lay.plotY + lay.plotH - lay.innerPadY - py) / ih, -0.15, 1.15);
         if (activeDrag === 1) { x1s.set(nx); y1s.set(ny); }
         else { x2s.set(nx); y2s.set(ny); }
       });
 
-      window.addEventListener('pointerup', () => { activeDrag = 0; });
-
-      FORMA.createLoop(({ dt, elapsed }) => {
-        const safeT = Math.max(0, elapsed);
-        if (idle.idle) {
-          const seqIdx = Math.floor((safeT + 0.2) / 1.25) % idleSeq.length;
-          if (seqIdx !== lastIdlePreset) {
-            lastIdlePreset = seqIdx;
-            applyPreset(idleSeq[seqIdx]);
+      function endDrag() {
+        const wasCardClick = !activeDrag && !bezMoved && bezDownPos;
+        activeDrag = 0;
+        bezDownPos = null;
+        canvas.classList.remove('dragging');
+        if (wasCardClick) {
+          const lay = getLayout(dims.width, dims.height);
+          if (wasCardClick.x >= lay.left && wasCardClick.x <= lay.left + lay.cardW &&
+              wasCardClick.y >= lay.top && wasCardClick.y <= lay.top + lay.cardH) {
+            applyPreset((activePreset < 0 ? 0 : activePreset + 1) % presets.length);
           }
         }
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => { pointerActive = 0; });
+
+      const ro = new ResizeObserver(() => {
+        dims = surface.resize();
+        syncFgSize();
+      });
+      ro.observe(canvas);
+
+      FORMA.createLoop(({ dt, elapsed }) => {
+        const w = dims.width, h = dims.height, dpr = dims.dpr;
+        const lay = getLayout(w, h);
+        const dark = FORMA.theme === 'dark';
+        const accent = String(FORMA.params.accent || '#0088ff');
+        const purple = '#a855f7';
 
         const cx1 = x1s.step(dt);
         const cy1 = y1s.step(dt);
         const cx2 = x2s.step(dt);
         const cy2 = y2s.step(dt);
 
-        const sx1 = 22 + cx1 * 176;
-        const sy1 = 158 - cy1 * 136;
-        const sx2 = 22 + cx2 * 176;
-        const sy2 = 158 - cy2 * 136;
+        const p0 = bezierToScreen(lay, 0, 0);
+        const p1 = bezierToScreen(lay, cx1, cy1);
+        const p2 = bezierToScreen(lay, cx2, cy2);
+        const p3 = bezierToScreen(lay, 1, 1);
 
-        arm1.setAttribute('x2', sx1.toFixed(1));
-        arm1.setAttribute('y2', sy1.toFixed(1));
-        arm2.setAttribute('x2', sx2.toFixed(1));
-        arm2.setAttribute('y2', sy2.toFixed(1));
-        curvePath.setAttribute(
-          'd',
-          'M 22 158 C ' + sx1.toFixed(1) + ' ' + sy1.toFixed(1) + ', ' + sx2.toFixed(1) + ' ' + sy2.toFixed(1) + ', 198 22'
-        );
-
-        h1.style.left = (sx1 / 220 * 100).toFixed(2) + '%';
-        h1.style.top = (sy1 / 180 * 100).toFixed(2) + '%';
-        h2.style.left = (sx2 / 220 * 100).toFixed(2) + '%';
-        h2.style.top = (sy2 / 180 * 100).toFixed(2) + '%';
-
-        // Ping-pong vertical motion along easing curve
+        // Ping-pong vertical motion along solved cubic-bezier curve
+        const safeT = Math.max(0, elapsed);
         const dur = Number(FORMA.params.duration ?? 1.25);
         const hold = 0.25;
         const half = dur + hold;
@@ -2324,34 +2210,265 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const goingUp = local < half;
         const rawP = goingUp ? (local / dur) : ((local - half) / dur);
 
-        function evalRailPct(pVal, up) {
+        function evalRailY(pVal, up) {
           const clamped = FORMA.clamp(pVal, 0, 1);
           const eased = solveBezierY(clamped, cx1, cy1, cx2, cy2);
-          const yNorm = up ? (1 - eased) : eased;
-          return FORMA.clamp(yNorm, -0.04, 1.04) * 100;
+          const yNorm = FORMA.clamp(up ? (1 - eased) : eased, -0.04, 1.04);
+          return FORMA.lerp(lay.railTop, lay.railBot, yNorm);
         }
 
-        const orbPct = evalRailPct(rawP, goingUp);
-        railOrb.style.top = orbPct.toFixed(2) + '%';
-
+        const orbY = evalRailY(rawP, goingUp);
+        const handleR = Math.max(11.5, Math.min(15.5, lay.cardW * 0.040));
+        const orbR = Math.max(10.5, Math.min(14.5, lay.cardW * 0.036));
         const showTrail = FORMA.params.showGhost !== false;
         const moving = rawP > 0.02 && rawP < 0.98;
-        const trails = [
-          { el: tr1, lag: 0.075, op: 0.34 },
-          { el: tr2, lag: 0.145, op: 0.22 },
-          { el: tr3, lag: 0.215, op: 0.12 },
-        ];
-        for (let i = 0; i < trails.length; i++) {
-          const t = trails[i];
-          if (!showTrail || !moving) {
-            t.el.style.opacity = '0';
+
+        // 1) Pure Apple gallery stage + crisp white card interior + plot curve + rail groove baked into bg
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#050508' : '#efeff4';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Bright white Apple card surface (outer glass bevel & elevation shadow handled by WebGL2 slot 3)
+          ctx.fillStyle = dark ? '#141720' : '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
+          ctx.fill();
+
+          // Recessed plot canvas inside card
+          const pGrad = ctx.createLinearGradient(lay.plotX, lay.plotY, lay.plotX, lay.plotY + lay.plotH);
+          if (dark) {
+            pGrad.addColorStop(0, '#1c202c');
+            pGrad.addColorStop(1, '#161924');
           } else {
-            const tp = evalRailPct(rawP - t.lag, goingUp);
-            const sep = Math.abs(tp - orbPct);
-            t.el.style.top = tp.toFixed(2) + '%';
-            t.el.style.opacity = sep > 1.5 ? String(t.op) : '0';
+            pGrad.addColorStop(0, '#f1f3f8');
+            pGrad.addColorStop(1, '#f7f8fb');
           }
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.roundRect(lay.plotX, lay.plotY, lay.plotW, lay.plotH, 16);
+          ctx.fill();
+
+          // Dashed diagonal guide
+          ctx.save();
+          ctx.strokeStyle = dark ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.34)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3.5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Tangent arms
+          ctx.save();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = accent + '78';
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = purple + '78';
+          ctx.beginPath();
+          ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          // Blue-to-purple cubic bezier curve
+          const cGrad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+          cGrad.addColorStop(0, accent);
+          cGrad.addColorStop(1, purple);
+          ctx.strokeStyle = cGrad;
+          ctx.lineWidth = 3.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+          ctx.stroke();
+
+          // Anchor dots
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(p0.x, p0.y, 3.0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = purple;
+          ctx.beginPath(); ctx.arc(p3.x, p3.y, 3.0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Vertical motion rail groove on right
+          const railW = 6.4;
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : '#e4e7f0';
+          ctx.beginPath();
+          ctx.roundRect(lay.railX - railW * 0.5, lay.railTop - 4, railW, (lay.railBot - lay.railTop) + 8, railW * 0.5);
+          ctx.fill();
+
+          // Trailing motion ghost dots along the rail
+          if (showTrail && moving) {
+            const trails = [
+              { lag: 0.075, r: orbR * 0.56, a: 0.34 },
+              { lag: 0.145, r: orbR * 0.38, a: 0.22 },
+              { lag: 0.215, r: orbR * 0.24, a: 0.12 },
+            ];
+            for (let i = 0; i < trails.length; i++) {
+              const tr = trails[i];
+              const ty = evalRailY(rawP - tr.lag, goingUp);
+              if (Math.abs(ty - orbY) > 3) {
+                ctx.save();
+                ctx.globalAlpha = tr.a;
+                ctx.fillStyle = accent;
+                ctx.beginPath();
+                ctx.arc(lay.railX, ty, tr.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+          }
+        });
+
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (0: h1, 1: h2, 2: glowing blue rail orb, 3: outer floating editor card)
+        surface.renderLayers([
+          {
+            x: p1.x,
+            y: p1.y,
+            r: handleR,
+            circle: true,
+            refract: 16.0,
+            dispersion: 0.24,
+            frost: 0.0,
+            bevel: handleR * 0.65,
+            tintAlpha: dark ? 0.22 : 0.32,
+            rimOutline: 0.28,
+            shadowScale: 0.72,
+            glowColor: accent,
+            glowStrength: 0.35,
+            convexMag: 0.22,
+          },
+          {
+            x: p2.x,
+            y: p2.y,
+            r: handleR,
+            circle: true,
+            refract: 16.0,
+            dispersion: 0.24,
+            frost: 0.0,
+            bevel: handleR * 0.65,
+            tintAlpha: dark ? 0.22 : 0.32,
+            rimOutline: 0.28,
+            shadowScale: 0.72,
+            glowColor: purple,
+            glowStrength: 0.35,
+            convexMag: 0.22,
+          },
+          {
+            x: lay.railX,
+            y: orbY,
+            r: orbR,
+            circle: true,
+            refract: 18.0,
+            dispersion: 0.22,
+            frost: 0.0,
+            bevel: orbR * 0.72,
+            tintColor: accent,
+            tintMix: 0.92,
+            tintAlpha: 0.84,
+            rimOutline: 0.22,
+            shadowScale: 0.75,
+            glowColor: accent,
+            glowStrength: 0.44,
+            convexMag: 0.24,
+          },
+          {
+            x: lay.cx,
+            y: lay.cy,
+            w: lay.cardW,
+            h: lay.cardH,
+            r: 24,
+            refract: 10.0,
+            dispersion: 0.10,
+            frost: 0.0,
+            bevel: 15.0,
+            tintAlpha: dark ? 0.08 : 0.08,
+            rimOutline: 0.22,
+            shadowScale: 1.15,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: lay.cardW * 0.45,
+            lightAlpha: pointerActive * 0.35,
+          },
+        ], {
+          dark,
+          shadowMul: 1.15,
+          shadowX: 0,
+          shadowY: 11,
+        });
+
+        // 3) Crisp Foreground Overlay: top preset pills + sharp handle cores & specular rings
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Top Preset Pills ("● Spring", "● Snappy", "● Silky")
+        const preRects = getPresetRects(lay);
+        const pf = Math.max(9.5, Math.min(11.5, lay.cardW * 0.031));
+        for (let i = 0; i < presets.length; i++) {
+          const r = preRects[i];
+          const isAct = i === activePreset;
+          if (isAct) {
+            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : '#eef1f7';
+            fgCtx.beginPath();
+            fgCtx.roundRect(r.x, r.y, r.w, r.h, r.h * 0.5);
+            fgCtx.fill();
+          }
+          const dotColor = i === 0 ? accent : presets[i].dot;
+          fgCtx.save();
+          fgCtx.globalAlpha = isAct ? 1 : 0.36;
+          fgCtx.fillStyle = dotColor;
+          fgCtx.beginPath();
+          fgCtx.arc(r.x + 10, r.y + r.h * 0.5, 2.7, 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.restore();
+
+          fgCtx.font = (isAct ? '700 ' : '600 ') + pf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.fillStyle = isAct
+            ? (dark ? '#f8fafc' : '#111827')
+            : (dark ? 'rgba(226,232,240,0.48)' : '#8e95a5');
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(presets[i].name, r.x + 17, r.y + r.h * 0.5 + 0.5);
         }
+
+        // Crisp colored core dots inside the two WebGL2 glass handles
+        const drawHandleCore = (pt, col) => {
+          fgCtx.save();
+          const halo = fgCtx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, handleR * 0.62);
+          halo.addColorStop(0, col + '55');
+          halo.addColorStop(1, col + '00');
+          fgCtx.fillStyle = halo;
+          fgCtx.beginPath();
+          fgCtx.arc(pt.x, pt.y, handleR * 0.62, 0, Math.PI * 2);
+          fgCtx.fill();
+
+          fgCtx.fillStyle = col;
+          fgCtx.beginPath();
+          fgCtx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.restore();
+        };
+        drawHandleCore(p1, accent);
+        drawHandleCore(p2, purple);
+
+        // Specular catchlight crescent on glowing blue rail orb
+        fgCtx.save();
+        const orbSpot = fgCtx.createRadialGradient(
+          lay.railX - orbR * 0.28, orbY - orbR * 0.30, 1,
+          lay.railX, orbY, orbR * 0.72
+        );
+        orbSpot.addColorStop(0, 'rgba(255,255,255,0.88)');
+        orbSpot.addColorStop(0.42, 'rgba(191,219,254,0.34)');
+        orbSpot.addColorStop(1, 'rgba(255,255,255,0)');
+        fgCtx.fillStyle = orbSpot;
+        fgCtx.beginPath();
+        fgCtx.arc(lay.railX, orbY, orbR * 0.72, 0, Math.PI * 2);
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2385,6 +2502,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #ffffff; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: ew-resize; touch-action: none; }
@@ -2394,15 +2513,16 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(stage, 2400);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
-      const splitSpring = new FORMA.Spring(0.68, { stiffness: 155, damping: 22 });
+      // Resting state: Noir on left ~29%, Vivid alpine lake on right ~71%
+      const splitSpring = new FORMA.Spring(0.285, { stiffness: 165, damping: 22 });
       const gripScale = new FORMA.Spring(1, { stiffness: 300, damping: 22 });
       let dims = surface.resize();
       let dragging = false;
 
-      // Offscreen cached alpine artwork (vivid & noir) so 60fps stays effortless
+      // Offscreen cached alpine artwork (vivid & noir)
       const vividBuf = document.createElement('canvas');
       const noirBuf = document.createElement('canvas');
       let cachedKey = '';
@@ -2419,8 +2539,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
       syncFgSize();
 
       function getLayout(w, h) {
-        const cardW = Math.min(w * 0.74, h * 1.12, 560);
-        const cardH = cardW * 0.61;
+        const cardW = Math.min(w * 0.56, h * 0.88, 360);
+        const cardH = cardW * 0.635;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cardW * 0.5;
@@ -2429,35 +2549,34 @@ export const APPLE_DESIGN: ComponentItem[] = [
       }
 
       function paintAlpineScene(ctx, w, h) {
-        const waterY = h * 0.56;
-        // Deterministic pseudo-noise helper for organic rock & ridge silhouettes
+        const waterY = h * 0.57;
         const fbm = (x, seed) =>
-          Math.sin(x * 7.3 + seed) * 0.52 +
-          Math.sin(x * 16.9 + seed * 2.1) * 0.28 +
-          Math.sin(x * 37.1 + seed * 3.7) * 0.14 +
-          Math.sin(x * 79.0 + seed * 5.3) * 0.06;
+          Math.sin(x * 7.3 + seed) * 0.50 +
+          Math.sin(x * 17.1 + seed * 2.3) * 0.28 +
+          Math.sin(x * 39.7 + seed * 3.9) * 0.14 +
+          Math.sin(x * 83.2 + seed * 5.7) * 0.08;
 
-        // 1) Crisp Dolomites Alpine Sky + Sunlit Cumulus Clouds
+        // 1) Bright Crisp Alpine Sky & Sunlit Clouds
         const sky = ctx.createLinearGradient(0, 0, 0, waterY);
-        sky.addColorStop(0, '#4f86c6');
-        sky.addColorStop(0.45, '#9ec3e6');
-        sky.addColorStop(0.82, '#dfd7cc');
-        sky.addColorStop(1, '#f0dec4');
+        sky.addColorStop(0, '#5a94d6');
+        sky.addColorStop(0.42, '#9cc4e8');
+        sky.addColorStop(0.78, '#dfdad2');
+        sky.addColorStop(1, '#f3e2c8');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, waterY + 2);
 
-        // Soft layered alpine clouds
+        // Layered cumulus clouds
         const clouds = [
-          [0.38, 0.11, 0.24, 0.08, 0.60],
-          [0.54, 0.14, 0.26, 0.07, 0.52],
-          [0.74, 0.10, 0.22, 0.06, 0.45],
-          [0.24, 0.15, 0.18, 0.06, 0.40],
+          [0.36, 0.10, 0.26, 0.09, 0.72],
+          [0.54, 0.13, 0.28, 0.08, 0.65],
+          [0.74, 0.09, 0.22, 0.07, 0.55],
+          [0.24, 0.14, 0.18, 0.06, 0.48],
         ];
         for (let i = 0; i < clouds.length; i++) {
           const [cx0, cy0, rx, ry, a] = clouds[i];
           const cg = ctx.createRadialGradient(w * cx0, h * cy0, 2, w * cx0, h * cy0, w * rx);
-          cg.addColorStop(0, 'rgba(255,252,246,' + a + ')');
-          cg.addColorStop(0.55, 'rgba(255,250,242,' + (a * 0.45) + ')');
+          cg.addColorStop(0, 'rgba(255,253,248,' + a + ')');
+          cg.addColorStop(0.55, 'rgba(255,251,244,' + (a * 0.48) + ')');
           cg.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.save();
           ctx.scale(1, ry / rx);
@@ -2468,18 +2587,18 @@ export const APPLE_DESIGN: ComponentItem[] = [
           ctx.restore();
         }
 
-        // 2) Jagged Sunlit Dolomite Granite Massif (far + mid ridges with craggy strata)
+        // 2) Sunlit Golden-Limestone Dolomites Massif (center-right dramatic jagged ridge)
         const ridgePts = [];
-        const steps = 110;
+        const steps = 120;
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
-          // Three dramatic limestone spires around u=0.39, 0.55, 0.72
-          const p1 = Math.exp(-Math.pow((u - 0.39) / 0.09, 2)) * 0.28;
-          const p2 = Math.exp(-Math.pow((u - 0.55) / 0.10, 2)) * 0.35;
-          const p3 = Math.exp(-Math.pow((u - 0.71) / 0.08, 2)) * 0.30;
-          const crag = Math.abs(fbm(u * 2.2, 1.3)) * 0.065 + fbm(u * 4.5, 4.1) * 0.022;
-          const yNorm = 0.54 - (p1 + p2 + p3) - crag;
-          ridgePts.push([u * w, Math.max(h * 0.10, Math.min(waterY, yNorm * h))]);
+          const p1 = Math.exp(-Math.pow((u - 0.36) / 0.085, 2)) * 0.27;
+          const p2 = Math.exp(-Math.pow((u - 0.52) / 0.095, 2)) * 0.36;
+          const p3 = Math.exp(-Math.pow((u - 0.68) / 0.085, 2)) * 0.33;
+          const p4 = Math.exp(-Math.pow((u - 0.80) / 0.075, 2)) * 0.19;
+          const crag = Math.abs(fbm(u * 2.6, 1.3)) * 0.068 + fbm(u * 5.8, 4.1) * 0.024;
+          const yNorm = 0.55 - (p1 + p2 + p3 + p4) - crag;
+          ridgePts.push([u * w, Math.max(h * 0.08, Math.min(waterY, yNorm * h))]);
         }
 
         ctx.beginPath();
@@ -2487,43 +2606,48 @@ export const APPLE_DESIGN: ComponentItem[] = [
         for (let i = 0; i < ridgePts.length; i++) ctx.lineTo(ridgePts[i][0], ridgePts[i][1]);
         ctx.lineTo(w, waterY);
         ctx.closePath();
-        const peakGrad = ctx.createLinearGradient(0, h * 0.12, 0, waterY);
-        peakGrad.addColorStop(0, '#f4e3cc');
-        peakGrad.addColorStop(0.32, '#c7b09d');
-        peakGrad.addColorStop(0.68, '#7a787b');
-        peakGrad.addColorStop(1, '#3e4449');
+        const peakGrad = ctx.createLinearGradient(0, h * 0.10, 0, waterY);
+        peakGrad.addColorStop(0, '#f7e5cb');
+        peakGrad.addColorStop(0.28, '#d5b99e');
+        peakGrad.addColorStop(0.60, '#8d8582');
+        peakGrad.addColorStop(1, '#4b5054');
         ctx.fillStyle = peakGrad;
         ctx.fill();
 
-        // Sculpted rocky shadow gullies & sunlit limestone ribs along the massif
+        // Rich craggy sunlit limestone ribs & cool blue-slate shadowed gullies
         ctx.save();
         ctx.clip();
-        for (let i = 6; i < steps - 4; i += 2) {
+        for (let i = 4; i < steps - 3; i++) {
           const [rx0, ry0] = ridgePts[i];
           const slope = ridgePts[i + 1][1] - ridgePts[i - 1][1];
-          // Shadowed right-facing rock faces vs sunlit left-facing ribs
-          if (slope > 0.3) {
-            ctx.fillStyle = 'rgba(34, 44, 58, 0.34)';
+          if (slope > 0.25) {
+            ctx.fillStyle = 'rgba(42, 54, 72, 0.36)';
             ctx.beginPath();
             ctx.moveTo(rx0, ry0);
-            ctx.lineTo(rx0 + w * 0.065, waterY);
-            ctx.lineTo(rx0 + w * 0.008, waterY);
+            ctx.lineTo(rx0 + w * 0.055, waterY);
+            ctx.lineTo(rx0 + w * 0.006, waterY);
             ctx.closePath();
             ctx.fill();
           } else {
-            ctx.fillStyle = 'rgba(255, 241, 222, 0.26)';
+            ctx.fillStyle = 'rgba(255, 240, 214, 0.32)';
             ctx.beginPath();
             ctx.moveTo(rx0, ry0);
-            ctx.lineTo(rx0 - w * 0.032, ry0 + h * 0.22);
-            ctx.lineTo(rx0 + w * 0.012, ry0 + h * 0.22);
+            ctx.lineTo(rx0 - w * 0.028, ry0 + h * 0.24);
+            ctx.lineTo(rx0 + w * 0.014, ry0 + h * 0.24);
             ctx.closePath();
             ctx.fill();
           }
         }
-        // Bright snow couloirs nestled in upper gullies
-        ctx.strokeStyle = 'rgba(255, 251, 245, 0.52)';
-        ctx.lineWidth = 1.6;
-        const couloirs = [[0.43, 0.28, 0.46, 0.44], [0.58, 0.22, 0.62, 0.40], [0.68, 0.26, 0.65, 0.42], [0.50, 0.26, 0.48, 0.43]];
+        // Horizontal limestone sedimentary strata + bright snow couloirs
+        ctx.strokeStyle = 'rgba(255, 250, 242, 0.56)';
+        ctx.lineWidth = 1.5;
+        const couloirs = [
+          [0.40, 0.26, 0.44, 0.45],
+          [0.53, 0.18, 0.58, 0.42],
+          [0.64, 0.22, 0.61, 0.44],
+          [0.71, 0.25, 0.74, 0.43],
+          [0.48, 0.24, 0.46, 0.44],
+        ];
         for (let i = 0; i < couloirs.length; i++) {
           const c0 = couloirs[i];
           ctx.beginPath();
@@ -2531,56 +2655,71 @@ export const APPLE_DESIGN: ComponentItem[] = [
           ctx.quadraticCurveTo(w * ((c0[0] + c0[2]) * 0.5 + 0.01), h * ((c0[1] + c0[3]) * 0.5), w * c0[2], h * c0[3]);
           ctx.stroke();
         }
-        // Soft atmospheric mist near valley floor
-        const mist = ctx.createLinearGradient(0, waterY - h * 0.14, 0, waterY);
-        mist.addColorStop(0, 'rgba(218, 226, 232, 0)');
-        mist.addColorStop(1, 'rgba(190, 204, 212, 0.28)');
-        ctx.fillStyle = mist;
-        ctx.fillRect(0, waterY - h * 0.14, w, h * 0.14);
         ctx.restore();
 
-        // 3) Dramatic Dark Craggy Granite Cliff on Left Foreground
+        // 3) Rugged Craggy Dolomite Cliff on Left Shore (organic multi-ridge rock & scree, NOT flat black polygons)
+        const leftCliffPts = [];
+        for (let i = 0; i <= 42; i++) {
+          const t = i / 42;
+          const xNorm = 0.09 + t * 0.31 + fbm(t * 5.2, 6.1) * 0.022;
+          const yNorm = t * 0.57 + Math.sin(t * 11.0) * 0.018;
+          leftCliffPts.push([w * xNorm, Math.min(waterY, h * yNorm)]);
+        }
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        const cliffPts = [
-          [0.14, 0.00], [0.19, 0.09], [0.22, 0.16], [0.27, 0.23],
-          [0.30, 0.32], [0.35, 0.41], [0.39, 0.50], [0.42, 0.56],
-        ];
-        for (let i = 0; i < cliffPts.length; i++) {
-          const jx = fbm(i * 1.7, 7.2) * 0.014;
-          const jy = fbm(i * 2.3, 2.4) * 0.012;
-          ctx.lineTo(w * (cliffPts[i][0] + jx), Math.min(waterY, h * (cliffPts[i][1] + jy)));
-        }
+        for (let i = 0; i < leftCliffPts.length; i++) ctx.lineTo(leftCliffPts[i][0], leftCliffPts[i][1]);
         ctx.lineTo(0, waterY);
         ctx.closePath();
-        const cliffGrad = ctx.createLinearGradient(0, 0, w * 0.40, waterY);
-        cliffGrad.addColorStop(0, '#1c2024');
-        cliffGrad.addColorStop(0.45, '#34393f');
-        cliffGrad.addColorStop(0.78, '#23282c');
-        cliffGrad.addColorStop(1, '#12171a');
+        const cliffGrad = ctx.createLinearGradient(0, 0, w * 0.38, waterY);
+        cliffGrad.addColorStop(0, '#363b40');
+        cliffGrad.addColorStop(0.45, '#4c5156');
+        cliffGrad.addColorStop(0.78, '#2f3539');
+        cliffGrad.addColorStop(1, '#1c2325');
         ctx.fillStyle = cliffGrad;
         ctx.fill();
 
-        // Organic angular granite rock facets & sunlit scree ribs on left cliff
+        // Organic layered granite striations, snow ledges, and dark crevices on left cliff (irregular non-grid distribution)
         ctx.save();
         ctx.clip();
-        const rockFacets = [
-          { pts: [[0.00, 0.02], [0.16, 0.08], [0.12, 0.24], [0.00, 0.19]], col: 'rgba(72, 78, 86, 0.42)' },
-          { pts: [[0.06, 0.18], [0.23, 0.17], [0.27, 0.34], [0.10, 0.38]], col: 'rgba(18, 22, 26, 0.46)' },
-          { pts: [[0.00, 0.28], [0.18, 0.30], [0.26, 0.48], [0.04, 0.49]], col: 'rgba(84, 88, 92, 0.32)' },
-          { pts: [[0.18, 0.26], [0.32, 0.35], [0.38, 0.56], [0.22, 0.56]], col: 'rgba(14, 18, 21, 0.50)' },
-          { pts: [[0.08, 0.05], [0.21, 0.14], [0.16, 0.20]], col: 'rgba(214, 204, 192, 0.22)' },
-          { pts: [[0.14, 0.24], [0.28, 0.31], [0.22, 0.36]], col: 'rgba(206, 198, 188, 0.18)' },
-          { pts: [[0.24, 0.38], [0.36, 0.45], [0.30, 0.50]], col: 'rgba(196, 190, 182, 0.16)' },
-        ];
-        for (let f = 0; f < rockFacets.length; f++) {
-          const rf = rockFacets[f];
-          ctx.fillStyle = rf.col;
+        // Steep diagonal craggy geological strata ribs
+        for (let i = 0; i < 18; i++) {
+          const u = i / 18;
+          const xTop = w * (0.01 + u * 0.28 + Math.sin(i * 4.3) * 0.02);
+          const yTop = h * (0.02 + Math.abs(Math.cos(i * 2.7)) * 0.26);
+          const ribW = w * (0.018 + (i % 4) * 0.012);
+          const ribH = h * (0.14 + (i % 3) * 0.08);
+          ctx.fillStyle = i % 3 === 0
+            ? 'rgba(20, 24, 29, 0.44)'
+            : (i % 3 === 1 ? 'rgba(130, 128, 124, 0.26)' : 'rgba(222, 214, 204, 0.22)');
           ctx.beginPath();
-          ctx.moveTo(w * rf.pts[0][0], h * rf.pts[0][1]);
-          for (let k = 1; k < rf.pts.length; k++) {
-            ctx.lineTo(w * rf.pts[k][0], h * rf.pts[k][1]);
-          }
+          ctx.moveTo(xTop, yTop);
+          ctx.lineTo(xTop + ribW * 1.4, yTop + ribH * 0.55);
+          ctx.lineTo(xTop + ribW * 2.1, yTop + ribH);
+          ctx.lineTo(xTop + ribW * 0.4, yTop + ribH * 0.92);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Fine alpine snow streaks nestled in steep rock fissures
+        ctx.strokeStyle = 'rgba(244, 240, 234, 0.34)';
+        ctx.lineWidth = 1.2;
+        for (let s = 0; s < 10; s++) {
+          const sx0 = w * (0.03 + s * 0.031 + Math.sin(s * 3.1) * 0.012);
+          const sy0 = h * (0.08 + ((s * 17) % 10) * 0.036);
+          ctx.beginPath();
+          ctx.moveTo(sx0, sy0);
+          ctx.lineTo(sx0 + w * 0.032, sy0 + h * 0.068);
+          ctx.stroke();
+        }
+        // Subtle pine clusters clinging to lower-left rocky shore
+        for (let i = 0; i < 18; i++) {
+          const tx = w * (0.015 + (i / 18) * 0.36);
+          const ty = waterY - 2 - (i % 3) * 4;
+          const th = 9 + (i % 4) * 3;
+          ctx.fillStyle = i % 2 === 0 ? '#1b2b1e' : '#243824';
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - th);
+          ctx.lineTo(tx + 4.2, ty + 3);
+          ctx.lineTo(tx - 4.2, ty + 3);
           ctx.closePath();
           ctx.fill();
         }
@@ -2588,32 +2727,31 @@ export const APPLE_DESIGN: ComponentItem[] = [
 
         // 4) Lush Alpine Spruce Forested Hillside on Right Shore
         ctx.beginPath();
-        ctx.moveTo(w * 0.58, waterY);
+        ctx.moveTo(w * 0.62, waterY);
         for (let i = 0; i <= 36; i++) {
           const t = i / 36;
-          const fx = w * (0.58 + t * 0.42);
-          const fy = waterY - h * (0.02 + Math.pow(t, 0.92) * 0.32) - Math.abs(fbm(t * 6.5, 9.1)) * h * 0.03;
+          const fx = w * (0.62 + t * 0.38);
+          const fy = waterY - h * (0.015 + Math.pow(t, 0.90) * 0.31) - Math.abs(fbm(t * 6.5, 9.1)) * h * 0.028;
           ctx.lineTo(fx, fy);
         }
         ctx.lineTo(w, waterY);
         ctx.closePath();
-        const forestGrad = ctx.createLinearGradient(w * 0.58, h * 0.22, w, waterY);
-        forestGrad.addColorStop(0, '#3e5e32');
-        forestGrad.addColorStop(0.45, '#274223');
-        forestGrad.addColorStop(1, '#142615');
+        const forestGrad = ctx.createLinearGradient(w * 0.62, h * 0.22, w, waterY);
+        forestGrad.addColorStop(0, '#4a6b38');
+        forestGrad.addColorStop(0.45, '#2b4a26');
+        forestGrad.addColorStop(1, '#162b17');
         ctx.fillStyle = forestGrad;
         ctx.fill();
 
-        // Multi-row layered spruce conifers with sunlit tips
         for (let row = 0; row < 3; row++) {
-          const count = 26 + row * 8;
+          const count = 24 + row * 7;
           for (let i = 0; i < count; i++) {
             const u = i / count;
-            const tx = w * (0.58 + u * 0.42);
-            const baseH = waterY - h * (0.01 + u * (0.28 - row * 0.07)) + row * 10;
-            const th = (11 + (i % 4) * 3.5) * (1 - row * 0.12);
+            const tx = w * (0.62 + u * 0.38);
+            const baseH = waterY - h * (0.01 + u * (0.27 - row * 0.065)) + row * 9;
+            const th = (10 + (i % 4) * 3.2) * (1 - row * 0.10);
             const tw = th * 0.44;
-            ctx.fillStyle = row === 0 ? '#2b4724' : (row === 1 ? '#1e361c' : '#122413');
+            ctx.fillStyle = row === 0 ? '#315229' : (row === 1 ? '#213c1f' : '#142716');
             ctx.beginPath();
             ctx.moveTo(tx, baseH - th);
             ctx.lineTo(tx + tw, baseH + 4);
@@ -2621,113 +2759,107 @@ export const APPLE_DESIGN: ComponentItem[] = [
             ctx.closePath();
             ctx.fill();
             if (i % 3 === 0) {
-              ctx.fillStyle = 'rgba(134, 174, 96, 0.24)';
+              ctx.fillStyle = 'rgba(154, 192, 108, 0.25)';
               ctx.beginPath();
               ctx.moveTo(tx, baseH - th);
-              ctx.lineTo(tx + tw * 0.45, baseH - th * 0.25);
-              ctx.lineTo(tx - tw * 0.15, baseH - th * 0.2);
+              ctx.lineTo(tx + tw * 0.42, baseH - th * 0.25);
+              ctx.lineTo(tx - tw * 0.14, baseH - th * 0.20);
               ctx.closePath();
               ctx.fill();
             }
           }
         }
 
-        // 5) Realistic Glacial Teal-Emerald Lake with True Mirrored Reflection of Upper Scene
+        // 5) Crystal-Clear Mirror Emerald Lake Reflection
         const reflBuf = document.createElement('canvas');
         reflBuf.width = Math.max(1, Math.round(w));
         reflBuf.height = Math.max(1, Math.round(waterY));
         const rctx = reflBuf.getContext('2d');
         rctx.drawImage(ctx.canvas, 0, 0, ctx.canvas.width, Math.round(ctx.canvas.height * (waterY / h)), 0, 0, reflBuf.width, reflBuf.height);
 
-        // Draw flipped scene in horizontal ripple slices
         const lakeH = h - waterY;
-        const sliceCount = 44;
+        const sliceCount = 46;
         for (let s = 0; s < sliceCount; s++) {
           const t0 = s / sliceCount;
           const t1 = (s + 1) / sliceCount;
           const dy = waterY + t0 * lakeH;
           const dh = (t1 - t0) * lakeH + 0.8;
-          const sy = Math.max(0, reflBuf.height * (1 - t1 * 0.92));
-          const sh = Math.max(1, reflBuf.height * (t1 - t0) * 0.92);
-          const waveShift = Math.sin(s * 1.45) * (1.2 + t0 * 3.8);
+          const sy = Math.max(0, reflBuf.height * (1 - t1 * 0.90));
+          const sh = Math.max(1, reflBuf.height * (t1 - t0) * 0.90);
+          const waveShift = Math.sin(s * 1.45) * (0.9 + t0 * 3.0);
           ctx.drawImage(reflBuf, 0, sy, reflBuf.width, sh, waveShift, dy, w, dh);
         }
 
-        // Glacial emerald-teal water color glaze & shoreline depth
+        // Glacial emerald-teal tint glaze
         const waterGlaze = ctx.createLinearGradient(0, waterY, 0, h);
-        waterGlaze.addColorStop(0, 'rgba(26, 56, 56, 0.42)');
-        waterGlaze.addColorStop(0.35, 'rgba(54, 98, 92, 0.44)');
-        waterGlaze.addColorStop(0.75, 'rgba(62, 102, 88, 0.50)');
-        waterGlaze.addColorStop(1, 'rgba(28, 44, 42, 0.62)');
+        waterGlaze.addColorStop(0, 'rgba(22, 58, 56, 0.34)');
+        waterGlaze.addColorStop(0.38, 'rgba(42, 92, 86, 0.40)');
+        waterGlaze.addColorStop(0.75, 'rgba(46, 88, 78, 0.46)');
+        waterGlaze.addColorStop(1, 'rgba(22, 42, 42, 0.56)');
         ctx.fillStyle = waterGlaze;
         ctx.fillRect(0, waterY, w, lakeH);
 
-        // Subtle glassy water ripple highlights
-        for (let r = 0; r < 22; r++) {
-          const t = r / 22;
+        for (let r = 0; r < 20; r++) {
+          const t = r / 20;
           const ry = waterY + 3 + t * lakeH;
           const rx0 = w * (0.04 + ((r * 37) % 28) * 0.01);
           const rx1 = w * (0.94 - ((r * 23) % 24) * 0.01);
-          ctx.strokeStyle = r % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(18,34,34,0.16)';
-          ctx.lineWidth = 0.8 + t * 0.6;
+          ctx.strokeStyle = r % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(14,32,32,0.15)';
+          ctx.lineWidth = 0.7 + t * 0.55;
           ctx.beginPath();
           ctx.moveTo(rx0, ry);
           ctx.lineTo(rx1, ry);
           ctx.stroke();
         }
 
-        // 6) Iconic Crimson-Cedar Wooden Rowboat on Right-Foreground Lake
-        const bx = w * 0.64;
-        const by = h * 0.77;
-        const bw0 = w * 0.32;
-        const bh0 = h * 0.115;
+        // 6) Signature Crimson-Mahogany Wooden Rowboat on Right-Center Lake
+        const bx = w * 0.62;
+        const by = h * 0.74;
+        const bw0 = w * 0.36;
+        const bh0 = h * 0.135;
 
-        // Rippled boat shadow reflection on teal water
-        const bShad = ctx.createRadialGradient(bx, by + bh0 * 0.62, 4, bx, by + bh0 * 0.62, bw0 * 0.56);
+        const bShad = ctx.createRadialGradient(bx, by + bh0 * 0.58, 3, bx, by + bh0 * 0.58, bw0 * 0.54);
         bShad.addColorStop(0, 'rgba(14, 24, 26, 0.58)');
-        bShad.addColorStop(0.7, 'rgba(28, 36, 36, 0.25)');
+        bShad.addColorStop(0.68, 'rgba(28, 36, 36, 0.24)');
         bShad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = bShad;
         ctx.beginPath();
-        ctx.ellipse(bx, by + bh0 * 0.65, bw0 * 0.56, bh0 * 0.52, 0.05, 0, Math.PI * 2);
+        ctx.ellipse(bx, by + bh0 * 0.60, bw0 * 0.54, bh0 * 0.48, 0.05, 0, Math.PI * 2);
         ctx.fill();
 
-        // Outer weathered crimson-cedar wooden hull
         ctx.save();
         ctx.translate(bx, by);
-        ctx.rotate(0.07);
+        ctx.rotate(0.08);
         const hullGrad = ctx.createLinearGradient(-bw0 * 0.5, -bh0 * 0.3, bw0 * 0.5, bh0 * 0.7);
-        hullGrad.addColorStop(0, '#d13426');
-        hullGrad.addColorStop(0.45, '#a8221b');
-        hullGrad.addColorStop(0.85, '#6e1613');
+        hullGrad.addColorStop(0, '#dc3c2c');
+        hullGrad.addColorStop(0.42, '#b2251d');
+        hullGrad.addColorStop(0.84, '#721814');
         hullGrad.addColorStop(1, '#440e0c');
         ctx.fillStyle = hullGrad;
         ctx.beginPath();
         ctx.moveTo(-bw0 * 0.54, -bh0 * 0.14);
-        ctx.quadraticCurveTo(-bw0 * 0.10, bh0 * 0.92, bw0 * 0.54, bh0 * 0.02);
-        ctx.quadraticCurveTo(0, bh0 * 0.16, -bw0 * 0.54, -bh0 * 0.14);
+        ctx.quadraticCurveTo(-bw0 * 0.08, bh0 * 0.94, bw0 * 0.54, bh0 * 0.02);
+        ctx.quadraticCurveTo(0, bh0 * 0.18, -bw0 * 0.54, -bh0 * 0.14);
         ctx.closePath();
         ctx.fill();
 
-        // Recessed dark interior + warm honey-oak thwarts (seats)
-        ctx.fillStyle = '#331512';
+        ctx.fillStyle = '#381713';
         ctx.beginPath();
         ctx.ellipse(0, -bh0 * 0.06, bw0 * 0.48, bh0 * 0.22, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = '#d9a774';
-        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#dfb07c';
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(-bw0 * 0.20, -bh0 * 0.22); ctx.lineTo(-bw0 * 0.16, bh0 * 0.11);
-        ctx.moveTo(bw0 * 0.08, -bh0 * 0.21); ctx.lineTo(bw0 * 0.12, bh0 * 0.12);
+        ctx.moveTo(-bw0 * 0.20, -bh0 * 0.21); ctx.lineTo(-bw0 * 0.16, bh0 * 0.11);
+        ctx.moveTo(bw0 * 0.08, -bh0 * 0.20); ctx.lineTo(bw0 * 0.12, bh0 * 0.12);
         ctx.stroke();
 
-        // Crisp sunlit gunwale rim highlight
-        ctx.strokeStyle = 'rgba(255, 226, 206, 0.78)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 228, 208, 0.82)';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(-bw0 * 0.52, -bh0 * 0.14);
-        ctx.quadraticCurveTo(0, bh0 * 0.16, bw0 * 0.52, 0.01 * bh0);
+        ctx.quadraticCurveTo(0, bh0 * 0.18, bw0 * 0.52, 0.01 * bh0);
         ctx.stroke();
         ctx.restore();
       }
@@ -2748,7 +2880,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         noirBuf.width = pw;
         noirBuf.height = ph;
         const nctx = noirBuf.getContext('2d');
-        nctx.filter = 'grayscale(1) contrast(1.22) brightness(0.95)';
+        nctx.filter = 'grayscale(1) contrast(1.20) brightness(0.96)';
         nctx.drawImage(vividBuf, 0, 0);
         nctx.filter = 'none';
       }
@@ -2763,7 +2895,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
         canvas.setPointerCapture(e.pointerId);
-        gripScale.set(1.14);
+        gripScale.set(1.12);
         idle.markInput();
         setFromClientX(e.clientX);
       });
@@ -2791,12 +2923,14 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#0088ff');
+        const refractParam = Number(FORMA.params.refract ?? 0.048);
+        const dispParam = Number(FORMA.params.dispersion ?? 0.012);
 
         ensureArtCache(lay.cardW, lay.cardH, dpr);
 
         if (idle.idle) {
-          // Graceful sweeping reveal starting near the crimson canoe and sweeping across the peaks
-          const wave = 0.50 + 0.28 * Math.cos(elapsed * 1.15);
+          // Graceful sinusoidal reveal starting on left third (~0.28) and gliding smoothly to right (~0.76)
+          const wave = 0.52 - 0.255 * Math.cos(Math.max(0, elapsed - 0.25) * 1.65);
           splitSpring.set(wave);
         }
 
@@ -2812,18 +2946,17 @@ export const APPLE_DESIGN: ComponentItem[] = [
           // Elevation drop shadow under photo frame
           ctx.save();
           ctx.shadowColor = dark ? 'rgba(0,0,0,0.72)' : 'rgba(15,23,42,0.16)';
-          ctx.shadowBlur = 32;
-          ctx.shadowOffsetY = 12;
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 10;
           ctx.fillStyle = '#0f172a';
           ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
+          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 22);
           ctx.fill();
           ctx.restore();
 
-          // Clip photo frame
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
+          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 22);
           ctx.clip();
 
           // Left side: Noir monochrome
@@ -2848,30 +2981,51 @@ export const APPLE_DESIGN: ComponentItem[] = [
           ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.08)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
+          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 22);
           ctx.stroke();
         });
 
-        // 2) WebGL2 Fused Vertical Glass Prism Rod + Center Circular Grip Lens
-        const prismW = Math.max(12, Math.min(18, lay.cardW * 0.032));
+        // 2) Multi-slot WebGL2 Optical Glass Prism (Slot 0: convex circular grip lens, Slot 1: vertical chromatic-dispersing prism rod)
+        const prismW = Math.max(10, Math.min(13, lay.cardW * 0.032));
         const prismH = lay.cardH + 10;
-        const gripR = Math.max(18, Math.min(26, lay.cardH * 0.095)) * gs;
+        const gripR = Math.max(16, Math.min(20, lay.cardH * 0.088)) * gs;
+        const refractPx = FORMA.clamp(refractParam * 560, 14, 40);
+        const dispFrac = FORMA.clamp(dispParam * 36, 0.18, 0.62);
 
-        surface.render([
-          { x: splitX, y: lay.cy, w: prismW, h: prismH, r: prismW / 2 },
-          { x: splitX, y: lay.cy, r: gripR, circle: true },
+        surface.renderLayers([
+          {
+            x: splitX,
+            y: lay.cy,
+            r: gripR,
+            circle: true,
+            refract: refractPx * 1.12,
+            dispersion: dispFrac * 1.25,
+            frost: 0.0,
+            bevel: gripR * 0.58,
+            tintAlpha: 0.12,
+            rimOutline: 0.34,
+            shadowScale: 0.72,
+            convexMag: 0.28,
+          },
+          {
+            x: splitX,
+            y: lay.cy,
+            w: prismW,
+            h: prismH,
+            r: prismW * 0.5,
+            refract: refractPx,
+            dispersion: dispFrac,
+            frost: 0.0,
+            bevel: prismW * 0.55,
+            tintAlpha: 0.12,
+            rimOutline: 0.32,
+            shadowScale: 0.68,
+          },
         ], {
-          time: elapsed,
           dark: false,
-          smoothK: 0.018,
-          bevelWidth: 0.028,
-          refract: Number(FORMA.params.refract ?? 0.048),
-          dispersion: Number(FORMA.params.dispersion ?? 0.012),
-          blurRadius: 0.8,
-          tintAlpha: 0.14,
-          accent,
-          glowColor: accent,
-          glowStrength: 0.0,
+          shadowMul: 1.0,
+          shadowX: 0,
+          shadowY: 6,
         });
 
         // 3) Crisp Foreground Overlay: Noir & Vivid pill badges + center double chevron icon
@@ -2879,58 +3033,58 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
-        const badgeH = Math.max(22, Math.min(28, lay.cardH * 0.085));
-        const badgeW = Math.max(52, Math.min(68, lay.cardW * 0.125));
-        const pad = Math.max(12, lay.cardW * 0.028);
-        const bf = Math.max(10, Math.min(12.5, badgeH * 0.46));
+        const badgeH = Math.max(19, Math.min(23, lay.cardH * 0.092));
+        const badgeW = Math.max(44, Math.min(54, lay.cardW * 0.14));
+        const pad = Math.max(10, lay.cardW * 0.032);
+        const bf = Math.max(9.5, Math.min(11, badgeH * 0.47));
 
-        // Top-left "Noir" dark frosted badge (fade gently if prism covers it)
-        const noirVis = FORMA.clamp((splitX - (lay.left + pad + badgeW * 0.5)) / 40, 0, 1);
+        // Top-left "Noir" dark frosted badge
+        const noirVis = FORMA.clamp((splitX - (lay.left + pad + badgeW * 0.45)) / 36, 0, 1);
         if (noirVis > 0.04) {
           fgCtx.save();
           fgCtx.globalAlpha = noirVis;
           fgCtx.fillStyle = 'rgba(18, 20, 26, 0.72)';
           fgCtx.beginPath();
-          fgCtx.roundRect(lay.left + pad, lay.top + pad, badgeW, badgeH, badgeH / 2);
+          fgCtx.roundRect(lay.left + pad, lay.top + pad, badgeW, badgeH, badgeH * 0.5);
           fgCtx.fill();
           fgCtx.strokeStyle = 'rgba(255,255,255,0.22)';
-          fgCtx.lineWidth = 1;
+          fgCtx.lineWidth = 0.9;
           fgCtx.stroke();
           fgCtx.fillStyle = '#ffffff';
           fgCtx.font = '600 ' + bf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
-          fgCtx.fillText('Noir', lay.left + pad + badgeW / 2, lay.top + pad + badgeH / 2 + 0.5);
+          fgCtx.fillText('Noir', lay.left + pad + badgeW * 0.5, lay.top + pad + badgeH * 0.5 + 0.5);
           fgCtx.restore();
         }
 
         // Top-right "Vivid" vibrant blue badge
-        const vividVis = FORMA.clamp(((lay.left + lay.cardW - pad - badgeW * 0.5) - splitX) / 40, 0, 1);
+        const vividVis = FORMA.clamp(((lay.left + lay.cardW - pad - badgeW * 0.45) - splitX) / 36, 0, 1);
         if (vividVis > 0.04) {
           fgCtx.save();
           fgCtx.globalAlpha = vividVis;
           fgCtx.fillStyle = accent;
           fgCtx.beginPath();
-          fgCtx.roundRect(lay.left + lay.cardW - pad - badgeW, lay.top + pad, badgeW, badgeH, badgeH / 2);
+          fgCtx.roundRect(lay.left + lay.cardW - pad - badgeW, lay.top + pad, badgeW, badgeH, badgeH * 0.5);
           fgCtx.fill();
           fgCtx.fillStyle = '#ffffff';
           fgCtx.font = '600 ' + bf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
           fgCtx.textAlign = 'center';
           fgCtx.textBaseline = 'middle';
-          fgCtx.fillText('Vivid', lay.left + lay.cardW - pad - badgeW / 2, lay.top + pad + badgeH / 2 + 0.5);
+          fgCtx.fillText('Vivid', lay.left + lay.cardW - pad - badgeW * 0.5, lay.top + pad + badgeH * 0.5 + 0.5);
           fgCtx.restore();
         }
 
         // Center crisp glass grip specular ring & < > chevron arrows
         fgCtx.strokeStyle = 'rgba(255,255,255,0.88)';
-        fgCtx.lineWidth = 1.4;
+        fgCtx.lineWidth = 1.3;
         fgCtx.beginPath();
         fgCtx.arc(splitX, lay.cy, gripR * 0.94, 0, Math.PI * 2);
         fgCtx.stroke();
 
-        const chev = Math.max(4.5, gripR * 0.24);
+        const chev = Math.max(3.8, gripR * 0.22);
         fgCtx.strokeStyle = '#ffffff';
-        fgCtx.lineWidth = 1.9;
+        fgCtx.lineWidth = 1.7;
         fgCtx.lineCap = 'round';
         fgCtx.lineJoin = 'round';
         fgCtx.beginPath();
@@ -2975,6 +3129,8 @@ export const APPLE_DESIGN: ComponentItem[] = [
     },
     html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
+      #stage { background: #efeff4; }
+      [data-theme="dark"] #stage { background: #050508; }
       .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
       .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .gl-canvas { cursor: crosshair; touch-action: none; }
@@ -2984,11 +3140,11 @@ export const APPLE_DESIGN: ComponentItem[] = [
       const canvas = document.getElementById('gl');
       const fg = document.getElementById('fg');
       const fgCtx = fg.getContext('2d');
-      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
       const idle = FORMA.createIdleController(stage, 2400);
 
-      const lx = new FORMA.Spring(0.46, { stiffness: 175, damping: 22 });
-      const ly = new FORMA.Spring(0.48, { stiffness: 175, damping: 22 });
+      const lx = new FORMA.Spring(0.54, { stiffness: 165, damping: 21 });
+      const ly = new FORMA.Spring(0.46, { stiffness: 165, damping: 21 });
       const loupeScale = new FORMA.Spring(1, { stiffness: 300, damping: 22 });
 
       let dims = surface.resize();
@@ -3017,7 +3173,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
         else if (hp < 4) { g = x; b = c; }
         else if (hp < 5) { r = x; b = c; }
         else { r = c; b = x; }
-        const m = l - c / 2;
+        const m = l - c * 0.5;
         return [
           Math.round(FORMA.clamp(r + m, 0, 1) * 255),
           Math.round(FORMA.clamp(g + m, 0, 1) * 255),
@@ -3029,27 +3185,32 @@ export const APPLE_DESIGN: ComponentItem[] = [
         return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
       }
 
-      // Spectrum mapping matching reference: Blue(210°) -> Violet(285°) -> Rose/Red(355°) -> Amber(42°) -> Green(120°)
+      // Exact spectrum formula matching rendered field (Blue 218deg -> Violet -> Rose -> Red -> Orange -> Yellow -> Green 128deg)
       function sampleSpectrum(nx, ny) {
-        const hue = (205 + nx * 275) % 360;
-        const sat = FORMA.lerp(0.76, 0.96, ny);
-        const light = FORMA.lerp(0.74, 0.48, ny);
-        return hslToRgb(hue, sat, light);
+        const hue = (218 + nx * 270) % 360;
+        const base = hslToRgb(hue, 0.94, 0.51);
+        const whiteMix = Math.pow(FORMA.clamp(1 - ny / 0.72, 0, 1), 1.45) * 0.50;
+        const darkMix = FORMA.clamp((ny - 0.75) / 0.25, 0, 1) * 0.08;
+        return [
+          Math.round(FORMA.clamp((base[0] * (1 - whiteMix) + 255 * whiteMix) * (1 - darkMix), 0, 255)),
+          Math.round(FORMA.clamp((base[1] * (1 - whiteMix) + 255 * whiteMix) * (1 - darkMix), 0, 255)),
+          Math.round(FORMA.clamp((base[2] * (1 - whiteMix) + 255 * whiteMix) * (1 - darkMix), 0, 255)),
+        ];
       }
 
       function getLayout(w, h) {
-        const cardW = Math.min(w * 0.68, h * 0.98, 490);
-        const cardH = cardW * 0.66;
+        const cardW = Math.min(w * 0.54, h * 0.86, 354);
+        const cardH = cardW * 0.655;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const left = cx - cardW * 0.5;
         const top = cy - cardH * 0.5;
-        const pad = Math.max(12, cardW * 0.042);
-        const headerH = Math.max(32, cardH * 0.175);
+        const pad = Math.max(10, cardW * 0.040);
+        const headerH = Math.max(28, cardH * 0.175);
         const fx = left + pad;
-        const fy = top + headerH + pad * 0.5;
+        const fy = top + headerH + pad * 0.45;
         const fw = cardW - pad * 2;
-        const fh = cardH - headerH - pad * 1.5;
+        const fh = cardH - headerH - pad * 1.45;
         return { cardW, cardH, cx, cy, left, top, pad, headerH, fx, fy, fw, fh };
       }
 
@@ -3065,7 +3226,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
         canvas.setPointerCapture(e.pointerId);
-        loupeScale.set(1.1);
+        loupeScale.set(1.09);
         idle.markInput();
         updateFromPointer(e.clientX, e.clientY);
       });
@@ -3092,118 +3253,129 @@ export const APPLE_DESIGN: ComponentItem[] = [
         const w = dims.width, h = dims.height, dpr = dims.dpr;
         const lay = getLayout(w, h);
         const dark = FORMA.theme === 'dark';
+        const refractParam = Number(FORMA.params.refract ?? 0.044);
+        const dispParam = Number(FORMA.params.dispersion ?? 0.007);
 
         if (idle.idle) {
-          // Graceful curved sweep across magenta -> violet -> cobalt -> emerald
-          const t = elapsed * 0.85;
-          lx.set(0.46 - 0.30 * Math.sin(t * 0.9));
-          ly.set(0.48 + 0.30 * Math.sin(t * 1.45 - 0.5));
+          // Graceful sweeping figure-path starting in vivid coral-rose -> violet-lavender -> warm amber -> cobalt
+          const t = Math.max(0, elapsed) * 1.10;
+          lx.set(0.50 - 0.27 * Math.sin(t * 0.95 - 0.25));
+          ly.set(0.50 + 0.24 * Math.cos(t * 1.35 + 0.20));
         }
 
-        const nx = FORMA.clamp(lx.step(dt), 0.04, 0.96);
-        const ny = FORMA.clamp(ly.step(dt), 0.06, 0.94);
+        const nx = FORMA.clamp(lx.step(dt), 0.05, 0.95);
+        const ny = FORMA.clamp(ly.step(dt), 0.07, 0.93);
         const ls = loupeScale.step(dt);
 
         const rgb = sampleSpectrum(nx, ny);
         const hex = toHex(rgb);
         const px = lay.fx + nx * lay.fw;
         const py = lay.fy + ny * lay.fh;
-        const loupeR = Math.max(26, Math.min(44, lay.fh * 0.24)) * ls;
+        const loupeR = Math.max(24, Math.min(34, lay.fh * 0.21)) * ls;
 
-        // 1) Pure gallery stage + white Apple inspector card + continuous spectrum field
+        // 1) Pure Apple gallery stage + crisp pure white card body + spectrum field with visible calibration grid
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050508' : '#f4f5f9';
+          ctx.fillStyle = dark ? '#050508' : '#efeff4';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Elevated white card
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 10;
-          ctx.fillStyle = dark ? '#13151d' : '#ffffff';
+          // Pure white inspector card body (outer Liquid Glass bevel & elevation shadow handled by WebGL2 slot 1)
+          ctx.fillStyle = dark ? '#141720' : '#ffffff';
           ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
+          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 22);
           ctx.fill();
-          ctx.restore();
 
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(lay.left, lay.top, lay.cardW, lay.cardH, 24);
-          ctx.stroke();
-
-          // Continuous HSL spectrum field
+          // Continuous full-spectrum color field
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(lay.fx, lay.fy, lay.fw, lay.fh, 16);
+          ctx.roundRect(lay.fx, lay.fy, lay.fw, lay.fh, 14);
           ctx.clip();
 
           const hueGrad = ctx.createLinearGradient(lay.fx, 0, lay.fx + lay.fw, 0);
-          for (let i = 0; i <= 12; i++) {
-            const t0 = i / 12;
-            const h0 = (205 + t0 * 275) % 360;
-            hueGrad.addColorStop(t0, 'hsl(' + Math.round(h0) + ', 92%, 52%)');
+          for (let i = 0; i <= 14; i++) {
+            const t0 = i / 14;
+            const h0 = (218 + t0 * 270) % 360;
+            hueGrad.addColorStop(t0, 'hsl(' + Math.round(h0) + ', 94%, 51%)');
           }
           ctx.fillStyle = hueGrad;
           ctx.fillRect(lay.fx, lay.fy, lay.fw, lay.fh);
 
-          // Soft pastel-white fade along top edge matching iOS spectrum aesthetic
+          // Refined pastel-white top glaze matching Apple iOS spectrum aesthetic
           const topFade = ctx.createLinearGradient(0, lay.fy, 0, lay.fy + lay.fh);
-          topFade.addColorStop(0, 'rgba(255,255,255,0.52)');
-          topFade.addColorStop(0.55, 'rgba(255,255,255,0.04)');
-          topFade.addColorStop(1, 'rgba(0,0,0,0.06)');
+          topFade.addColorStop(0.00, 'rgba(255,255,255,0.50)');
+          topFade.addColorStop(0.32, 'rgba(255,255,255,0.20)');
+          topFade.addColorStop(0.72, 'rgba(255,255,255,0.00)');
+          topFade.addColorStop(1.00, 'rgba(0,0,0,0.08)');
           ctx.fillStyle = topFade;
           ctx.fillRect(lay.fx, lay.fy, lay.fw, lay.fh);
 
-          // Ultra-fine optical calibration grid so convex glass magnification visibly bends lines
-          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          // Crisp calibration grid clearly magnified & bent by the WebGL2 spherical convex loupe
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
           ctx.lineWidth = 1;
-          const step = Math.max(18, Math.round(lay.fw / 14));
+          const colsG = 15;
+          const rowsG = 8;
           ctx.beginPath();
-          for (let gx = lay.fx + step; gx < lay.fx + lay.fw; gx += step) {
+          for (let c = 1; c < colsG; c++) {
+            const gx = lay.fx + (c / colsG) * lay.fw;
             ctx.moveTo(gx, lay.fy); ctx.lineTo(gx, lay.fy + lay.fh);
           }
-          for (let gy = lay.fy + step; gy < lay.fy + lay.fh; gy += step) {
+          for (let r = 1; r < rowsG; r++) {
+            const gy = lay.fy + (r / rowsG) * lay.fh;
             ctx.moveTo(lay.fx, gy); ctx.lineTo(lay.fx + lay.fw, gy);
           }
           ctx.stroke();
 
-          // Tight reactive colored drop shadow strictly clipped inside the spectrum field
-          const lShad = ctx.createRadialGradient(px, py + 8, loupeR * 0.3, px, py + 8, loupeR * 1.65);
-          lShad.addColorStop(0, 'rgba(15, 23, 42, 0.28)');
-          lShad.addColorStop(0.55, hex + '44');
-          lShad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = lShad;
-          ctx.fillRect(lay.fx, lay.fy, lay.fw, lay.fh);
-
           ctx.restore();
         });
 
-        // 2) WebGL2 Spherical Convex Optical Glass Loupe
-        surface.render([
-          { x: px, y: py, r: loupeR, circle: true },
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (Slot 0: spherical convex magnifying loupe, Slot 1: floating inspector card)
+        const refractPx = FORMA.clamp(refractParam * 560, 12, 36);
+        const dispFrac = FORMA.clamp(dispParam * 34, 0.10, 0.45);
+        surface.renderLayers([
+          {
+            x: px,
+            y: py,
+            r: loupeR,
+            circle: true,
+            refract: refractPx,
+            dispersion: dispFrac,
+            frost: 0.0,
+            bevel: loupeR * 0.56,
+            tintAlpha: 0.08,
+            rimOutline: 0.30,
+            shadowScale: 0.85,
+            glowColor: hex,
+            glowStrength: 0.72,
+            convexMag: 0.36,
+          },
+          {
+            x: lay.cx,
+            y: lay.cy,
+            w: lay.cardW,
+            h: lay.cardH,
+            r: 22,
+            refract: 9.0,
+            dispersion: 0.08,
+            frost: 0.0,
+            bevel: 14.0,
+            tintAlpha: dark ? 0.06 : 0.06,
+            rimOutline: 0.22,
+            shadowScale: 1.15,
+          },
         ], {
-          time: elapsed,
-          dark: false,
-          smoothK: 0.0,
-          bevelWidth: 0.044,
-          refract: Number(FORMA.params.refract ?? 0.044),
-          dispersion: Number(FORMA.params.dispersion ?? 0.007),
-          blurRadius: 0.0,
-          tintAlpha: 0.08,
-          accent: hex,
-          glowColor: hex,
-          glowStrength: 0.0,
+          dark,
+          shadowMul: 1.12,
+          shadowX: 0,
+          shadowY: 10,
         });
 
-        // 3) Crisp Foreground Overlay: Top Header Telemetry + Loupe Specular Rings & Center Pinpoint
+        // 3) Crisp Foreground Overlay: Top Header Telemetry + Loupe Specular Double Ring & Pinpoint
         fgCtx.save();
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fgCtx.clearRect(0, 0, w, h);
 
         // Top header bar: swatch dot + HEX on left, RGB on right
         const headCy = lay.top + lay.headerH * 0.56 + 2;
-        const swR = Math.max(7.5, Math.min(10, lay.headerH * 0.22));
+        const swR = Math.max(6, Math.min(7.5, lay.headerH * 0.20));
         fgCtx.fillStyle = hex;
         fgCtx.beginPath();
         fgCtx.arc(lay.fx + swR + 2, headCy, swR, 0, Math.PI * 2);
@@ -3212,46 +3384,44 @@ export const APPLE_DESIGN: ComponentItem[] = [
         fgCtx.lineWidth = 1;
         fgCtx.stroke();
 
-        const hf = Math.max(13, Math.min(16.5, lay.headerH * 0.38));
+        const hf = Math.max(10.5, Math.min(13, lay.headerH * 0.34));
         fgCtx.textBaseline = 'middle';
         fgCtx.textAlign = 'left';
         fgCtx.fillStyle = dark ? '#f8fafc' : '#111827';
         fgCtx.font = '700 ' + hf + 'px "SF Mono", ui-monospace, monospace';
-        fgCtx.fillText(hex, lay.fx + swR * 2 + 12, headCy + 0.5);
+        fgCtx.fillText(hex, lay.fx + swR * 2 + 10, headCy + 0.5);
 
-        const rf = Math.max(12, Math.min(14.5, lay.headerH * 0.33));
+        const rf = Math.max(9.5, Math.min(11.5, lay.headerH * 0.30));
         fgCtx.textAlign = 'right';
         fgCtx.fillStyle = dark ? 'rgba(226,232,240,0.56)' : '#8e95a5';
         fgCtx.font = '500 ' + rf + 'px "SF Mono", ui-monospace, monospace';
         fgCtx.fillText('RGB ' + rgb[0] + ', ' + rgb[1] + ', ' + rgb[2], lay.fx + lay.fw - 2, headCy + 0.5);
 
-        // Crisp double specular ring, top-left convex glass crescent & pinpoint dot on the spherical glass loupe
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.95)';
-        fgCtx.lineWidth = 2;
+        // Crisp double specular ring, top-left convex dome highlight & center pinpoint dot on the spherical WebGL2 loupe
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.96)';
+        fgCtx.lineWidth = 1.9;
         fgCtx.beginPath();
         fgCtx.arc(px, py, loupeR - 1, 0, Math.PI * 2);
         fgCtx.stroke();
 
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.48)';
-        fgCtx.lineWidth = 1.3;
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.46)';
+        fgCtx.lineWidth = 1.1;
         fgCtx.beginPath();
         fgCtx.arc(px, py, loupeR * 0.72, 0, Math.PI * 2);
         fgCtx.stroke();
 
-        // Top-left convex dome specular catchlight arc
-        fgCtx.strokeStyle = 'rgba(255,255,255,0.68)';
-        fgCtx.lineWidth = 2.2;
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.72)';
+        fgCtx.lineWidth = 1.9;
         fgCtx.lineCap = 'round';
         fgCtx.beginPath();
         fgCtx.arc(px, py, loupeR * 0.84, Math.PI * 1.12, Math.PI * 1.48);
         fgCtx.stroke();
 
-        // Tiny center sampling pinpoint
         fgCtx.fillStyle = '#ffffff';
         fgCtx.shadowColor = 'rgba(0,0,0,0.35)';
         fgCtx.shadowBlur = 4;
         fgCtx.beginPath();
-        fgCtx.arc(px, py, 3, 0, Math.PI * 2);
+        fgCtx.arc(px, py, 2.6, 0, Math.PI * 2);
         fgCtx.fill();
 
         fgCtx.restore();
@@ -3271,7 +3441,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     tags: ['液态玻璃', '苹果风'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '图表强调色', labelEn: 'Chart Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'springTension', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 220, min: 130, max: 350, step: 10 },
@@ -3282,384 +3452,87 @@ export const APPLE_DESIGN: ComponentItem[] = [
       intentEn: 'Showcases adaptive Apple widget choreography where weather bars, battery ring, and time fluidly transition between compact and hero formats.',
       useCasesZh: ['仪表盘自适应布局切换', '产品特性 Bento 展示墙', '多窗口工作区重排'],
       useCasesEn: ['Adaptive dashboard layout switchers', 'Product feature Bento showcases', 'Multi-pane workspace rearrangements'],
-      engineeringZh: ['每张微件独立 (x, y, w, h) 四轴阻尼弹簧', '按实时尺寸平滑切换 Hero 态与 Compact 态内容布局', '底部极简三图标几何布局切换胶囊'],
-      engineeringEn: ['Independent 4-axis (x, y, w, h) springs per widget tile', 'Smooth Hero vs Compact internal layout adaptation', 'Minimalist 3-icon geometric layout switcher pill'],
+      engineeringZh: ['WebGL2 四槽 SDF 液态玻璃便当盒微件与底部切换胶囊', '每张微件独立 (x, y, w, h) 四轴阻尼弹簧与按尺寸自适应排版', '悬停实时指针高光与微件点击切换布局'],
+      engineeringEn: ['4-slot WebGL2 SDF Liquid Glass widget cluster and bottom switcher pill', 'Independent 4-axis (x, y, w, h) springs with size-adaptive widget typography', 'Reactive pointer specular spotlight and direct click-to-morph layouts'],
     },
-    html: `
-      <div class="bento-shell">
-        <div class="bento-stage" id="bentoStage">
-          <!-- Weather Widget -->
-          <div class="b-tile t-weather" data-i="0">
-            <div class="w-top">
-              <span class="s-dot amber"></span>
-              <strong class="w-temp tabular">22°</strong>
-            </div>
-            <div class="w-bars" aria-hidden="true">
-              <span class="bar" style="--bh:38%"></span>
-              <span class="bar" style="--bh:58%"></span>
-              <span class="bar" style="--bh:92%"></span>
-              <span class="bar" style="--bh:66%"></span>
-            </div>
-          </div>
-
-          <!-- Battery Ring Widget -->
-          <div class="b-tile t-battery" data-i="1">
-            <div class="bat-main">
-              <div class="ring-wrap">
-                <svg class="ring-svg" viewBox="0 0 64 64">
-                  <circle class="ring-bg" cx="32" cy="32" r="25" />
-                  <circle class="ring-fg" cx="32" cy="32" r="25" />
-                </svg>
-                <span class="ring-inner tabular">94%</span>
-              </div>
-              <strong class="bat-side tabular">94%</strong>
-            </div>
-            <div class="bat-segs" aria-hidden="true">
-              <span class="seg on"></span>
-              <span class="seg on"></span>
-              <span class="seg on"></span>
-              <span class="seg"></span>
-            </div>
-          </div>
-
-          <!-- Time / Schedule Widget -->
-          <div class="b-tile t-time" data-i="2">
-            <div class="tm-top">
-              <span class="s-dot purple"></span>
-              <strong class="tm-val tabular">12:40</strong>
-            </div>
-            <div class="tm-pills" aria-hidden="true">
-              <span class="tp p1"></span>
-              <span class="tp p2"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bento-dock" role="tablist" aria-label="Bento Layouts">
-          <button class="d-btn active" data-l="0" aria-label="Weather Hero">
-            <svg viewBox="0 0 18 14"><rect x="1" y="1" width="7" height="12" rx="2"/><rect x="10" y="1" width="7" height="5" rx="1.6"/><rect x="10" y="8" width="7" height="5" rx="1.6"/></svg>
-          </button>
-          <button class="d-btn" data-l="1" aria-label="Battery Hero">
-            <svg viewBox="0 0 18 14"><rect x="1" y="1" width="7" height="5" rx="1.6"/><rect x="1" y="8" width="7" height="5" rx="1.6"/><rect x="10" y="1" width="7" height="12" rx="2"/></svg>
-          </button>
-          <button class="d-btn" data-l="2" aria-label="Time Hero">
-            <svg viewBox="0 0 18 14"><rect x="1" y="1" width="16" height="5.5" rx="1.8"/><rect x="1" y="8.2" width="7.2" height="4.8" rx="1.5"/><rect x="9.8" y="8.2" width="7.2" height="4.8" rx="1.5"/></svg>
-          </button>
-        </div>
-      </div>
-    `,
+    html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
       #stage { background: #ffffff; }
       [data-theme="dark"] #stage { background: #050508; }
-      .bento-shell {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: clamp(14px, 2.8vw, 20px);
-        width: min(410px, 80vw);
-      }
-      .bento-stage {
-        position: relative;
-        width: 100%;
-        height: clamp(190px, 34vw, 240px);
-      }
-      .b-tile {
-        position: absolute;
-        left: 0;
-        top: 0;
-        border-radius: 26px;
-        padding: clamp(14px, 2.6vw, 20px);
-        background: linear-gradient(180deg, rgba(255,255,255,0.99) 0%, rgba(246,248,252,0.95) 100%);
-        border: 1.5px solid rgba(255, 255, 255, 0.98);
-        box-shadow:
-          0 14px 32px rgba(15, 23, 42, 0.085),
-          0 2px 8px rgba(15, 23, 42, 0.04),
-          inset 0 1px 0 rgba(255, 255, 255, 1),
-          0 0 0 1px rgba(15, 23, 42, 0.055);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        overflow: hidden;
-        cursor: pointer;
-        will-change: transform, width, height;
-      }
-      [data-theme="dark"] .b-tile {
-        background: linear-gradient(180deg, rgba(30,33,44,0.94) 0%, rgba(20,22,30,0.92) 100%);
-        border-color: rgba(255, 255, 255, 0.14);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255,255,255,0.12);
-      }
-
-      .s-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        display: inline-block;
-        flex-shrink: 0;
-      }
-      .s-dot.amber {
-        background: radial-gradient(circle at 35% 30%, #fde047, #ff8d28);
-        box-shadow: 0 2px 8px rgba(255, 141, 40, 0.44);
-      }
-      .s-dot.purple {
-        background: radial-gradient(circle at 35% 30%, #d8b4fe, #a855f7);
-        box-shadow: 0 2px 8px rgba(168, 85, 247, 0.38);
-      }
-
-      /* Weather widget */
-      .w-top {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 7px;
-      }
-      .w-temp {
-        font-size: clamp(24px, 4.6vw, 33px);
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        color: var(--ink);
-        line-height: 1;
-        transition: font-size 220ms ease;
-      }
-      .t-weather.compact .w-temp {
-        font-size: clamp(17px, 3vw, 22px);
-      }
-      .w-bars {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 10px;
-        height: 44%;
-        width: 100%;
-        padding: 8px 4px 0;
-        transition: opacity 200ms ease, height 220ms ease;
-      }
-      .t-weather.compact .w-bars {
-        opacity: 0;
-        height: 0;
-        padding-top: 0;
-        pointer-events: none;
-      }
-      .w-bars .bar {
-        flex: 1;
-        max-width: 17px;
-        height: var(--bh);
-        border-radius: 999px;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 76%, #60a5fa), var(--accent));
-      }
-
-      /* Battery widget */
-      .t-battery {
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-      }
-      .t-battery.compact {
-        align-items: flex-start;
-        justify-content: center;
-        gap: 0;
-      }
-      .bat-main {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-      }
-      .ring-wrap {
-        position: relative;
-        width: clamp(72px, 14vw, 96px);
-        height: clamp(72px, 14vw, 96px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: width 220ms ease, height 220ms ease;
-      }
-      .t-battery.compact .ring-wrap {
-        width: clamp(34px, 6.2vw, 44px);
-        height: clamp(34px, 6.2vw, 44px);
-      }
-      .ring-svg {
-        width: 100%;
-        height: 100%;
-        transform: rotate(-90deg);
-      }
-      .ring-bg {
-        fill: none;
-        stroke: rgba(52, 199, 89, 0.16);
-        stroke-width: 7;
-      }
-      .ring-fg {
-        fill: none;
-        stroke: #34c759;
-        stroke-width: 7;
-        stroke-linecap: round;
-        stroke-dasharray: 157;
-        stroke-dashoffset: 10;
-      }
-      .ring-inner {
-        position: absolute;
-        font-size: clamp(15px, 3vw, 21px);
-        font-weight: 700;
-        color: var(--ink);
-        transition: opacity 180ms ease;
-      }
-      .t-battery.compact .ring-inner {
-        opacity: 0;
-      }
-      .bat-side {
-        font-size: clamp(15px, 2.9vw, 20px);
-        font-weight: 700;
-        color: var(--ink);
-        display: none;
-      }
-      .t-battery.compact .bat-side {
-        display: inline-block;
-      }
-      .bat-segs {
-        display: flex;
-        gap: 8px;
-        width: 82%;
-        transition: opacity 180ms ease, height 200ms ease;
-      }
-      .t-battery.compact .bat-segs {
-        opacity: 0;
-        height: 0;
-        overflow: hidden;
-      }
-      .bat-segs .seg {
-        flex: 1;
-        height: 8.5px;
-        border-radius: 999px;
-        background: rgba(52, 199, 89, 0.24);
-      }
-      .bat-segs .seg.on {
-        background: #34c759;
-      }
-
-      /* Time widget */
-      .tm-top {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
-      .t-time.wide .tm-top {
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-      }
-      .tm-val {
-        font-size: clamp(16px, 3vw, 22px);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--ink);
-        line-height: 1.05;
-      }
-      .t-time.wide .tm-val {
-        font-size: clamp(20px, 4vw, 28px);
-      }
-      .tm-pills {
-        display: flex;
-        gap: 8px;
-        width: 100%;
-        opacity: 0;
-        height: 0;
-        overflow: hidden;
-        transition: opacity 200ms ease;
-      }
-      .t-time.wide .tm-pills {
-        opacity: 1;
-        height: 8px;
-      }
-      .tp {
-        height: 100%;
-        border-radius: 999px;
-      }
-      .tp.p1 { flex: 1.4; background: rgba(168, 85, 247, 0.72); }
-      .tp.p2 { flex: 1; background: rgba(168, 85, 247, 0.22); }
-
-      /* Bottom mini layout switcher pill */
-      .bento-dock {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 6px;
-        border-radius: 999px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.07);
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      }
-      [data-theme="dark"] .bento-dock {
-        background: #181a24;
-        border-color: rgba(255, 255, 255, 0.12);
-      }
-      .d-btn {
-        border: none;
-        background: transparent;
-        width: 28px;
-        height: 22px;
-        border-radius: 999px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        padding: 0;
-        color: #cbd5e1;
-        transition: background 180ms ease, color 180ms ease;
-      }
-      [data-theme="dark"] .d-btn { color: rgba(255,255,255,0.28); }
-      .d-btn svg {
-        width: 15px;
-        height: 12px;
-        fill: currentColor;
-      }
-      .d-btn.active {
-        background: rgba(15, 23, 42, 0.06);
-        color: #1f2937;
-      }
-      [data-theme="dark"] .d-btn.active {
-        background: rgba(255, 255, 255, 0.14);
-        color: #f8fafc;
-      }
+      .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .gl-canvas { cursor: pointer; touch-action: none; }
+      .fg-canvas { pointer-events: none; }
     `,
     js: `
-      const bentoStage = document.getElementById('bentoStage');
-      const tiles = Array.from(bentoStage.querySelectorAll('.b-tile'));
-      const btns = Array.from(stage.querySelectorAll('.d-btn'));
-      const idle = FORMA.createIdleController(stage, 2600);
+      const canvas = document.getElementById('gl');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
+      const idle = FORMA.createIdleController(stage, 3600);
 
       // 3 crisp non-overlapping 3-widget layouts on a 2x2 grid: [colStart, rowStart, colSpan, rowSpan]
       const layouts = [
-        // 0: Weather Hero Left | Battery Top-Right | Time Bottom-Right
-        [ [0, 0, 0.98, 2], [0.98, 0, 1.02, 1], [0.98, 1, 1.02, 1] ],
-        // 1: Weather Top-Left | Battery Hero Right | Time Bottom-Left
-        [ [0, 0, 0.86, 1], [0.86, 0, 1.14, 2], [0, 1, 0.86, 1] ],
-        // 2: Weather Bottom-Left | Battery Bottom-Right | Time Hero Top
-        [ [0, 1, 1, 1], [1, 1, 1, 1], [0, 0, 2, 1] ],
+        // 0: Weather Hero Left | Battery Top-Right | Time Bottom-Right (default resting layout)
+        [ [0, 0, 1.0, 2], [1.0, 0, 1.0, 1], [1.0, 1, 1.0, 1] ],
+        // 1: Weather Top-Left | Battery Tall Hero Right | Time Bottom-Left (hover showcase layout)
+        [ [0, 0, 0.88, 1], [0.88, 0, 1.12, 2], [0, 1, 0.88, 1] ],
+        // 2: Weather Top-Left | Battery Top-Right | Time Wide Hero Bottom
+        [ [0, 0, 1.0, 1], [1.0, 0, 1.0, 1], [0, 1, 2.0, 1] ],
       ];
 
+      let dims = surface.resize();
       let currentLayout = 0;
-      let lastIdleLayout = 0;
+      let hovered = false;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerActive = 0;
+      let downPos = null;
+      let moved = false;
 
-      const springs = tiles.map(() => ({
+      const springs = [0, 1, 2].map(() => ({
         x: new FORMA.Spring(0, { stiffness: 220, damping: 23 }),
         y: new FORMA.Spring(0, { stiffness: 220, damping: 23 }),
         w: new FORMA.Spring(140, { stiffness: 220, damping: 23 }),
         h: new FORMA.Spring(100, { stiffness: 220, damping: 23 }),
       }));
 
+      function syncFgSize() {
+        const dpr = dims.dpr || 1;
+        const fw = Math.max(1, Math.round(dims.width * dpr));
+        const fh = Math.max(1, Math.round(dims.height * dpr));
+        if (fg.width !== fw || fg.height !== fh) {
+          fg.width = fw;
+          fg.height = fh;
+        }
+      }
+      syncFgSize();
+
+      function getStageBox(w, h) {
+        const totalW = Math.min(w * 0.49, h * 0.78, 326);
+        const totalH = totalW * 0.635;
+        const cx = w * 0.5;
+        const cy = h * 0.455;
+        const left = cx - totalW * 0.5;
+        const top = cy - totalH * 0.5;
+        const dockW = Math.max(82, Math.min(100, totalW * 0.30));
+        const dockH = Math.max(24, Math.min(28, totalH * 0.13));
+        const dockCy = top + totalH + Math.max(20, h * 0.062);
+        return { totalW, totalH, cx, cy, left, top, dockW, dockH, dockCy };
+      }
+
       function computeTargets(layoutIdx, snapNow) {
-        const rect = bentoStage.getBoundingClientRect();
-        const W = rect.width || 380;
-        const H = rect.height || 210;
+        const box = getStageBox(dims.width, dims.height);
         const gap = Number(FORMA.params.gap ?? 12);
         const tension = Number(FORMA.params.springTension ?? 220);
         const spec = layouts[layoutIdx];
 
-        for (let i = 0; i < tiles.length; i++) {
+        for (let i = 0; i < 3; i++) {
           const [cs, rs, cw, rh] = spec[i];
-          const tx = (cs / 2) * (W + gap);
-          const ty = (rs / 2) * (H + gap);
-          const tw = (cw / 2) * (W + gap) - gap;
-          const th = (rh / 2) * (H + gap) - gap;
+          const tx = box.left + (cs / 2) * (box.totalW + gap);
+          const ty = box.top + (rs / 2) * (box.totalH + gap);
+          const tw = (cw / 2) * (box.totalW + gap) - gap;
+          const th = (rh / 2) * (box.totalH + gap) - gap;
           const sp = springs[i];
           sp.x.stiffness = sp.y.stiffness = sp.w.stiffness = sp.h.stiffness = tension;
           if (snapNow) {
@@ -3668,61 +3541,372 @@ export const APPLE_DESIGN: ComponentItem[] = [
             sp.x.set(tx); sp.y.set(ty); sp.w.set(tw); sp.h.set(th);
           }
         }
-        btns.forEach((b, idx) => b.classList.toggle('active', idx === layoutIdx));
       }
 
       function setLayout(idx) {
-        currentLayout = idx % layouts.length;
+        currentLayout = ((idx % layouts.length) + layouts.length) % layouts.length;
         computeTargets(currentLayout, false);
       }
 
-      btns.forEach((b) => {
-        b.addEventListener('click', () => {
-          idle.markInput();
-          setLayout(Number(b.dataset.l));
-        });
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        downPos = { x: px, y: py };
+        moved = false;
+        idle.markInput();
       });
 
-      bentoStage.addEventListener('click', () => {
-        idle.markInput();
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = 1;
+
+        if (downPos && Math.hypot(pointerX - downPos.x, pointerY - downPos.y) > 6) {
+          moved = true;
+        }
+        if (!hovered) {
+          hovered = true;
+          idle.markInput();
+          // Smoothly morph to Battery Hero layout on first hover over stage
+          if (currentLayout === 0) {
+            setLayout(1);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (!downPos || moved) { downPos = null; return; }
+        const px = downPos.x, py = downPos.y;
+        downPos = null;
+        const box = getStageBox(dims.width, dims.height);
+
+        // Check bottom 3-icon switcher pill
+        const dockLeft = box.cx - box.dockW * 0.5;
+        if (px >= dockLeft - 6 && px <= dockLeft + box.dockW + 6 && Math.abs(py - box.dockCy) <= box.dockH * 0.85) {
+          const seg = FORMA.clamp(Math.floor(((px - dockLeft) / box.dockW) * 3), 0, 2);
+          setLayout(seg);
+          return;
+        }
+
+        // Clicking bento cluster cycles layout cleanly
         setLayout(currentLayout + 1);
       });
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = 0;
+        hovered = false;
+        downPos = null;
+      });
 
-      const ro = new ResizeObserver(() => computeTargets(currentLayout, false));
-      ro.observe(bentoStage);
+      const ro = new ResizeObserver(() => {
+        dims = surface.resize();
+        syncFgSize();
+        computeTargets(currentLayout, false);
+      });
+      ro.observe(canvas);
 
       FORMA.onUpdate(() => computeTargets(currentLayout, false));
       computeTargets(0, true);
 
-      FORMA.createLoop(({ dt, elapsed }) => {
-        if (idle.idle) {
-          const next = Math.floor((Math.max(0, elapsed) + 0.55) / 1.15) % layouts.length;
-          if (next !== lastIdleLayout) {
-            lastIdleLayout = next;
-            setLayout(next);
+      FORMA.createLoop(({ dt }) => {
+        const w = dims.width, h = dims.height, dpr = dims.dpr;
+        const box = getStageBox(w, h);
+        const dark = FORMA.theme === 'dark';
+        const accent = String(FORMA.params.accent || '#0088ff');
+
+        const rects = springs.map((sp) => ({
+          x: sp.x.step(dt),
+          y: sp.y.step(dt),
+          w: Math.max(44, sp.w.step(dt)),
+          h: Math.max(44, sp.h.step(dt)),
+        }));
+
+        // 1) Pure gallery stage with subtle localized warm/purple ambient wash behind hero tile
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#050508' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
+        });
+
+        // 2) Multi-slot WebGL2 SDF Liquid Glass (3 adaptive widget cards + bottom switcher pill)
+        const tileColors = [accent, '#34c759', '#d946ef'];
+        const slots = [];
+        for (let i = 0; i < 3; i++) {
+          const r = rects[i];
+          const isHero = (i === 0 && currentLayout === 0) || (i === 1 && currentLayout === 1) || (i === 2 && currentLayout === 2);
+          slots.push({
+            x: r.x + r.w * 0.5,
+            y: r.y + r.h * 0.5,
+            w: r.w,
+            h: r.h,
+            r: 22,
+            refract: 14.0,
+            dispersion: 0.14,
+            frost: 1.4,
+            bevel: 15.0,
+            tintAlpha: dark ? 0.34 : 0.78,
+            rimOutline: 0.24,
+            shadowScale: 1.05,
+            glowColor: tileColors[i],
+            glowStrength: isHero ? 0.16 : 0.0,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: Math.max(r.w, r.h) * 0.65,
+            lightAlpha: pointerActive * 0.48,
+          });
+        }
+        slots.push({
+          x: box.cx,
+          y: box.dockCy,
+          w: box.dockW,
+          h: box.dockH,
+          r: box.dockH * 0.5,
+          refract: 10.0,
+          dispersion: 0.10,
+          frost: 1.2,
+          bevel: 8.0,
+          tintAlpha: dark ? 0.36 : 0.80,
+          rimOutline: 0.22,
+          shadowScale: 0.78,
+        });
+
+        surface.renderLayers(slots, {
+          dark,
+          shadowMul: 1.15,
+          shadowX: 0,
+          shadowY: 10,
+        });
+
+        // 3) Crisp Foreground Overlay: Adaptive Weather / Battery / Time widget contents + bottom 3-icon switcher
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const ink = dark ? '#f8fafc' : '#111827';
+
+        // --- Tile 0: Weather (orange sun dot + 22° + 4 chunky blue bars in tall hero mode) ---
+        {
+          const r = rects[0];
+          const tallAmt = FORMA.clamp((r.h - box.totalH * 0.58) / (box.totalH * 0.32), 0, 1);
+          const pad = Math.max(12, Math.min(18, r.w * 0.11));
+
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 20);
+          fgCtx.clip();
+
+          // Warm sunlit amber dot
+          const dotR = FORMA.lerp(4.6, 5.5, tallAmt);
+          const dotX = r.x + pad + dotR;
+          const dotY = r.y + pad + dotR + 2;
+          const sunG = fgCtx.createRadialGradient(dotX - 1.5, dotY - 1.5, 0.6, dotX, dotY, dotR);
+          sunG.addColorStop(0, '#fde047');
+          sunG.addColorStop(1, '#ff8d28');
+          fgCtx.fillStyle = sunG;
+          fgCtx.beginPath();
+          fgCtx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+          fgCtx.fill();
+
+          // Temperature "22°"
+          const tempFs = FORMA.lerp(17, 25.5, tallAmt);
+          fgCtx.font = '700 ' + tempFs + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          fgCtx.fillStyle = ink;
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'top';
+          fgCtx.fillText('22°', r.x + pad, dotY + dotR + FORMA.lerp(8, 15, tallAmt));
+
+          // 4 chunky rounded blue forecast bars in tall hero state
+          if (tallAmt > 0.05) {
+            fgCtx.save();
+            fgCtx.globalAlpha = tallAmt;
+            const heights = [0.46, 0.68, 0.94, 0.64];
+            const barAreaH = r.h * 0.28;
+            const barBaseY = r.y + r.h - pad - 2;
+            const innerW = r.w - pad * 2;
+            const barW = Math.min(14.5, innerW * 0.165);
+            const step = (innerW - barW) / 3;
+            for (let b = 0; b < 4; b++) {
+              const bx = r.x + pad + b * step;
+              const bh = Math.max(barW, barAreaH * heights[b] * (0.5 + 0.5 * tallAmt));
+              const bGrad = fgCtx.createLinearGradient(0, barBaseY - bh, 0, barBaseY);
+              bGrad.addColorStop(0, '#38a3ff');
+              bGrad.addColorStop(1, accent);
+              fgCtx.fillStyle = bGrad;
+              fgCtx.beginPath();
+              fgCtx.roundRect(bx, barBaseY - bh, barW, bh, barW * 0.5);
+              fgCtx.fill();
+            }
+            fgCtx.restore();
+          }
+          fgCtx.restore();
+        }
+
+        // --- Tile 1: Battery Ring (compact ring+94% vs tall hero large ring + 4 green segment bars) ---
+        {
+          const r = rects[1];
+          const tallAmt = FORMA.clamp((r.h - box.totalH * 0.58) / (box.totalH * 0.32), 0, 1);
+          const pad = Math.max(12, Math.min(18, r.w * 0.11));
+
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 20);
+          fgCtx.clip();
+
+          const ringR = FORMA.lerp(Math.min(17, r.h * 0.22), Math.min(38, r.w * 0.25), tallAmt);
+          const ringCx = FORMA.lerp(r.x + pad + ringR + 2, r.x + r.w * 0.5, tallAmt);
+          const ringCy = FORMA.lerp(r.y + r.h * 0.5, r.y + r.h * 0.42, tallAmt);
+          const lw = FORMA.lerp(4.4, 6.8, tallAmt);
+
+          // Ring track
+          fgCtx.strokeStyle = 'rgba(52, 199, 89, 0.18)';
+          fgCtx.lineWidth = lw;
+          fgCtx.beginPath();
+          fgCtx.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
+          fgCtx.stroke();
+
+          // 94% green arc
+          fgCtx.strokeStyle = '#34c759';
+          fgCtx.lineWidth = lw;
+          fgCtx.lineCap = 'round';
+          fgCtx.beginPath();
+          fgCtx.arc(ringCx, ringCy, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * 0.94);
+          fgCtx.stroke();
+
+          // Compact side text "94%"
+          if (tallAmt < 0.75) {
+            fgCtx.save();
+            fgCtx.globalAlpha = FORMA.clamp(1 - tallAmt * 1.6, 0, 1);
+            fgCtx.font = '700 ' + Math.max(14, Math.min(17, r.h * 0.20)) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+            fgCtx.fillStyle = ink;
+            fgCtx.textAlign = 'left';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText('94%', ringCx + ringR + 10, ringCy + 0.5);
+            fgCtx.restore();
+          }
+
+          // Hero centered "94%" inside ring + 4 horizontal green segments below
+          if (tallAmt > 0.25) {
+            fgCtx.save();
+            fgCtx.globalAlpha = FORMA.clamp((tallAmt - 0.25) / 0.75, 0, 1);
+            fgCtx.font = '700 ' + Math.max(15, ringR * 0.50) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+            fgCtx.fillStyle = ink;
+            fgCtx.textAlign = 'center';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText('94%', ringCx, ringCy + 0.5);
+
+            const segW = (r.w - pad * 2 - 18) / 4;
+            const segH = 7.2;
+            const segY = r.y + r.h - pad - segH - 4;
+            for (let s = 0; s < 4; s++) {
+              fgCtx.fillStyle = s < 3 ? '#34c759' : 'rgba(52, 199, 89, 0.24)';
+              fgCtx.beginPath();
+              fgCtx.roundRect(r.x + pad + s * (segW + 6), segY, segW, segH, segH * 0.5);
+              fgCtx.fill();
+            }
+            fgCtx.restore();
+          }
+          fgCtx.restore();
+        }
+
+        // --- Tile 2: Time / Schedule (compact purple dot + 12:40 vs wide hero bottom with magenta progress bar) ---
+        {
+          const r = rects[2];
+          const wideAmt = FORMA.clamp((r.w - box.totalW * 0.62) / (box.totalW * 0.30), 0, 1);
+          const pad = Math.max(13, Math.min(18, r.h * 0.17));
+
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.roundRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 20);
+          fgCtx.clip();
+
+          const dotR = FORMA.lerp(4.0, 4.4, wideAmt);
+          const dotX = r.x + pad + dotR;
+          const dotY = FORMA.lerp(r.y + pad + dotR + 2, r.y + pad + 11, wideAmt);
+
+          const pG = fgCtx.createRadialGradient(dotX - 1, dotY - 1, 0.5, dotX, dotY, dotR);
+          pG.addColorStop(0, '#e879f9');
+          pG.addColorStop(1, '#a855f7');
+          fgCtx.fillStyle = pG;
+          fgCtx.beginPath();
+          fgCtx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+          fgCtx.fill();
+
+          const tmFs = FORMA.lerp(15.5, 20, wideAmt);
+          fgCtx.font = '700 ' + tmFs + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          fgCtx.fillStyle = ink;
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          const textX = FORMA.lerp(r.x + pad, dotX + dotR + 8, wideAmt);
+          const textY = FORMA.lerp(dotY + dotR + 14, dotY + 0.5, wideAmt);
+          fgCtx.fillText('12:40', textX, textY);
+
+          // Wide hero magenta-to-lavender progress bar underneath
+          if (wideAmt > 0.08) {
+            fgCtx.save();
+            fgCtx.globalAlpha = wideAmt;
+            const barW = r.w - pad * 2;
+            const barH = 6.2;
+            const barX = r.x + pad;
+            const barY = r.y + r.h - pad - barH - 2;
+            fgCtx.fillStyle = dark ? 'rgba(217, 70, 239, 0.22)' : 'rgba(217, 70, 239, 0.16)';
+            fgCtx.beginPath();
+            fgCtx.roundRect(barX, barY, barW, barH, barH * 0.5);
+            fgCtx.fill();
+
+            const barGrad = fgCtx.createLinearGradient(barX, 0, barX + barW * 0.56, 0);
+            barGrad.addColorStop(0, '#ec4899');
+            barGrad.addColorStop(1, '#a855f7');
+            fgCtx.fillStyle = barGrad;
+            fgCtx.beginPath();
+            fgCtx.roundRect(barX, barY, barW * 0.54, barH, barH * 0.5);
+            fgCtx.fill();
+            fgCtx.restore();
+          }
+          fgCtx.restore();
+        }
+
+        // --- Bottom 3-icon Layout Switcher Pill ---
+        const dockLeft = box.cx - box.dockW * 0.5;
+        const segW = box.dockW / 3;
+        for (let i = 0; i < 3; i++) {
+          const icx = dockLeft + (i + 0.5) * segW;
+          const icy = box.dockCy;
+          const isAct = i === currentLayout;
+          if (isAct) {
+            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.07)';
+            fgCtx.beginPath();
+            fgCtx.roundRect(icx - segW * 0.42, icy - box.dockH * 0.36, segW * 0.84, box.dockH * 0.72, box.dockH * 0.36);
+            fgCtx.fill();
+          }
+          fgCtx.fillStyle = isAct
+            ? (dark ? '#f8fafc' : '#1f2937')
+            : (dark ? 'rgba(255,255,255,0.28)' : '#cbd5e1');
+
+          const iw = 12, ih = 9;
+          const ix = icx - iw * 0.5;
+          const iy = icy - ih * 0.5;
+          if (i === 0) {
+            fgCtx.beginPath();
+            fgCtx.roundRect(ix, iy, 5.2, ih, 1.3);
+            fgCtx.roundRect(ix + 6.8, iy, 5.2, 3.8, 1.1);
+            fgCtx.roundRect(ix + 6.8, iy + 5.2, 5.2, 3.8, 1.1);
+            fgCtx.fill();
+          } else if (i === 1) {
+            fgCtx.beginPath();
+            fgCtx.roundRect(ix, iy, 5.2, 3.8, 1.1);
+            fgCtx.roundRect(ix, iy + 5.2, 5.2, 3.8, 1.1);
+            fgCtx.roundRect(ix + 6.8, iy, 5.2, ih, 1.3);
+            fgCtx.fill();
+          } else {
+            fgCtx.beginPath();
+            fgCtx.roundRect(ix, iy, 5.2, 3.8, 1.1);
+            fgCtx.roundRect(ix + 6.8, iy, 5.2, 3.8, 1.1);
+            fgCtx.roundRect(ix, iy + 5.2, iw, 3.8, 1.2);
+            fgCtx.fill();
           }
         }
 
-        const stageH = bentoStage.getBoundingClientRect().height || 210;
-        const stageW = bentoStage.getBoundingClientRect().width || 380;
-
-        for (let i = 0; i < tiles.length; i++) {
-          const sp = springs[i];
-          const x = sp.x.step(dt);
-          const y = sp.y.step(dt);
-          const w = sp.w.step(dt);
-          const h = sp.h.step(dt);
-          const el = tiles[i];
-          el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
-          el.style.width = Math.max(40, w).toFixed(2) + 'px';
-          el.style.height = Math.max(40, h).toFixed(2) + 'px';
-
-          const isCompact = h < stageH * 0.68;
-          el.classList.toggle('compact', isCompact);
-          if (i === 2) {
-            el.classList.toggle('wide', w > stageW * 0.72);
-          }
-        }
+        fgCtx.restore();
       });
     `,
   },
@@ -3739,7 +3923,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
     tags: ['液态玻璃', '苹果风'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '主光感色', labelEn: 'Highlight Accent', type: 'color', defaultValue: '#0088ff' },
       { key: 'tiltAmount', labelZh: '3D 视差倾角', labelEn: '3D Tilt', type: 'range', defaultValue: 10, min: 3, max: 18, step: 1, unit: '°' },
@@ -3750,274 +3934,336 @@ export const APPLE_DESIGN: ComponentItem[] = [
       intentEn: 'Recreates the signature Apple wallpaper deck slide-out, slight clockwise fan rotation, and smooth behind-stack tuck choreography.',
       useCasesZh: ['壁纸与主题画廊', '推荐卡片滑动浏览', '作品集焦点卡片栈'],
       useCasesEn: ['Wallpaper and theme galleries', 'Swipeable featured decks', 'Portfolio highlight stacks'],
-      engineeringZh: ['纯 CSS 多层光泽渐变与内高光镜面边零外链', '两阶段抛物线滑出—插底物理回流引擎', '支持鼠标拖拽切卡、单击切卡与悬停 3D 视差'],
-      engineeringEn: ['Zero-dependency multi-stop glossy gradient cards with specular inner rims', 'Two-phase slide-out and tuck-behind cyclic spring animation', 'Pointer drag-to-throw, click-to-cycle, and 3D hover parallax'],
+      engineeringZh: ['WebGL2 四槽 SDF 旋转彩色宝石液态玻璃卡栈渲染', '两阶段抛物线滑出—插底物理回流引擎', '支持鼠标拖拽切卡、单击切卡与悬停指针高光'],
+      engineeringEn: ['4-slot WebGL2 rotated SDF gemstone Liquid Glass card stack', 'Two-phase slide-out and tuck-behind cyclic spring animation', 'Pointer drag-to-throw, click-to-cycle, and reactive specular sheen'],
     },
-    html: `
-      <div class="deck-wrap" id="deckWrap">
-        <div class="deck-stage" id="deckStage"></div>
-      </div>
-    `,
+    html: `<div class="gl-wrap"><canvas class="gl-canvas" id="gl"></canvas><canvas class="fg-canvas" id="fg"></canvas></div>`,
     css: `
       #stage { background: #ffffff; }
       [data-theme="dark"] #stage { background: #050508; }
-      .deck-wrap {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        perspective: 1000px;
-        width: 100%;
-        height: 100%;
-      }
-      .deck-stage {
-        position: relative;
-        width: clamp(210px, 44vw, 310px);
-        height: clamp(132px, 28vw, 196px);
-        transform-style: preserve-3d;
-        touch-action: none;
-      }
-      .w-card {
-        position: absolute;
-        inset: 0;
-        border-radius: 26px;
-        overflow: hidden;
-        border: 1.8px solid rgba(255, 255, 255, 0.80);
-        box-shadow:
-          0 16px 34px rgba(15, 23, 42, 0.10),
-          0 3px 10px rgba(15, 23, 42, 0.04),
-          inset 0 0 0 1.5px rgba(255, 255, 255, 0.45),
-          inset 0 2px 14px rgba(255, 255, 255, 0.58),
-          inset 0 -8px 20px rgba(255, 255, 255, 0.22);
-        cursor: grab;
-        will-change: transform, opacity;
-        display: flex;
-        align-items: flex-end;
-        padding: clamp(12px, 2.4vw, 17px);
-      }
-      .w-card.depth-1 {
-        box-shadow:
-          0 8px 18px rgba(15, 23, 42, 0.055),
-          inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
-          inset 0 2px 12px rgba(255, 255, 255, 0.52);
-      }
-      .w-card.depth-deep {
-        box-shadow:
-          0 4px 10px rgba(15, 23, 42, 0.035),
-          inset 0 0 0 1.5px rgba(255, 255, 255, 0.36);
-      }
-      [data-theme="dark"] .w-card {
-        box-shadow:
-          0 20px 44px rgba(0, 0, 0, 0.52),
-          inset 0 2px 10px rgba(255, 255, 255, 0.48);
-      }
-      .w-card:active { cursor: grabbing; }
-      .w-sheen {
-        position: absolute;
-        inset: 0;
-        background:
-          radial-gradient(ellipse 84% 58% at 24% 8%, rgba(255,255,255,0.48), rgba(255,255,255,0) 70%),
-          linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 44%, rgba(255,255,255,0.16) 100%);
-        pointer-events: none;
-      }
-      .w-pill {
-        position: relative;
-        z-index: 2;
-        padding: 5px 16px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.28);
-        backdrop-filter: blur(14px) saturate(140%);
-        -webkit-backdrop-filter: blur(14px) saturate(140%);
-        border: 1.2px solid rgba(255, 255, 255, 0.72);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.70);
-        color: #ffffff;
-        font-size: clamp(11.5px, 2vw, 14px);
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
-      }
+      .gl-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .gl-canvas, .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .gl-canvas { cursor: grab; touch-action: none; }
+      .gl-canvas.dragging { cursor: grabbing; }
+      .fg-canvas { pointer-events: none; }
     `,
     js: `
-      const deckStage = document.getElementById('deckStage');
+      const canvas = document.getElementById('gl');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas, { fullStageInteractive: true });
       const idle = FORMA.createIdleController(stage, 2400);
 
       const wallpapers = [
-        {
-          title: 'Aurora',
-          bg: 'linear-gradient(135deg, #349eff 0%, #73caff 52%, #b4ebff 100%)',
-        },
-        {
-          title: 'Sunset',
-          bg: 'linear-gradient(135deg, #ff3b6b 0%, #ff7d87 52%, #ffd28a 100%)',
-        },
-        {
-          title: 'Meadow',
-          bg: 'linear-gradient(135deg, #38d975 0%, #7ceba5 52%, #baf7d0 100%)',
-        },
-        {
-          title: 'Lavender',
-          bg: 'linear-gradient(135deg, #8470ff 0%, #b09eff 52%, #ded4ff 100%)',
-        },
+        { title: 'Aurora',   tint: '#349eff', c0: '#1c84ff', c1: '#64c6ff', c2: '#b8eeff' },
+        { title: 'Meadow',   tint: '#38d975', c0: '#27cf68', c1: '#6ce69c', c2: '#baf7d0' },
+        { title: 'Sunset',   tint: '#ff6d7a', c0: '#ff3864', c1: '#ff8a7e', c2: '#ffe5a3' },
+        { title: 'Lavender', tint: '#8470ff', c0: '#7660ff', c1: '#ad9aff', c2: '#e1d7ff' },
       ];
 
-      let order = [0, 1, 2, 3];
-      const cards = wallpapers.map((wp, i) => {
-        const el = document.createElement('div');
-        el.className = 'w-card';
-        el.style.background = wp.bg;
-        el.innerHTML = '<div class="w-sheen"></div><span class="w-pill">' + wp.title + '</span>';
-        deckStage.appendChild(el);
-        return {
-          id: i,
-          el,
-          x: new FORMA.Spring(0, { stiffness: 195, damping: 22 }),
-          y: new FORMA.Spring(0, { stiffness: 195, damping: 22 }),
-          rot: new FORMA.Spring(0, { stiffness: 195, damping: 21 }),
-          scale: new FORMA.Spring(1, { stiffness: 210, damping: 24 }),
-        };
-      });
+      // Start with Meadow fanning gracefully over Aurora, then tucking behind Aurora for crisp Apple stack choreography
+      let order = [1, 0, 2, 3];
+      const cards = wallpapers.map((wp, i) => ({
+        id: i,
+        wp,
+        x: new FORMA.Spring(0, { stiffness: 175, damping: 21 }),
+        y: new FORMA.Spring(0, { stiffness: 175, damping: 21 }),
+        rot: new FORMA.Spring(0, { stiffness: 175, damping: 20 }),
+        scale: new FORMA.Spring(1, { stiffness: 200, damping: 23 }),
+      }));
 
-      const tiltX = new FORMA.Spring(0, { stiffness: 180, damping: 20 });
-      const tiltY = new FORMA.Spring(0, { stiffness: 180, damping: 20 });
-
+      let dims = surface.resize();
       let dragging = false;
       let startX = 0, startY = 0, dragX = 0, dragY = 0;
+      let pointerX = 0, pointerY = 0, pointerActive = 0;
 
-      // Two-phase slide-out & tuck-behind state machine for authentic Apple deck choreography
-      let animCardIdx = -1;
+      // Two-phase slide-out & tuck-behind deck state machine
+      let animCardIdx = 1;
       let animDir = 1;
-      let animTimer = 0;
+      let animTimer = 0.0;
       let animSwapped = false;
-      let nextAutoTime = 0.08;
+      let nextAutoTime = 2.05;
 
-      function syncTargets() {
+      function syncFgSize() {
+        const dpr = dims.dpr || 1;
+        const fw = Math.max(1, Math.round(dims.width * dpr));
+        const fh = Math.max(1, Math.round(dims.height * dpr));
+        if (fg.width !== fw || fg.height !== fh) {
+          fg.width = fw;
+          fg.height = fh;
+        }
+      }
+      syncFgSize();
+
+      function getLayout(w, h) {
+        const cardW = Math.min(w * 0.355, h * 0.56, 232);
+        const cardH = cardW * 0.65;
+        const cx = w * 0.5;
+        const cy = h * 0.49;
+        return { cardW, cardH, cx, cy, r: 22 };
+      }
+
+      function syncTargets(snapNow) {
         const spread = Number(FORMA.params.stackSpread ?? 4);
         order.forEach((cardIdx, depth) => {
           const c = cards[cardIdx];
-          c.el.classList.toggle('depth-1', depth === 1);
-          c.el.classList.toggle('depth-deep', depth >= 2);
           if (cardIdx === animCardIdx && !animSwapped) return;
-          c.x.set(0);
-          c.y.set(depth * (spread + 0.5));
-          c.rot.set(0);
-          c.scale.set(1 - depth * 0.024);
-          c.el.style.zIndex = String(20 - depth);
+          const ty = depth * (spread * 1.25);
+          const sc = 1 - depth * 0.020;
+          if (snapNow) {
+            c.x.snap(0); c.y.snap(ty); c.rot.snap(0); c.scale.snap(sc);
+          } else {
+            c.x.set(0); c.y.set(ty); c.rot.set(0); c.scale.set(sc);
+          }
         });
       }
 
       function triggerThrow(dir) {
         if (animCardIdx !== -1) return;
+        const lay = getLayout(dims.width, dims.height);
         const topIdx = order[0];
         animCardIdx = topIdx;
         animDir = dir >= 0 ? 1 : -1;
         animTimer = 0;
         animSwapped = false;
 
-        const w = deckStage.getBoundingClientRect().width || 280;
         const c = cards[topIdx];
-        c.x.set(animDir * w * 0.72);
+        c.x.set(animDir * lay.cardW * 0.68);
         c.y.set(-6);
-        c.rot.set(animDir * 6.8);
-        c.scale.set(0.98);
-        c.el.style.zIndex = '30';
+        c.rot.set(animDir * 0.12);
+        c.scale.set(0.97);
       }
 
-      deckStage.addEventListener('pointerdown', (e) => {
+      // Opening fan: Meadow glides out right over Aurora, then tucks behind to reveal Aurora front-and-center
+      syncTargets(true);
+      cards[1].x.snap(48);
+      cards[1].y.snap(-4);
+      cards[1].rot.snap(0.06);
+      cards[1].x.set(148);
+      cards[1].y.set(-8);
+      cards[1].rot.set(0.125);
+
+      canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
         animCardIdx = -1;
         startX = e.clientX;
         startY = e.clientY;
         dragX = 0;
         dragY = 0;
-        deckStage.setPointerCapture(e.pointerId);
+        canvas.classList.add('dragging');
+        canvas.setPointerCapture(e.pointerId);
         idle.markInput();
       });
 
-      deckStage.addEventListener('pointermove', (e) => {
-        const rect = deckStage.getBoundingClientRect();
-        const maxTilt = Number(FORMA.params.tiltAmount ?? 10);
-        const nx = FORMA.clamp((e.clientX - rect.left) / rect.width - 0.5, -0.5, 0.5);
-        const ny = FORMA.clamp((e.clientY - rect.top) / rect.height - 0.5, -0.5, 0.5);
-        tiltY.set(nx * maxTilt * 1.6);
-        tiltX.set(-ny * maxTilt * 1.6);
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = 1;
 
         if (!dragging) return;
         idle.markInput();
         dragX = e.clientX - startX;
-        dragY = (e.clientY - startY) * 0.25;
+        dragY = (e.clientY - startY) * 0.24;
         const top = cards[order[0]];
         top.x.set(dragX);
         top.y.set(dragY);
-        top.rot.set(dragX * 0.055);
+        top.rot.set(FORMA.clamp(dragX * 0.0012, -0.22, 0.22));
       });
 
       function releaseCard() {
         if (!dragging) return;
         dragging = false;
-        if (Math.abs(dragX) > 48) {
+        canvas.classList.remove('dragging');
+        if (Math.abs(dragX) > 42) {
           triggerThrow(dragX >= 0 ? 1 : -1);
         } else if (Math.abs(dragX) < 6 && Math.abs(dragY) < 6) {
           triggerThrow(1);
         } else {
-          syncTargets();
+          syncTargets(false);
         }
       }
-      deckStage.addEventListener('pointerup', releaseCard);
-      deckStage.addEventListener('pointercancel', releaseCard);
-      deckStage.addEventListener('pointerleave', () => {
-        if (!dragging) { tiltX.set(0); tiltY.set(0); }
-      });
+      canvas.addEventListener('pointerup', releaseCard);
+      canvas.addEventListener('pointercancel', releaseCard);
+      canvas.addEventListener('pointerleave', () => { pointerActive = 0; });
 
-      FORMA.onUpdate(syncTargets);
-      syncTargets();
+      const ro = new ResizeObserver(() => {
+        dims = surface.resize();
+        syncFgSize();
+      });
+      ro.observe(canvas);
+
+      FORMA.onUpdate(() => syncTargets(false));
 
       FORMA.createLoop(({ dt, elapsed }) => {
+        const w = dims.width, h = dims.height, dpr = dims.dpr;
+        const lay = getLayout(w, h);
+        const dark = FORMA.theme === 'dark';
+
         if (animCardIdx !== -1) {
           animTimer += dt;
-          if (!animSwapped && animTimer >= 0.44) {
-            // At apex of slide-out, tuck card to the back of the stack
+          if (!animSwapped && animTimer >= 0.52) {
             animSwapped = true;
             const idxInOrder = order.indexOf(animCardIdx);
             if (idxInOrder !== -1) {
               order.splice(idxInOrder, 1);
               order.push(animCardIdx);
             }
-            syncTargets();
+            syncTargets(false);
           }
-          if (animTimer >= 0.95) {
+          if (animTimer >= 1.10) {
             animCardIdx = -1;
           }
         }
 
         if (idle.idle) {
-          const maxTilt = Number(FORMA.params.tiltAmount ?? 10) * 0.32;
-          tiltY.set(Math.sin(elapsed * 0.85) * maxTilt);
-          tiltX.set(Math.cos(elapsed * 0.65) * maxTilt * 0.45);
           if (elapsed >= nextAutoTime && animCardIdx === -1) {
-            nextAutoTime = elapsed + 1.55;
+            nextAutoTime = elapsed + 2.05;
             triggerThrow(1);
           }
         } else {
-          nextAutoTime = elapsed + 1.4;
+          nextAutoTime = elapsed + 1.8;
         }
 
-        const rx = tiltX.step(dt);
-        const ry = tiltY.step(dt);
+        // Step springs & compute sorted render order (front-to-back for WebGL2 renderLayers: slot 0 = topmost!)
+        const states = cards.map((c) => ({
+          c,
+          x: c.x.step(dt),
+          y: c.y.step(dt),
+          rot: c.rot.step(dt),
+          sc: c.scale.step(dt),
+        }));
 
-        order.forEach((cardIdx, depth) => {
-          const c = cards[cardIdx];
-          const x = c.x.step(dt);
-          const y = c.y.step(dt);
-          const rot = c.rot.step(dt);
-          const sc = c.scale.step(dt);
-          const parallax = depth === 0 ? 1 : 0.35;
-          c.el.style.transform =
-            'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + (-depth * 14) + 'px) ' +
-            'rotateX(' + (rx * parallax).toFixed(2) + 'deg) ' +
-            'rotateY(' + (ry * parallax).toFixed(2) + 'deg) ' +
-            'rotateZ(' + rot.toFixed(2) + 'deg) ' +
-            'scale(' + sc.toFixed(3) + ')';
-          c.el.style.opacity = String(1 - depth * 0.04);
+        const renderOrder = order.slice();
+        if (animCardIdx !== -1 && !animSwapped) {
+          const i = renderOrder.indexOf(animCardIdx);
+          if (i > 0) {
+            renderOrder.splice(i, 1);
+            renderOrder.unshift(animCardIdx);
+          }
+        }
+
+        // 1) Pure white gallery stage
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#050508' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
         });
+
+        // 2) Multi-slot WebGL2 Rotated SDF Gemstone Liquid Glass Stack (slot 0 = frontmost card)
+        const tiltAmt = Number(FORMA.params.tiltAmount ?? 10) / 10;
+        const sheenWave = Math.sin(elapsed * 1.1) * lay.cardW * 0.42;
+        const slots = renderOrder.map((cardIdx, depth) => {
+          const st = states[cardIdx];
+          const wp = st.c.wp;
+          return {
+            x: lay.cx + st.x,
+            y: lay.cy + st.y,
+            w: lay.cardW * st.sc,
+            h: lay.cardH * st.sc,
+            r: lay.r * st.sc,
+            rot: st.rot * tiltAmt,
+            refract: 16.0,
+            dispersion: 0.16,
+            frost: 0.8,
+            bevel: 18.0,
+            tintColor: wp.tint,
+            tintMix: 0.94,
+            tintAlpha: 0.78,
+            rimOutline: 0.24,
+            shadowScale: depth === 0 ? 1.05 : (0.62 - depth * 0.10),
+            glowColor: wp.tint,
+            glowStrength: depth === 0 ? 0.24 : 0.08,
+            sheenOffset: sheenWave,
+            sheenAlpha: depth === 0 ? 0.55 : 0.22,
+            lightX: pointerX,
+            lightY: pointerY,
+            lightR: lay.cardW * 0.55,
+            lightAlpha: depth === 0 ? pointerActive * 0.45 : 0,
+          };
+        });
+
+        surface.renderLayers(slots, {
+          dark,
+          shadowMul: 1.08,
+          shadowX: 0,
+          shadowY: 11,
+        });
+
+        // 3) Crisp Foreground Overlay (drawn back-to-front): rich multi-stop wallpaper gloss + specular rim + frosted pill label
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        for (let d = renderOrder.length - 1; d >= 0; d--) {
+          const cardIdx = renderOrder[d];
+          const st = states[cardIdx];
+          const wp = st.c.wp;
+          const cw = lay.cardW * st.sc;
+          const ch = lay.cardH * st.sc;
+          const cr = lay.r * st.sc;
+
+          fgCtx.save();
+          fgCtx.translate(lay.cx + st.x, lay.cy + st.y);
+          fgCtx.rotate(st.rot * tiltAmt);
+
+          // Clip strictly inside the card body leaving a crisp 2.5px outer WebGL2 glass specular bevel
+          fgCtx.beginPath();
+          fgCtx.roundRect(-cw * 0.5 + 2.2, -ch * 0.5 + 2.2, cw - 4.4, ch - 4.4, Math.max(4, cr - 2.2));
+          fgCtx.clip();
+
+          // Luminous diagonal Apple wallpaper gradient (crisp opaque core so overlapping cards never ghost through!)
+          const g = fgCtx.createLinearGradient(-cw * 0.5, -ch * 0.5, cw * 0.5, ch * 0.5);
+          g.addColorStop(0.00, wp.c0);
+          g.addColorStop(0.52, wp.c1);
+          g.addColorStop(1.00, wp.c2);
+          fgCtx.globalAlpha = 0.96;
+          fgCtx.fillStyle = g;
+          fgCtx.fillRect(-cw * 0.5, -ch * 0.5, cw, ch);
+
+          // Sculpted upper-right bright specular dome sheen
+          fgCtx.globalAlpha = 1;
+          const dome = fgCtx.createRadialGradient(cw * 0.16, -ch * 0.12, 4, cw * 0.16, -ch * 0.12, cw * 0.65);
+          dome.addColorStop(0, 'rgba(255,255,255,0.44)');
+          dome.addColorStop(0.55, 'rgba(255,255,255,0.10)');
+          dome.addColorStop(1, 'rgba(255,255,255,0)');
+          fgCtx.fillStyle = dome;
+          fgCtx.fillRect(-cw * 0.5, -ch * 0.5, cw, ch);
+
+          // Crisp frosted glass label pill in bottom-left ("Aurora", "Meadow", "Sunset", "Lavender")
+          const pad = Math.max(10, cw * 0.056);
+          const pf = Math.max(9.5, Math.min(11.5, cw * 0.049));
+          fgCtx.font = '600 ' + pf + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          const tw = fgCtx.measureText(wp.title).width;
+          const pillW = tw + 20;
+          const pillH = Math.max(20, ch * 0.155);
+          const px = -cw * 0.5 + pad;
+          const py = ch * 0.5 - pad - pillH;
+
+          fgCtx.fillStyle = 'rgba(255,255,255,0.28)';
+          fgCtx.beginPath();
+          fgCtx.roundRect(px, py, pillW, pillH, pillH * 0.5);
+          fgCtx.fill();
+
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.72)';
+          fgCtx.lineWidth = 1.0;
+          fgCtx.stroke();
+
+          fgCtx.fillStyle = '#ffffff';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(wp.title, px + pillW * 0.5, py + pillH * 0.5 + 0.5);
+
+          // Inner glass specular rim highlight
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.86)';
+          fgCtx.lineWidth = 1.6;
+          fgCtx.beginPath();
+          fgCtx.roundRect(-cw * 0.5 + 2.2, -ch * 0.5 + 2.2, cw - 4.4, ch - 4.4, Math.max(4, cr - 2));
+          fgCtx.stroke();
+
+          fgCtx.restore();
+        }
+
+        fgCtx.restore();
       });
     `,
   },

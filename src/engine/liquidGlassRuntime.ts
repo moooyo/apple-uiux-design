@@ -233,6 +233,231 @@ export const LIQUID_GLASS_RUNTIME_JS = `
     fragColor = vec4(col, 1.0);
   }\`;
 
+  const LAYERED_FRAG_SRC = \`#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uBgTex;
+  uniform vec2 uCssSize;
+  uniform float uDark;
+  uniform float uShadowMul;
+  uniform vec2 uShadowDir;
+  uniform int uSlotCount;
+
+  // Per-slot packed uniforms (up to 6 independent layered glass optics, slot 0 = topmost)
+  uniform vec4 uBox[6];     // (cx, cy, halfW, halfH) in CSS px
+  uniform vec4 uGeom[6];    // (radiusPx, rotRad, sx, sy)
+  uniform vec4 uOptA[6];    // (refractPx, dispersion, frostSigma, bevelPx)
+  uniform vec4 uOptB[6];    // (tintAlpha, rimOutline, opacity, shadowScale)
+  uniform vec4 uTint[6];    // (r, g, b, tintMix)
+  uniform vec4 uGlow[6];    // (r, g, b, glowStrength)
+  uniform vec4 uFx[6];      // (sheenOffset, sheenAlpha, glassDark, convexMag)
+  uniform vec4 uSpot[6];    // (lightX, lightY, lightR, lightAlpha)
+
+  float sdRoundBoxPx(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + vec2(r);
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
+
+  vec2 rot2(vec2 p, float a) {
+    float c = cos(a), s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  }
+
+  float evalSlotPx(int k, vec2 px) {
+    vec4 bx = uBox[k];
+    if (bx.z <= 0.5 || bx.w <= 0.5) return 1e5;
+    vec4 gm = uGeom[k];
+    vec2 p = px - bx.xy;
+    if (abs(gm.y) > 0.0001) p = rot2(p, -gm.y);
+    float sx = max(0.25, gm.z);
+    float sy = max(0.25, gm.w);
+    p.x /= sx;
+    p.y /= sy;
+    return sdRoundBoxPx(p, bx.zw, gm.x) * min(sx, sy);
+  }
+
+  vec3 sampleBgPx(vec2 px, float lod) {
+    vec2 uv = clamp(px / max(uCssSize, vec2(1.0)), vec2(0.001), vec2(0.999));
+    return textureLod(uBgTex, uv, lod).rgb;
+  }
+
+  vec3 sampleOptical(vec2 px, vec2 bendPx, float split, float sigma) {
+    float lod = clamp(log2(max(1.0, sigma * 0.72)), 0.0, 3.2);
+    if (sigma < 0.42) {
+      float cr = sampleBgPx(px + bendPx * (1.0 + split), 0.0).r;
+      float cg = sampleBgPx(px + bendPx,                 0.0).g;
+      float cb = sampleBgPx(px + bendPx * (1.0 - split), 0.0).b;
+      return vec3(cr, cg, cb);
+    }
+    vec3 acc = vec3(0.0);
+    float wSum = 0.0;
+    for (int i = 1; i <= 16; i++) {
+      float fi = float(i);
+      float ang = fi * 2.39996323;
+      float rad = sqrt(fi / 16.0) * 2.05 * sigma;
+      vec2 off = vec2(cos(ang), sin(ang)) * rad;
+      float w = exp(-0.5 * (rad * rad) / max(0.01, sigma * sigma));
+      vec2 bp = px + off;
+      float cr = sampleBgPx(bp + bendPx * (1.0 + split), lod * 0.55).r;
+      float cg = sampleBgPx(bp + bendPx,                 lod * 0.55).g;
+      float cb = sampleBgPx(bp + bendPx * (1.0 - split), lod * 0.55).b;
+      acc += vec3(cr, cg, cb) * w;
+      wSum += w;
+    }
+    return acc / max(0.0001, wSum);
+  }
+
+  void main() {
+    vec2 px = vec2(vUv.x * uCssSize.x, (1.0 - vUv.y) * uCssSize.y);
+    vec3 col = sampleBgPx(px, 0.0);
+
+    // Render slots back-to-front (highest index = bottom layer, slot 0 = topmost lens)
+    for (int idx = 5; idx >= 0; idx--) {
+      if (idx >= uSlotCount) continue;
+      vec4 bx = uBox[idx];
+      vec4 ob = uOptB[idx];
+      float op = ob.z;
+      if (bx.z <= 0.5 || bx.w <= 0.5 || op <= 0.004) continue;
+
+      vec4 oa = uOptA[idx];
+      vec4 tn = uTint[idx];
+      vec4 glw = uGlow[idx];
+      vec4 fx = uFx[idx];
+      vec4 sp = uSpot[idx];
+
+      float d = evalSlotPx(idx, px);
+      float shScale = max(0.35, ob.w);
+
+      // 1) Reactive colored ambient bleed + 2-tier contact/elevation shadow outside the slot
+      if (glw.a > 0.002) {
+        float dG = evalSlotPx(idx, px - vec2(0.0, 5.0 * shScale));
+        float bleed = exp(-max(dG, 0.0) / (30.0 * shScale)) * glw.a * op;
+        if (uDark < 0.5) {
+          col = mix(col, glw.rgb, clamp(bleed * 0.28, 0.0, 0.36));
+        } else {
+          col += glw.rgb * bleed * 0.32;
+        }
+      }
+
+      if (uShadowMul > 0.001) {
+        float dAmb = evalSlotPx(idx, px - uShadowDir * shScale);
+        float dCon = evalSlotPx(idx, px - uShadowDir * 0.26 * shScale);
+        float amb = exp(-max(dAmb, 0.0) / (22.0 * shScale)) * 0.115 * uShadowMul * shScale * op;
+        float con = exp(-max(dCon, 0.0) / (6.2 * shScale)) * 0.055 * uShadowMul * op;
+        vec3 shCol = mix(vec3(0.04, 0.06, 0.13), tn.rgb * 0.35, tn.a * 0.65);
+        shCol = mix(shCol, vec3(0.0), uDark * 0.7);
+        float outside = smoothstep(-1.5, 1.8, d);
+        col = mix(col, shCol, clamp((amb + con) * outside, 0.0, 0.62));
+      }
+
+      // 2) Inside glass body shading
+      float inside = (1.0 - smoothstep(-1.05, 1.05, d)) * op;
+      if (inside <= 0.002) continue;
+
+      vec2 eps = vec2(1.0, 0.0);
+      vec2 grad = normalize(vec2(
+        evalSlotPx(idx, px + eps.xy) - evalSlotPx(idx, px - eps.xy),
+        evalSlotPx(idx, px + eps.yx) - evalSlotPx(idx, px - eps.yx)
+      ) + vec2(1e-5));
+
+      float bevelW = max(6.0, oa.w);
+      float edgeDepth = clamp(-d / bevelW, 0.0, 1.0);
+      float rimSlope = pow(1.0 - edgeDepth, 2.1);
+
+      // Edge Snell bending + optional smooth convex magnification
+      vec2 bendPx = -grad * oa.x * (rimSlope * 1.18 + (1.0 - edgeDepth) * 0.16);
+      if (fx.w > 0.001) {
+        vec2 rel = px - bx.xy;
+        float rad = max(8.0, min(bx.z, bx.w));
+        float wMag = smoothstep(rad * 1.15, 0.0, length(rel));
+        bendPx += -rel * fx.w * wMag;
+      }
+
+      float localSigma = mix(oa.z * 1.18 + (oa.z > 0.2 ? 0.3 : 0.0), oa.z * 0.52, smoothstep(0.0, 0.72, edgeDepth));
+      float localSplit = oa.y * (0.28 + 1.45 * rimSlope);
+
+      vec3 refracted = sampleOptical(px, bendPx, localSplit, localSigma);
+      // Blend with already-shaded underlying glass slots when stacked
+      if (idx < uSlotCount - 1) {
+        float stackBlend = smoothstep(0.0, 0.55, edgeDepth) * 0.32;
+        refracted = mix(refracted, mix(refracted, col, 0.45), stackBlend);
+      }
+
+      vec3 glassCol;
+      if (fx.z > 0.5) {
+        // Obsidian dark hardware glass slot
+        vec3 darkBody = vec3(0.045, 0.052, 0.072);
+        float topL = clamp(-grad.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 darkGrad = mix(darkBody, vec3(0.13, 0.15, 0.20), pow(topL, 2.0) * 0.42);
+        glassCol = mix(darkGrad, refracted * 0.52 + darkBody * 0.48, (1.0 - edgeDepth) * 0.65);
+        if (tn.a > 0.01) {
+          glassCol = mix(glassCol, tn.rgb, tn.a * ob.x * 0.78);
+        }
+        vec2 keyDir = normalize(vec2(-0.32, -0.95));
+        float topSpec = pow(max(dot(grad, keyDir), 0.0), 2.5) * pow(1.0 - edgeDepth, 1.6);
+        float innerRim = smoothstep(3.0, 0.7, -d) * smoothstep(0.0, 0.7, -d);
+        glassCol += vec3(0.94, 0.97, 1.0) * (topSpec * 0.55 + innerRim * 0.32);
+      } else {
+        // Crystal light / frosted / colored gemstone glass slot
+        vec3 clearWhite = mix(vec3(0.992, 0.995, 1.0), vec3(0.14, 0.16, 0.21), uDark * 0.75);
+        vec3 clearGlass = mix(refracted, clearWhite, ob.x * mix(0.30, 0.92, edgeDepth));
+
+        float bodyMix = ob.x * mix(0.62, 0.96, smoothstep(0.0, 0.44, edgeDepth));
+        vec3 gemGlass = mix(refracted, tn.rgb, bodyMix);
+        float topGlow = clamp(-grad.y * 0.5 + 0.5, 0.0, 1.0);
+        gemGlass = mix(gemGlass, gemGlass * 1.10 + vec3(0.06, 0.08, 0.12), topGlow * 0.28 * (1.0 - edgeDepth * 0.45));
+        glassCol = mix(clearGlass, gemGlass, clamp(tn.a, 0.0, 1.0));
+
+        // Subtle optical meniscus inner band
+        float innerBand = smoothstep(0.0, 0.28, edgeDepth) * (1.0 - smoothstep(0.28, 0.76, edgeDepth));
+        float botW = 0.5 + 0.5 * clamp(grad.y, -1.0, 1.0);
+        glassCol *= 1.0 - innerBand * mix(0.042 * (0.55 + 0.45 * botW), 0.065, clamp(tn.a, 0.0, 1.0));
+
+        // Crisp top-left key specular + bottom bounce catchlight
+        vec2 keyDir = normalize(vec2(-0.42, -0.91));
+        vec2 botDir = normalize(vec2(0.35, 0.93));
+        float topSpec = pow(max(dot(grad, keyDir), 0.0), 2.7) * pow(1.0 - edgeDepth, 1.6);
+        float botSpec = pow(max(dot(grad, botDir), 0.0), 3.3) * pow(1.0 - edgeDepth, 1.85);
+        float innerRim = smoothstep(3.2, 0.8, -d) * smoothstep(0.0, 0.8, -d);
+        float topRimAmt = 0.46 + 0.54 * max(dot(grad, keyDir), 0.0);
+
+        glassCol += vec3(1.0) * innerRim * mix(0.86, 0.65, clamp(tn.a, 0.0, 1.0)) * topRimAmt;
+        glassCol += vec3(1.0) * topSpec * mix(0.46, 0.38, clamp(tn.a, 0.0, 1.0));
+        glassCol += vec3(0.95, 0.99, 1.0) * botSpec * 0.18;
+      }
+
+      // Diagonal specular sheen sweep
+      if (fx.y > 0.01) {
+        vec2 rel = px - bx.xy;
+        float diag = dot(rel, normalize(vec2(0.76, -0.65)));
+        float band = exp(-pow((diag - fx.x) / 44.0, 2.0));
+        glassCol += vec3(1.0) * band * fx.y * 0.28;
+      }
+
+      // Interactive pointer specular spotlight
+      if (sp.w > 0.002) {
+        float distL = length(px - sp.xy);
+        float spot = exp(-(distL * distL) / max(80.0, sp.z * sp.z * 0.52));
+        glassCol += vec3(1.0) * spot * 0.28 * sp.w;
+      }
+
+      // Crisp 1px physical contour hairline
+      float hairline = smoothstep(1.75, 0.0, -d);
+      vec3 edgeInk = mix(
+        mix(vec3(0.78, 0.82, 0.87), vec3(0.35, 0.38, 0.44), uDark),
+        tn.rgb * 0.55,
+        clamp(tn.a, 0.0, 1.0)
+      );
+      glassCol = mix(glassCol, edgeInk, hairline * ob.y);
+
+      col = mix(col, clamp(glassCol, 0.0, 1.0), inside);
+    }
+
+    fragColor = vec4(col, 1.0);
+  }\`;
+
   function hexToRgbNorm(hex) {
     const clean = String(hex || '#0088ff').replace('#', '');
     const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
@@ -390,6 +615,38 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       names.forEach(n => {
         this.uniforms[n] = gl.getUniformLocation(prog, n);
       });
+      this.layeredProgram = null;
+      this.layeredUniforms = {};
+      this._useMipmaps = false;
+    }
+
+    _initLayeredGL() {
+      if (this.layeredProgram || !this.isWebGL) return Boolean(this.layeredProgram);
+      const gl = this.gl;
+      const vs = this._compile(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = this._compile(gl.FRAGMENT_SHADER, LAYERED_FRAG_SRC);
+      if (!vs || !fs) return false;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.warn('LiquidGlass layered program link error:', gl.getProgramInfoLog(prog));
+        return false;
+      }
+      this.layeredProgram = prog;
+      const names = [
+        'uBgTex', 'uCssSize', 'uDark', 'uShadowMul', 'uShadowDir', 'uSlotCount',
+        'uBox', 'uGeom', 'uOptA', 'uOptB', 'uTint', 'uGlow', 'uFx', 'uSpot'
+      ];
+      names.forEach(n => {
+        this.layeredUniforms[n] = gl.getUniformLocation(prog, n);
+      });
+      this._useMipmaps = true;
+      gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return true;
     }
 
     resize() {
@@ -419,6 +676,9 @@ export const LIQUID_GLASS_RUNTIME_JS = `
         const gl = this.gl;
         gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.bgCanvas);
+        if (this._useMipmaps) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+        }
       }
     }
 
@@ -565,6 +825,112 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       }
       gl.uniform4fv(this.uniforms.uPosSize, posData);
       gl.uniform4fv(this.uniforms.uMeta, metaData);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    /**
+     * Multi-slot layered WebGL2 SDF Liquid Glass renderer (up to 6 independent slots).
+     * Slot 0 is rendered on top (e.g. convex crystal lens), higher indices below (e.g. frosted tray).
+     */
+    renderLayers(slots, config = {}) {
+      const list = Array.isArray(slots) ? slots : [];
+      this._lenses = list.map(s => ({
+        x: s.x,
+        y: s.y,
+        w: s.circle ? (s.r || 20) * 2 : (s.w || 40),
+        h: s.circle ? (s.r || 20) * 2 : (s.h || 40),
+        r: s.r || 16,
+        circle: Boolean(s.circle),
+      }));
+      if (config.hitBoxes) this._hitBoxes = config.hitBoxes;
+      if (typeof config.hitPad === 'number') this._hitPad = config.hitPad;
+
+      if (!this.isWebGL || !this._initLayeredGL()) {
+        return this.render(this._lenses, config);
+      }
+
+      const gl = this.gl;
+      const u = this.layeredUniforms;
+      const count = Math.min(list.length, 6);
+
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.useProgram(this.layeredProgram);
+      gl.bindVertexArray(this.vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+      gl.uniform1i(u.uBgTex, 0);
+      gl.uniform2f(u.uCssSize, this.width, this.height);
+      gl.uniform1f(u.uDark, config.dark ? 1.0 : 0.0);
+      gl.uniform1f(u.uShadowMul, config.shadowMul ?? 1.0);
+      gl.uniform2f(u.uShadowDir, config.shadowX ?? 0.0, config.shadowY ?? 12.0);
+      gl.uniform1i(u.uSlotCount, count);
+
+      const box = new Float32Array(24);
+      const geom = new Float32Array(24);
+      const optA = new Float32Array(24);
+      const optB = new Float32Array(24);
+      const tint = new Float32Array(24);
+      const glow = new Float32Array(24);
+      const fx = new Float32Array(24);
+      const spot = new Float32Array(24);
+
+      for (let i = 0; i < count; i++) {
+        const s = list[i];
+        const hw = s.circle ? (s.r || 20) : ((s.w || 40) * 0.5);
+        const hh = s.circle ? (s.r || 20) : ((s.h || 40) * 0.5);
+        const r = s.circle ? (s.r || 20) : Math.min(s.r ?? Math.min(hw, hh), Math.min(hw, hh));
+        const o = i * 4;
+        box[o] = s.x || 0;
+        box[o + 1] = s.y || 0;
+        box[o + 2] = hw;
+        box[o + 3] = hh;
+
+        geom[o] = r;
+        geom[o + 1] = s.rot || 0;
+        geom[o + 2] = s.sx ?? s.stretchX ?? 1.0;
+        geom[o + 3] = s.sy ?? 1.0;
+
+        optA[o] = s.refract ?? 16.0;
+        optA[o + 1] = s.dispersion ?? 0.14;
+        optA[o + 2] = s.frost ?? 0.0;
+        optA[o + 3] = s.bevel ?? 18.0;
+
+        optB[o] = s.tintAlpha ?? 0.18;
+        optB[o + 1] = s.rimOutline ?? 0.34;
+        optB[o + 2] = s.opacity ?? 1.0;
+        optB[o + 3] = s.shadowScale ?? 1.0;
+
+        const tRgb = s.tintColor ? hexToRgbNorm(s.tintColor) : [1, 1, 1];
+        tint[o] = tRgb[0];
+        tint[o + 1] = tRgb[1];
+        tint[o + 2] = tRgb[2];
+        tint[o + 3] = s.tintColor ? (s.tintMix ?? 1.0) : 0.0;
+
+        const gRgb = s.glowColor ? hexToRgbNorm(s.glowColor) : tRgb;
+        glow[o] = gRgb[0];
+        glow[o + 1] = gRgb[1];
+        glow[o + 2] = gRgb[2];
+        glow[o + 3] = s.glowStrength ?? 0.0;
+
+        fx[o] = s.sheenOffset ?? 0.0;
+        fx[o + 1] = s.sheenAlpha ?? 0.0;
+        fx[o + 2] = s.glassDark ? 1.0 : 0.0;
+        fx[o + 3] = s.convexMag ?? 0.0;
+
+        spot[o] = s.lightX ?? 0.0;
+        spot[o + 1] = s.lightY ?? 0.0;
+        spot[o + 2] = s.lightR ?? 48.0;
+        spot[o + 3] = s.lightAlpha ?? 0.0;
+      }
+
+      gl.uniform4fv(u.uBox, box);
+      gl.uniform4fv(u.uGeom, geom);
+      gl.uniform4fv(u.uOptA, optA);
+      gl.uniform4fv(u.uOptB, optB);
+      gl.uniform4fv(u.uTint, tint);
+      gl.uniform4fv(u.uGlow, glow);
+      gl.uniform4fv(u.uFx, fx);
+      gl.uniform4fv(u.uSpot, spot);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
