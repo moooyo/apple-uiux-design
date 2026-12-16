@@ -5006,15 +5006,26 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     group: 'apple-hardware',
     titleZh: '液态玻璃底部导航栏',
     titleEn: 'iOS 26 Liquid Glass Tab Bar',
-    summaryZh: '纯粹独立的 iOS 26 SwiftUI Liquid Glass 底部导航栏控件：支持自定义 2–5 个主标签数量（胶囊弹簧自适应伸缩）、右侧搜索按钮独立成圆（Tab role .search）或融回主胶囊、按住左右拖拽悬浮放大透镜连续选切，以及点击搜索平滑展开全宽搜索输入栏。',
-    summaryEn: 'Pure standalone iOS 26 SwiftUI Liquid Glass Tab Bar control: customizable 2-5 core tab count with spring-driven capsule sizing, toggleable detached trailing Search orb (Tab role .search) vs unified inline search with Smooth-Min fusion, continuous drag-to-scrub magnifying lens, and expandable keyboard-ready search field.',
+    summaryZh: '纯粹独立的 iOS 26 SwiftUI Liquid Glass 底部导航栏控件：支持自定义 2–5 个主标签数量与三态搜索栏模式（右侧独立单列圆钮 / 内嵌胶囊 / 关闭纯标签栏）、按住左右拖拽悬浮放大透镜连续选切，以及点击搜索平滑展开全宽搜索输入栏。',
+    summaryEn: 'Pure standalone iOS 26 SwiftUI Liquid Glass Tab Bar control: customizable 2-5 core tab count, 3-state Search layout (Detached trailing orb / Inline tab / Hidden pure tabs) with spring & Smooth-Min morphing, continuous drag-to-scrub magnifying lens, and expandable keyboard-ready search field.',
     tags: ['液态玻璃', '苹果风', '导航栏', 'SwiftUI', 'WebGL2'],
     isNew: true,
     dateAdded: '2026-12-17',
     defaultStageTheme: 'dark',
     usesWebGL: true,
     params: [
-      { key: 'detachSearch', labelZh: '搜索独立单列', labelEn: 'Detached Search Orb', type: 'toggle', defaultValue: true },
+      {
+        key: 'searchMode',
+        labelZh: '搜索栏模式',
+        labelEn: 'Search Layout',
+        type: 'select',
+        defaultValue: 'detached',
+        options: [
+          { value: 'detached', labelZh: '独立单列', labelEn: 'Detached Orb' },
+          { value: 'inline', labelZh: '内嵌胶囊', labelEn: 'Inline Tab' },
+          { value: 'hidden', labelZh: '关闭（纯标签栏）', labelEn: 'Hidden (Pure Tabs)' },
+        ],
+      },
       { key: 'tabCount', labelZh: '主标签数量', labelEn: 'Tab Count', type: 'range', defaultValue: 4, min: 2, max: 5, step: 1 },
       { key: 'accent', labelZh: '选中强调色', labelEn: 'Selection Tint', type: 'color', defaultValue: '#0091ff' },
       { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.068, step: 0.002 },
@@ -5072,13 +5083,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       const indicatorSpring = new FORMA.Spring(0, { stiffness: 310, damping: 24 });
       const detachSpring = new FORMA.Spring(1, { stiffness: 250, damping: 24 });
+      const inlineSlotSpring = new FORMA.Spring(0, { stiffness: 250, damping: 24 });
       const searchSpring = new FORMA.Spring(0, { stiffness: 280, damping: 25 });
       const scrubSpring = new FORMA.Spring(0, { stiffness: 360, damping: 24 });
       const countSpring = new FORMA.Spring(4, { stiffness: 250, damping: 24 });
       const tabBounces = [0, 1, 2, 3, 4, 5].map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
 
-      function getDetachParam() {
-        return FORMA.params.detachSearch !== false;
+      function getSearchMode() {
+        const mode = String(FORMA.params.searchMode || 'detached');
+        if (mode === 'inline' || mode === 'hidden') return mode;
+        return 'detached';
       }
 
       function getCoreTabCount() {
@@ -5089,14 +5103,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         return ALL_CORE_TABS.slice(0, getCoreTabCount());
       }
 
-      function getVisibleTabCount(detachFlag) {
+      function getVisibleTabCount(mode) {
         const coreCount = getCoreTabCount();
-        return detachFlag ? coreCount : coreCount + 1;
+        return mode === 'inline' ? coreCount + 1 : coreCount;
       }
 
       function clampActiveTab() {
+        const mode = getSearchMode();
         const coreCount = getCoreTabCount();
-        const maxIdx = getDetachParam() ? coreCount - 1 : coreCount;
+        if (mode === 'hidden' && searchOpen) {
+          searchOpen = false;
+          searchText = '';
+          searchSpring.set(0);
+        }
+        const maxIdx = mode === 'inline' ? coreCount : coreCount - 1;
         if (activeTab > maxIdx) {
           activeTab = maxIdx;
           indicatorSpring.set(activeTab);
@@ -5120,21 +5140,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const barY = h * 0.5;
         const barH = 62 * S;
         const det = detachSpring.value;
+        const inlineExtra = inlineSlotSpring.value;
         const sOpen = searchSpring.value;
         const cVal = FORMA.clamp(countSpring.value, 2, 5);
 
         const gap = 12 * S * det;
         const orbD = barH;
 
-        // Smooth spring-driven capsule width that adapts cleanly from 2 to 5 core tabs in both detached & inline modes
+        // Smooth spring-driven capsule width across Detached (orb), Inline (+1 slot), and Hidden (pure tabs)
         const slotIdeal = FORMA.lerp(82, 72, (cVal - 2) / 3) * S;
-        const detachedMainIdeal = cVal * slotIdeal + 16 * S;
-        const inlineMainIdeal = (cVal + 1) * slotIdeal + 16 * S;
+        const mainSlots = cVal + inlineExtra;
+        const mainIdeal = mainSlots * slotIdeal + 16 * S;
         const maxStageW = w - 28 * S;
 
-        const detachedTotalW = Math.min(maxStageW, detachedMainIdeal + gap + orbD);
-        const inlineTotalW = Math.min(maxStageW, inlineMainIdeal);
-        const normalTotalW = FORMA.lerp(inlineTotalW, detachedTotalW, det);
+        const normalTotalW = Math.min(maxStageW, mainIdeal + (orbD + gap) * det);
 
         // When search expands, guarantee a comfortable minimum search width even for 2-tab bars
         const openTotalW = Math.min(maxStageW, Math.max(normalTotalW, 344 * S));
@@ -5175,6 +5194,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
 
       function hitInspect(px, py, lay) {
+        const mode = getSearchMode();
         if (searchOpen || lay.sOpen > 0.55) {
           if (Math.hypot(px - lay.mainCx, py - lay.barY) <= lay.mainH * 0.56) {
             return { kind: 'back' };
@@ -5191,14 +5211,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           return null;
         }
 
-        if (getDetachParam() && Math.hypot(px - lay.searchCx, py - lay.barY) <= lay.searchH * 0.56) {
+        if (mode === 'detached' && Math.hypot(px - lay.searchCx, py - lay.barY) <= lay.searchH * 0.56) {
           return { kind: 'search' };
         }
 
         const mLeft = lay.mainCx - lay.mainW * 0.5;
         const mRight = lay.mainCx + lay.mainW * 0.5;
         if (px >= mLeft && px <= mRight && Math.abs(py - lay.barY) <= lay.mainH * 0.56) {
-          const count = getVisibleTabCount(getDetachParam());
+          const count = getVisibleTabCount(mode);
           const pad = 7 * lay.S;
           const rel = (px - (mLeft + pad)) / Math.max(1, lay.mainW - pad * 2);
           const idx = FORMA.clamp(Math.floor(rel * count), 0, count - 1);
@@ -5208,7 +5228,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       }
 
       function computeTabFloatFromX(px, lay) {
-        const count = getVisibleTabCount(getDetachParam());
+        const count = getVisibleTabCount(getSearchMode());
         const pad = 7 * lay.S;
         const mLeft = lay.mainCx - lay.mainW * 0.5 + pad;
         const innerW = Math.max(1, lay.mainW - pad * 2);
@@ -5256,7 +5276,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           searchOpen = false;
           searchText = '';
           const inlineSearchIdx = getCoreTabCount();
-          if (!getDetachParam() && activeTab >= inlineSearchIdx) {
+          if (getSearchMode() === 'inline' && activeTab >= inlineSearchIdx) {
             activeTab = 0;
             indicatorSpring.set(0);
           }
@@ -5272,14 +5292,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       function finishDrag() {
         if (!draggingBar) return;
-        const detachFlag = getDetachParam();
+        const mode = getSearchMode();
         const coreCount = getCoreTabCount();
-        const count = getVisibleTabCount(detachFlag);
+        const count = getVisibleTabCount(mode);
         const snapped = FORMA.clamp(Math.round(dragTabFloat), 0, count - 1);
         draggingBar = false;
         scrubSpring.set(0);
 
-        if (!detachFlag && snapped === coreCount) {
+        if (mode === 'inline' && snapped === coreCount) {
           activeTab = coreCount;
           indicatorSpring.set(coreCount);
           if (tabBounces[coreCount]) tabBounces[coreCount].impulse(-5.2);
@@ -5301,7 +5321,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           searchOpen = false;
           searchText = '';
           const inlineSearchIdx = getCoreTabCount();
-          if (!getDetachParam() && activeTab >= inlineSearchIdx) {
+          if (getSearchMode() === 'inline' && activeTab >= inlineSearchIdx) {
             activeTab = 0;
             indicatorSpring.set(0);
           }
@@ -5462,7 +5482,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const safeElapsed = Math.max(0, elapsed || 0);
         const dark = FORMA.theme === 'dark';
-        const detachFlag = getDetachParam();
+        const mode = getSearchMode();
         const sysHC = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-contrast: more)').matches;
         const sysRT = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
         const defaultBlue = sysHC ? (dark ? '#5cb8ff' : '#1e6ef4') : (dark ? '#0091ff' : '#0088ff');
@@ -5483,12 +5503,14 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           }
         }
 
-        detachSpring.set(detachFlag ? 1 : 0);
-        searchSpring.set(searchOpen ? 1 : 0);
+        detachSpring.set(mode === 'detached' ? 1 : 0);
+        inlineSlotSpring.set(mode === 'inline' ? 1 : 0);
+        searchSpring.set(searchOpen && mode !== 'hidden' ? 1 : 0);
         countSpring.set(coreCount);
 
         const indVal = indicatorSpring.step(dt);
         detachSpring.step(dt);
+        inlineSlotSpring.step(dt);
         searchSpring.step(dt);
         countSpring.step(dt);
         const scrubVal = scrubSpring.step(dt);
@@ -5628,7 +5650,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // --- Selection Liquid Glass Lens Pill inside Main Tab Bar ---
         const tabUiAlpha = FORMA.clamp(1 - lay.sOpen * 2.1, 0, 1);
         if (tabUiAlpha > 0.02) {
-          const visibleTabs = detachFlag ? coreTabs : [...coreTabs, SEARCH_TAB];
+          const visibleTabs = mode === 'inline' ? [...coreTabs, SEARCH_TAB] : coreTabs;
           const count = visibleTabs.length;
           const pad = 7 * S;
           const innerW = lay.mainW - pad * 2;
