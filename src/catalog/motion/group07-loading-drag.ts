@@ -90,42 +90,58 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       FORMA.onUpdate(() => {});
 
       function drawComet(headPhase, trailN, scaleA, ox, oy, r, g, b, isDark) {
-        // Tapered azure-to-cobalt tail
-        for (let i = trailN; i >= 1; i--) {
+        // Soft outer luminous bloom along comet body
+        for (let i = trailN; i >= 1; i -= 2) {
           const u = 1 - i / trailN;
-          const t0 = headPhase - dir * (i * 0.024);
-          const t1 = headPhase - dir * ((i - 1) * 0.024);
+          const t0 = headPhase - dir * (i * 0.025);
+          const t1 = headPhase - dir * (Math.max(0, i - 2) * 0.025);
           const p0 = lemniscate(t0, scaleA, ox, oy);
           const p1 = lemniscate(t1, scaleA, ox, oy);
-          const rr = Math.round(r * (0.55 + 0.45 * u));
-          const gg = Math.round(g * (0.65 + 0.35 * u));
-          const bb = Math.min(255, Math.round(b * 1.05));
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + (Math.pow(u, 1.55) * 0.94).toFixed(3) + ')';
-          ctx.lineWidth = 1.4 + Math.pow(u, 1.3) * 4.4;
+          ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (Math.pow(u, 1.8) * (isDark ? 0.28 : 0.18)).toFixed(3) + ')';
+          ctx.lineWidth = 6 + Math.pow(u, 1.2) * 8;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        // Tapered azure-to-cobalt tail
+        for (let i = trailN; i >= 1; i--) {
+          const u = 1 - i / trailN;
+          const t0 = headPhase - dir * (i * 0.025);
+          const t1 = headPhase - dir * ((i - 1) * 0.025);
+          const p0 = lemniscate(t0, scaleA, ox, oy);
+          const p1 = lemniscate(t1, scaleA, ox, oy);
+          const rr = Math.round(r * (0.45 + 0.55 * u));
+          const gg = Math.round(g * (0.58 + 0.42 * u));
+          const bb = Math.min(255, Math.round(b * 1.06));
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + (Math.pow(u, 1.45) * 0.96).toFixed(3) + ')';
+          ctx.lineWidth = 1.6 + Math.pow(u, 1.25) * 4.8;
           ctx.lineCap = 'round';
           ctx.stroke();
         }
 
         // Luminous head node: soft blue bloom + crisp blue ring + pure white center
         const head = lemniscate(headPhase, scaleA, ox, oy);
-        const halo = ctx.createRadialGradient(head.x, head.y, 1, head.x, head.y, 18);
-        halo.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.68' : '0.45') + ')');
-        halo.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',0.16)');
+        const halo = ctx.createRadialGradient(head.x, head.y, 1, head.x, head.y, 19);
+        halo.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.68' : '0.42') + ')');
+        halo.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',0.14)');
         halo.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 18, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 19, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 5.2, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 5.0, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.lineWidth = 2.4;
-        ctx.strokeStyle = 'rgb(' + Math.max(0, r - 12) + ',' + Math.max(0, g - 25) + ',' + Math.min(255, b + 10) + ')';
+        ctx.strokeStyle = 'rgb(' + Math.max(0, r - 18) + ',' + Math.max(0, g - 35) + ',' + Math.min(255, b + 12) + ')';
         ctx.stroke();
       }
 
@@ -158,33 +174,35 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         }
         ctx.closePath();
 
-        // Sculpted frosted ceramic/glass channel with soft shadow
+        // Sculpted frosted ceramic/glass pillow channel with soft diffused shadow
         ctx.shadowColor = isDark ? 'rgba(0,0,0,0.6)' : 'rgba(148,163,184,0.34)';
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = 20;
         ctx.shadowOffsetY = 6;
-        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(226,232,240,0.92)';
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(222,230,242,0.78)';
         ctx.lineWidth = 17;
         ctx.lineJoin = 'round';
         ctx.stroke();
         ctx.restore();
 
-        // Inner bright highlight ridge along the track
+        // Soft diffused outer rim bevel
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i <= 160; i++) {
           const t = (i / 160) * Math.PI * 2;
-          const p = lemniscate(t, scaleA, ox, oy - 0.8);
+          const p = lemniscate(t, scaleA, ox, oy - 0.5);
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
         ctx.closePath();
-        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = 10;
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(244,247,252,0.92)';
+        ctx.lineWidth = 13;
         ctx.stroke();
 
-        // Hairline inner groove
-        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(203,213,225,0.45)';
-        ctx.lineWidth = 1.4;
+        // Inner pure frosted highlight ridge
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 8.5;
         ctx.stroke();
+        ctx.restore();
 
         // Twin symmetric counter-phase sapphire comets (phase & phase + PI)
         drawComet(phase, trailN, scaleA, ox, oy, r, g, b, isDark);
@@ -246,9 +264,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const pulse = new FORMA.Spring(0, { stiffness: 240, damping: 16 });
 
       const orbits = [
-        { r: 88, angle: -2.25, speed: 1.25, dir: 1, tail: 1.75, tint: 1.0, width: 2.2 },
-        { r: 64, angle: 2.35, speed: 1.72, dir: -1, tail: 1.95, tint: 0.45, width: 2.0 },
-        { r: 40, angle: 1.05, speed: 2.35, dir: 1, tail: 1.55, tint: 0.25, width: 1.8 },
+        { r: 92, angle: -2.25, speed: 1.25, dir: 1, tail: 2.15, tint: 0.9, width: 1.8 },
+        { r: 64, angle: 2.35, speed: 1.72, dir: -1, tail: 2.25, tint: 0.45, width: 1.65 },
+        { r: 36, angle: 1.05, speed: 2.35, dir: 1, tail: 1.85, tint: 0.25, width: 1.5 },
       ];
 
       function hexToRgb(hex) {
@@ -286,87 +304,81 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
         ctx.clearRect(0, 0, W, H);
 
-        // Deep ambient radial halo
-        const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, 118 + p);
-        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.26' : '0.18') + ')');
-        amb.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.09' : '0.06') + ')');
+        // Whisper-soft deep-space ambient radial halo (no foggy disc)
+        const amb = ctx.createRadialGradient(cx, cy, 2, cx, cy, 98 + p);
+        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.12' : '0.10') + ')');
+        amb.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',' + (isDark ? '0.035' : '0.03') + ')');
         amb.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = amb;
         ctx.beginPath();
-        ctx.arc(cx, cy, 118 + p, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 98 + p, 0, Math.PI * 2);
         ctx.fill();
 
-        // Outer faint atmospheric ring
-        ctx.beginPath();
-        ctx.arc(cx, cy, 108, 0, Math.PI * 2);
-        ctx.strokeStyle = isDark ? 'rgba(' + r + ',' + g + ',' + b + ',0.07)' : 'rgba(15,23,42,0.06)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Draw 3 concentric tracks + comets
+        // Draw 3 crisp concentric hairline tracks + starlight comets
         for (let k = 0; k < orbits.length; k++) {
           const o = orbits[k];
           o.angle += dt * o.speed * spd * o.dir;
           const rad = o.r + p * (0.25 + k * 0.08);
 
-          // Hairline circular orbit track
+          // Crisp hairline circular orbit track
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isDark ? 'rgba(' + r + ',' + g + ',' + b + ',0.16)' : 'rgba(15,23,42,0.12)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = isDark ? 'rgba(120,175,245,0.14)' : 'rgba(15,23,42,0.11)';
+          ctx.lineWidth = 0.9;
           ctx.stroke();
 
           // Tapered starlight arc tail
-          const segs = 36;
+          const segs = 44;
           const totalArc = o.tail * span;
           for (let i = segs; i >= 1; i--) {
             const u = 1 - i / segs;
             const a0 = o.angle - o.dir * (i / segs) * totalArc;
             const a1 = o.angle - o.dir * ((i - 1) / segs) * totalArc;
-            const cr = Math.round(r + (255 - r) * (1 - o.tint * 0.65));
-            const cg = Math.round(g + (255 - g) * (1 - o.tint * 0.45));
-            const cb = Math.round(b + (255 - b) * (1 - o.tint * 0.25));
+            const cr = Math.round(r + (255 - r) * (0.45 + 0.55 * u));
+            const cg = Math.round(g + (255 - g) * (0.4 + 0.6 * u));
+            const cb = Math.round(b + (255 - b) * (0.2 + 0.8 * u));
             ctx.beginPath();
             ctx.arc(cx, cy, rad, a0, a1, o.dir < 0);
-            ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (Math.pow(u, 2.0) * 0.92).toFixed(3) + ')';
-            ctx.lineWidth = 0.7 + Math.pow(u, 1.5) * o.width;
+            ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (Math.pow(u, 1.85) * 0.95).toFixed(3) + ')';
+            ctx.lineWidth = 0.55 + Math.pow(u, 1.6) * o.width;
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
-          // Bright pinpoint comet head with blue-white glow
+          // Bright pinpoint comet head with tight blue-white glow
           const hx = cx + Math.cos(o.angle) * rad;
           const hy = cy + Math.sin(o.angle) * rad;
-          const hg = ctx.createRadialGradient(hx, hy, 0.5, hx, hy, 11);
+          const hg = ctx.createRadialGradient(hx, hy, 0.3, hx, hy, 8.5);
           hg.addColorStop(0, 'rgba(255,255,255,1)');
-          hg.addColorStop(0.32, 'rgba(' + r + ',' + g + ',' + b + ',0.82)');
+          hg.addColorStop(0.32, 'rgba(' + r + ',' + g + ',' + b + ',0.78)');
           hg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
           ctx.fillStyle = hg;
           ctx.beginPath();
-          ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+          ctx.arc(hx, hy, 8.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(hx, hy, 2.6, 0, Math.PI * 2);
+          ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Radiant center core orb
-        const coreR = 16 + Math.sin(elapsed * 3.2) * 2.2 + p * 0.4;
-        const cg = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreR * 2.1);
+        // Crisp pinpoint nucleus orb with delicate electric-blue halo
+        const coreR = 11.5 + Math.sin(elapsed * 3.2) * 1.2 + p * 0.3;
+        const cg = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, coreR * 1.9);
         cg.addColorStop(0, '#ffffff');
-        cg.addColorStop(0.24, 'rgba(' + Math.min(255, r + 60) + ',' + Math.min(255, g + 40) + ',255,0.95)');
-        cg.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',0.38)');
+        cg.addColorStop(0.20, 'rgba(191,232,255,0.92)');
+        cg.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',0.36)');
+        cg.addColorStop(0.75, 'rgba(' + r + ',' + g + ',' + b + ',0.08)');
         cg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = cg;
         ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 2.1, 0, Math.PI * 2);
+        ctx.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#f0f9ff';
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 3.1, 0, Math.PI * 2);
         ctx.fill();
       });
     `,
@@ -391,15 +403,16 @@ export const MOTION_GROUP_07: ComponentItem[] = [
     ],
     html: `
       <div class="cap-wrap" id="capWrap">
+        <div class="cap-halo" id="capHalo"></div>
         <button class="cap-pill" id="capPill" type="button" aria-label="Toggle verification morph">
           <span class="cap-sheen"></span>
           <span class="cap-icon">
-            <svg class="cap-svg-spin" id="capSpin" viewBox="0 0 36 36" width="34" height="34">
-              <circle cx="18" cy="18" r="11.5" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="2.4" />
-              <path d="M18 6.5 A11.5 11.5 0 1 1 7.6 23" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" />
+            <svg class="cap-svg-spin" id="capSpin" viewBox="0 0 36 36" width="32" height="32">
+              <circle cx="18" cy="18" r="11" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="2.2" />
+              <path d="M18 7 A11 11 0 1 1 8.4 23.2" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
             </svg>
-            <svg class="cap-svg-check" id="capCheck" viewBox="0 0 36 36" width="38" height="38">
-              <path id="capCheckPath" d="M8.5 18.5 L15.2 25.1 L28.2 11.2" fill="none" stroke="#ffffff" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="36" stroke-dashoffset="36" />
+            <svg class="cap-svg-check" id="capCheck" viewBox="0 0 36 36" width="40" height="40">
+              <path id="capCheckPath" d="M8.5 18.8 L15.2 25.4 L28.4 11.4" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="38" stroke-dashoffset="38" />
             </svg>
           </span>
         </button>
@@ -407,41 +420,52 @@ export const MOTION_GROUP_07: ComponentItem[] = [
     `,
     css: `
       .cap-wrap {
+        position: relative;
         width: 320px;
         height: 200px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
+      .cap-halo {
+        position: absolute;
+        width: 178px;
+        height: 66px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(59,130,246,0.34);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
       .cap-pill {
         position: relative;
-        width: 68px;
-        height: 68px;
+        width: 66px;
+        height: 66px;
         padding: 0;
         border-radius: 999px;
         border: none;
-        background: linear-gradient(145deg, #181c24 0%, #0a0c10 100%);
+        background: linear-gradient(150deg, #161b24 0%, #090c12 100%);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         overflow: hidden;
         outline: none;
-        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24), inset 0 1px 1px rgba(255,255,255,0.16);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24), inset 0 1.5px 2px rgba(255,255,255,0.16);
         will-change: transform, width, height, background, box-shadow;
       }
       .cap-sheen {
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 44%, transparent 56%, rgba(255,255,255,0.12) 100%);
+        background: radial-gradient(ellipse 85% 65% at 32% 16%, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 46%, transparent 72%);
         pointer-events: none;
-        opacity: 0.7;
+        opacity: 0.9;
       }
       .cap-icon {
         position: relative;
-        width: 34px;
-        height: 34px;
+        width: 40px;
+        height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -449,12 +473,14 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       .cap-svg-spin, .cap-svg-check {
         position: absolute;
         inset: 0;
+        margin: auto;
         will-change: transform, opacity;
       }
     `,
     js: `
       const wrap = document.getElementById('capWrap');
       const pill = document.getElementById('capPill');
+      const halo = document.getElementById('capHalo');
       const spinSvg = document.getElementById('capSpin');
       const checkSvg = document.getElementById('capCheck');
       const checkPath = document.getElementById('capCheckPath');
@@ -466,6 +492,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       let verified = false;
       let spinDeg = -35;
       let cycleClock = 0;
+      let haloClock = 1;
 
       function hexToRgb(hex) {
         const clean = (hex || '#3b82f6').replace('#', '');
@@ -478,7 +505,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       function setVerified(val) {
         verified = val;
         morphSp.set(verified ? 1 : 0);
-        scaleSp.impulse(verified ? 1.4 : -0.9);
+        scaleSp.impulse(verified ? 1.5 : -0.8);
+        if (verified) haloClock = 0;
       }
 
       FORMA.onUpdate(({ params }) => {
@@ -491,15 +519,20 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       pill.addEventListener('click', () => {
         idle.markInput();
         cycleClock = 0;
-        setVerified(!verified);
+        if (verified) {
+          haloClock = 0;
+          scaleSp.impulse(1.8);
+        } else {
+          setVerified(true);
+        }
       });
 
       FORMA.createLoop(({ dt }) => {
         const cycle = Number(FORMA.params.cycleSec) || 4.4;
         if (idle.idle) {
           cycleClock = (cycleClock + dt) % cycle;
-          // 0..1.15s spinning dark circle, 1.15s..cycle verified glowing blue capsule
-          const shouldBeVerified = cycleClock >= 1.15;
+          // 0..1.45s circular dark spinner, 1.45s..cycle glowing cobalt-blue verified capsule
+          const shouldBeVerified = cycleClock >= 1.45;
           if (shouldBeVerified !== verified) {
             setVerified(shouldBeVerified);
           }
@@ -509,40 +542,51 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         const m = FORMA.clamp(morphSp.step(dt), 0, 1);
         const s = scaleSp.step(dt);
 
-        const w = mix(68, 186, m);
-        const h = mix(68, 60, m);
+        const w = mix(66, 178, m);
+        const h = mix(66, 64, m);
 
         const [ar, ag, ab] = hexToRgb(String(FORMA.params.accent || '#3b82f6'));
-        const topR = Math.round(mix(24, Math.min(255, ar + 38), m));
-        const topG = Math.round(mix(28, Math.min(255, ag + 38), m));
+        const topR = Math.round(mix(22, Math.min(255, ar + 42), m));
+        const topG = Math.round(mix(27, Math.min(255, ag + 44), m));
         const topB = Math.round(mix(36, Math.min(255, ab + 10), m));
 
-        const botR = Math.round(mix(10, Math.max(0, ar - 22), m));
-        const botG = Math.round(mix(12, Math.max(0, ag - 32), m));
-        const botB = Math.round(mix(16, Math.max(0, ab - 8), m));
+        const botR = Math.round(mix(9, Math.max(0, ar - 22), m));
+        const botG = Math.round(mix(12, Math.max(0, ag - 30), m));
+        const botB = Math.round(mix(18, Math.max(0, ab - 10), m));
 
         pill.style.width = w.toFixed(1) + 'px';
         pill.style.height = h.toFixed(1) + 'px';
         pill.style.transform = 'scale(' + s.toFixed(4) + ')';
-        pill.style.background = 'linear-gradient(135deg, rgb(' + topR + ',' + topG + ',' + topB + ') 0%, rgb(' + botR + ',' + botG + ',' + botB + ') 100%)';
+        pill.style.background = 'linear-gradient(150deg, rgb(' + topR + ',' + topG + ',' + topB + ') 0%, rgb(' + botR + ',' + botG + ',' + botB + ') 100%)';
 
-        const shR = Math.round(mix(15, ar, m));
-        const shG = Math.round(mix(23, ag, m));
-        const shB = Math.round(mix(42, ab, m));
-        const shA = mix(0.24, 0.44, m);
+        const shR = Math.round(mix(24, ar, m));
+        const shG = Math.round(mix(52, ag, m));
+        const shB = Math.round(mix(110, ab, m));
+        const shA = mix(0.32, 0.46, m);
         pill.style.boxShadow =
-          '0 ' + mix(12, 18, m).toFixed(1) + 'px ' + mix(28, 40, m).toFixed(1) + 'px rgba(' + shR + ',' + shG + ',' + shB + ',' + shA.toFixed(3) + '), ' +
-          'inset 0 1.5px 2px rgba(255,255,255,' + mix(0.14, 0.42, m).toFixed(3) + ')';
+          '0 ' + mix(12, 18, m).toFixed(1) + 'px ' + mix(28, 42, m).toFixed(1) + 'px rgba(' + shR + ',' + shG + ',' + shB + ',' + shA.toFixed(3) + '), ' +
+          '0 4px 12px rgba(' + shR + ',' + shG + ',' + shB + ',' + (shA * 0.52).toFixed(3) + '), ' +
+          'inset 0 1.5px 2.5px rgba(255,255,255,' + mix(0.20, 0.48, m).toFixed(3) + ')';
+
+        // Subtle expanding completion ring halo
+        if (haloClock < 1) {
+          haloClock = Math.min(1, haloClock + dt * 1.15);
+          const hp = haloClock;
+          halo.style.opacity = (Math.pow(1 - hp, 1.5) * 0.55).toFixed(3);
+          halo.style.transform = 'scale(' + (1 + hp * 0.16).toFixed(4) + ',' + (1 + hp * 0.34).toFixed(4) + ')';
+        } else {
+          halo.style.opacity = '0';
+        }
 
         // Crossfade spinner -> checkmark draw
         const spinOp = FORMA.clamp(1 - m * 2.2, 0, 1);
         spinSvg.style.opacity = spinOp.toFixed(3);
         spinSvg.style.transform = 'scale(' + mix(1, 0.45, m).toFixed(3) + ') rotate(' + spinDeg.toFixed(1) + 'deg)';
 
-        const checkProgress = FORMA.clamp((m - 0.35) / 0.62, 0, 1);
-        checkSvg.style.opacity = FORMA.clamp((m - 0.25) / 0.4, 0, 1).toFixed(3);
+        const checkProgress = FORMA.clamp((m - 0.32) / 0.64, 0, 1);
+        checkSvg.style.opacity = FORMA.clamp((m - 0.22) / 0.38, 0, 1).toFixed(3);
         checkSvg.style.transform = 'scale(' + mix(0.75, 1, checkProgress).toFixed(3) + ')';
-        checkPath.setAttribute('stroke-dashoffset', (36 * (1 - checkProgress)).toFixed(2));
+        checkPath.setAttribute('stroke-dashoffset', (38 * (1 - checkProgress)).toFixed(2));
       });
     `,
   },
@@ -634,69 +678,69 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         clock += dt * rate * 0.42;
         ctx.clearRect(0, 0, W, H);
 
-        // Deep soft atmospheric bloom
-        const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, 132);
-        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.32)');
-        amb.addColorStop(0.42, 'rgba(' + r + ',' + g + ',' + b + ',0.10)');
+        // Subtle deep-blue core ambient bloom (clean black backdrop)
+        const amb = ctx.createRadialGradient(cx, cy, 2, cx, cy, 118);
+        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.16)');
+        amb.addColorStop(0.38, 'rgba(' + r + ',' + g + ',' + b + ',0.045)');
         amb.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = amb;
         ctx.beginPath();
-        ctx.arc(cx, cy, 132, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
         ctx.fill();
 
-        // Concentric expanding glass-sonar rings with subtle inner band fill
+        // Crisp concentric hairline optical sonar rings
         for (let i = 0; i < count; i++) {
           const p = (clock + i / count) % 1;
-          const rad = 16 + p * 114;
-          const fade = Math.pow(1 - p, 1.35) * Math.min(1, p * 7);
+          const rad = 18 + p * 116;
+          const fade = Math.pow(1 - p, 1.25) * Math.min(1, p * 6);
 
-          // Soft inner glow band trailing behind each ring
-          const bandGrad = ctx.createRadialGradient(cx, cy, Math.max(2, rad - 18), cx, cy, rad);
+          // Whisper-subtle inner gradient band
+          const bandGrad = ctx.createRadialGradient(cx, cy, Math.max(2, rad - 12), cx, cy, rad);
           bandGrad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0)');
-          bandGrad.addColorStop(0.75, 'rgba(' + r + ',' + g + ',' + b + ',' + (fade * 0.14).toFixed(3) + ')');
-          bandGrad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',' + (fade * 0.24).toFixed(3) + ')');
+          bandGrad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',' + (fade * 0.085).toFixed(3) + ')');
           ctx.fillStyle = bandGrad;
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
           ctx.fill();
 
-          // Crisp luminous ring stroke
+          // Razor-crisp steel-blue ring stroke
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + (fade * 0.68).toFixed(3) + ')';
-          ctx.lineWidth = 1.6 - p * 0.6;
+          ctx.strokeStyle = 'rgba(' + Math.min(255, r + 95) + ',' + Math.min(255, g + 35) + ',255,' + (fade * 0.78).toFixed(3) + ')';
+          ctx.lineWidth = 1.2 - p * 0.3;
           ctx.stroke();
         }
 
         // Click-triggered sonar ping
         for (let i = manualWaves.length - 1; i >= 0; i--) {
-          manualWaves[i].p += dt * 0.95;
+          manualWaves[i].p += dt * 0.85;
           const p = manualWaves[i].p;
           if (p >= 1) { manualWaves.splice(i, 1); continue; }
-          const rad = 16 + p * 126;
-          const fade = (1 - p);
+          const rad = 18 + p * 124;
+          const fade = Math.pow(1 - p, 1.3);
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(224,242,254,' + (fade * 0.85).toFixed(3) + ')';
-          ctx.lineWidth = 2.2 - p * 1.4;
+          ctx.strokeStyle = 'rgba(186,230,253,' + (fade * 0.62).toFixed(3) + ')';
+          ctx.lineWidth = 1.35 - p * 0.6;
           ctx.stroke();
         }
 
-        // Bright white-cyan core orb with sharp ring halo
-        const coreR = 9 + Math.sin(elapsed * 3.8) * 1.2;
-        const cg = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreR * 3.2);
+        // Crisp pinpoint white core with tight electric-blue halo
+        const coreR = 7.2 + Math.sin(elapsed * 3.6) * 0.7;
+        const cg = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, coreR * 2.8);
         cg.addColorStop(0, '#ffffff');
-        cg.addColorStop(0.22, '#e0f2fe');
-        cg.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',0.78)');
+        cg.addColorStop(0.22, 'rgba(219,234,254,0.92)');
+        cg.addColorStop(0.48, 'rgba(' + r + ',' + g + ',' + b + ',0.48)');
+        cg.addColorStop(0.76, 'rgba(' + r + ',' + g + ',' + b + ',0.10)');
         cg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = cg;
         ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 3.2, 0, Math.PI * 2);
+        ctx.arc(cx, cy, coreR * 2.8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, 6.2, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 3.6, 0, Math.PI * 2);
         ctx.fill();
       });
     `,
@@ -832,27 +876,27 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           // Ground shadow directly beneath each bead
           const lift = Math.max(0, (topY + L) - by);
           const shScale = FORMA.clamp(1 - lift / 58, 0.35, 1);
-          const shAlpha = FORMA.clamp(0.18 - lift / 280, 0.04, 0.18);
+          const shAlpha = FORMA.clamp(0.14 - lift / 300, 0.03, 0.14);
           ctx.save();
           ctx.translate(bx, groundY);
-          ctx.scale(shScale, shScale * 0.26);
+          ctx.scale(shScale, shScale * 0.24);
           ctx.beginPath();
-          ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2);
+          ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2);
           ctx.fillStyle = isOuter
-            ? 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (shAlpha * 1.4).toFixed(3) + ')'
-            : (isDark ? 'rgba(0,0,0,' + (shAlpha * 2.4).toFixed(3) + ')' : 'rgba(148,163,184,' + (shAlpha * 1.6).toFixed(3) + ')');
+            ? 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (shAlpha * 1.05).toFixed(3) + ')'
+            : (isDark ? 'rgba(0,0,0,' + (shAlpha * 2.2).toFixed(3) + ')' : 'rgba(148,163,184,' + (shAlpha * 0.95).toFixed(3) + ')');
           ctx.fill();
           ctx.restore();
 
-          // Outer blue glow halo for the two outer luminous ceramic beads
+          // Subtle blue glow halo for the two outer luminous glass beads
           if (isOuter) {
-            const halo = ctx.createRadialGradient(bx, by, R * 0.5, bx, by, R * 1.95);
-            halo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.38)');
-            halo.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.12)');
+            const halo = ctx.createRadialGradient(bx, by, R * 0.55, bx, by, R * 1.78);
+            halo.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.25)');
+            halo.addColorStop(0.55, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.08)');
             halo.addColorStop(1, 'rgba(' + ar + ',' + ag + ',' + ab + ',0)');
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(bx, by, R * 1.95, 0, Math.PI * 2);
+            ctx.arc(bx, by, R * 1.78, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -860,11 +904,11 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           ctx.beginPath();
           ctx.arc(bx, by, R, 0, Math.PI * 2);
           if (isOuter) {
-            const bg = ctx.createRadialGradient(bx - 3, by - 4, 2, bx, by, R);
+            const bg = ctx.createRadialGradient(bx - 4, by - 5, 1.5, bx, by, R);
             bg.addColorStop(0, '#ffffff');
-            bg.addColorStop(0.32, 'rgba(' + Math.min(255, ar + 90) + ',' + Math.min(255, ag + 70) + ',255,0.95)');
-            bg.addColorStop(0.72, 'rgb(' + ar + ',' + ag + ',' + ab + ')');
-            bg.addColorStop(1, 'rgb(' + Math.max(0, ar - 25) + ',' + Math.max(0, ag - 48) + ',' + Math.min(255, ab + 12) + ')');
+            bg.addColorStop(0.30, 'rgba(' + Math.min(255, ar + 95) + ',' + Math.min(255, ag + 78) + ',255,0.96)');
+            bg.addColorStop(0.72, 'rgb(' + Math.max(0, ar - 6) + ',' + Math.max(0, ag - 14) + ',' + Math.min(255, ab + 8) + ')');
+            bg.addColorStop(1, 'rgb(' + Math.max(0, ar - 18) + ',' + Math.max(0, ag - 52) + ',' + Math.min(255, ab + 16) + ')');
             ctx.fillStyle = bg;
             ctx.fill();
           } else {
@@ -875,13 +919,13 @@ export const MOTION_GROUP_07: ComponentItem[] = [
               wg.addColorStop(1, '#64748b');
             } else {
               wg.addColorStop(0, '#ffffff');
-              wg.addColorStop(0.58, '#f1f5f9');
-              wg.addColorStop(1, '#cbd5e1');
+              wg.addColorStop(0.62, '#f6f8fc');
+              wg.addColorStop(1, '#dae3ef');
             }
             ctx.fillStyle = wg;
             ctx.fill();
-            ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(203,213,225,0.75)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(203,213,225,0.55)';
+            ctx.lineWidth = 0.9;
             ctx.stroke();
           }
 
@@ -909,7 +953,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
     defaultStageTheme: 'light',
     params: [
       { key: 'sweepSpeed', labelZh: '扫光速度', labelEn: 'Sweep Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.2, step: 0.1, unit: 'x' },
-      { key: 'gleamWidth', labelZh: '光带宽度', labelEn: 'Gleam Width', type: 'range', defaultValue: 112, min: 60, max: 180, step: 8, unit: 'px' },
+      { key: 'gleamWidth', labelZh: '光带宽度', labelEn: 'Gleam Width', type: 'range', defaultValue: 136, min: 60, max: 180, step: 8, unit: 'px' },
       { key: 'accent', labelZh: '棱镜色散', labelEn: 'Prism Tint', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
@@ -965,10 +1009,10 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         position: relative;
         width: min(336px, 90vw);
         padding: 14px;
-        border-radius: 20px;
+        border-radius: 18px;
         background: var(--card-bg);
-        border: 1px solid rgba(148,163,184,0.22);
-        box-shadow: 0 14px 36px rgba(15,23,42,0.07), 0 1px 3px rgba(15,23,42,0.04);
+        border: 1px solid rgba(203,213,225,0.48);
+        box-shadow: 0 8px 24px rgba(15,23,42,0.045), 0 1px 2px rgba(15,23,42,0.03);
         overflow: hidden;
         cursor: pointer;
         user-select: none;
@@ -994,7 +1038,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       .sk-media-real {
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 68% 36%, rgba(191,219,254,0.85) 0%, rgba(148,163,184,0.55) 48%, rgba(100,116,139,0.72) 100%);
+        background:
+          radial-gradient(circle at 72% 40%, rgba(186,230,253,0.95) 0%, rgba(56,189,248,0.52) 18%, rgba(30,64,135,0.42) 42%, transparent 66%),
+          linear-gradient(155deg, #162338 0%, #0a1220 55%, #070d18 100%);
         opacity: 0;
         transition: opacity 420ms ease;
       }
@@ -1177,7 +1223,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         transition: background 380ms ease;
       }
       [data-theme="dark"] .sk-cta { background: #2a3140; }
-      .sk-card.is-loaded .sk-cta { background: #64748b; }
+      .sk-card.is-loaded .sk-cta { background: #0f172a; }
       .sk-real-cta {
         font-size: 10px;
         font-weight: 600;
@@ -1191,20 +1237,21 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         top: -50px;
         bottom: -50px;
         left: 0;
-        width: 112px;
+        width: 136px;
         pointer-events: none;
-        transform: skewX(-28deg);
+        transform: skewX(-32deg);
         background: linear-gradient(
           90deg,
           rgba(255,255,255,0) 0%,
-          rgba(148,163,184,0.34) 22%,
-          rgba(255,255,255,0.96) 44%,
-          rgba(255,255,255,0.98) 52%,
-          color-mix(in srgb, var(--accent) 32%, rgba(255,255,255,0.88)) 60%,
-          rgba(148,163,184,0.28) 76%,
+          rgba(148,163,184,0.14) 24%,
+          rgba(255,255,255,0.82) 45%,
+          rgba(255,255,255,0.92) 52%,
+          color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,0.68)) 62%,
+          rgba(148,163,184,0.10) 78%,
           rgba(255,255,255,0) 100%
         );
-        opacity: 0.92;
+        filter: blur(5px);
+        opacity: 0.78;
         will-change: transform, opacity;
         transition: opacity 320ms ease;
       }
@@ -1247,7 +1294,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           const spd = Number(FORMA.params.sweepSpeed) || 1.0;
           autoPos += dt * 330 * spd;
           if (autoPos > 480) autoPos = -w - 80;
-          gleam.style.transform = 'translate3d(' + autoPos.toFixed(1) + 'px, 0, 0) skewX(-28deg)';
+          gleam.style.transform = 'translate3d(' + autoPos.toFixed(1) + 'px, 0, 0) skewX(-32deg)';
         }
       });
     `,
@@ -1713,8 +1760,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
         if (idle.idle && !forceSync) {
           cycleT = (cycleT + dt * pace) % 3.6;
-          // Sync resonance window peaks right around t=2.0..2.5s
-          const wantSync = cycleT >= 1.75 && cycleT <= 2.55;
+          // Sync resonance window peaks cleanly around t=1.15..1.65s
+          const wantSync = cycleT >= 1.05 && cycleT <= 1.72;
           syncSp.set(wantSync ? 1 : 0);
         }
 
@@ -1723,107 +1770,117 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         const cy = H / 2;
         ctx.clearRect(0, 0, W, H);
 
-        // Soft ambient radial glow
-        const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.35);
-        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.28 + sy * 0.22).toFixed(3) + ')');
-        amb.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.08 + sy * 0.08).toFixed(3) + ')');
+        // Whisper-soft deep-space ambient glow (keeps obsidian pure black)
+        const amb = ctx.createRadialGradient(cx, cy, 2, cx, cy, baseR * 1.2);
+        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.10 + sy * 0.10).toFixed(3) + ')');
+        amb.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.03 + sy * 0.04).toFixed(3) + ')');
         amb.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = amb;
         ctx.beginPath();
-        ctx.arc(cx, cy, baseR * 1.35, 0, Math.PI * 2);
+        ctx.arc(cx, cy, baseR * 1.2, 0, Math.PI * 2);
         ctx.fill();
 
+        // Delicate outer dotted calibration ring
+        ctx.save();
+        ctx.setLineDash([1.5, 7.5]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseR * 1.06, 0, Math.PI * 2);
+        ctx.strokeStyle = isDark ? 'rgba(147,197,253,0.16)' : 'rgba(15,23,42,0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
         // Outer resonant sync ring (brightens cleanly during convergence!)
-        const ringR = baseR * (0.96 - sy * 0.08);
+        const ringR = baseR * (0.94 - sy * 0.06);
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + (0.06 + sy * 0.44).toFixed(3) + ')';
-        ctx.lineWidth = 1.0 + sy * 1.2;
+        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 85) + ',' + Math.min(255, g + 45) + ',255,' + (0.08 + sy * 0.44).toFixed(3) + ')';
+        ctx.lineWidth = 0.9 + sy * 0.8;
         ctx.stroke();
 
         // Inner resonant ring
         ctx.beginPath();
-        ctx.arc(cx, cy, baseR * (0.64 - sy * 0.04), 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.05 + sy * 0.25).toFixed(3) + ')';
-        ctx.lineWidth = 1;
+        ctx.arc(cx, cy, baseR * (0.60 - sy * 0.04), 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 75) + ',' + Math.min(255, g + 40) + ',255,' + (0.06 + sy * 0.28).toFixed(3) + ')';
+        ctx.lineWidth = 0.9;
         ctx.stroke();
 
-        // 3 tilted atomic elliptical orbits + glowing electron nodes
-        const rx = baseR * (1.0 - sy * 0.14);
-        const ry = baseR * (0.38 + sy * 0.34);
+        // 3 tilted atomic elliptical orbits + crisp electron stars
+        const rx = baseR * (0.94 - sy * 0.12);
+        const ry = baseR * (0.34 + sy * 0.38);
 
         for (let i = 0; i < electrons.length; i++) {
           const el = electrons[i];
-          el.phase += dt * el.speed * pace * (1 + sy * 0.7);
+          el.phase += dt * el.speed * pace * (1 + sy * 0.55);
           const tilt = el.tilt + elapsed * 0.12 * pace;
 
-          // Tilted elliptical hairline path
+          // Crisp hairline tilted elliptical path
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(tilt);
           ctx.beginPath();
           ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
           ctx.strokeStyle = isDark
-            ? 'rgba(' + Math.min(255, r + 60) + ',' + Math.min(255, g + 50) + ',255,' + (0.24 + sy * 0.22).toFixed(3) + ')'
+            ? 'rgba(' + Math.min(255, r + 85) + ',' + Math.min(255, g + 45) + ',255,' + (0.24 + sy * 0.26).toFixed(3) + ')'
             : 'rgba(15,23,42,0.18)';
-          ctx.lineWidth = 1.15;
+          ctx.lineWidth = 0.95;
           ctx.stroke();
 
-          // Short glowing electron tail along ellipse
-          const tailSegs = 16;
+          // Fine luminous electron tail along ellipse
+          const tailSegs = 18;
           for (let s = tailSegs; s >= 1; s--) {
             const u = 1 - s / tailSegs;
-            const a0 = el.phase - s * 0.055;
-            const a1 = el.phase - (s - 1) * 0.055;
+            const a0 = el.phase - s * 0.05;
+            const a1 = el.phase - (s - 1) * 0.05;
             ctx.beginPath();
             ctx.moveTo(Math.cos(a0) * rx, Math.sin(a0) * ry);
             ctx.lineTo(Math.cos(a1) * rx, Math.sin(a1) * ry);
-            ctx.strokeStyle = 'rgba(' + Math.min(255, r + 80) + ',' + Math.min(255, g + 70) + ',255,' + (u * u * 0.65).toFixed(3) + ')';
-            ctx.lineWidth = 0.8 + u * 1.8;
+            ctx.strokeStyle = 'rgba(' + Math.min(255, r + 95) + ',' + Math.min(255, g + 65) + ',255,' + (u * u * 0.72).toFixed(3) + ')';
+            ctx.lineWidth = 0.6 + u * 1.4;
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
-          // Electron pinpoint head + halo
+          // Pinpoint electron head + tight blue halo
           const ex = Math.cos(el.phase) * rx;
           const ey = Math.sin(el.phase) * ry;
-          const eg = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 11 + sy * 4);
+          const eg = ctx.createRadialGradient(ex, ey, 0.4, ex, ey, 8.5 + sy * 2.5);
           eg.addColorStop(0, '#ffffff');
-          eg.addColorStop(0.32, 'rgba(' + r + ',' + g + ',' + b + ',0.88)');
+          eg.addColorStop(0.32, 'rgba(' + r + ',' + g + ',' + b + ',0.78)');
           eg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
           ctx.fillStyle = eg;
           ctx.beginPath();
-          ctx.arc(ex, ey, 11 + sy * 4, 0, Math.PI * 2);
+          ctx.arc(ex, ey, 8.5 + sy * 2.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(ex, ey, 2.7 + sy * 0.7, 0, Math.PI * 2);
+          ctx.arc(ex, ey, 2.2 + sy * 0.4, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Center nucleus orb + crisp ring
-        const nucR = 14 + Math.sin(elapsed * 3.2) * 1.5 + sy * 4;
-        const ng = ctx.createRadialGradient(cx, cy, 1, cx, cy, nucR * 2.4);
+        // Crisp ringed center nucleus (pinpoint white dot + tight blue halo + thin ring)
+        const nucHalo = 18 + Math.sin(elapsed * 3.2) * 1.4 + sy * 3;
+        const ng = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, nucHalo);
         ng.addColorStop(0, '#ffffff');
-        ng.addColorStop(0.24, '#e0f2fe');
-        ng.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',0.55)');
+        ng.addColorStop(0.24, 'rgba(191,232,255,0.88)');
+        ng.addColorStop(0.52, 'rgba(' + r + ',' + g + ',' + b + ',0.32)');
         ng.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = ng;
         ctx.beginPath();
-        ctx.arc(cx, cy, nucR * 2.4, 0, Math.PI * 2);
+        ctx.arc(cx, cy, nucHalo, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(cx, cy, 12.5 + sy * 2, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 70) + ',' + Math.min(255, g + 60) + ',255,0.5)';
-        ctx.lineWidth = 1.2;
+        ctx.arc(cx, cy, 12 + sy * 1.5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 90) + ',' + Math.min(255, g + 55) + ',255,' + (0.38 + sy * 0.28).toFixed(3) + ')';
+        ctx.lineWidth = 1.05;
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, 4.8 + sy * 0.8, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 3.1 + sy * 0.4, 0, Math.PI * 2);
         ctx.fill();
       });
     `,
@@ -2145,7 +2202,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         return tr.end;
       }
 
-      chipStage.addEventListener('click', () => { bootClock = 0.15; });
+      chipStage.addEventListener('click', () => { bootClock = 2.65; });
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt }) => {
@@ -2154,139 +2211,134 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         const [r, g, b] = hexToRgb(String(FORMA.params.accent || '#38bdf8'));
         const isDark = FORMA.theme === 'dark';
 
-        // 4.6s cycle: 0..0.7s wake die, 0.7..2.7s signals travel traces, 2.7..4.2s nodes online glow, 4.2..4.6s fade reset
-        bootClock = (bootClock + dt * spd) % 4.8;
-        const progress = FORMA.smoothstep(0.65, 2.75, bootClock);
-        const online = FORMA.smoothstep(2.45, 2.95, bootClock);
-        const fadeOut = bootClock > 4.25 ? 1 - FORMA.smoothstep(4.25, 4.75, bootClock) : 1;
-        const wake = FORMA.smoothstep(0.05, 0.9, bootClock) * fadeOut;
+        // 5.2s cycle: 0..2.2s progressive die wake & rim energize, 2.2..3.9s crisp outward PCB surge wave, 3.9..5.2s settle & loop
+        bootClock = (bootClock + dt * spd) % 5.2;
+        const wake = FORMA.smoothstep(0.15, 2.1, bootClock);
+        const wave = FORMA.smoothstep(2.25, 3.85, bootClock);
+        const fadeOut = bootClock > 4.45 ? 1 - FORMA.smoothstep(4.45, 5.15, bootClock) : 1;
+        const dieGlow = wake * fadeOut;
+        const online = FORMA.smoothstep(3.4, 3.95, bootClock) * fadeOut;
 
         ctx.clearRect(0, 0, W, H);
 
-        // Ambient chip bloom
-        const amb = ctx.createRadialGradient(cx, cy, 18, cx, cy, 175);
-        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.16 * wake * glow).toFixed(3) + ')');
-        amb.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.05 * online * fadeOut).toFixed(3) + ')');
+        // Subtle ambient chip bloom
+        const amb = ctx.createRadialGradient(cx, cy, 16, cx, cy, 165);
+        amb.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.14 * dieGlow * glow).toFixed(3) + ')');
+        amb.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.04 * wave * fadeOut).toFixed(3) + ')');
         amb.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = amb;
         ctx.beginPath();
-        ctx.arc(cx, cy, 175, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 165, 0, Math.PI * 2);
         ctx.fill();
 
-        // Draw dormant + active PCB traces and terminal pads
+        // Draw crisp hairline PCB traces + traveling luminous surge wave + refined small solder pads
         for (let i = 0; i < traces.length; i++) {
           const tr = traces[i];
 
-          // Base dormant trace
+          // Base dormant PCB trace
           ctx.beginPath();
           ctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
           for (let k = 1; k < tr.pts.length; k++) ctx.lineTo(tr.pts[k][0], tr.pts[k][1]);
-          ctx.strokeStyle = isDark ? 'rgba(' + r + ',' + g + ',' + b + ',0.13)' : 'rgba(15,23,42,0.12)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = isDark ? 'rgba(120,175,245,0.12)' : 'rgba(15,23,42,0.12)';
+          ctx.lineWidth = 0.95;
           ctx.lineJoin = 'round';
           ctx.stroke();
 
-          // Illuminated trace trail up to signal progress
-          if (progress > 0.01 && fadeOut > 0.02) {
-            const pLit = progress;
-            ctx.beginPath();
-            const targetDist = pLit * tr.total;
-            ctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
-            for (let k = 0; k < tr.segs.length; k++) {
-              const s = tr.segs[k];
-              if (targetDist >= s.acc + s.len) {
-                ctx.lineTo(s.x1, s.y1);
-              } else if (targetDist > s.acc) {
-                const u = (targetDist - s.acc) / s.len;
-                ctx.lineTo(s.x0 + (s.x1 - s.x0) * u, s.y0 + (s.y1 - s.y0) * u);
-                break;
-              }
-            }
-            ctx.strokeStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + ((0.38 + online * 0.25) * fadeOut).toFixed(3) + ')';
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-
-            // Traveling bright pulse head along each trace (fades once arrived at pad)
-            if (pLit < 0.99) {
-              const [hx, hy] = sampleTrace(tr, pLit);
-              const [tx, ty] = sampleTrace(tr, Math.max(0, pLit - 0.18));
-              const lg = ctx.createLinearGradient(tx, ty, hx, hy);
-              lg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0)');
-              lg.addColorStop(1, 'rgba(255,255,255,' + (0.95 * fadeOut).toFixed(3) + ')');
+          // Energized trace beam sweeping outward from chip die
+          if (wave > 0.01 && fadeOut > 0.02) {
+            const tailStart = Math.max(0, wave - 0.58);
+            const steps = 18;
+            for (let s = 0; s < steps; s++) {
+              const f0 = tailStart + (s / steps) * (wave - tailStart);
+              const f1 = tailStart + ((s + 1) / steps) * (wave - tailStart);
+              const u = (s + 1) / steps;
+              const [x0, y0] = sampleTrace(tr, f0);
+              const [x1, y1] = sampleTrace(tr, f1);
               ctx.beginPath();
-              ctx.moveTo(tx, ty);
-              ctx.lineTo(hx, hy);
-              ctx.strokeStyle = lg;
-              ctx.lineWidth = 2.4;
+              ctx.moveTo(x0, y0);
+              ctx.lineTo(x1, y1);
+              const cr = Math.round(r + (255 - r) * Math.pow(u, 1.4));
+              const cg = Math.round(g + (255 - g) * Math.pow(u, 1.4));
+              const cb = 255;
+              ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (Math.pow(u, 1.15) * 0.92 * fadeOut).toFixed(3) + ')';
+              ctx.lineWidth = 1.0 + u * 1.45;
               ctx.lineCap = 'round';
               ctx.stroke();
+            }
 
-              ctx.fillStyle = '#ffffff';
+            // Crisp pinpoint leading photon spark along trace
+            if (wave < 0.99) {
+              const [hx, hy] = sampleTrace(tr, wave);
+              const sg = ctx.createRadialGradient(hx, hy, 0.3, hx, hy, 5.5);
+              sg.addColorStop(0, 'rgba(255,255,255,' + (0.95 * fadeOut).toFixed(3) + ')');
+              sg.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.55 * fadeOut).toFixed(3) + ')');
+              sg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+              ctx.fillStyle = sg;
               ctx.beginPath();
-              ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+              ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
               ctx.fill();
             }
           }
 
-          // Outer circular terminal solder pad
+          // Delicate small solder terminal pad (no giant lollipop glow!)
           const [ex, ey] = tr.end;
-          const padLit = online * fadeOut;
+          const padLit = FORMA.smoothstep(0.86, 1.0, wave) * fadeOut;
           if (padLit > 0.05) {
-            const pg = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 9.5 * glow);
-            pg.addColorStop(0, 'rgba(255,255,255,' + (0.95 * padLit).toFixed(3) + ')');
-            pg.addColorStop(0.38, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.72 * padLit).toFixed(3) + ')');
+            const pg = ctx.createRadialGradient(ex, ey, 0.3, ex, ey, 5.2 * glow);
+            pg.addColorStop(0, 'rgba(255,255,255,' + (0.85 * padLit).toFixed(3) + ')');
+            pg.addColorStop(0.45, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.42 * padLit).toFixed(3) + ')');
             pg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
             ctx.fillStyle = pg;
             ctx.beginPath();
-            ctx.arc(ex, ey, 9.5 * glow, 0, Math.PI * 2);
+            ctx.arc(ex, ey, 5.2 * glow, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.beginPath();
-          ctx.arc(ex, ey, 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = padLit > 0.25
-            ? 'rgba(240,249,255,' + (0.4 + padLit * 0.6).toFixed(3) + ')'
-            : (isDark ? 'rgba(' + r + ',' + g + ',' + b + ',0.16)' : 'rgba(15,23,42,0.16)');
+          ctx.arc(ex, ey, 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = padLit > 0.15
+            ? 'rgba(224,242,254,' + (0.35 + padLit * 0.65).toFixed(3) + ')'
+            : (isDark ? 'rgba(120,175,245,0.18)' : 'rgba(15,23,42,0.18)');
           ctx.fill();
         }
 
         // Center processor die package
         ctx.save();
-        ctx.shadowColor = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.55 * wake * glow).toFixed(3) + ')';
-        ctx.shadowBlur = 22 * glow;
+        ctx.shadowColor = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.62 * dieGlow * glow).toFixed(3) + ')';
+        ctx.shadowBlur = (10 + 18 * dieGlow) * glow;
         ctx.beginPath();
         ctx.roundRect(cx - die, cy - die, die * 2, die * 2, 14);
         const dieGrad = ctx.createLinearGradient(cx - die, cy - die, cx + die, cy + die);
-        dieGrad.addColorStop(0, '#141a26');
-        dieGrad.addColorStop(0.5, '#0b0f17');
-        dieGrad.addColorStop(1, '#101622');
+        dieGrad.addColorStop(0, '#162033');
+        dieGrad.addColorStop(0.5, '#0b101b');
+        dieGrad.addColorStop(1, '#101829');
         ctx.fillStyle = dieGrad;
         ctx.fill();
         ctx.restore();
 
-        // Die perimeter glow border
+        // Die perimeter glow border (ramps from dim slate to luminous sapphire-ice)
         ctx.beginPath();
         ctx.roundRect(cx - die, cy - die, die * 2, die * 2, 14);
-        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 40) + ',' + Math.min(255, g + 35) + ',255,' + (0.35 + wake * 0.55).toFixed(3) + ')';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + (0.20 + dieGlow * 0.72).toFixed(3) + ')';
+        ctx.lineWidth = 1.45;
         ctx.stroke();
 
         // Inner die frame bevel
         ctx.beginPath();
         ctx.roundRect(cx - die + 7, cy - die + 7, (die - 7) * 2, (die - 7) * 2, 9);
-        ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.16 + wake * 0.16).toFixed(3) + ')';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.12 + dieGlow * 0.22).toFixed(3) + ')';
+        ctx.lineWidth = 0.9;
         ctx.stroke();
 
         // Crisp die typography
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(241,245,249,' + (0.65 + wake * 0.35).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(241,245,249,' + (0.48 + dieGlow * 0.52).toFixed(3) + ')';
         ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillText('CORE · M4', cx, cy - 5);
 
-        ctx.fillStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + (0.45 + wake * 0.5).toFixed(3) + ')';
-        ctx.font = '600 7.2px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillText(online > 0.5 ? 'MATRIX ONLINE' : 'BOOTING MATRIX', cx, cy + 9);
+        ctx.fillStyle = 'rgba(' + Math.min(255, r + 55) + ',' + Math.min(255, g + 45) + ',255,' + (0.32 + dieGlow * 0.60).toFixed(3) + ')';
+        ctx.font = '600 6.8px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(online > 0.4 ? 'MATRIX ONLINE' : 'BOOTING MATRIX', cx, cy + 9);
       });
     `,
   },
@@ -2314,14 +2366,16 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         <div class="dz-box" id="dzBox">
           <svg class="dz-svg" viewBox="0 0 310 176" width="310" height="176">
             <defs>
-              <radialGradient id="dzWash" cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22" />
+              <radialGradient id="dzWash" cx="50%" cy="46%" r="54%">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34" />
+                <stop offset="55%" stop-color="var(--accent)" stop-opacity="0.11" />
                 <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
               </radialGradient>
             </defs>
             <path id="dzPath" d="M26,12 L284,12 Q298,12 298,26 L298,150 Q298,164 284,164 L26,164 Q12,164 12,150 L12,26 Q12,12 26,12 Z" fill="var(--card-bg)" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" stroke-dasharray="5 4" />
           </svg>
           <div class="dz-ripple" id="dzRipple"></div>
+          <div class="dz-ripple-ring" id="dzRippleRing"></div>
           <div class="dz-inner" id="dzInner">
             <div class="dz-icon" id="dzIcon">
               <svg id="dzIcoUp" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -2393,7 +2447,17 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         width: 150px;
         height: 150px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 48%, transparent 72%);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, color-mix(in srgb, var(--accent) 14%, transparent) 48%, transparent 72%);
+        opacity: 0;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+      .dz-ripple-ring {
+        position: absolute;
+        width: 118px;
+        height: 118px;
+        border-radius: 50%;
+        border: 1.4px solid color-mix(in srgb, var(--accent) 55%, #93c5fd);
         opacity: 0;
         pointer-events: none;
         will-change: transform, opacity;
@@ -2404,8 +2468,12 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         pointer-events: none;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .dz-inner.is-lock {
+        transform: translateY(24px);
       }
       .dz-icon {
         width: 32px;
@@ -2498,6 +2566,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const box = document.getElementById('dzBox');
       const pathEl = document.getElementById('dzPath');
       const rippleEl = document.getElementById('dzRipple');
+      const rippleRing = document.getElementById('dzRippleRing');
+      const innerEl = document.getElementById('dzInner');
       const icoUp = document.getElementById('dzIcoUp');
       const icoOk = document.getElementById('dzIcoOk');
       const titleEl = document.getElementById('dzTitle');
@@ -2507,9 +2577,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const fileEl = document.getElementById('dzFile');
 
       const idle = FORMA.createIdleController(stageEl, 2600);
-      const fx = new FORMA.Spring(-76, { stiffness: 180, damping: 20 });
-      const fy = new FORMA.Spring(-58, { stiffness: 180, damping: 20 });
-      const fRot = new FORMA.Spring(-6, { stiffness: 180, damping: 20 });
+      const fx = new FORMA.Spring(-96, { stiffness: 180, damping: 20 });
+      const fy = new FORMA.Spring(-68, { stiffness: 180, damping: 20 });
+      const fRot = new FORMA.Spring(-7, { stiffness: 180, damping: 20 });
       const fScale = new FORMA.Spring(1, { stiffness: 220, damping: 20 });
       const warpSp = new FORMA.Spring(0, { stiffness: 180, damping: 16 });
 
@@ -2517,9 +2587,11 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       let cycleT = 0.2;
       let phaseName = 'idle'; // 'idle' | 'lock' | 'upload' | 'done'
       let uploadPct = 0;
+      let manualPulse = 1;
 
       function applyPhase(name, pct) {
         phaseName = name;
+        innerEl.classList.toggle('is-lock', name === 'lock');
         if (name === 'idle') {
           icoUp.style.display = '';
           icoOk.style.display = 'none';
@@ -2604,14 +2676,15 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
       box.addEventListener('click', () => {
         idle.markInput();
+        manualPulse = 0;
         if (phaseName === 'done') {
-          fx.set(-76); fy.set(-58); fRot.set(-6); fScale.set(1);
+          fx.set(-96); fy.set(-68); fRot.set(-7); fScale.set(1);
           warpSp.set(0);
           applyPhase('idle', 0);
         } else {
-          fx.set(0); fy.set(0); fRot.set(0); fScale.set(0.01);
-          warpSp.set(0);
-          applyPhase('done', 100);
+          fx.set(0); fy.set(-28); fRot.set(-2); fScale.set(0.95);
+          warpSp.set(Number(FORMA.params.magnetPull) || 18);
+          applyPhase('lock', 0);
         }
       });
 
@@ -2623,29 +2696,30 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
         if (idle.idle && !dragging) {
           cycleT = (cycleT + dt) % period;
-          // 0..0.95s: floating top-left; 0.95..1.85s: magnetic concave lock at center;
-          // 1.85..3.35s: liquid ripple & upload progress 0->100%; 3.35..4.8s: Uploaded ✓
-          if (cycleT < 0.95) {
-            fx.set(-76 + cycleT * 18);
-            fy.set(-58 + cycleT * 12);
-            fRot.set(-6);
+          // 0..1.55s: drifting top-left; 1.55..3.35s: magnetic concave lock above text;
+          // 3.35..4.15s: liquid ripple & upload progress; 4.15..4.8s: Uploaded ✓
+          if (cycleT < 1.55) {
+            const u = cycleT / 1.55;
+            fx.set(-98 + u * 26);
+            fy.set(-70 + u * 16);
+            fRot.set(-7 + u * 2);
             fScale.set(1);
             warpSp.set(0);
             if (phaseName !== 'idle') applyPhase('idle', 0);
-          } else if (cycleT < 1.85) {
+          } else if (cycleT < 3.35) {
             fx.set(0);
-            fy.set(-14);
-            fRot.set(0);
-            fScale.set(0.96);
+            fy.set(-28);
+            fRot.set(-1.5);
+            fScale.set(0.95);
             warpSp.set(pullMax);
             if (phaseName !== 'lock') applyPhase('lock', 0);
-          } else if (cycleT < 3.35) {
+          } else if (cycleT < 4.15) {
             fx.set(0);
             fy.set(0);
             fRot.set(0);
             fScale.set(0.01);
             warpSp.set(0);
-            uploadPct = ((cycleT - 1.85) / 1.45) * 100;
+            uploadPct = ((cycleT - 3.35) / 0.78) * 100;
             applyPhase('upload', uploadPct);
           } else {
             fx.set(0);
@@ -2675,13 +2749,28 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           'Q12,164 12,150 Q' + leftX.toFixed(1) + ',88 12,26 Q12,12 26,12 Z';
         pathEl.setAttribute('d', d);
 
-        // Liquid absorb ripple right after lock
-        if (phaseName === 'upload' && uploadPct < 45) {
-          const rp = uploadPct / 45;
+        // Luminous magnetic aura / concentric liquid ripple
+        if (manualPulse < 1) {
+          manualPulse = Math.min(1, manualPulse + dt * 1.1);
+          const rp = manualPulse;
+          rippleEl.style.opacity = ((1 - rp) * 0.85).toFixed(3);
+          rippleEl.style.transform = 'scale(' + (0.6 + rp * 1.2).toFixed(3) + ')';
+          rippleRing.style.opacity = ((1 - rp) * 0.65).toFixed(3);
+          rippleRing.style.transform = 'scale(' + (0.55 + rp * 1.45).toFixed(3) + ')';
+        } else if (phaseName === 'lock') {
+          rippleEl.style.opacity = '0.68';
+          rippleEl.style.transform = 'scale(1.04)';
+          rippleRing.style.opacity = '0.28';
+          rippleRing.style.transform = 'scale(1.12)';
+        } else if (phaseName === 'upload' && uploadPct < 55) {
+          const rp = uploadPct / 55;
           rippleEl.style.opacity = ((1 - rp) * 0.85).toFixed(3);
           rippleEl.style.transform = 'scale(' + (0.6 + rp * 1.15).toFixed(3) + ')';
+          rippleRing.style.opacity = ((1 - rp) * 0.6).toFixed(3);
+          rippleRing.style.transform = 'scale(' + (0.55 + rp * 1.4).toFixed(3) + ')';
         } else {
           rippleEl.style.opacity = '0';
+          rippleRing.style.opacity = '0';
         }
 
         fileEl.style.transform =
@@ -3686,7 +3775,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         { tag: 'GLSL', size: '3.1 MB', cx: -46, cy: -48 },
         { tag: 'META', size: '0.2 MB', cx: 0, cy: -60 },
         { tag: 'NOTES', size: '4.3 MB', cx: 46, cy: -48 },
-        { tag: 'INFO', size: '4.2 MB', cx: 86, cy: -16 },
+        { tag: 'MP4', size: '4.2 MB', cx: 86, cy: -16 },
       ];
 
       const idle = FORMA.createIdleController(stageEl, 2600);
@@ -3721,74 +3810,89 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         const bot = [cx, cy + s];
         const botL = [cx - dx, cy + dy];
 
-        // Ambient glow behind cube
+        // Refined ambient glow behind cube (crisp obsidian backdrop)
         if (solidAlpha > 0.05) {
-          const ag = ctx.createRadialGradient(cx, cy, 8, cx, cy, s * 2.4);
-          ag.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.32 * solidAlpha).toFixed(3) + ')');
+          const ag = ctx.createRadialGradient(cx, cy, 8, cx, cy, s * 2.15);
+          ag.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.19 * solidAlpha).toFixed(3) + ')');
+          ag.addColorStop(0.55, 'rgba(37,99,235,' + (0.08 * solidAlpha).toFixed(3) + ')');
           ag.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
           ctx.fillStyle = ag;
           ctx.beginPath();
-          ctx.arc(cx, cy, s * 2.4, 0, Math.PI * 2);
+          ctx.arc(cx, cy, s * 2.15, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Solid obsidian isometric faces
+        // Solid obsidian isometric glass faces
         if (solidAlpha > 0.05) {
           ctx.save();
           ctx.globalAlpha = solidAlpha;
 
           // Top face
+          const topG = ctx.createLinearGradient(top[0], top[1], center[0], center[1]);
+          topG.addColorStop(0, '#1e2c44');
+          topG.addColorStop(1, '#111a2b');
           ctx.beginPath();
           ctx.moveTo(top[0], top[1]); ctx.lineTo(right[0], right[1]); ctx.lineTo(center[0], center[1]); ctx.lineTo(left[0], left[1]);
           ctx.closePath();
-          ctx.fillStyle = '#141e2e';
+          ctx.fillStyle = topG;
           ctx.fill();
 
           // Left face
+          const leftG = ctx.createLinearGradient(left[0], left[1], bot[0], bot[1]);
+          leftG.addColorStop(0, '#121d30');
+          leftG.addColorStop(1, '#09101c');
           ctx.beginPath();
           ctx.moveTo(left[0], left[1]); ctx.lineTo(center[0], center[1]); ctx.lineTo(bot[0], bot[1]); ctx.lineTo(botL[0], botL[1]);
           ctx.closePath();
-          ctx.fillStyle = '#0d1522';
+          ctx.fillStyle = leftG;
           ctx.fill();
 
           // Right face
+          const rightG = ctx.createLinearGradient(right[0], right[1], bot[0], bot[1]);
+          rightG.addColorStop(0, '#0d1524');
+          rightG.addColorStop(1, '#060a13');
           ctx.beginPath();
           ctx.moveTo(center[0], center[1]); ctx.lineTo(right[0], right[1]); ctx.lineTo(botR[0], botR[1]); ctx.lineTo(bot[0], bot[1]);
           ctx.closePath();
-          ctx.fillStyle = '#080d16';
+          ctx.fillStyle = rightG;
           ctx.fill();
 
-          // Glowing cobalt-cyan cross-ribbon straps on top + left + right faces
-          const bw = 0.16;
+          // Sleek thin glowing cobalt-sky cross-ribbon straps
+          const bw = 0.075;
           const lerp2 = (a, b2, t) => [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t];
 
-          // Strap 1 across top (left-top to right-bottom) + down right face
+          // Strap 1 across top + down right face
           const t1a = lerp2(top, left, 0.5 - bw), t1b = lerp2(top, left, 0.5 + bw);
           const t1c = lerp2(right, center, 0.5 + bw), t1d = lerp2(right, center, 0.5 - bw);
+          const tg1 = ctx.createLinearGradient(t1a[0], t1a[1], t1c[0], t1c[1]);
+          tg1.addColorStop(0, 'rgba(147,197,253,0.92)');
+          tg1.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',0.95)');
+          tg1.addColorStop(1, 'rgba(59,130,246,0.9)');
           ctx.beginPath();
           ctx.moveTo(t1a[0], t1a[1]); ctx.lineTo(t1b[0], t1b[1]); ctx.lineTo(t1c[0], t1c[1]); ctx.lineTo(t1d[0], t1d[1]);
           ctx.closePath();
-          ctx.fillStyle = 'rgba(' + Math.min(255, r + 50) + ',' + Math.min(255, g + 45) + ',255,0.92)';
+          ctx.fillStyle = tg1;
           ctx.fill();
 
           // Down right face
           const r1c = lerp2(botR, bot, 0.5 + bw), r1d = lerp2(botR, bot, 0.5 - bw);
           const rg = ctx.createLinearGradient(t1c[0], t1c[1], r1c[0], r1c[1]);
-          rg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.95)');
-          rg.addColorStop(1, 'rgba(37,99,235,0.85)');
+          rg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.92)');
+          rg.addColorStop(0.55, 'rgba(37,99,235,0.82)');
+          rg.addColorStop(1, 'rgba(30,64,175,0.58)');
           ctx.beginPath();
           ctx.moveTo(t1c[0], t1c[1]); ctx.lineTo(t1d[0], t1d[1]); ctx.lineTo(r1d[0], r1d[1]); ctx.lineTo(r1c[0], r1c[1]);
           ctx.closePath();
           ctx.fillStyle = rg;
           ctx.fill();
 
-          // Strap 2 across top (top-right to left-bottom) + down left face
+          // Strap 2 across top + down left face
           const t2a = lerp2(top, right, 0.5 - bw), t2b = lerp2(top, right, 0.5 + bw);
           const t2c = lerp2(left, center, 0.5 + bw), t2d = lerp2(left, center, 0.5 - bw);
           ctx.beginPath();
           ctx.moveTo(t2a[0], t2a[1]); ctx.lineTo(t2b[0], t2b[1]); ctx.lineTo(t2c[0], t2c[1]); ctx.lineTo(t2d[0], t2d[1]);
           ctx.closePath();
-          ctx.fillStyle = 'rgba(' + Math.min(255, r + 50) + ',' + Math.min(255, g + 45) + ',255,0.92)';
+          ctx.fillStyle = tg1;
           ctx.fill();
 
           // Down left face
@@ -3802,9 +3906,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           ctx.restore();
         }
 
-        // Crisp wireframe edges (visible both during wireframe-boot & as cube edge highlight)
-        ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.26 + solidAlpha * 0.25).toFixed(3) + ')';
-        ctx.lineWidth = 1.1;
+        // Crisp wireframe glass edge highlights
+        ctx.strokeStyle = 'rgba(' + Math.min(255, r + 65) + ',' + Math.min(255, g + 45) + ',255,' + (0.28 + solidAlpha * 0.24).toFixed(3) + ')';
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.moveTo(top[0], top[1]); ctx.lineTo(right[0], right[1]); ctx.lineTo(botR[0], botR[1]); ctx.lineTo(bot[0], bot[1]); ctx.lineTo(botL[0], botL[1]); ctx.lineTo(left[0], left[1]); ctx.closePath();
         ctx.moveTo(left[0], left[1]); ctx.lineTo(center[0], center[1]); ctx.lineTo(right[0], right[1]);
@@ -3818,16 +3922,13 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
         if (idle.idle) {
           cycleT = (cycleT + dt) % period;
-          // 0..0.55s: 5 fanned dark glass file cards; 0.55..3.45s: sealed solid blue-ribbon cube; 3.45..4.8s: fanned 5 dark cards
-          if (cycleT < 0.55) {
+          // 0..1.55s: 5 fanned dark glass file cards; 1.55..4.8s: sealed solid glowing glass-ribbon .ZIP cube
+          if (cycleT < 1.55) {
             folded = false;
             foldSp.set(0.0);
-          } else if (cycleT < 3.45) {
+          } else {
             folded = true;
             foldSp.set(1.0);
-          } else {
-            folded = false;
-            foldSp.set(0.0);
           }
         }
 
@@ -3966,9 +4067,11 @@ export const MOTION_GROUP_07: ComponentItem[] = [
             <path id="ptrNeck" d="" fill="url(#ptrDropGrad)" />
             <g id="ptrOrb" transform="translate(120,24)" opacity="0">
               <circle r="12" fill="url(#ptrDropGrad)" />
-              <circle id="ptrArc" r="5.8" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="28 36" />
+              <circle id="ptrArc" r="5.6" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="28 36" />
+              <path id="ptrChk" d="M-4.2 0.4 L-1.2 3.4 L4.6 -2.8" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0" />
             </g>
           </svg>
+          <div class="ptr-sheen" id="ptrSheen"></div>
           <div class="ptr-list" id="ptrList">
             <div class="ptr-item" id="ptrFirst">
               <span class="ptr-av is-blue"><i></i></span>
@@ -4034,6 +4137,15 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         pointer-events: none;
         z-index: 2;
       }
+      .ptr-sheen {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 22%, rgba(56,189,248,0.12) 48%, rgba(255,255,255,0.55) 56%, transparent 78%);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 3;
+        will-change: transform, opacity;
+      }
       .ptr-list {
         position: relative;
         padding: 12px;
@@ -4047,7 +4159,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         padding: 0 12px;
         border-radius: 14px;
         background: var(--card-bg);
-        border: 1px solid rgba(148, 163, 184, 0.18);
+        border: 1px solid rgba(148, 163, 184, 0.16);
         box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
         display: flex;
         align-items: center;
@@ -4055,8 +4167,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         transition: border-color 280ms ease, box-shadow 280ms ease;
       }
       .ptr-item.is-fresh {
-        border-color: color-mix(in srgb, var(--accent) 65%, #93c5fd);
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 18%, transparent);
+        border-color: rgba(148, 163, 184, 0.22);
+        box-shadow: 0 5px 14px rgba(56, 189, 248, 0.08);
       }
       .ptr-av {
         width: 26px;
@@ -4092,6 +4204,8 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const neck = document.getElementById('ptrNeck');
       const orb = document.getElementById('ptrOrb');
       const arc = document.getElementById('ptrArc');
+      const chk = document.getElementById('ptrChk');
+      const sheen = document.getElementById('ptrSheen');
       const firstRow = document.getElementById('ptrFirst');
 
       const idle = FORMA.createIdleController(view, 2600);
@@ -4103,6 +4217,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       let fresh = false;
       let spin = 0;
       let demoT = 0.0;
+      let sheenT = 1;
 
       view.addEventListener('pointerdown', (e) => {
         dragging = true;
@@ -4128,8 +4243,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           setTimeout(() => {
             snapped = false;
             fresh = true;
+            sheenT = 0;
             firstRow.classList.add('is-fresh');
-            pullSp.set(0);
+            pullSp.set(42);
           }, 950);
         } else {
           pullSp.set(0);
@@ -4138,9 +4254,10 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       view.addEventListener('click', () => {
         idle.markInput();
         snapped = false;
-        fresh = !fresh;
-        firstRow.classList.toggle('is-fresh', fresh);
-        pullSp.set(0);
+        fresh = true;
+        sheenT = 0;
+        firstRow.classList.add('is-fresh');
+        pullSp.set(42);
       });
 
       FORMA.onUpdate(() => {});
@@ -4148,38 +4265,54 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       FORMA.createLoop(({ dt }) => {
         const thresh = Number(FORMA.params.threshold) || 56;
         if (idle.idle && !dragging) {
-          demoT = (demoT + dt) % 4.6;
-          // 0..1.75s: liquid teardrop stretches down; 1.75..3.45s: snapped floating spinner orb; 3.45..4.6s: retracted fresh highlight
-          if (demoT < 1.75) {
+          demoT = (demoT + dt) % 4.8;
+          // 0..1.65s: liquid teardrop stretches down; 1.65..3.25s: snapped floating spinner orb; 3.25..4.8s: blue checkmark badge + subtle wash
+          if (demoT < 1.65) {
             snapped = false;
             fresh = false;
             firstRow.classList.remove('is-fresh');
-            const p = FORMA.smoothstep(0.08, 1.55, demoT);
+            const p = FORMA.smoothstep(0.05, 1.52, demoT);
             pullSp.set(p * (thresh + 10));
-          } else if (demoT < 3.45) {
+          } else if (demoT < 3.25) {
             snapped = true;
             fresh = false;
             firstRow.classList.remove('is-fresh');
             pullSp.set(48);
           } else {
+            if (!fresh) sheenT = 0;
             snapped = false;
             fresh = true;
             firstRow.classList.add('is-fresh');
-            pullSp.set(0);
+            pullSp.set(42);
           }
         }
 
         const y = Math.max(0, pullSp.step(dt));
         list.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
 
+        if (sheenT < 1) {
+          sheenT = Math.min(1, sheenT + dt * 1.15);
+          sheen.style.opacity = (Math.sin(sheenT * Math.PI) * 0.9).toFixed(3);
+          sheen.style.transform = 'translate3d(' + (-120 + sheenT * 260).toFixed(1) + 'px,0,0)';
+        } else {
+          sheen.style.opacity = '0';
+        }
+
         const ratio = FORMA.clamp(y / thresh, 0, 1.15);
         if (y < 4) {
           neck.setAttribute('d', '');
           orb.setAttribute('opacity', '0');
+        } else if (fresh) {
+          // Refreshed: clean floating blue checkmark badge
+          neck.setAttribute('d', '');
+          orb.setAttribute('opacity', '1');
+          orb.setAttribute('transform', 'translate(120,' + (y * 0.56).toFixed(1) + ')');
+          arc.setAttribute('opacity', '0');
+          chk.setAttribute('opacity', '1');
         } else if (!snapped) {
           // Elastic liquid teardrop neck connected to top header
           const bulbY = Math.min(54, y * 0.68);
-          const neckW = Math.max(3.5, 18 - ratio * 12);
+          const neckW = Math.max(3.2, 18 - ratio * 13);
           const topW = 24 + (1 - Math.min(1, ratio)) * 12;
           const d =
             'M ' + (120 - topW).toFixed(1) + ' 0 ' +
@@ -4189,12 +4322,16 @@ export const MOTION_GROUP_07: ComponentItem[] = [
           neck.setAttribute('d', d);
           orb.setAttribute('opacity', '1');
           orb.setAttribute('transform', 'translate(120,' + bulbY.toFixed(1) + ')');
+          arc.setAttribute('opacity', '1');
+          chk.setAttribute('opacity', '0');
           arc.setAttribute('transform', 'rotate(' + (ratio * 240).toFixed(1) + ')');
         } else {
           // Snapped free: floating circular spinner orb
           neck.setAttribute('d', '');
           orb.setAttribute('opacity', '1');
           orb.setAttribute('transform', 'translate(120,' + (y * 0.56).toFixed(1) + ')');
+          arc.setAttribute('opacity', '1');
+          chk.setAttribute('opacity', '0');
           spin = (spin + dt * 380) % 360;
           arc.setAttribute('transform', 'rotate(' + spin.toFixed(1) + ')');
         }
@@ -4229,9 +4366,15 @@ export const MOTION_GROUP_07: ComponentItem[] = [
               <circle cx="12" cy="12" r="8" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="2" />
               <path d="M12 4 A8 8 0 0 1 20 12" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" />
             </svg>
-            <svg class="sb-ok" id="sbOk" viewBox="0 0 24 24" width="18" height="18">
-              <circle cx="12" cy="12" r="8.5" fill="rgba(56,189,248,0.16)" stroke="var(--accent)" stroke-width="1.6" />
-              <path d="M8.5 12.2 L11 14.7 L15.8 9.6" fill="none" stroke="#e0f2fe" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <svg class="sb-ok" id="sbOk" viewBox="0 0 24 24" width="20" height="20">
+              <defs>
+                <linearGradient id="sbOkGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+              <circle cx="12" cy="12" r="9.5" fill="url(#sbOkGrad)" />
+              <path d="M8.3 12.2 L10.9 14.8 L16.0 9.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </span>
           <span class="sb-label" id="sbLabel">Syncing</span>
@@ -4249,23 +4392,23 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       }
       .sb-pill {
         position: relative;
-        width: 238px;
-        height: 46px;
-        padding: 0 18px 0 14px;
+        width: 248px;
+        height: 50px;
+        padding: 0 20px 0 15px;
         border-radius: 999px;
         border: 1px solid rgba(148, 163, 184, 0.24);
-        background: linear-gradient(165deg, rgba(22, 31, 46, 0.94) 0%, rgba(10, 14, 22, 0.98) 100%);
+        background: linear-gradient(168deg, rgba(24, 34, 52, 0.94) 0%, rgba(10, 15, 24, 0.98) 100%);
         color: #f1f5f9;
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        font-size: 13px;
+        gap: 11px;
+        font-size: 13.5px;
         font-weight: 600;
         letter-spacing: -0.01em;
         cursor: pointer;
         overflow: hidden;
         outline: none;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.72), 0 8px 34px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         will-change: width, transform;
       }
       .sb-fill {
@@ -4274,19 +4417,25 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         top: 0;
         bottom: 0;
         width: 0%;
-        background: linear-gradient(90deg, rgba(56,189,248,0.22) 0%, rgba(14,165,233,0.12) 70%, rgba(56,189,248,0.28) 100%);
+        background:
+          radial-gradient(ellipse 90% 130% at 18% 50%, rgba(56,189,248,0.28) 0%, rgba(37,99,235,0.16) 55%, transparent 100%),
+          linear-gradient(90deg, rgba(56,189,248,0.20) 0%, rgba(37,99,235,0.14) 68%, rgba(56,189,248,0.0) 100%);
+        mask-image: linear-gradient(90deg, black 0%, black 70%, transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, black 0%, black 70%, transparent 100%);
         pointer-events: none;
+        transition: opacity 260ms ease;
       }
       .sb-laser {
         position: absolute;
-        left: 16px;
+        left: 18px;
         bottom: 0;
         height: 1.8px;
         width: 0%;
         border-radius: 99px;
-        background: linear-gradient(90deg, transparent, var(--accent), #e0f2fe);
-        box-shadow: 0 0 10px var(--accent);
+        background: linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.75) 55%, #e0f2fe 96%, transparent 100%);
+        box-shadow: 0 0 12px var(--accent);
         pointer-events: none;
+        transition: opacity 260ms ease;
       }
       .sb-ico {
         position: relative;
@@ -4330,7 +4479,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const pctEl = document.getElementById('sbPct');
 
       const idle = FORMA.createIdleController(wrap, 2800);
-      const widthSp = new FORMA.Spring(238, { stiffness: 280, damping: 24 });
+      const widthSp = new FORMA.Spring(248, { stiffness: 280, damping: 24 });
       const scaleSp = new FORMA.Spring(1, { stiffness: 340, damping: 20 });
 
       let synced = false;
@@ -4339,7 +4488,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
       function setSynced(done) {
         synced = done;
-        widthSp.set(synced ? 148 : 238);
+        widthSp.set(synced ? 142 : 248);
         scaleSp.impulse(synced ? 1.1 : -0.7);
         labelEl.textContent = synced ? 'Synced' : 'Syncing';
         pctEl.style.opacity = synced ? '0' : '1';
@@ -4357,8 +4506,7 @@ export const MOTION_GROUP_07: ComponentItem[] = [
 
       pill.addEventListener('click', () => {
         idle.markInput();
-        setSynced(!synced);
-        if (!synced) cycleT = 0;
+        setSynced(true);
       });
 
       FORMA.onUpdate(({ params }) => {
@@ -4368,17 +4516,17 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       setSynced(false);
 
       FORMA.createLoop(({ dt }) => {
-        const period = Number(FORMA.params.cycleSec) || 4.4;
+        const period = Number(FORMA.params.cycleSec) || 4.8;
         if (idle.idle) {
           cycleT = (cycleT + dt) % period;
-          // 0..2.35s: Syncing 1% -> 100%; 2.35..4.4s: Synced compact pill
-          if (cycleT < 2.35) {
+          // 0..3.15s: Syncing 0% -> 100%; 3.15..4.8s: Synced compact glowing pill
+          if (cycleT < 3.15) {
             if (synced) setSynced(false);
-            const p = FORMA.clamp(cycleT / 2.25, 0.01, 1);
+            const p = FORMA.clamp(cycleT / 3.05, 0.0, 1);
             const pct = Math.round(p * 100);
             pctEl.textContent = pct + '%';
-            fillEl.style.width = (p * 100).toFixed(1) + '%';
-            laserEl.style.width = (p * 86).toFixed(1) + '%';
+            fillEl.style.width = Math.min(100, (p * 112 + 10)).toFixed(1) + '%';
+            laserEl.style.width = (p * 84).toFixed(1) + '%';
           } else {
             if (!synced) setSynced(true);
           }
@@ -5150,9 +5298,9 @@ export const MOTION_GROUP_07: ComponentItem[] = [
       const TW = W / COLS, TH = H / ROWS;
       const cx = W / 2, cy = H / 2 - 2, SR = 52;
 
-      // Render top-to-bottom left-to-right across the 4x3 buckets
-      const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      let progressTiles = 1.6; // starts around ~13-15% at t=0.45s
+      // Center-outward spiral render bucket order across 4x3 grid
+      const order = [5, 6, 1, 2, 7, 10, 9, 4, 0, 3, 11, 8];
+      let progressTiles = 1.4;
       let holdDone = 0;
 
       function hexToRgb(hex) {
@@ -5213,29 +5361,40 @@ export const MOTION_GROUP_07: ComponentItem[] = [
         ctx.fill();
 
         // Ambient sphere outer bloom
-        const bloom = ctx.createRadialGradient(cx - 10, cy - 12, SR * 0.4, cx, cy, SR * 1.65);
-        bloom.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.45 * glow).toFixed(3) + ')');
+        const bloom = ctx.createRadialGradient(cx - 8, cy - 10, SR * 0.45, cx, cy, SR * 1.75);
+        bloom.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + (0.30 * glow).toFixed(3) + ')');
+        bloom.addColorStop(0.55, 'rgba(37,99,235,' + (0.14 * glow).toFixed(3) + ')');
         bloom.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
         ctx.fillStyle = bloom;
         ctx.beginPath();
-        ctx.arc(cx, cy, SR * 1.65, 0, Math.PI * 2);
+        ctx.arc(cx, cy, SR * 1.75, 0, Math.PI * 2);
         ctx.fill();
 
-        // Photoreal studio sapphire sphere body
-        const sg = ctx.createRadialGradient(cx - 18, cy - 20, 4, cx, cy, SR);
-        sg.addColorStop(0, '#ffffff');
-        sg.addColorStop(0.22, '#bae6fd');
-        sg.addColorStop(0.52, 'rgb(' + r + ',' + g + ',' + b + ')');
-        sg.addColorStop(0.84, '#1d4ed8');
-        sg.addColorStop(1, '#0b1636');
+        // Silky studio sapphire glass sphere body
+        const sg = ctx.createRadialGradient(cx - 17, cy - 19, 3, cx, cy, SR);
+        sg.addColorStop(0, '#f0f9ff');
+        sg.addColorStop(0.24, '#93c5fd');
+        sg.addColorStop(0.54, '#3b82f6');
+        sg.addColorStop(0.84, '#1e3a8a');
+        sg.addColorStop(1, '#0b1533');
         ctx.fillStyle = sg;
         ctx.beginPath();
         ctx.arc(cx, cy, SR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp rim reflection along lower right
-        ctx.strokeStyle = 'rgba(186,230,253,0.34)';
-        ctx.lineWidth = 1.2;
+        // Soft diffused specular dome
+        const spec = ctx.createRadialGradient(cx - 19, cy - 21, 1, cx - 19, cy - 21, 22);
+        spec.addColorStop(0, 'rgba(255,255,255,0.82)');
+        spec.addColorStop(0.45, 'rgba(224,242,254,0.28)');
+        spec.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = spec;
+        ctx.beginPath();
+        ctx.arc(cx, cy, SR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle cool Fresnel rim
+        ctx.strokeStyle = 'rgba(147,197,253,0.22)';
+        ctx.lineWidth = 1.0;
         ctx.stroke();
       }
 

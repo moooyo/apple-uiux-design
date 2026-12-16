@@ -702,18 +702,18 @@ const kelTrack = document.getElementById('kelTrack');
 const kelThumb = document.getElementById('kelThumb');
 
 let isOn = true;
-const briSpring = new FORMA.Spring(0.96, { stiffness: 210, damping: 24 });
-const kelSpring = new FORMA.Spring(0.45, { stiffness: 210, damping: 24 });
+const briSpring = new FORMA.Spring(0.76, { stiffness: 210, damping: 24 });
+const kelSpring = new FORMA.Spring(0.24, { stiffness: 210, damping: 24 });
 const pwrSpring = new FORMA.Spring(1, { stiffness: 180, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3600);
 
 function kelvinToRGB(t) {
   if (t < 0.5) {
     const u = t * 2;
-    return [255, Math.round(FORMA.lerp(186, 228, u)), Math.round(FORMA.lerp(116, 186, u))];
+    return [255, Math.round(FORMA.lerp(174, 218, u)), Math.round(FORMA.lerp(96, 162, u))];
   }
   const u = (t - 0.5) * 2;
-  return [Math.round(FORMA.lerp(255, 224, u)), Math.round(FORMA.lerp(228, 240, u)), Math.round(FORMA.lerp(186, 255, u))];
+  return [Math.round(FORMA.lerp(255, 224, u)), Math.round(FORMA.lerp(218, 238, u)), Math.round(FORMA.lerp(162, 255, u))];
 }
 
 function updateUI() {
@@ -779,8 +779,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (idle.idle && isOn) {
-    briSpring.set(0.94 + Math.sin(elapsed * 0.72) * 0.045);
-    kelSpring.set(0.44 + Math.sin(elapsed * 0.48 + 0.6) * 0.09);
+    briSpring.set(0.76 + Math.sin(elapsed * 0.65) * 0.032);
+    kelSpring.set(0.24 + Math.sin(elapsed * 0.44 + 0.5) * 0.045);
   }
   const bVal = FORMA.clamp(briSpring.step(dt), 0, 1);
   const kVal = FORMA.clamp(kelSpring.step(dt), 0, 1);
@@ -797,39 +797,49 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillRect(0, 0, w, h);
 
   const cx = w * 0.5;
-  const domeCy = h * 0.365;
-  const domeR = w * 0.254;
-  const baseTopY = domeCy + domeR * 0.66;
-  const baseW = w * 0.194;
-  const baseH = h * 0.172;
+  const domeCy = h * 0.372;
+  const domeR = w * 0.258;
+  const baseTopY = domeCy + domeR * 0.68;
+  const baseW = w * 0.196;
+  const baseH = h * 0.174;
   const baseBotY = baseTopY + baseH;
 
   // 1. Broad architectural wall light wash behind & around the lamp
   if (b > 0.01) {
-    const breathe = 1 + Math.sin(elapsed * 1.4) * 0.025;
-    const wash = ctx.createRadialGradient(cx, domeCy - 4, domeR * 0.18, cx, domeCy + 14, w * 1.05 * breathe);
-    const alpha0 = Math.min(0.95, (dark ? 0.34 : 0.56) * b * glowMul);
-    const alpha1 = Math.min(0.65, (dark ? 0.13 : 0.24) * b * glowMul);
+    const breathe = 1 + Math.sin(elapsed * 1.25) * 0.02;
+    const wash = ctx.createRadialGradient(cx, domeCy + 6, domeR * 0.14, cx, domeCy + 18, w * 1.14 * breathe);
+    const alpha0 = Math.min(0.95, (dark ? 0.38 : 0.72) * b * glowMul);
+    const alpha1 = Math.min(0.78, (dark ? 0.18 : 0.38) * b * glowMul);
+    const alpha2 = Math.min(0.45, (dark ? 0.06 : 0.14) * b * glowMul);
     wash.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha0.toFixed(3) + ')');
-    wash.addColorStop(0.40, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
-    wash.addColorStop(0.84, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    wash.addColorStop(0.36, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
+    wash.addColorStop(0.68, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha2.toFixed(3) + ')');
+    wash.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, w, h * 0.76);
+    ctx.fillRect(0, 0, w, h * 0.80);
+
+    // Secondary soft downward pool directly beneath the dome shade
+    const underPool = ctx.createRadialGradient(cx, domeCy + domeR * 0.42, 4, cx, domeCy + domeR * 0.55, domeR * 1.55);
+    underPool.addColorStop(0, 'rgba(255,244,224,' + (0.42 * b).toFixed(3) + ')');
+    underPool.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.22 * b).toFixed(3) + ')');
+    underPool.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    ctx.fillStyle = underPool;
+    ctx.fillRect(0, domeCy - 10, w, baseBotY - domeCy + 40);
   }
 
   // 2. Layered studio contact shadow (broad penumbra + tight dark umbra)
-  const shPen = ctx.createRadialGradient(cx, baseBotY + 5, 2, cx, baseBotY + 5, baseW * 1.15);
-  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,42,28,0.18)');
-  shPen.addColorStop(0.48, dark ? 'rgba(0,0,0,0.28)' : 'rgba(54,42,28,0.075)');
+  const shPen = ctx.createRadialGradient(cx, baseBotY + 5, 2, cx, baseBotY + 5, baseW * 1.24);
+  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(54,42,28,0.22)');
+  shPen.addColorStop(0.48, dark ? 'rgba(0,0,0,0.28)' : 'rgba(54,42,28,0.085)');
   shPen.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shPen;
   ctx.beginPath();
-  ctx.ellipse(cx, baseBotY + 5, baseW * 1.12, 12.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseBotY + 5, baseW * 1.20, 13.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const shUmb = ctx.createRadialGradient(cx, baseBotY + 3.5, 1, cx, baseBotY + 3.5, baseW * 0.62);
-  shUmb.addColorStop(0, dark ? 'rgba(0,0,0,0.85)' : 'rgba(30,24,18,0.34)');
-  shUmb.addColorStop(0.7, dark ? 'rgba(0,0,0,0.45)' : 'rgba(30,24,18,0.14)');
+  shUmb.addColorStop(0, dark ? 'rgba(0,0,0,0.85)' : 'rgba(28,22,16,0.38)');
+  shUmb.addColorStop(0.7, dark ? 'rgba(0,0,0,0.45)' : 'rgba(28,22,16,0.16)');
   shUmb.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shUmb;
   ctx.beginPath();
@@ -837,61 +847,61 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fill();
 
   // 3. Slender brushed-steel stem with warm upper reflection
-  const stemW = baseW * 0.205;
+  const stemW = baseW * 0.195;
   const stemG = ctx.createLinearGradient(cx - stemW / 2, 0, cx + stemW / 2, 0);
-  stemG.addColorStop(0, '#6a655e');
+  stemG.addColorStop(0, '#625d56');
   stemG.addColorStop(0.24, '#e6e2da');
-  stemG.addColorStop(0.48, '#f4f1ea');
-  stemG.addColorStop(0.68, '#8d877f');
-  stemG.addColorStop(0.88, '#534e48');
-  stemG.addColorStop(1, '#7d7870');
+  stemG.addColorStop(0.46, '#f6f3ec');
+  stemG.addColorStop(0.68, '#8a847c');
+  stemG.addColorStop(0.88, '#4e4943');
+  stemG.addColorStop(1, '#7a756d');
   ctx.fillStyle = stemG;
   ctx.fillRect(cx - stemW / 2, domeCy + 3, stemW, baseTopY - domeCy + 2);
 
   if (b > 0.02) {
     const stemGlow = ctx.createLinearGradient(0, domeCy + 6, 0, baseTopY);
-    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.68 * b).toFixed(3) + ')');
-    stemGlow.addColorStop(0.6, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.22 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.72 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(0.6, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.26 * b).toFixed(3) + ')');
     stemGlow.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = stemGlow;
     ctx.fillRect(cx - stemW / 2, domeCy + 6, stemW, baseTopY - domeCy - 3);
   }
 
-  // 4. Machined satin-anodized brushed aluminum cylindrical base
+  // 4. Machined satin-anodized brushed stainless steel cylindrical base
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - baseW / 2, baseTopY);
   ctx.lineTo(cx - baseW / 2, baseBotY);
-  ctx.ellipse(cx, baseBotY, baseW / 2, 5.4, 0, Math.PI, 0, true);
+  ctx.ellipse(cx, baseBotY, baseW / 2, 5.2, 0, Math.PI, 0, true);
   ctx.lineTo(cx + baseW / 2, baseTopY);
   ctx.closePath();
 
   const cylG = ctx.createLinearGradient(cx - baseW / 2, 0, cx + baseW / 2, 0);
-  cylG.addColorStop(0, '#635f59');
-  cylG.addColorStop(0.11, '#8f8a82');
-  cylG.addColorStop(0.26, '#d9d5cd');
-  cylG.addColorStop(0.36, '#efece4');
-  cylG.addColorStop(0.49, '#b5b0a7');
-  cylG.addColorStop(0.70, '#726d66');
-  cylG.addColorStop(0.86, '#969188');
-  cylG.addColorStop(0.95, '#b8b3aa');
-  cylG.addColorStop(1, '#5d5953');
+  cylG.addColorStop(0, '#5a5650');
+  cylG.addColorStop(0.10, '#8d8880');
+  cylG.addColorStop(0.24, '#dbd7cf');
+  cylG.addColorStop(0.35, '#f2efe7');
+  cylG.addColorStop(0.48, '#b4afa6');
+  cylG.addColorStop(0.68, '#6a655e');
+  cylG.addColorStop(0.84, '#948f86');
+  cylG.addColorStop(0.94, '#b8b3aa');
+  cylG.addColorStop(1, '#54504a');
   ctx.fillStyle = cylG;
   ctx.fill();
 
-  // Ultra-fine vertical brushed aluminum grain inside clipped cylinder
+  // Ultra-fine vertical brushed stainless grain inside clipped cylinder
   ctx.clip();
-  for (let gx = -baseW / 2 + 1.5; gx < baseW / 2; gx += 2.2) {
-    const shade = ((Math.sin(gx * 12.7) * 0.5 + 0.5) > 0.5) ? 'rgba(255,255,255,0.055)' : 'rgba(30,26,22,0.045)';
+  for (let gx = -baseW / 2 + 1.2; gx < baseW / 2; gx += 1.9) {
+    const shade = ((Math.sin(gx * 13.3) * 0.5 + 0.5) > 0.5) ? 'rgba(255,255,255,0.05)' : 'rgba(26,22,18,0.045)';
     ctx.fillStyle = shade;
-    ctx.fillRect(cx + gx, baseTopY, 0.9, baseH + 8);
+    ctx.fillRect(cx + gx, baseTopY, 0.85, baseH + 8);
   }
 
   // Warm downward ambient reflection on upper cylinder
   if (b > 0.02) {
-    const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.65);
-    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.34 * b).toFixed(3) + ')');
-    cylBounce.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.12 * b).toFixed(3) + ')');
+    const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.72);
+    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.42 * b).toFixed(3) + ')');
+    cylBounce.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.16 * b).toFixed(3) + ')');
     cylBounce.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
     ctx.fillStyle = cylBounce;
     ctx.fillRect(cx - baseW / 2, baseTopY, baseW, baseH + 8);
@@ -900,32 +910,32 @@ FORMA.createLoop(({ dt, elapsed }) => {
   // Subtle vertical darkening at the very bottom foot contact
   const footSh = ctx.createLinearGradient(0, baseBotY - 12, 0, baseBotY + 6);
   footSh.addColorStop(0, 'rgba(20,16,12,0)');
-  footSh.addColorStop(1, 'rgba(20,16,12,0.22)');
+  footSh.addColorStop(1, 'rgba(20,16,12,0.24)');
   ctx.fillStyle = footSh;
   ctx.fillRect(cx - baseW / 2, baseBotY - 12, baseW, 18);
   ctx.restore();
 
-  // Cylinder machined beveled top cap ellipse
+  // Cylinder machined beveled top cap ellipse (subtle recessed rim)
   const capG = ctx.createLinearGradient(cx - baseW / 2, baseTopY, cx + baseW / 2, baseTopY);
-  capG.addColorStop(0, '#8d8880');
-  capG.addColorStop(0.32, '#f0ede6');
-  capG.addColorStop(0.68, '#b9b4ac');
-  capG.addColorStop(1, '#78736c');
+  capG.addColorStop(0, '#78736c');
+  capG.addColorStop(0.32, '#e4e0d8');
+  capG.addColorStop(0.68, '#ada8a0');
+  capG.addColorStop(1, '#68635c');
   ctx.fillStyle = capG;
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, baseW / 2, 4.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, baseW / 2, 3.6, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.58)';
-  ctx.lineWidth = 0.85;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 0.75;
   ctx.stroke();
 
   // Dark recessed collar ring where stem enters cylinder
-  ctx.fillStyle = 'rgba(34,30,25,0.42)';
+  ctx.fillStyle = 'rgba(30,26,22,0.48)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseTopY, stemW * 0.82, 2.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseTopY, stemW * 0.78, 1.9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 5. Frosted Opaline Glass Dome Shade (sculpted milky white glass with warm inner bulb core)
+  // 5. Frosted Opaline Glass Dome Shade (creamy translucent blown glass with warm inner subsurface core)
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, domeCy, domeR, Math.PI, 0, false);
@@ -934,14 +944,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.closePath();
 
   const shadeG = ctx.createRadialGradient(
-    cx - domeR * 0.14, domeCy - domeR * 0.28, domeR * 0.08,
-    cx, domeCy + domeR * 0.06, domeR * 1.12
+    cx - domeR * 0.08, domeCy - domeR * 0.22, domeR * 0.06,
+    cx, domeCy + domeR * 0.08, domeR * 1.14
   );
   if (b > 0.03) {
-    shadeG.addColorStop(0, '#ffffff');
-    shadeG.addColorStop(0.42, 'rgb(' + Math.round(FORMA.lerp(248, 255, b)) + ',' + Math.round(FORMA.lerp(246, Math.min(253, cg + 48), b)) + ',' + Math.round(FORMA.lerp(240, Math.min(246, cb + 72), b)) + ')');
-    shadeG.addColorStop(0.78, 'rgb(' + Math.round(FORMA.lerp(236, Math.min(252, cr + 2), b)) + ',' + Math.round(FORMA.lerp(231, Math.min(241, cg + 26), b)) + ',' + Math.round(FORMA.lerp(222, Math.min(226, cb + 48), b)) + ')');
-    shadeG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(212, Math.round(cr * 0.89), b)) + ',' + Math.round(FORMA.lerp(206, Math.round(cg * 0.86 + 14), b)) + ',' + Math.round(FORMA.lerp(196, Math.round(cb * 0.84 + 26), b)) + ')');
+    shadeG.addColorStop(0, '#fffdf9');
+    shadeG.addColorStop(0.38, 'rgb(' + Math.round(FORMA.lerp(248, 255, b)) + ',' + Math.round(FORMA.lerp(245, Math.min(251, cg + 42), b)) + ',' + Math.round(FORMA.lerp(238, Math.min(238, cb + 68), b)) + ')');
+    shadeG.addColorStop(0.76, 'rgb(' + Math.round(FORMA.lerp(234, Math.min(252, cr), b)) + ',' + Math.round(FORMA.lerp(228, Math.min(238, cg + 22), b)) + ',' + Math.round(FORMA.lerp(218, Math.min(214, cb + 42), b)) + ')');
+    shadeG.addColorStop(1, 'rgb(' + Math.round(FORMA.lerp(214, Math.round(cr * 0.91), b)) + ',' + Math.round(FORMA.lerp(208, Math.round(cg * 0.87 + 16), b)) + ',' + Math.round(FORMA.lerp(198, Math.round(cb * 0.84 + 28), b)) + ')');
   } else {
     shadeG.addColorStop(0, dark ? '#3e3c39' : '#f4f1eb');
     shadeG.addColorStop(0.75, dark ? '#292724' : '#ded9cf');
@@ -950,42 +960,42 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = shadeG;
   ctx.fill();
 
-  // Warm inner core bulb radiance blooming near lower center of opal glass
+  // Warm inner core bulb radiance blooming softly inside lower center of opal glass
   if (b > 0.05) {
     ctx.save();
     ctx.clip();
-    const core = ctx.createRadialGradient(cx, domeCy - domeR * 0.06, 2, cx, domeCy - domeR * 0.02, domeR * 0.72);
-    core.addColorStop(0, 'rgba(255,253,246,' + (0.72 * b).toFixed(3) + ')');
-    core.addColorStop(0.5, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.28 * b).toFixed(3) + ')');
+    const core = ctx.createRadialGradient(cx, domeCy - domeR * 0.02, 2, cx, domeCy + domeR * 0.02, domeR * 0.78);
+    core.addColorStop(0, 'rgba(255,252,242,' + (0.78 * b).toFixed(3) + ')');
+    core.addColorStop(0.52, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.32 * b).toFixed(3) + ')');
     core.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = core;
     ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
 
-    // Subtle cool-alabaster top-edge thickness falloff for real opaline glass volume
-    const rimShade = ctx.createRadialGradient(cx, domeCy - domeR * 0.1, domeR * 0.68, cx, domeCy, domeR * 1.04);
+    // Subtle matte glass thickness falloff near dome perimeter
+    const rimShade = ctx.createRadialGradient(cx, domeCy - domeR * 0.08, domeR * 0.72, cx, domeCy, domeR * 1.04);
     rimShade.addColorStop(0, 'rgba(0,0,0,0)');
-    rimShade.addColorStop(1, dark ? 'rgba(0,0,0,0.22)' : 'rgba(130,118,104,0.16)');
+    rimShade.addColorStop(1, dark ? 'rgba(0,0,0,0.20)' : 'rgba(148,128,104,0.12)');
     ctx.fillStyle = rimShade;
     ctx.fillRect(cx - domeR, domeCy - domeR, domeR * 2, domeR * 1.4);
     ctx.restore();
   }
 
-  // Crisp subtle glass edge contour
-  ctx.strokeStyle = b > 0.05 ? 'rgba(180,168,152,0.24)' : 'rgba(20,20,20,0.09)';
-  ctx.lineWidth = 0.85;
+  // Ultra-soft glass edge contour (no harsh gray stroke)
+  ctx.strokeStyle = b > 0.05 ? 'rgba(188,168,142,0.11)' : 'rgba(20,20,20,0.08)';
+  ctx.lineWidth = 0.65;
   ctx.stroke();
 
-  // Underside luminous opaline diffuser lip + subtle shadow edge
+  // Underside luminous opaline diffuser lip
   const lipG = ctx.createRadialGradient(cx, domeCy + 6, 2, cx, domeCy + 6, domeR * 0.96);
-  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,253,246,' + (0.78 + b * 0.22).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
-  lipG.addColorStop(0.62, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.30 + b * 0.44).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
-  lipG.addColorStop(1, 'rgba(176,162,144,0.36)');
+  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,252,242,' + (0.82 + b * 0.18).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
+  lipG.addColorStop(0.64, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.34 + b * 0.44).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
+  lipG.addColorStop(1, 'rgba(184,162,136,0.28)');
   ctx.fillStyle = lipG;
   ctx.beginPath();
-  ctx.ellipse(cx, domeCy + 6.2, domeR * 0.96, 6.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, domeCy + 6.2, domeR * 0.96, 5.8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(145,132,116,0.22)';
-  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(155,136,114,0.16)';
+  ctx.lineWidth = 0.6;
   ctx.stroke();
   ctx.restore();
 });
@@ -1121,187 +1131,219 @@ roomSwitch.addEventListener('click', () => {
 });
 
 function drawRoom(ctx, room, w, h, t, isActive) {
-  const pulse = isActive ? 1 + Math.sin(t * 2.1) * 0.055 : 0.94;
+  const pulse = isActive ? 1 + Math.sin(t * 1.9) * 0.045 : 0.96;
   if (room === 0) {
-    // Morning: sunlit architectural limestone living room with floor-to-ceiling sheer drapery, sofa & travertine plinth
-    const backWall = ctx.createLinearGradient(0, 0, w, h * 0.65);
-    backWall.addColorStop(0, '#f4efe6');
-    backWall.addColorStop(0.45, '#ded5c7');
-    backWall.addColorStop(1, '#b8ab9a');
+    // Morning: sunlit architectural limestone living room with soft plaster walls, tall draped window, bouclé sofa & travertine coffee table
+    const backWall = ctx.createLinearGradient(0, 0, w, h * 0.72);
+    backWall.addColorStop(0, '#f3ede3');
+    backWall.addColorStop(0.42, '#dbd1c2');
+    backWall.addColorStop(0.78, '#b9ab99');
+    backWall.addColorStop(1, '#988977');
     ctx.fillStyle = backWall;
     ctx.fillRect(0, 0, w, h * 0.72);
 
-    // Subtle right perspective return wall
-    const rightWall = ctx.createLinearGradient(w * 0.72, 0, w, h * 0.7);
-    rightWall.addColorStop(0, '#cfc5b5');
-    rightWall.addColorStop(1, '#a99c8a');
+    // Subtle right architectural return wall with corner ambient occlusion
+    const rightWall = ctx.createLinearGradient(w * 0.68, 0, w, h * 0.68);
+    rightWall.addColorStop(0, '#c6baa8');
+    rightWall.addColorStop(0.6, '#b0a28f');
+    rightWall.addColorStop(1, '#8d7f6d');
     ctx.fillStyle = rightWall;
     ctx.beginPath();
-    ctx.moveTo(w * 0.74, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.72); ctx.lineTo(w * 0.74, h * 0.64);
+    ctx.moveTo(w * 0.68, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.70); ctx.lineTo(w * 0.68, h * 0.60);
     ctx.closePath(); ctx.fill();
 
-    // Floor plane with warm travertine reflection
-    const fl = ctx.createLinearGradient(0, h * 0.62, w, h);
-    fl.addColorStop(0, '#e3dace');
-    fl.addColorStop(0.5, '#cdc1b0');
-    fl.addColorStop(1, '#a79886');
+    // Soft ceiling/corner shadow gradient
+    const ceilSh = ctx.createLinearGradient(0, 0, 0, h * 0.16);
+    ceilSh.addColorStop(0, 'rgba(64,52,40,0.22)');
+    ceilSh.addColorStop(1, 'rgba(64,52,40,0)');
+    ctx.fillStyle = ceilSh;
+    ctx.fillRect(0, 0, w, h * 0.16);
+
+    // Travertine stone floor plane with soft bounce light
+    const fl = ctx.createLinearGradient(0, h * 0.60, w * 0.85, h);
+    fl.addColorStop(0, '#e8dfd3');
+    fl.addColorStop(0.45, '#d1c4b3');
+    fl.addColorStop(1, '#9f907e');
     ctx.fillStyle = fl;
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.68); ctx.lineTo(w * 0.74, h * 0.62); ctx.lineTo(w, h * 0.70); ctx.lineTo(w, h); ctx.lineTo(0, h);
+    ctx.moveTo(0, h * 0.66); ctx.lineTo(w * 0.68, h * 0.59); ctx.lineTo(w, h * 0.68); ctx.lineTo(w, h); ctx.lineTo(0, h);
     ctx.closePath(); ctx.fill();
 
-    // Left sunlit window bay with dark architectural mullions
+    // Tall recessed left window reveal + sunlit sheer linen drapery
     ctx.fillStyle = '#fffef9';
-    ctx.fillRect(0, 0, w * 0.36, h * 0.72);
-    ctx.fillStyle = 'rgba(72,62,52,0.45)';
-    ctx.fillRect(w * 0.35, 0, 2, h * 0.72);
-    ctx.fillRect(w * 0.17, 0, 1.4, h * 0.72);
-
-    // Billowing sheer linen curtain folds over left window
-    for (let i = 0; i < 6; i++) {
-      const cx0 = i * (w * 0.062);
-      const fold = ctx.createLinearGradient(cx0, 0, cx0 + w * 0.062, 0);
-      fold.addColorStop(0, 'rgba(205,193,178,0.52)');
-      fold.addColorStop(0.45, 'rgba(255,253,247,0.82)');
-      fold.addColorStop(1, 'rgba(182,169,154,0.44)');
+    ctx.fillRect(0, 0, w * 0.34, h * 0.70);
+    // Deep recessed window jamb shadow
+    const jambG = ctx.createLinearGradient(w * 0.32, 0, w * 0.42, 0);
+    jambG.addColorStop(0, 'rgba(78,66,54,0.34)');
+    jambG.addColorStop(1, 'rgba(78,66,54,0)');
+    ctx.fillStyle = jambG;
+    ctx.fillRect(w * 0.32, 0, w * 0.10, h * 0.70);
+    // Flowing organic sheer curtain folds
+    for (let i = 0; i < 7; i++) {
+      const cx0 = i * (w * 0.049);
+      const fold = ctx.createLinearGradient(cx0, 0, cx0 + w * 0.049, 0);
+      fold.addColorStop(0, 'rgba(188,176,160,0.48)');
+      fold.addColorStop(0.38, 'rgba(255,253,248,0.88)');
+      fold.addColorStop(0.75, 'rgba(226,216,202,0.52)');
+      fold.addColorStop(1, 'rgba(168,155,140,0.42)');
       ctx.fillStyle = fold;
-      ctx.fillRect(cx0, 0, w * 0.062, h * 0.74);
+      ctx.fillRect(cx0, 0, w * 0.049, h * 0.72);
     }
 
-    // Crisp diagonal volumetric morning sunbeam across wall & floor
-    const beam = ctx.createLinearGradient(w * 0.14, h * 0.16, w * 0.92, h * 0.94);
-    beam.addColorStop(0, 'rgba(255,250,236,' + (0.68 * pulse).toFixed(2) + ')');
-    beam.addColorStop(0.55, 'rgba(255,242,216,' + (0.34 * pulse).toFixed(2) + ')');
+    // Diagonal golden morning sunbeams & floor sunlight patches
+    const beam = ctx.createLinearGradient(w * 0.12, h * 0.10, w * 0.90, h * 0.92);
+    beam.addColorStop(0, 'rgba(255,251,238,' + (0.62 * pulse).toFixed(2) + ')');
+    beam.addColorStop(0.45, 'rgba(255,244,220,' + (0.30 * pulse).toFixed(2) + ')');
     beam.addColorStop(1, 'rgba(255,236,198,0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(w * 0.18, h * 0.06); ctx.lineTo(w * 0.42, h * 0.06);
-    ctx.lineTo(w, h * 0.64); ctx.lineTo(w * 0.34, h);
+    ctx.moveTo(w * 0.14, h * 0.04); ctx.lineTo(w * 0.38, h * 0.04);
+    ctx.lineTo(w, h * 0.62); ctx.lineTo(w * 0.32, h);
     ctx.closePath(); ctx.fill();
 
-    // Sunlit floor parallelogram patches
-    ctx.fillStyle = 'rgba(255,251,240,' + (0.48 * pulse).toFixed(2) + ')';
+    // Soft sunlit floor window pane projection
+    ctx.fillStyle = 'rgba(255,250,238,' + (0.46 * pulse).toFixed(2) + ')';
     ctx.beginPath();
-    ctx.moveTo(w * 0.10, h * 0.74); ctx.lineTo(w * 0.48, h * 0.74);
-    ctx.lineTo(w * 0.36, h * 0.98); ctx.lineTo(0, h * 0.98);
+    ctx.moveTo(w * 0.06, h * 0.72); ctx.lineTo(w * 0.44, h * 0.72);
+    ctx.lineTo(w * 0.32, h * 0.99); ctx.lineTo(0, h * 0.99);
     ctx.closePath(); ctx.fill();
 
-    // Sculpted beige bouclé sofa in mid-right background
-    ctx.fillStyle = '#bfb4a4';
-    ctx.beginPath(); ctx.roundRect(w * 0.50, h * 0.46, w * 0.50, h * 0.22, 5); ctx.fill();
-    ctx.fillStyle = '#ddd4c7';
-    ctx.beginPath(); ctx.roundRect(w * 0.52, h * 0.47, w * 0.48, h * 0.12, 4); ctx.fill();
+    // Soft bouclé sofa in mid-right with sculpted backrest & ambient occlusion
+    ctx.fillStyle = 'rgba(62,50,38,0.22)';
+    ctx.beginPath(); ctx.roundRect(w * 0.48, h * 0.60, w * 0.54, h * 0.09, 4); ctx.fill();
+    const sofaBack = ctx.createLinearGradient(w * 0.48, h * 0.44, w * 0.48, h * 0.64);
+    sofaBack.addColorStop(0, '#e7dfd3'); sofaBack.addColorStop(0.55, '#cfc3b3'); sofaBack.addColorStop(1, '#a99b88');
+    ctx.fillStyle = sofaBack;
+    ctx.beginPath(); ctx.roundRect(w * 0.48, h * 0.44, w * 0.54, h * 0.19, 6); ctx.fill();
+    const sofaSeat = ctx.createLinearGradient(w * 0.46, h * 0.53, w * 0.46, h * 0.66);
+    sofaSeat.addColorStop(0, '#f0e9de'); sofaSeat.addColorStop(1, '#c3b6a4');
+    ctx.fillStyle = sofaSeat;
+    ctx.beginPath(); ctx.roundRect(w * 0.46, h * 0.53, w * 0.56, h * 0.11, 5); ctx.fill();
 
-    // Low travertine monolith coffee table with cast shadow & ceramic bowl
-    ctx.fillStyle = 'rgba(72,60,48,0.22)';
+    // Low travertine monolith coffee table with soft cast shadow & ceramic vessel
+    const tblSh = ctx.createLinearGradient(w * 0.40, h * 0.76, w * 0.98, h * 0.92);
+    tblSh.addColorStop(0, 'rgba(64,52,40,0.28)'); tblSh.addColorStop(1, 'rgba(64,52,40,0.06)');
+    ctx.fillStyle = tblSh;
     ctx.beginPath();
-    ctx.moveTo(w * 0.42, h * 0.78); ctx.lineTo(w * 0.96, h * 0.78);
-    ctx.lineTo(w * 1.0, h * 0.88); ctx.lineTo(w * 0.48, h * 0.88);
+    ctx.moveTo(w * 0.38, h * 0.77); ctx.lineTo(w * 0.92, h * 0.75);
+    ctx.lineTo(w * 1.0, h * 0.89); ctx.lineTo(w * 0.46, h * 0.90);
     ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = '#ede5d9';
+    const tblTop = ctx.createLinearGradient(w * 0.38, h * 0.65, w * 0.92, h * 0.74);
+    tblTop.addColorStop(0, '#f4ede2'); tblTop.addColorStop(0.6, '#e4d9c9'); tblTop.addColorStop(1, '#cfc2b0');
+    ctx.fillStyle = tblTop;
     ctx.beginPath();
-    ctx.moveTo(w * 0.40, h * 0.67); ctx.lineTo(w * 0.88, h * 0.65);
-    ctx.lineTo(w * 0.94, h * 0.72); ctx.lineTo(w * 0.46, h * 0.74);
+    ctx.moveTo(w * 0.38, h * 0.68); ctx.lineTo(w * 0.86, h * 0.66);
+    ctx.lineTo(w * 0.93, h * 0.73); ctx.lineTo(w * 0.44, h * 0.75);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c5b9a8';
-    ctx.fillRect(w * 0.46, h * 0.73, w * 0.48, h * 0.08);
-    ctx.fillStyle = '#a39583';
+    const tblFront = ctx.createLinearGradient(0, h * 0.73, 0, h * 0.83);
+    tblFront.addColorStop(0, '#c8bba9'); tblFront.addColorStop(1, '#9d8f7d');
+    ctx.fillStyle = tblFront;
+    ctx.fillRect(w * 0.44, h * 0.74, w * 0.49, h * 0.085);
+    ctx.fillStyle = '#978977';
     ctx.beginPath();
-    ctx.moveTo(w * 0.40, h * 0.67); ctx.lineTo(w * 0.46, h * 0.73);
-    ctx.lineTo(w * 0.46, h * 0.81); ctx.lineTo(w * 0.40, h * 0.75);
+    ctx.moveTo(w * 0.38, h * 0.68); ctx.lineTo(w * 0.44, h * 0.74);
+    ctx.lineTo(w * 0.44, h * 0.825); ctx.lineTo(w * 0.38, h * 0.765);
     ctx.closePath(); ctx.fill();
 
-    // Sculptural off-white ceramic bowl on plinth
-    ctx.fillStyle = '#f9f6ef';
-    ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.67, w * 0.075, h * 0.032, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(92,80,66,0.28)';
-    ctx.beginPath(); ctx.ellipse(w * 0.66, h * 0.665, w * 0.055, h * 0.016, 0, 0, Math.PI * 2); ctx.fill();
+    // Sculptural ceramic vessel with cast shadow on table
+    ctx.fillStyle = 'rgba(72,58,44,0.22)';
+    ctx.beginPath(); ctx.ellipse(w * 0.68, h * 0.695, w * 0.085, h * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+    const bowlG = ctx.createLinearGradient(w * 0.58, h * 0.65, w * 0.72, h * 0.70);
+    bowlG.addColorStop(0, '#fcfaf5'); bowlG.addColorStop(1, '#d3c8b9');
+    ctx.fillStyle = bowlG;
+    ctx.beginPath(); ctx.ellipse(w * 0.65, h * 0.68, w * 0.072, h * 0.030, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(84,70,56,0.26)';
+    ctx.beginPath(); ctx.ellipse(w * 0.65, h * 0.674, w * 0.050, h * 0.014, 0, 0, Math.PI * 2); ctx.fill();
   } else if (room === 1) {
-    // Reading: architectural warm micro-cement study with walnut desk, brushed chrome lamp & open art monograph
-    const wallG = ctx.createRadialGradient(w * 0.48, h * 0.36, 4, w * 0.5, h * 0.45, w * 0.86);
-    wallG.addColorStop(0, '#9f917f');
-    wallG.addColorStop(0.55, '#6d6051');
-    wallG.addColorStop(1, '#362d24');
+    // Reading: warm micro-cement study with dark walnut desk, chrome banker lamp, glowing volumetric cone & open art monograph
+    const wallG = ctx.createRadialGradient(w * 0.48, h * 0.35, 4, w * 0.5, h * 0.44, w * 0.88);
+    wallG.addColorStop(0, '#a89985');
+    wallG.addColorStop(0.52, '#6f6150');
+    wallG.addColorStop(1, '#2f261e');
     ctx.fillStyle = wallG;
     ctx.fillRect(0, 0, w, h * 0.64);
 
-    // Subtle micro-cement plaster texture lines
-    ctx.fillStyle = 'rgba(255,244,226,0.035)';
-    for (let y = 6; y < h * 0.58; y += 7) {
-      ctx.fillRect(0, y, w, 1.5);
+    // Subtle lime-wash plaster striations
+    ctx.fillStyle = 'rgba(255,244,226,0.032)';
+    for (let y = 5; y < h * 0.58; y += 6.5) {
+      ctx.fillRect(0, y, w, 1.3);
     }
 
-    // Warm wall-grazing halo from desk lamp
+    // Warm wall-grazing halo + soft downward volumetric light cone from desk lamp
     const lx = w * 0.46, ly = h * 0.39;
-    const pool = ctx.createRadialGradient(lx + 4, ly + 10, 2, lx + 8, ly + 22, w * 0.66);
-    pool.addColorStop(0, 'rgba(255,234,192,' + (0.88 * pulse).toFixed(2) + ')');
-    pool.addColorStop(0.38, 'rgba(232,172,98,' + (0.38 * pulse).toFixed(2) + ')');
+    const pool = ctx.createRadialGradient(lx + 4, ly + 10, 2, lx + 8, ly + 22, w * 0.68);
+    pool.addColorStop(0, 'rgba(255,238,198,' + (0.92 * pulse).toFixed(2) + ')');
+    pool.addColorStop(0.36, 'rgba(234,174,98,' + (0.42 * pulse).toFixed(2) + ')');
     pool.addColorStop(1, 'rgba(32,20,12,0)');
     ctx.fillStyle = pool;
     ctx.fillRect(0, 0, w, h);
 
-    // Rich dark walnut wood desk surface with subtle grain striations
-    const desk = ctx.createLinearGradient(0, h * 0.56, 0, h);
-    desk.addColorStop(0, '#624129');
-    desk.addColorStop(0.45, '#472c1a');
-    desk.addColorStop(1, '#211209');
+    // Rich dark walnut wood desk surface with warm sheen
+    const desk = ctx.createLinearGradient(0, h * 0.55, 0, h);
+    desk.addColorStop(0, '#6a462b');
+    desk.addColorStop(0.45, '#492d19');
+    desk.addColorStop(1, '#1c0f07');
     ctx.fillStyle = desk;
-    ctx.fillRect(0, h * 0.56, w, h * 0.44);
+    ctx.fillRect(0, h * 0.55, w, h * 0.45);
+    ctx.fillStyle = 'rgba(255,216,162,0.18)';
+    ctx.fillRect(0, h * 0.55, w, 1.4);
 
-    // Desk rear beveled edge highlight
-    ctx.fillStyle = 'rgba(255,214,158,0.16)';
-    ctx.fillRect(0, h * 0.56, w, 1.5);
-
-    // Subtle horizontal walnut grain fibers
     ctx.strokeStyle = 'rgba(18,9,4,0.22)';
     ctx.lineWidth = 0.8;
-    for (let y = h * 0.60; y < h; y += 5.5) {
+    for (let y = h * 0.59; y < h; y += 5) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + Math.sin(y) * 1.4); ctx.stroke();
     }
 
     // Bright specular warm light pool on desk top
-    const deskGlow = ctx.createRadialGradient(w * 0.54, h * 0.72, 3, w * 0.54, h * 0.74, w * 0.48);
-    deskGlow.addColorStop(0, 'rgba(255,222,166,' + (0.50 * pulse).toFixed(2) + ')');
-    deskGlow.addColorStop(0.6, 'rgba(220,152,82,' + (0.18 * pulse).toFixed(2) + ')');
+    const deskGlow = ctx.createRadialGradient(w * 0.54, h * 0.72, 3, w * 0.54, h * 0.74, w * 0.50);
+    deskGlow.addColorStop(0, 'rgba(255,228,176,' + (0.58 * pulse).toFixed(2) + ')');
+    deskGlow.addColorStop(0.58, 'rgba(224,156,84,' + (0.22 * pulse).toFixed(2) + ')');
     deskGlow.addColorStop(1, 'rgba(255,214,154,0)');
     ctx.fillStyle = deskGlow;
-    ctx.fillRect(0, h * 0.56, w, h * 0.44);
+    ctx.fillRect(0, h * 0.55, w, h * 0.45);
 
-    // Architectural brushed-chrome desk lamp (weighted base, slender rod, cylindrical hood with bright underside)
-    ctx.fillStyle = 'rgba(16,9,4,0.48)';
+    // Subtle volumetric cone beneath lamp shade
+    const coneG = ctx.createLinearGradient(w * 0.49, h * 0.40, w * 0.53, h * 0.78);
+    coneG.addColorStop(0, 'rgba(255,244,214,' + (0.34 * pulse).toFixed(2) + ')');
+    coneG.addColorStop(1, 'rgba(255,220,160,0)');
+    ctx.fillStyle = coneG;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.37, h * 0.40); ctx.lineTo(w * 0.61, h * 0.40);
+    ctx.lineTo(w * 0.80, h * 0.78); ctx.lineTo(w * 0.24, h * 0.78);
+    ctx.closePath(); ctx.fill();
+
+    // Brushed-chrome architectural desk lamp
+    ctx.fillStyle = 'rgba(16,9,4,0.52)';
     ctx.beginPath(); ctx.ellipse(w * 0.43, h * 0.64, w * 0.11, h * 0.032, 0, 0, Math.PI * 2); ctx.fill();
     const baseG = ctx.createLinearGradient(w * 0.35, h * 0.61, w * 0.50, h * 0.64);
-    baseG.addColorStop(0, '#5a534b'); baseG.addColorStop(0.4, '#c7c1b8'); baseG.addColorStop(1, '#3b352f');
+    baseG.addColorStop(0, '#5a534b'); baseG.addColorStop(0.4, '#d2ccc2'); baseG.addColorStop(1, '#3b352f');
     ctx.fillStyle = baseG;
     ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.625, w * 0.082, h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#d3cdc4';
+    ctx.fillStyle = '#dad4cb';
     ctx.fillRect(w * 0.415, h * 0.37, 2.8, h * 0.255);
 
-    // Lamp shade cylinder + glowing diffuser underside
-    ctx.fillStyle = 'rgba(255,244,216,' + (0.95 * pulse).toFixed(2) + ')';
-    ctx.beginPath(); ctx.ellipse(w * 0.49, h * 0.405, w * 0.12, h * 0.026, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,246,220,' + (0.96 * pulse).toFixed(2) + ')';
+    ctx.beginPath(); ctx.ellipse(w * 0.49, h * 0.405, w * 0.125, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
     const sh = ctx.createLinearGradient(w * 0.36, h * 0.33, w * 0.62, h * 0.40);
-    sh.addColorStop(0, '#6e6860'); sh.addColorStop(0.35, '#ebe7df'); sh.addColorStop(0.75, '#9d968c'); sh.addColorStop(1, '#4c4640');
+    sh.addColorStop(0, '#6e6860'); sh.addColorStop(0.35, '#f0ece4'); sh.addColorStop(0.75, '#9d968c'); sh.addColorStop(1, '#4c4640');
     ctx.fillStyle = sh;
     ctx.beginPath(); ctx.roundRect(w * 0.36, h * 0.335, w * 0.26, h * 0.064, 4); ctx.fill();
 
-    // Small dark ceramic mug on right side of desk
-    ctx.fillStyle = 'rgba(14,7,3,0.45)';
+    // Dark ceramic mug on right side
+    ctx.fillStyle = 'rgba(14,7,3,0.48)';
     ctx.beginPath(); ctx.ellipse(w * 0.85, h * 0.72, w * 0.065, h * 0.026, 0, 0, Math.PI * 2); ctx.fill();
     const mugG = ctx.createLinearGradient(w * 0.79, 0, w * 0.89, 0);
-    mugG.addColorStop(0, '#1e1915'); mugG.addColorStop(0.35, '#463b32'); mugG.addColorStop(1, '#14100d');
+    mugG.addColorStop(0, '#1e1915'); mugG.addColorStop(0.35, '#4c4036'); mugG.addColorStop(1, '#14100d');
     ctx.fillStyle = mugG;
     ctx.beginPath(); ctx.roundRect(w * 0.79, h * 0.62, w * 0.095, h * 0.10, 3); ctx.fill();
 
     // Open thick editorial art book with curved illuminated pages + spine shadow
-    ctx.fillStyle = 'rgba(14,7,3,0.52)';
+    ctx.fillStyle = 'rgba(14,7,3,0.54)';
     ctx.beginPath();
     ctx.moveTo(w * 0.22, h * 0.80); ctx.lineTo(w * 0.86, h * 0.83);
     ctx.lineTo(w * 0.73, h * 0.93); ctx.lineTo(w * 0.15, h * 0.86);
     ctx.closePath(); ctx.fill();
-
-    // Hardcover edge underneath pages
     ctx.fillStyle = '#33251a';
     ctx.beginPath();
     ctx.moveTo(w * 0.20, h * 0.81); ctx.lineTo(w * 0.48, h * 0.88);
@@ -1309,9 +1351,8 @@ function drawRoom(ctx, room, w, h, t, isActive) {
     ctx.lineTo(w * 0.72, h * 0.89); ctx.lineTo(w * 0.46, h * 0.86);
     ctx.closePath(); ctx.fill();
 
-    // Left page
     const lp = ctx.createLinearGradient(w * 0.20, h * 0.74, w * 0.56, h * 0.85);
-    lp.addColorStop(0, '#efe7da'); lp.addColorStop(0.75, '#e2d7c5'); lp.addColorStop(1, '#b5a38d');
+    lp.addColorStop(0, '#f3ecdf'); lp.addColorStop(0.75, '#e5dac8'); lp.addColorStop(1, '#b5a38d');
     ctx.fillStyle = lp;
     ctx.beginPath();
     ctx.moveTo(w * 0.24, h * 0.75);
@@ -1320,9 +1361,8 @@ function drawRoom(ctx, room, w, h, t, isActive) {
     ctx.quadraticCurveTo(w * 0.33, h * 0.80, w * 0.19, h * 0.82);
     ctx.closePath(); ctx.fill();
 
-    // Right page
     const rp = ctx.createLinearGradient(w * 0.52, h * 0.74, w * 0.84, h * 0.85);
-    rp.addColorStop(0, '#c8b8a2'); rp.addColorStop(0.28, '#f7f1e7'); rp.addColorStop(1, '#dfd4c2');
+    rp.addColorStop(0, '#c8b8a2'); rp.addColorStop(0.28, '#faf4ea'); rp.addColorStop(1, '#e1d6c4');
     ctx.fillStyle = rp;
     ctx.beginPath();
     ctx.moveTo(w * 0.55, h * 0.74);
@@ -1331,7 +1371,6 @@ function drawRoom(ctx, room, w, h, t, isActive) {
     ctx.quadraticCurveTo(w * 0.58, h * 0.83, w * 0.46, h * 0.86);
     ctx.closePath(); ctx.fill();
 
-    // Tiny subtle printed text rows on open pages
     ctx.strokeStyle = 'rgba(72,56,42,0.22)';
     ctx.lineWidth = 0.7;
     for (let li = 0; li < 4; li++) {
@@ -1343,18 +1382,18 @@ function drawRoom(ctx, room, w, h, t, isActive) {
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(w * 0.55, h * 0.74); ctx.lineTo(w * 0.46, h * 0.86); ctx.stroke();
   } else if (room === 2) {
-    // Cinema: board-formed horizontal stone/concrete lounge with warm grazing ceiling cove & dark sectional sofa
+    // Cinema: board-formed stone lounge with warm recessed ceiling LED cove & low charcoal sectional sofa
     const bg = ctx.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, '#1e1914');
-    bg.addColorStop(0.5, '#2b241d');
+    bg.addColorStop(0.5, '#2d241c');
     bg.addColorStop(1, '#0e0d0c');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     // Architectural textured horizontal stone wall on left 76%
     const wall = ctx.createLinearGradient(0, 0, w * 0.76, h * 0.65);
-    wall.addColorStop(0, '#5a4632');
-    wall.addColorStop(0.45, '#3b2e22');
+    wall.addColorStop(0, '#6a5239');
+    wall.addColorStop(0.45, '#423325');
     wall.addColorStop(1, '#1a1511');
     ctx.fillStyle = wall;
     ctx.beginPath();
@@ -1362,131 +1401,147 @@ function drawRoom(ctx, room, w, h, t, isActive) {
     ctx.lineTo(w * 0.76, h * 0.68); ctx.lineTo(0, h * 0.60);
     ctx.closePath(); ctx.fill();
 
-    // Warm LED cove light grazing smoothly down the textured stone courses
-    const cove = ctx.createLinearGradient(0, h * 0.11, 0, h * 0.60);
-    cove.addColorStop(0, 'rgba(255,204,128,' + (0.86 * pulse).toFixed(2) + ')');
-    cove.addColorStop(0.24, 'rgba(222,148,72,' + (0.42 * pulse).toFixed(2) + ')');
-    cove.addColorStop(0.62, 'rgba(140,86,38,' + (0.14 * pulse).toFixed(2) + ')');
+    // Soft warm LED cove wash grazing down stone wall
+    const cove = ctx.createLinearGradient(0, h * 0.10, 0, h * 0.62);
+    cove.addColorStop(0, 'rgba(255,212,138,' + (0.90 * pulse).toFixed(2) + ')');
+    cove.addColorStop(0.22, 'rgba(228,154,76,' + (0.46 * pulse).toFixed(2) + ')');
+    cove.addColorStop(0.58, 'rgba(148,92,42,' + (0.16 * pulse).toFixed(2) + ')');
     cove.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cove;
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.11); ctx.lineTo(w * 0.76, h * 0.23);
+    ctx.moveTo(0, h * 0.10); ctx.lineTo(w * 0.76, h * 0.22);
     ctx.lineTo(w * 0.76, h * 0.68); ctx.lineTo(0, h * 0.58);
     ctx.closePath(); ctx.fill();
 
-    // Sculpted horizontal board-formed stone course grooves with micro-highlights
-    for (let y = h * 0.17; y < h * 0.58; y += 7.5) {
+    // Sculpted stone courses
+    for (let y = h * 0.17; y < h * 0.58; y += 7) {
       const dy = (y - h * 0.17) / (h * 0.42);
-      ctx.strokeStyle = 'rgba(0,0,0,' + (0.32 - dy * 0.12).toFixed(2) + ')';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = 'rgba(0,0,0,' + (0.34 - dy * 0.12).toFixed(2) + ')';
+      ctx.lineWidth = 1.05;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w * 0.76, y + h * 0.11); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,214,158,' + (0.12 * (1 - dy)).toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(255,216,160,' + (0.14 * (1 - dy)).toFixed(2) + ')';
       ctx.lineWidth = 0.7;
       ctx.beginPath(); ctx.moveTo(0, y + 1.1); ctx.lineTo(w * 0.76, y + h * 0.11 + 1.1); ctx.stroke();
     }
 
-    // Bright crisp recessed ceiling LED hairline
-    ctx.strokeStyle = 'rgba(255,238,196,0.96)';
-    ctx.lineWidth = 1.8;
+    // Crisp recessed ceiling cove LED glow bar
+    ctx.strokeStyle = 'rgba(255,242,204,0.96)';
+    ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.moveTo(0, h * 0.115); ctx.lineTo(w * 0.76, h * 0.235); ctx.stroke();
 
-    // Right dark return wall recess
+    // Right return wall + warm ambient bounce
     const rRecess = ctx.createLinearGradient(w * 0.76, 0, w, 0);
-    rRecess.addColorStop(0, '#141210'); rRecess.addColorStop(1, '#090908');
+    rRecess.addColorStop(0, '#181411'); rRecess.addColorStop(1, '#090908');
     ctx.fillStyle = rRecess;
     ctx.fillRect(w * 0.76, 0, w * 0.24, h);
 
-    // Dark matte floor
-    const cFl = ctx.createLinearGradient(0, h * 0.76, 0, h);
-    cFl.addColorStop(0, '#171513'); cFl.addColorStop(1, '#0c0b0a');
+    // Matte floor with subtle warm reflection
+    const cFl = ctx.createLinearGradient(0, h * 0.74, 0, h);
+    cFl.addColorStop(0, '#1f1b18'); cFl.addColorStop(1, '#0c0b0a');
     ctx.fillStyle = cFl;
-    ctx.fillRect(0, h * 0.76, w, h * 0.24);
+    ctx.fillRect(0, h * 0.74, w, h * 0.26);
 
-    // Plush charcoal modular sectional sofa with individual cushions & warm top rim catch
-    ctx.fillStyle = '#252321';
+    // Sculpted plush charcoal sectional sofa with soft warm top-edge rim highlights
+    ctx.fillStyle = '#292522';
     ctx.beginPath(); ctx.roundRect(w * 0.04, h * 0.56, w * 0.78, h * 0.22, 6); ctx.fill();
     for (let ci = 0; ci < 3; ci++) {
       const cx0 = w * (0.06 + ci * 0.25);
       const cush = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.72);
-      cush.addColorStop(0, '#3a342e'); cush.addColorStop(0.25, '#272422'); cush.addColorStop(1, '#181716');
+      cush.addColorStop(0, '#4c4239'); cush.addColorStop(0.22, '#2d2825'); cush.addColorStop(1, '#181716');
       ctx.fillStyle = cush;
       ctx.beginPath(); ctx.roundRect(cx0, h * 0.57, w * 0.235, h * 0.15, 4); ctx.fill();
     }
-    // Lower seat cushions & chaise base
-    ctx.fillStyle = '#1e1c1a';
+    const seatG = ctx.createLinearGradient(0, h * 0.68, 0, h * 0.83);
+    seatG.addColorStop(0, '#332e2a'); seatG.addColorStop(0.35, '#211e1c'); seatG.addColorStop(1, '#141312');
+    ctx.fillStyle = seatG;
     ctx.beginPath(); ctx.roundRect(w * 0.02, h * 0.68, w * 0.84, h * 0.15, 5); ctx.fill();
-    ctx.fillStyle = '#121110';
-    ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.82, w * 0.44, h * 0.12, 4); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,204,138,0.14)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.moveTo(w * 0.36, h * 0.825); ctx.lineTo(w * 0.76, h * 0.825); ctx.stroke();
+    // Low dark lounge table in foreground
+    ctx.fillStyle = '#141312';
+    ctx.beginPath(); ctx.roundRect(w * 0.34, h * 0.83, w * 0.46, h * 0.11, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,208,144,0.18)';
+    ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.moveTo(w * 0.36, h * 0.835); ctx.lineTo(w * 0.78, h * 0.835); ctx.stroke();
   } else {
-    // Night: serene twilight architectural bedroom with tall moonlit left window & sculpted platform bed
+    // Night: serene moonlit architectural bedroom with tall left recessed window & softly draped dark-linen platform bed
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#2a2f36');
-    bg.addColorStop(0.5, '#191d22');
+    bg.addColorStop(0, '#32373e');
+    bg.addColorStop(0.45, '#1d2126');
     bg.addColorStop(1, '#0c0e11');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
+    // Subtle right corner return wall for spatial depth
+    const nRight = ctx.createLinearGradient(w * 0.74, 0, w, h * 0.68);
+    nRight.addColorStop(0, '#22262c'); nRight.addColorStop(1, '#111418');
+    ctx.fillStyle = nRight;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.74, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h * 0.72); ctx.lineTo(w * 0.74, h * 0.64);
+    ctx.closePath(); ctx.fill();
+
     // Tall moonlit vertical window slit on left wall
-    const winG = ctx.createLinearGradient(0, 0, w * 0.26, h * 0.75);
-    winG.addColorStop(0, 'rgba(176,198,224,' + (0.42 * pulse).toFixed(2) + ')');
-    winG.addColorStop(0.6, 'rgba(116,136,162,' + (0.20 * pulse).toFixed(2) + ')');
+    const winG = ctx.createLinearGradient(0, 0, w * 0.24, h * 0.74);
+    winG.addColorStop(0, 'rgba(188,206,228,' + (0.46 * pulse).toFixed(2) + ')');
+    winG.addColorStop(0.6, 'rgba(120,138,162,' + (0.22 * pulse).toFixed(2) + ')');
     winG.addColorStop(1, 'rgba(30,36,44,0)');
     ctx.fillStyle = winG;
-    ctx.fillRect(w * 0.03, h * 0.06, w * 0.19, h * 0.64);
-    ctx.strokeStyle = 'rgba(20,24,30,0.65)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(w * 0.03, h * 0.06, w * 0.19, h * 0.64);
+    ctx.fillRect(w * 0.03, h * 0.05, w * 0.17, h * 0.66);
+    ctx.strokeStyle = 'rgba(18,22,28,0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(w * 0.03, h * 0.05, w * 0.17, h * 0.66);
 
-    // Soft cool moonlight wash across back wall & bed top
-    const moon = ctx.createRadialGradient(w * 0.18, h * 0.24, 4, w * 0.36, h * 0.42, w * 0.84);
-    moon.addColorStop(0, 'rgba(182,204,230,' + (0.26 * pulse).toFixed(2) + ')');
-    moon.addColorStop(0.55, 'rgba(120,140,168,' + (0.10 * pulse).toFixed(2) + ')');
+    // Diagonal cool silver-blue moonlight beam onto wall & bed
+    const moon = ctx.createRadialGradient(w * 0.18, h * 0.24, 4, w * 0.38, h * 0.44, w * 0.86);
+    moon.addColorStop(0, 'rgba(190,210,234,' + (0.28 * pulse).toFixed(2) + ')');
+    moon.addColorStop(0.55, 'rgba(122,140,164,' + (0.11 * pulse).toFixed(2) + ')');
     moon.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = moon;
     ctx.fillRect(0, 0, w, h);
 
     // Perspective floor
     const nFl = ctx.createLinearGradient(0, h * 0.68, w, h);
-    nFl.addColorStop(0, '#22262c'); nFl.addColorStop(1, '#0e1013');
+    nFl.addColorStop(0, '#252930'); nFl.addColorStop(1, '#0e1013');
     ctx.fillStyle = nFl;
     ctx.fillRect(0, h * 0.68, w, h * 0.32);
 
-    // Subtle warm 2200K under-bed nightlight grazing floor
-    const under = ctx.createRadialGradient(w * 0.64, h * 0.86, 2, w * 0.64, h * 0.86, w * 0.42);
-    under.addColorStop(0, 'rgba(235,172,102,' + (0.22 * pulse).toFixed(2) + ')');
+    // Warm subtle under-bed nightlight glow
+    const under = ctx.createRadialGradient(w * 0.62, h * 0.87, 2, w * 0.62, h * 0.87, w * 0.42);
+    under.addColorStop(0, 'rgba(232,168,98,' + (0.18 * pulse).toFixed(2) + ')');
     under.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = under;
     ctx.fillRect(0, h * 0.68, w, h * 0.32);
 
-    // Headboard panel
-    ctx.fillStyle = '#1b1e23';
-    ctx.beginPath(); ctx.roundRect(w * 0.30, h * 0.38, w * 0.64, h * 0.22, 4); ctx.fill();
+    // Upholstered dark headboard
+    const hbG = ctx.createLinearGradient(w * 0.30, h * 0.39, w * 0.94, h * 0.59);
+    hbG.addColorStop(0, '#272b31'); hbG.addColorStop(1, '#16191d');
+    ctx.fillStyle = hbG;
+    ctx.beginPath(); ctx.roundRect(w * 0.30, h * 0.39, w * 0.64, h * 0.21, 4); ctx.fill();
 
-    // Sculpted low platform bed with layered charcoal linen duvet & soft moonlight top highlights
-    const bedG = ctx.createLinearGradient(w * 0.20, h * 0.56, w * 0.92, h * 0.86);
-    bedG.addColorStop(0, '#3a4049'); bedG.addColorStop(0.45, '#252930'); bedG.addColorStop(1, '#14171b');
+    // Sculpted low platform bed with layered charcoal linen duvet & soft moonlight specular folds
+    const bedG = ctx.createLinearGradient(w * 0.16, h * 0.56, w * 0.94, h * 0.88);
+    bedG.addColorStop(0, '#444b54'); bedG.addColorStop(0.42, '#282d34'); bedG.addColorStop(1, '#13161a');
     ctx.fillStyle = bedG;
     ctx.beginPath();
     ctx.moveTo(w * 0.28, h * 0.56); ctx.lineTo(w * 0.96, h * 0.62);
     ctx.lineTo(w * 0.88, h * 0.86); ctx.lineTo(w * 0.14, h * 0.78);
     ctx.closePath(); ctx.fill();
 
-    // Soft duvet fold crease highlight
-    ctx.strokeStyle = 'rgba(195,212,232,0.16)';
-    ctx.lineWidth = 1.2;
+    // Folded top duvet turn-down layer
+    const foldG = ctx.createLinearGradient(w * 0.22, h * 0.63, w * 0.92, h * 0.76);
+    foldG.addColorStop(0, '#505863'); foldG.addColorStop(0.55, '#30353d'); foldG.addColorStop(1, '#1a1e23');
+    ctx.fillStyle = foldG;
     ctx.beginPath();
-    ctx.moveTo(w * 0.24, h * 0.65); ctx.quadraticCurveTo(w * 0.56, h * 0.68, w * 0.90, h * 0.72);
-    ctx.stroke();
+    ctx.moveTo(w * 0.22, h * 0.64);
+    ctx.quadraticCurveTo(w * 0.56, h * 0.66, w * 0.92, h * 0.71);
+    ctx.lineTo(w * 0.88, h * 0.86);
+    ctx.lineTo(w * 0.14, h * 0.78);
+    ctx.closePath(); ctx.fill();
 
-    // Plump pillows with moonlight top edge catch
+    // Plump dark-linen pillows catching soft window moonlight
     for (let pi = 0; pi < 2; pi++) {
       const px = w * (0.34 + pi * 0.27);
-      const py = h * (0.49 + pi * 0.025);
-      const pg = ctx.createLinearGradient(px, py, px, py + h * 0.11);
-      pg.addColorStop(0, '#4c535e'); pg.addColorStop(1, '#262a31');
+      const py = h * (0.49 + pi * 0.024);
+      const pg = ctx.createLinearGradient(px, py, px + w * 0.18, py + h * 0.11);
+      pg.addColorStop(0, '#5a626e'); pg.addColorStop(0.45, '#373d45'); pg.addColorStop(1, '#21252b');
       ctx.fillStyle = pg;
       ctx.beginPath(); ctx.roundRect(px, py, w * 0.24, h * 0.105, 5); ctx.fill();
     }
@@ -1648,7 +1703,7 @@ canvas.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.62) * 0.45);
+    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.52) * 0.22);
   }
   const t = tempSpring.step(dt);
   tempVal.textContent = t.toFixed(1);
@@ -2093,30 +2148,72 @@ function rot3(x, y, z, rx, ry, rz) {
   return [x3, y3, z3];
 }
 
-function titaniumShade(nx, ny, nz, isInner, theta) {
+function titaniumShade(nx, ny, nz, isInner, accentBounce) {
   const len = Math.hypot(nx, ny, nz) || 1;
   const x = nx / len, y = ny / len, z = nz / len;
-  // High-contrast studio environment reflection map for brushed Grade-5 Titanium
-  const envAngle = Math.atan2(y, x) + z * 1.15;
-  const band1 = Math.pow(Math.max(0, Math.cos(envAngle * 2.0 + 0.9)), 3.2);
-  const band2 = Math.pow(Math.max(0, Math.cos(envAngle * 2.0 - 2.1)), 5.0);
-  const darkTrough = Math.pow(Math.max(0, Math.sin(envAngle * 2.0 - 0.3)), 2.2);
-  const key = Math.max(0, x * -0.58 + y * -0.68 + z * 0.45);
-  const rim = Math.pow(Math.max(0, x * 0.72 + y * 0.42 + z * 0.55), 4.0);
-  const grain = Math.sin(theta * 24) * 0.018;
+  // Studio dual-softbox HDRI reflection for satin-brushed Grade-5 Titanium
+  // Primary upper-left studio softbox + secondary lower-right rim softbox + deep studio horizon trough
+  const vx = 0, vy = 0, vz = 1;
+  const ndv = Math.max(0, x * vx + y * vy + z * vz);
+  // Reflection vector R = 2*(N.V)*N - V
+  const rx = 2 * ndv * x - vx;
+  const ry = 2 * ndv * y - vy;
+  const rz = 2 * ndv * z - vz;
+
+  // Softbox 1: bright top-left studio strip
+  const sb1 = Math.max(0, rx * -0.58 + ry * -0.70 + rz * 0.42);
+  // Softbox 2: crisp lower-right secondary catchlight
+  const sb2 = Math.max(0, rx * 0.68 + ry * 0.56 + rz * 0.47);
+  // Softbox 3: subtle top grazing rim
+  const sb3 = Math.max(0, rx * 0.12 + ry * -0.88 + rz * 0.46);
+  // Broad diffuse studio fill
+  const diff = Math.max(0, x * -0.45 + y * -0.55 + z * 0.70);
+  // Fresnel grazing sheen
+  const fresnel = Math.pow(1 - ndv, 2.8);
+
   let lum;
   if (isInner) {
-    lum = 0.07 + key * 0.28 + band2 * 0.32 + rim * 0.25 - darkTrough * 0.05;
+    // Darker brushed cavity with crisp secondary reflections & subtle emerald bounce
+    lum = 0.045 + diff * 0.24 + Math.pow(sb1, 4.5) * 0.42 + Math.pow(sb2, 3.2) * 0.36 + fresnel * 0.14;
   } else {
-    lum = 0.14 + band1 * 0.68 + band2 * 0.38 + Math.pow(key, 6) * 0.48 + rim * 0.22 - darkTrough * 0.12 + grain;
+    // High-contrast satin metallic titanium with crisp silver-white specular bands
+    const horizonDark = Math.exp(-Math.pow((ry + 0.06) * 3.4, 2)) * 0.16;
+    lum = 0.10 + diff * 0.24 + Math.pow(sb1, 5.5) * 0.88 + Math.pow(sb1, 18) * 0.35 + Math.pow(sb2, 6.0) * 0.58 + Math.pow(sb3, 9.0) * 0.32 + fresnel * 0.18 - horizonDark;
   }
-  lum = FORMA.clamp(lum, 0.05, 0.97);
-  // Subtle cool-titanium metallic tint
-  const r = Math.round(lum * 228);
-  const g = Math.round(lum * 234);
-  const b = Math.round(lum * 230);
+  lum = FORMA.clamp(lum, 0.035, 0.985);
+  // Natural silver-titanium tint (warm-neutral pearl silver with whisper of emerald inside cavity)
+  const em = isInner ? accentBounce * 0.07 : accentBounce * 0.015;
+  const r = Math.round(FORMA.clamp(lum * 238, 8, 252));
+  const g = Math.round(FORMA.clamp(lum * 241 + em * 190, 10, 255));
+  const b = Math.round(FORMA.clamp(lum * 238 + em * 115, 10, 252));
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
+
+// Precompute smooth 14-point chamfered smart-ring cross-section (rOffset from R_MID, zOffset from 0, normal nr, nz, isInner)
+const RING_PROFILE = (() => {
+  // Smart ring proportions: slightly crowned satin outer wall, crisp micro-chamfers, smooth comfort-fit concave inner wall
+  const pts = [
+    // Outer crowned wall (back to front)
+    [0.985, -0.82, 0.78, -0.62, false],
+    [1.000, -0.52, 0.98, -0.18, false],
+    [1.006,  0.00, 1.00,  0.00, false],
+    [1.000,  0.52, 0.98,  0.18, false],
+    [0.985,  0.82, 0.78,  0.62, false],
+    // Front chamfered rim bevel (smoothly curved radial normals so studio light sweeps naturally across rim)
+    [0.945,  0.97, 0.52,  0.85, false],
+    [0.868,  1.00, 0.22,  0.97, false],
+    [0.802,  0.93, -0.45, 0.89, true],
+    // Inner comfort-fit wall (front to back)
+    [0.778,  0.55, -0.96, 0.26, true],
+    [0.770,  0.00, -1.00, 0.00, true],
+    [0.778, -0.55, -0.96,-0.26, true],
+    // Back chamfered rim bevel
+    [0.802, -0.93, -0.45,-0.89, true],
+    [0.868, -1.00, 0.22, -0.97, false],
+    [0.945, -0.97, 0.52, -0.85, false],
+  ];
+  return pts;
+})();
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const rect = canvas.getBoundingClientRect();
@@ -2132,113 +2229,127 @@ FORMA.createLoop(({ dt, elapsed }) => {
     yawVel *= Math.exp(-dt * 4);
     yaw += yawVel * dt;
     if (idle.idle) {
-      yaw = -0.62 + Math.sin(elapsed * 0.55) * 0.22;
-      pitch = 0.22 + Math.cos(elapsed * 0.42) * 0.08;
+      yaw = -0.58 + Math.sin(elapsed * 0.52) * 0.16;
+      pitch = 0.24 + Math.cos(elapsed * 0.40) * 0.06;
     }
   }
 
   const cx = w * 0.5, cy = h * 0.5;
   const accent = FORMA.params.accent || '#10d981';
 
-  // Soft biometric emerald halo behind ring
-  const bgGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(w, h) * 0.52);
-  bgGlow.addColorStop(0, accent + '26');
-  bgGlow.addColorStop(0.55, accent + '0a');
+  // Soft biometric emerald halo behind & inside the ring cavity
+  const bgGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(w, h) * 0.52);
+  bgGlow.addColorStop(0, accent + '2e');
+  bgGlow.addColorStop(0.45, accent + '12');
   bgGlow.addColorStop(1, accent + '00');
   ctx.fillStyle = bgGlow;
   ctx.fillRect(0, 0, w, h);
 
-  // Tilted 3D elliptical orbital telemetry tick ring (behind & around the titanium ring)
-  const orbitR = Math.min(w, h) * 0.43;
-  ctx.save();
-  ctx.translate(cx, cy + 4);
-  ctx.rotate(-0.46);
-  const ticks = 88;
-  for (let i = 0; i < ticks; i++) {
-    const a = (i / ticks) * Math.PI * 2 + elapsed * 0.14;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const r0 = orbitR;
-    const r1 = orbitR + (i % 8 === 0 ? 7.5 : 4.2);
-    const alpha = 0.12 + (sa + 1) * 0.16;
-    ctx.strokeStyle = i % 11 === 0 ? accent : 'rgba(210,225,220,' + alpha.toFixed(2) + ')';
-    ctx.lineWidth = i % 8 === 0 ? 1.1 : 0.7;
+  // Delicate tilted 3D orbital telemetry track (back half drawn behind ring, front half drawn after)
+  const orbitR = Math.min(w, h) * 0.435;
+  const drawOrbitHalf = (isFront) => {
+    ctx.save();
+    ctx.translate(cx, cy + 4);
+    ctx.rotate(-0.46);
+    // Subtle hairline orbital ellipse
+    ctx.strokeStyle = isFront ? 'rgba(210,230,224,0.16)' : 'rgba(210,230,224,0.08)';
+    ctx.lineWidth = 0.65;
     ctx.beginPath();
-    ctx.moveTo(ca * r0, sa * r0 * 0.36);
-    ctx.lineTo(ca * r1, sa * r1 * 0.36);
+    ctx.ellipse(0, 0, orbitR, orbitR * 0.34, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : Math.PI * 2);
     ctx.stroke();
-  }
-  ctx.restore();
 
-  // Build 3D Titanium Smart Ring faces (outer band, inner band, front & back bevel rims)
-  const R_OUT = Math.min(w, h) * 0.285;
-  const R_IN = R_OUT * 0.785;
-  const HALF_W = R_OUT * 0.39;
-  const SEGS = 68;
-  const roll = -0.34;
-  const fov = 420;
+    const ticks = 96;
+    for (let i = 0; i < ticks; i++) {
+      const a = (i / ticks) * Math.PI * 2 + elapsed * 0.12;
+      const sa = Math.sin(a);
+      if ((isFront && sa < 0) || (!isFront && sa >= 0)) continue;
+      const ca = Math.cos(a);
+      const isMaj = i % 8 === 0;
+      const r0 = orbitR - (isMaj ? 1.5 : 0);
+      const r1 = orbitR + (isMaj ? 6.5 : 3.2);
+      const alpha = isFront ? 0.16 + sa * 0.28 : 0.08 + (1 + sa) * 0.08;
+      ctx.strokeStyle = i % 16 === 0 ? accent : 'rgba(218,232,226,' + alpha.toFixed(2) + ')';
+      ctx.lineWidth = isMaj ? 0.95 : 0.6;
+      ctx.beginPath();
+      ctx.moveTo(ca * r0, sa * r0 * 0.34);
+      ctx.lineTo(ca * r1, sa * r1 * 0.34);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  drawOrbitHalf(false);
 
-  function project(pt) {
-    const [x, y, z] = rot3(pt[0], pt[1], pt[2], pitch, yaw, roll);
+  // High-resolution smooth beveled 3D Grade-5 Titanium Smart Ring
+  const R_OUT = Math.min(w, h) * 0.295;
+  const HALF_W = R_OUT * 0.355;
+  const SEGS = 88;
+  const P_LEN = RING_PROFILE.length;
+  const roll = -0.32;
+  const fov = 440;
+
+  function project(x0, y0, z0) {
+    const [x, y, z] = rot3(x0, y0, z0, pitch, yaw, roll);
     const sc = fov / (fov - z);
     return [cx + x * sc, cy + y * sc, z, sc];
   }
 
+  // Precompute ring grid vertices [SEGS][P_LEN]
+  const grid = new Array(SEGS);
+  for (let i = 0; i < SEGS; i++) {
+    const a = (i / SEGS) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const col = new Array(P_LEN);
+    for (let j = 0; j < P_LEN; j++) {
+      const pr = RING_PROFILE[j];
+      const rad = pr[0] * R_OUT;
+      const zz = pr[1] * HALF_W;
+      col[j] = project(ca * rad, sa * rad, zz);
+    }
+    grid[i] = col;
+  }
+
   const faces = [];
   for (let i = 0; i < SEGS; i++) {
-    const a0 = (i / SEGS) * Math.PI * 2;
-    const a1 = ((i + 1) / SEGS) * Math.PI * 2;
-    const am = (a0 + a1) * 0.5;
-    const c0 = Math.cos(a0), s0 = Math.sin(a0);
-    const c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const i1 = (i + 1) % SEGS;
+    const am = ((i + 0.5) / SEGS) * Math.PI * 2;
     const cm = Math.cos(am), sm = Math.sin(am);
+    for (let j = 0; j < P_LEN; j++) {
+      const j1 = (j + 1) % P_LEN;
+      const pr0 = RING_PROFILE[j];
+      const pr1 = RING_PROFILE[j1];
+      const nr = (pr0[2] + pr1[2]) * 0.5;
+      const nz = (pr0[3] + pr1[3]) * 0.5;
+      const isInner = pr0[4] && pr1[4];
 
-    // 4 ring profiles: outer front, outer back, inner front, inner back
-    const of0 = project([c0 * R_OUT, s0 * R_OUT, HALF_W]);
-    const of1 = project([c1 * R_OUT, s1 * R_OUT, HALF_W]);
-    const ob0 = project([c0 * R_OUT, s0 * R_OUT, -HALF_W]);
-    const ob1 = project([c1 * R_OUT, s1 * R_OUT, -HALF_W]);
-    const if0 = project([c0 * R_IN, s0 * R_IN, HALF_W]);
-    const if1 = project([c1 * R_IN, s1 * R_IN, HALF_W]);
-    const ib0 = project([c0 * R_IN, s0 * R_IN, -HALF_W]);
-    const ib1 = project([c1 * R_IN, s1 * R_IN, -HALF_W]);
+      const n = rot3(cm * nr, sm * nr, nz, pitch, yaw, roll);
+      if (n[2] < -0.14) continue;
 
-    // Outer band face
-    const nOut = rot3(cm, sm, 0, pitch, yaw, roll);
-    if (nOut[2] > -0.22) {
+      const p00 = grid[i][j];
+      const p10 = grid[i1][j];
+      const p11 = grid[i1][j1];
+      const p01 = grid[i][j1];
+      const zAvg = (p00[2] + p10[2] + p11[2] + p01[2]) * 0.25;
+      const accentBounce = isInner ? Math.max(0, 0.65 - Math.abs(n[1])) : 0.1;
+
       faces.push({
-        z: (of0[2] + of1[2] + ob0[2] + ob1[2]) * 0.25,
-        pts: [of0, of1, ob1, ob0],
-        col: titaniumShade(nOut[0], nOut[1], nOut[2], false, am),
+        z: zAvg,
+        pts: [p00, p10, p11, p01],
+        col: titaniumShade(n[0], n[1], n[2], isInner, accentBounce),
       });
     }
-    // Inner band face (with realistic recessed optical sensor bumps at lower wall)
-    const nIn = rot3(-cm, -sm, 0, pitch, yaw, roll);
-    if (nIn[2] > -0.22) {
-      const isSensor = (i >= 10 && i <= 15) || (i >= 20 && i <= 24);
-      faces.push({
-        z: (if0[2] + if1[2] + ib0[2] + ib1[2]) * 0.25,
-        pts: [if0, if1, ib1, ib0],
-        col: isSensor ? '#343a3e' : titaniumShade(nIn[0], nIn[1], nIn[2], true, am),
-        sensor: isSensor && (i === 12 || i === 22),
-      });
-    }
-    // Front rim bevel
-    const nFront = rot3(cm * 0.38, sm * 0.38, 0.92, pitch, yaw, roll);
-    if (nFront[2] > -0.1) {
-      faces.push({
-        z: (of0[2] + of1[2] + if0[2] + if1[2]) * 0.25 + 0.5,
-        pts: [of0, of1, if1, if0],
-        col: titaniumShade(nFront[0], nFront[1], nFront[2], false, am + 0.6),
-      });
-    }
-    // Back rim bevel
-    const nBack = rot3(cm * 0.38, sm * 0.38, -0.92, pitch, yaw, roll);
-    if (nBack[2] > -0.1) {
-      faces.push({
-        z: (ob0[2] + ob1[2] + ib0[2] + ib1[2]) * 0.25 + 0.5,
-        pts: [ob0, ob1, ib1, ib0],
-        col: titaniumShade(nBack[0], nBack[1], nBack[2], false, am - 0.6),
-      });
+  }
+
+  // Add 3 sculpted recessed optical PPG sensor bumps nestled along the visible inner cavity wall
+  const sensorAngles = [2.15, 2.62, 3.08];
+  const sensors = [];
+  for (let s = 0; s < sensorAngles.length; s++) {
+    const sa = sensorAngles[s];
+    const ca = Math.cos(sa), ssa = Math.sin(sa);
+    const nIn = rot3(-ca, -ssa, 0, pitch, yaw, roll);
+    if (nIn[2] > 0.08) {
+      const rad = 0.774 * R_OUT;
+      const pt = project(ca * rad, ssa * rad, (s - 1) * HALF_W * 0.14);
+      sensors.push({ z: pt[2] + 1.2, pt, n: nIn, idx: s });
     }
   }
 
@@ -2254,18 +2365,42 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.fillStyle = f.col;
     ctx.fill();
     ctx.strokeStyle = f.col;
-    ctx.lineWidth = 0.7;
+    ctx.lineWidth = 0.65;
     ctx.stroke();
-
-    if (f.sensor) {
-      const mx = (f.pts[0][0] + f.pts[2][0]) * 0.5;
-      const my = (f.pts[0][1] + f.pts[2][1]) * 0.5;
-      ctx.fillStyle = 'rgba(220,235,230,0.85)';
-      ctx.beginPath();
-      ctx.arc(mx, my, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
+
+  // Render embedded dark-sapphire optical PPG sensor domes on top of visible inner cavity
+  for (let s = 0; s < sensors.length; s++) {
+    const sn = sensors[s];
+    const [sx, sy, , sc] = sn.pt;
+    const rx = 5.4 * sc, ry = 3.2 * sc;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-0.42 + s * 0.26);
+    // Metallic bezel housing
+    ctx.fillStyle = 'rgba(20, 24, 24, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx + 1.1, ry + 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Glossy obsidian sensor dome
+    const domeG = ctx.createRadialGradient(-rx * 0.25, -ry * 0.3, 0.4, 0, 0, rx);
+    domeG.addColorStop(0, 'rgba(180, 210, 200, 0.55)');
+    domeG.addColorStop(0.35, 'rgba(32, 42, 40, 0.92)');
+    domeG.addColorStop(1, 'rgba(10, 14, 14, 0.96)');
+    ctx.fillStyle = domeG;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crisp specular pinpoint + whisper of emerald PPG emitter on center sensor
+    ctx.fillStyle = sn.idx === 1 ? 'rgba(52, 245, 168, 0.65)' : 'rgba(235, 248, 244, 0.72)';
+    ctx.beginPath();
+    ctx.arc(-rx * 0.28, -ry * 0.22, 1.05 * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw front half of tilted orbital telemetry track overlapping the ring cleanly
+  drawOrbitHalf(true);
 });
 `,
       },
@@ -2433,33 +2568,47 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const accent = FORMA.params.accent || '#10d981';
   const midY = h * 0.56;
-  const amp = h * 0.38;
+  const amp = h * 0.29;
 
   // Ambient emerald glow behind waveform
-  const mist = ctx.createRadialGradient(w * 0.55, midY, 10, w * 0.55, midY, w * 0.58);
-  mist.addColorStop(0, accent + '26');
+  const mist = ctx.createRadialGradient(w * 0.52, midY, 8, w * 0.52, midY, w * 0.56);
+  mist.addColorStop(0, accent + '20');
+  mist.addColorStop(0.6, accent + '08');
   mist.addColorStop(1, accent + '00');
   ctx.fillStyle = mist;
   ctx.fillRect(0, 0, w, h);
 
+  // Subtle medical-grade dark ECG micro-grid
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+  ctx.lineWidth = 0.7;
+  const gridStep = 22;
+  ctx.beginPath();
+  for (let gx = gridStep; gx < w; gx += gridStep) {
+    ctx.moveTo(gx, 10); ctx.lineTo(gx, h - 10);
+  }
+  for (let gy = 14; gy < h - 8; gy += gridStep) {
+    ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy);
+  }
+  ctx.stroke();
+
   // Horizontal stroke gradient fading from left to crisp bright right phosphor tip
-  const tipX = w - 18;
+  const tipX = w - 16;
   const lineG = ctx.createLinearGradient(0, 0, tipX, 0);
-  lineG.addColorStop(0, accent + '08');
-  lineG.addColorStop(0.28, accent + '70');
-  lineG.addColorStop(0.88, accent);
+  lineG.addColorStop(0, accent + '06');
+  lineG.addColorStop(0.24, accent + '66');
+  lineG.addColorStop(0.86, accent);
   lineG.addColorStop(1, '#d1fae5');
 
   ctx.save();
   ctx.strokeStyle = lineG;
-  ctx.lineWidth = 1.85;
+  ctx.lineWidth = 1.55;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 8;
   ctx.beginPath();
   let lastY = midY;
-  for (let x = 0; x <= tipX; x += 1.5) {
+  for (let x = 0; x <= tipX; x += 1.25) {
     const phase = (x / tipX) * 2.15 - elapsed * 0.72 * rate;
     const y = midY - ecgSample(phase) * amp;
     if (x === 0) ctx.moveTo(x, y);
@@ -2468,12 +2617,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   ctx.stroke();
 
-  // Luminous leading phosphor dot
+  // Luminous leading phosphor dot with outer bloom
+  const tipBloom = ctx.createRadialGradient(tipX, lastY, 1, tipX, lastY, 14);
+  tipBloom.addColorStop(0, '#ecfdf5');
+  tipBloom.addColorStop(0.32, accent + 'aa');
+  tipBloom.addColorStop(1, accent + '00');
+  ctx.fillStyle = tipBloom;
+  ctx.beginPath();
+  ctx.arc(tipX, lastY, 14, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = accent;
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.arc(tipX, lastY, 3.2, 0, Math.PI * 2);
+  ctx.arc(tipX, lastY, 2.8, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 });
@@ -2616,7 +2774,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  const BARS = 56;
+  const BARS = 76;
   const padX = 8;
   const usableW = w - padX * 2;
   const pts = [];
@@ -2625,26 +2783,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const t = i / BARS;
     const x = padX + t * usableW;
     // Realistic 3-cycle sleep architecture depth contour (0=Awake top, 1=Deep bottom)
-    const cycle1 = Math.exp(-Math.pow((t - 0.18) / 0.14, 2)) * 0.88;
-    const cycle2 = Math.exp(-Math.pow((t - 0.49) / 0.12, 2)) * 0.78;
-    const cycle3 = Math.exp(-Math.pow((t - 0.78) / 0.10, 2)) * 0.56;
-    const ripple = Math.sin(t * 17 + sd + elapsed * 0.7) * 0.045 + Math.cos(t * 29 + sd * 1.4) * 0.025;
-    const depth = FORMA.clamp(0.14 + cycle1 + cycle2 + cycle3 + ripple, 0.08, 0.94);
+    const cycle1 = Math.exp(-Math.pow((t - 0.19) / 0.13, 2)) * 0.86;
+    const cycle2 = Math.exp(-Math.pow((t - 0.50) / 0.115, 2)) * 0.78;
+    const cycle3 = Math.exp(-Math.pow((t - 0.79) / 0.095, 2)) * 0.52;
+    const ripple = Math.sin(t * 18 + sd + elapsed * 0.65) * 0.036 + Math.cos(t * 31 + sd * 1.4) * 0.02;
+    const depth = FORMA.clamp(0.14 + cycle1 + cycle2 + cycle3 + ripple, 0.08, 0.92);
     const y = 12 + depth * (h - 24);
     pts.push({ x, y, depth, t });
 
-    // Vertical spectral bar from subtle top fade down to curve
-    const barG = ctx.createLinearGradient(0, 8, 0, y);
-    const isDeep = depth > 0.62;
-    const colTop = isDeep ? 'rgba(16, 217, 129, 0.03)' : 'rgba(56, 189, 248, 0.03)';
-    const colBot = isDeep ? accent : '#38bdf8';
-    barG.addColorStop(0, colTop);
-    barG.addColorStop(0.55, isDeep ? 'rgba(16, 217, 129, 0.35)' : 'rgba(56, 189, 248, 0.32)');
+    // Smooth curved top envelope + delicate bioluminescent vertical spectral curtain line
+    const topY = 8 + Math.pow(Math.abs(t - 0.5) * 1.4, 1.8) * 12;
+    const barG = ctx.createLinearGradient(0, topY, 0, y);
+    const isDeep = depth > 0.60;
+    const isRem = depth > 0.38 && !isDeep;
+    const colBot = isDeep ? accent : isRem ? '#2dd4bf' : '#38bdf8';
+    const colMid = isDeep ? 'rgba(16, 217, 129, 0.34)' : isRem ? 'rgba(45, 212, 191, 0.28)' : 'rgba(56, 189, 248, 0.28)';
+    barG.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    barG.addColorStop(0.45, colMid);
     barG.addColorStop(1, colBot);
     ctx.strokeStyle = barG;
-    ctx.lineWidth = Math.max(1.4, usableW / BARS - 2.3);
+    ctx.lineWidth = Math.max(1.0, usableW / BARS - 1.55);
     ctx.beginPath();
-    ctx.moveTo(x, 10);
+    ctx.moveTo(x, topY);
     ctx.lineTo(x, y);
     ctx.stroke();
   }
@@ -2819,28 +2979,29 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const isSel = i === dIdx;
 
     // Dark recessed column track
-    ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : 'rgba(13,18,21,0.06)';
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.036)' : 'rgba(13,18,21,0.06)';
     ctx.beginPath();
     ctx.roundRect(x, 4, colW, h - 4, 6);
     ctx.fill();
 
-    // Glowing emerald vertical fill
+    // Deep moody luminous emerald vertical fill fading cleanly to OLED black
     const g = ctx.createLinearGradient(0, y, 0, h);
-    g.addColorStop(0, isSel ? accent : accent + '9c');
-    g.addColorStop(0.65, isSel ? accent + '48' : accent + '26');
-    g.addColorStop(1, accent + '08');
+    g.addColorStop(0, isSel ? accent + 'a6' : accent + '58');
+    g.addColorStop(0.45, isSel ? accent + '52' : accent + '28');
+    g.addColorStop(0.85, isSel ? accent + '18' : accent + '0c');
+    g.addColorStop(1, accent + '00');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.roundRect(x, y, colW, bh, 5);
+    ctx.roundRect(x, y, colW, bh, [4, 4, 5, 5]);
     ctx.fill();
 
     // Crisp luminous top edge cap
     ctx.save();
-    ctx.fillStyle = isSel ? '#ecfdf5' : accent;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = isSel ? 12 : 5;
+    ctx.fillStyle = isSel ? '#f0fdf4' : '#34d399';
+    ctx.shadowColor = isSel ? '#a7f3d0' : accent;
+    ctx.shadowBlur = isSel ? 12 : 6;
     ctx.beginPath();
-    ctx.roundRect(x + 1, y, colW - 2, 2.5, 2);
+    ctx.roundRect(x + 0.5, y, colW - 1, 2.3, 1.5);
     ctx.fill();
     ctx.restore();
   });
@@ -3016,135 +3177,162 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = dark ? '#120f0d' : '#faf7f2';
   ctx.fillRect(0, 0, w, h);
 
-  // Soft warm golden light wash in upper right
-  const sun = ctx.createRadialGradient(w * 0.76, h * 0.14, 12, w * 0.68, h * 0.24, w * 0.92);
-  sun.addColorStop(0, dark ? 'rgba(220,140,68,0.16)' : 'rgba(245,204,152,0.42)');
-  sun.addColorStop(0.55, dark ? 'rgba(220,140,68,0.05)' : 'rgba(248,225,192,0.16)');
+  // Soft warm golden morning light wash in upper right
+  const sun = ctx.createRadialGradient(w * 0.78, h * 0.14, 10, w * 0.68, h * 0.25, w * 0.96);
+  sun.addColorStop(0, dark ? 'rgba(228,148,74,0.18)' : 'rgba(246,198,140,0.48)');
+  sun.addColorStop(0.52, dark ? 'rgba(228,148,74,0.06)' : 'rgba(249,224,188,0.20)');
   sun.addColorStop(1, 'rgba(250,247,242,0)');
   ctx.fillStyle = sun;
-  ctx.fillRect(0, 0, w, h * 0.65);
+  ctx.fillRect(0, 0, w, h * 0.68);
 
-  const cx = w * 0.475;
-  const coneTopY = h * 0.315;
-  const coneBotY = h * 0.435;
-  const serverTopY = h * 0.455;
-  const serverBotY = h * 0.635;
-  const srvW = w * 0.34;
+  const cx = w * 0.47;
+  const coneTopY = h * 0.305;
+  const coneBotY = h * 0.432;
+  const serverTopY = h * 0.452;
+  const serverBotY = h * 0.638;
+  const srvW = w * 0.345;
 
-  // 1. Soft floor shadow under glass carafe
-  const sh = ctx.createRadialGradient(cx, serverBotY + 5, 6, cx, serverBotY + 5, srvW * 0.95);
-  sh.addColorStop(0, dark ? 'rgba(0,0,0,0.65)' : 'rgba(62,40,20,0.20)');
-  sh.addColorStop(0.58, dark ? 'rgba(0,0,0,0.25)' : 'rgba(62,40,20,0.07)');
+  // 1. Soft studio floor contact shadow + warm amber glass caustic bounce
+  const sh = ctx.createRadialGradient(cx, serverBotY + 6, 4, cx, serverBotY + 6, srvW * 0.96);
+  sh.addColorStop(0, dark ? 'rgba(0,0,0,0.68)' : 'rgba(64,38,16,0.24)');
+  sh.addColorStop(0.52, dark ? 'rgba(0,0,0,0.28)' : 'rgba(72,44,18,0.09)');
   sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh;
   ctx.beginPath();
-  ctx.ellipse(cx, serverBotY + 6, srvW * 0.88, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, serverBotY + 6.5, srvW * 0.86, 11.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const caustic = ctx.createRadialGradient(cx, serverBotY + 6, 2, cx, serverBotY + 6, srvW * 0.56);
+  caustic.addColorStop(0, 'rgba(218, 122, 36, 0.24)');
+  caustic.addColorStop(1, 'rgba(218, 122, 36, 0)');
+  ctx.fillStyle = caustic;
+  ctx.beginPath();
+  ctx.ellipse(cx, serverBotY + 6, srvW * 0.52, 7.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // 2. Delicate rising steam wisps above V60
   ctx.save();
+  ctx.filter = 'blur(3.5px)';
   for (let i = 0; i < 3; i++) {
-    const sx = cx + (i - 1) * 16;
-    const phase = (elapsed * 0.55 + i * 0.33) % 1;
-    const alpha = Math.sin(phase * Math.PI) * (dark ? 0.16 : 0.28);
+    const sx = cx + (i - 1) * 14;
+    const phase = (elapsed * 0.45 + i * 0.33) % 1;
+    const alpha = Math.sin(phase * Math.PI) * (dark ? 0.14 : 0.28);
     ctx.strokeStyle = 'rgba(255,252,246,' + alpha.toFixed(3) + ')';
-    ctx.lineWidth = 4 + phase * 3;
+    ctx.lineWidth = 4.5 + phase * 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(sx, coneTopY - 4 - phase * 18);
+    ctx.moveTo(sx, coneTopY - 4 - phase * 16);
     ctx.bezierCurveTo(
-      sx - 7 + Math.sin(elapsed * 1.4 + i) * 4, coneTopY - 20 - phase * 22,
-      sx + 7, coneTopY - 36 - phase * 24,
-      sx - 2, coneTopY - 50 - phase * 26
+      sx - 7 + Math.sin(elapsed * 1.2 + i) * 4, coneTopY - 20 - phase * 22,
+      sx + 7, coneTopY - 38 - phase * 24,
+      sx - 2, coneTopY - 54 - phase * 26
     );
     ctx.stroke();
   }
   ctx.restore();
 
-  // 3. Borosilicate Glass Carafe C-handle (right side)
+  // 3. Borosilicate Glass Carafe C-handle (right side with crystal glass inner reflection)
   ctx.save();
-  ctx.strokeStyle = dark ? 'rgba(235,230,224,0.34)' : 'rgba(130,122,114,0.34)';
-  ctx.lineWidth = 5.5;
+  ctx.strokeStyle = dark ? 'rgba(235,230,224,0.32)' : 'rgba(138,128,118,0.32)';
+  ctx.lineWidth = 6.2;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx + srvW * 0.49, serverTopY + 12);
+  ctx.moveTo(cx + srvW * 0.48, serverTopY + 11);
   ctx.bezierCurveTo(
-    cx + srvW * 0.88, serverTopY + 10,
-    cx + srvW * 0.88, serverBotY - 14,
-    cx + srvW * 0.52, serverBotY - 16
+    cx + srvW * 0.89, serverTopY + 9,
+    cx + srvW * 0.89, serverBotY - 12,
+    cx + srvW * 0.50, serverBotY - 15
   );
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+  ctx.lineWidth = 1.9;
   ctx.stroke();
   ctx.restore();
 
-  // 4. Carafe glass body path (reused for clipping liquid + outer stroke)
+  // 4. Carafe borosilicate glass body path (with refined pouring spout lip on upper left)
   function carafePath() {
     ctx.beginPath();
-    ctx.moveTo(cx - srvW * 0.54, serverTopY);
-    ctx.lineTo(cx - srvW * 0.45, serverTopY + 6);
-    ctx.quadraticCurveTo(cx - srvW * 0.56, serverBotY - 16, cx - srvW * 0.47, serverBotY - 4);
-    ctx.quadraticCurveTo(cx - srvW * 0.40, serverBotY + 5, cx, serverBotY + 5);
-    ctx.quadraticCurveTo(cx + srvW * 0.40, serverBotY + 5, cx + srvW * 0.47, serverBotY - 4);
-    ctx.quadraticCurveTo(cx + srvW * 0.56, serverBotY - 16, cx + srvW * 0.46, serverTopY + 4);
-    ctx.lineTo(cx + srvW * 0.48, serverTopY);
+    ctx.moveTo(cx - srvW * 0.55, serverTopY - 1);
+    ctx.quadraticCurveTo(cx - srvW * 0.46, serverTopY + 5, cx - srvW * 0.47, serverTopY + 12);
+    ctx.bezierCurveTo(cx - srvW * 0.56, serverTopY + 34, cx - srvW * 0.57, serverBotY - 16, cx - srvW * 0.46, serverBotY - 3);
+    ctx.quadraticCurveTo(cx - srvW * 0.38, serverBotY + 6, cx, serverBotY + 6);
+    ctx.quadraticCurveTo(cx + srvW * 0.38, serverBotY + 6, cx + srvW * 0.46, serverBotY - 3);
+    ctx.bezierCurveTo(cx + srvW * 0.57, serverBotY - 16, cx + srvW * 0.56, serverTopY + 34, cx + srvW * 0.47, serverTopY + 12);
+    ctx.quadraticCurveTo(cx + srvW * 0.46, serverTopY + 5, cx + srvW * 0.50, serverTopY);
     ctx.closePath();
   }
 
-  // Translucent glass background tint
+  // Translucent crystal glass tint & internal coffee volume
   ctx.save();
   carafePath();
-  const glassTint = ctx.createLinearGradient(cx - srvW * 0.5, 0, cx + srvW * 0.5, 0);
-  glassTint.addColorStop(0, dark ? 'rgba(255,255,255,0.12)' : 'rgba(220,215,208,0.34)');
-  glassTint.addColorStop(0.22, 'rgba(255,255,255,0.06)');
-  glassTint.addColorStop(0.8, 'rgba(255,255,255,0.05)');
-  glassTint.addColorStop(1, dark ? 'rgba(255,255,255,0.14)' : 'rgba(210,204,196,0.36)');
+  const glassTint = ctx.createLinearGradient(cx - srvW * 0.54, 0, cx + srvW * 0.54, 0);
+  glassTint.addColorStop(0, dark ? 'rgba(255,255,255,0.16)' : 'rgba(205,198,188,0.34)');
+  glassTint.addColorStop(0.14, 'rgba(255,255,255,0.28)');
+  glassTint.addColorStop(0.32, 'rgba(255,255,255,0.04)');
+  glassTint.addColorStop(0.76, 'rgba(255,255,255,0.04)');
+  glassTint.addColorStop(0.90, 'rgba(255,255,255,0.22)');
+  glassTint.addColorStop(1, dark ? 'rgba(255,255,255,0.16)' : 'rgba(195,188,178,0.38)');
   ctx.fillStyle = glassTint;
   ctx.fill();
   ctx.clip();
 
-  // 5. Brewed Amber-Chestnut Coffee inside glass server
-  const liqH = (serverBotY - serverTopY) * (0.44 + progress * 0.24);
-  const liqY = serverBotY + 4 - liqH;
-  const liqG = ctx.createLinearGradient(0, liqY, 0, serverBotY + 5);
-  liqG.addColorStop(0, '#c6681e');
-  liqG.addColorStop(0.28, '#933e0d');
-  liqG.addColorStop(0.75, '#5b2207');
-  liqG.addColorStop(1, '#a94f14'); // warm bottom glass caustic bounce
+  // 5. Brewed Translucent Amber-Mahogany Coffee inside glass server
+  const liqH = (serverBotY - serverTopY) * (0.45 + progress * 0.22);
+  const liqY = serverBotY + 5 - liqH;
+  const liqG = ctx.createLinearGradient(0, liqY, 0, serverBotY + 6);
+  liqG.addColorStop(0, '#d27322');
+  liqG.addColorStop(0.24, '#9e430e');
+  liqG.addColorStop(0.68, '#541e06');
+  liqG.addColorStop(0.90, '#3a1303');
+  liqG.addColorStop(1, '#b85a18'); // warm refractive bottom glass caustic
   ctx.fillStyle = liqG;
-  ctx.fillRect(cx - srvW, liqY, srvW * 2, liqH + 6);
+  ctx.fillRect(cx - srvW, liqY, srvW * 2, liqH + 8);
 
-  // Subtle vertical specular glass highlights on left/right walls over liquid
-  ctx.fillStyle = 'rgba(255,250,242,0.28)';
-  ctx.fillRect(cx - srvW * 0.41, serverTopY + 6, 4, serverBotY - serverTopY - 12);
-  ctx.fillStyle = 'rgba(255,250,242,0.18)';
-  ctx.fillRect(cx + srvW * 0.35, serverTopY + 6, 3, serverBotY - serverTopY - 12);
+  // Warm backlit amber transmission glow inside center-right of liquid
+  const transG = ctx.createRadialGradient(cx + srvW * 0.10, liqY + liqH * 0.45, 2, cx + srvW * 0.08, liqY + liqH * 0.5, srvW * 0.42);
+  transG.addColorStop(0, 'rgba(236, 134, 42, 0.34)');
+  transG.addColorStop(1, 'rgba(236, 134, 42, 0)');
+  ctx.fillStyle = transG;
+  ctx.fillRect(cx - srvW, liqY, srvW * 2, liqH + 8);
 
-  // Coffee meniscus surface ellipse + expanding golden ripples
-  ctx.fillStyle = '#cf7426';
+  // Subtle shadow cast by V60 flange onto upper glass walls
+  const neckSh = ctx.createLinearGradient(0, serverTopY, 0, serverTopY + 16);
+  neckSh.addColorStop(0, 'rgba(54, 38, 22, 0.22)');
+  neckSh.addColorStop(1, 'rgba(54, 38, 22, 0)');
+  ctx.fillStyle = neckSh;
+  ctx.fillRect(cx - srvW, serverTopY, srvW * 2, 16);
+
+  // Glossy coffee meniscus surface ellipse + golden rim highlight + expanding ripples
+  const menG = ctx.createRadialGradient(cx + 6, liqY - 1, 2, cx, liqY, srvW * 0.50);
+  menG.addColorStop(0, '#e8953d');
+  menG.addColorStop(0.55, '#c96b1f');
+  menG.addColorStop(1, '#8c3b0e');
+  ctx.fillStyle = menG;
   ctx.beginPath();
-  ctx.ellipse(cx, liqY, srvW * 0.48, 5.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, liqY, srvW * 0.49, 5.2, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 228, 184, 0.48)';
+  ctx.lineWidth = 0.85;
+  ctx.stroke();
 
   for (let i = ripples.length - 1; i >= 0; i--) {
-    ripples[i].r += dt * 19 * flow;
-    ripples[i].a -= dt * 0.85 * flow;
+    ripples[i].r += dt * 18 * flow;
+    ripples[i].a -= dt * 0.82 * flow;
     if (ripples[i].a <= 0 || ripples[i].r > srvW * 0.42) { ripples.splice(i, 1); continue; }
-    ctx.strokeStyle = 'rgba(255, 224, 178,' + ripples[i].a.toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(255, 232, 192,' + ripples[i].a.toFixed(3) + ')';
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.ellipse(cx, liqY, ripples[i].r, ripples[i].r * 0.26, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, liqY, ripples[i].r, ripples[i].r * 0.24, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // Live amber coffee stream dripping from V60 tip into carafe
+  // Live glossy amber coffee stream dripping from V60 tip into carafe
   if (pouring) {
-    const streamW = 2.4 + Math.sin(elapsed * 9) * 0.35;
+    const streamW = 2.3 + Math.sin(elapsed * 9) * 0.3;
     const stG = ctx.createLinearGradient(0, coneBotY + 12, 0, liqY);
-    stG.addColorStop(0, '#7c340b');
-    stG.addColorStop(0.55, '#c46319');
-    stG.addColorStop(1, '#e8933c');
+    stG.addColorStop(0, '#6e2b08');
+    stG.addColorStop(0.50, '#c8661a');
+    stG.addColorStop(1, '#f0a24c');
     ctx.strokeStyle = stG;
     ctx.lineWidth = streamW;
     ctx.lineCap = 'round';
@@ -3152,69 +3340,129 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.moveTo(cx, coneBotY + 11);
     ctx.lineTo(cx, liqY);
     ctx.stroke();
+    // Specular highlight thread along stream
+    ctx.strokeStyle = 'rgba(255,244,224,0.52)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx + 0.5, coneBotY + 13);
+    ctx.lineTo(cx + 0.5, liqY - 1);
+    ctx.stroke();
   }
+
+  // Curved borosilicate specular reflections along left & right glass shoulders
+  const specL = ctx.createLinearGradient(cx - srvW * 0.44, 0, cx - srvW * 0.34, 0);
+  specL.addColorStop(0, 'rgba(255,255,255,0)');
+  specL.addColorStop(0.45, 'rgba(255,253,248,0.48)');
+  specL.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = specL;
+  ctx.beginPath();
+  ctx.moveTo(cx - srvW * 0.43, serverTopY + 10);
+  ctx.quadraticCurveTo(cx - srvW * 0.49, (serverTopY + serverBotY) * 0.55, cx - srvW * 0.40, serverBotY - 6);
+  ctx.lineTo(cx - srvW * 0.33, serverBotY - 6);
+  ctx.quadraticCurveTo(cx - srvW * 0.42, (serverTopY + serverBotY) * 0.55, cx - srvW * 0.36, serverTopY + 10);
+  ctx.closePath();
+  ctx.fill();
+
+  const specR = ctx.createLinearGradient(cx + srvW * 0.33, 0, cx + srvW * 0.44, 0);
+  specR.addColorStop(0, 'rgba(255,255,255,0)');
+  specR.addColorStop(0.55, 'rgba(255,253,248,0.34)');
+  specR.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = specR;
+  ctx.beginPath();
+  ctx.moveTo(cx + srvW * 0.34, serverTopY + 10);
+  ctx.quadraticCurveTo(cx + srvW * 0.42, (serverTopY + serverBotY) * 0.55, cx + srvW * 0.34, serverBotY - 6);
+  ctx.lineTo(cx + srvW * 0.41, serverBotY - 6);
+  ctx.quadraticCurveTo(cx + srvW * 0.49, (serverTopY + serverBotY) * 0.55, cx + srvW * 0.41, serverTopY + 10);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 
-  // Crisp outer borosilicate glass outline
+  // Double-edge borosilicate glass rim & outer wall contour
   carafePath();
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(110,100,90,0.26)';
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.26)' : 'rgba(116,104,92,0.26)';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 
-  // 6. Matte White Ceramic V60 Flange Disc
-  const flW = srvW * 0.56;
-  ctx.fillStyle = dark ? '#3a342e' : '#dcd5c9';
+  // 6. Matte Ivory Stoneware V60 Flange Disc with realistic bevel & shadow
+  const flW = srvW * 0.565;
+  ctx.fillStyle = dark ? '#36302a' : '#cfc5b7';
   ctx.beginPath();
-  ctx.ellipse(cx, coneBotY + 12, flW, 6.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, coneBotY + 11.5, flW, 5.8, 0, 0, Math.PI * 2);
   ctx.fill();
   const flTop = ctx.createLinearGradient(cx - flW, coneBotY + 8, cx + flW, coneBotY + 8);
-  flTop.addColorStop(0, dark ? '#d8d0c4' : '#f3eee6');
-  flTop.addColorStop(0.45, '#ffffff');
-  flTop.addColorStop(1, dark ? '#a69d90' : '#ddd5c8');
+  flTop.addColorStop(0, dark ? '#b8afa2' : '#ded6c9');
+  flTop.addColorStop(0.32, '#f4efe7');
+  flTop.addColorStop(0.66, '#fffdf9');
+  flTop.addColorStop(1, dark ? '#9a9082' : '#d7cec0');
   ctx.fillStyle = flTop;
   ctx.beginPath();
-  ctx.ellipse(cx, coneBotY + 9, flW, 5.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, coneBotY + 9, flW, 5.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 7. Ribbed Matte Ceramic V60 Cone Dripper
-  const topW = srvW * 0.62;
-  const botW = srvW * 0.25;
+  // 7. Sculpted Spiral-Fluted Matte Ivory Ceramic V60 Cone Dripper
+  const topW = srvW * 0.635;
+  const botW = srvW * 0.245;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - topW, coneTopY);
   ctx.lineTo(cx - botW, coneBotY + 8);
-  ctx.ellipse(cx, coneBotY + 8, botW, 4, 0, Math.PI, 0, true);
+  ctx.ellipse(cx, coneBotY + 8, botW, 3.8, 0, Math.PI, 0, true);
   ctx.lineTo(cx + topW, coneTopY);
   ctx.closePath();
 
-  const cerG = ctx.createLinearGradient(cx - topW, 0, cx + topW, 0);
-  cerG.addColorStop(0, '#dbd3c6');
-  cerG.addColorStop(0.24, '#f7f3ec');
-  cerG.addColorStop(0.48, '#ede7dd');
-  cerG.addColorStop(0.76, '#d6cec1');
-  cerG.addColorStop(1, '#c5bbb0');
+  // Warm directional stoneware studio shading (lit softly from upper-right)
+  const cerG = ctx.createLinearGradient(cx - topW, coneTopY, cx + topW, coneBotY);
+  cerG.addColorStop(0, '#cfc6b8');
+  cerG.addColorStop(0.18, '#e3dcd0');
+  cerG.addColorStop(0.46, '#f6f2eb');
+  cerG.addColorStop(0.74, '#fffcf7');
+  cerG.addColorStop(0.92, '#ede6da');
+  cerG.addColorStop(1, '#d3c9ba');
   ctx.fillStyle = cerG;
   ctx.fill();
 
-  // Subtle sculptural horizontal ceramic lathe bands / ribs
+  // Sculpted diagonal spiral stoneware flutes + soft lathe shading inside cone
   ctx.clip();
-  for (let i = 0; i < 6; i++) {
-    const ry = coneTopY + 10 + i * 11;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(130,118,104,0.14)';
-    ctx.lineWidth = 2;
+  for (let i = -3; i <= 4; i++) {
+    const xTop = cx + i * (topW * 0.29);
+    const xBot = cx + (i - 0.85) * (botW * 0.42);
+    // Soft shadow edge of flute
+    ctx.strokeStyle = 'rgba(128, 114, 98, 0.14)';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.ellipse(cx, ry, topW * (1 - i * 0.08), 5.5, 0, 0.1, Math.PI - 0.1);
+    ctx.moveTo(xTop, coneTopY + 2);
+    ctx.quadraticCurveTo((xTop + xBot) * 0.5 - 5, (coneTopY + coneBotY) * 0.54, xBot, coneBotY + 9);
+    ctx.stroke();
+    // Bright highlight ridge beside flute
+    ctx.strokeStyle = 'rgba(255, 253, 248, 0.52)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xTop + 2.2, coneTopY + 2);
+    ctx.quadraticCurveTo((xTop + xBot) * 0.5 - 2.8, (coneTopY + coneBotY) * 0.54, xBot + 1.8, coneBotY + 9);
     ctx.stroke();
   }
+  // Subtle bottom occlusion shadow where cone meets flange
+  const baseOcc = ctx.createLinearGradient(0, coneBotY - 6, 0, coneBotY + 10);
+  baseOcc.addColorStop(0, 'rgba(96,82,66,0)');
+  baseOcc.addColorStop(1, 'rgba(96,82,66,0.16)');
+  ctx.fillStyle = baseOcc;
+  ctx.fillRect(cx - topW, coneBotY - 6, topW * 2, 18);
   ctx.restore();
 
-  // Ceramic cone top rim + recessed warm interior
-  ctx.fillStyle = '#d3c8b8';
+  // Warm recessed ceramic cone interior + crisp glazed porcelain rim
+  const inG = ctx.createRadialGradient(cx + 8, coneTopY, 2, cx, coneTopY, topW);
+  inG.addColorStop(0, '#c6b8a5');
+  inG.addColorStop(0.65, '#dcd2c4');
+  inG.addColorStop(1, '#ede6db');
+  ctx.fillStyle = inG;
   ctx.beginPath();
-  ctx.ellipse(cx, coneTopY, topW, 6.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, coneTopY, topW, 6.2, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#f8f5ef';
+  ctx.strokeStyle = '#fbf8f3';
   ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(136,122,106,0.18)';
+  ctx.lineWidth = 0.7;
   ctx.stroke();
 });
 `,
@@ -3347,94 +3595,134 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // 1. Honed warm travertine stone slab surface
+  // 1. Honed fine-pored Roman travertine limestone slab (no harsh stripes)
   const stone = ctx.createLinearGradient(0, 0, w, h);
-  stone.addColorStop(0, '#e3dbd0');
-  stone.addColorStop(0.45, '#d5cab9');
-  stone.addColorStop(1, '#c6b8a4');
+  stone.addColorStop(0, '#eae3d8');
+  stone.addColorStop(0.45, '#ddd4c5');
+  stone.addColorStop(1, '#c9bcab');
   ctx.fillStyle = stone;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle horizontal sedimentary travertine veins
-  for (let i = 0; i < 16; i++) {
-    const y = (i / 16) * h + rand(i + 3) * 8;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,252,245,0.22)' : 'rgba(130,115,96,0.12)';
-    ctx.lineWidth = 1.5 + rand(i + 9) * 3;
+  // Subtle organic mineral cloud patches & fine travertine pores
+  for (let i = 0; i < 12; i++) {
+    const px = rand(i * 5.1 + 1) * w;
+    const py = rand(i * 5.1 + 2) * h;
+    const pr = 26 + rand(i * 5.1 + 3) * 44;
+    const cg = ctx.createRadialGradient(px, py, 2, px, py, pr);
+    cg.addColorStop(0, i % 2 === 0 ? 'rgba(255,251,244,0.16)' : 'rgba(138,122,102,0.08)');
+    cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+  }
+  for (let i = 0; i < 64; i++) {
+    const px = rand(i * 9.7 + 4) * w;
+    const py = rand(i * 9.7 + 5) * h;
+    const pw = 1.4 + rand(i * 9.7 + 6) * 4.2;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(255,252,246,0.22)' : 'rgba(120,104,86,0.11)';
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(w * 0.35, y + 4, w * 0.65, y - 3, w, y + 2);
-    ctx.stroke();
+    ctx.ellipse(px, py, pw, 0.8 + rand(i + 1) * 0.8, 0.12, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Diagonal warm window sunlight band + soft botanical leaf shadow
-  const light = ctx.createLinearGradient(w * 0.15, 0, w * 0.85, h);
-  light.addColorStop(0, 'rgba(92,78,62,0.14)');
-  light.addColorStop(0.32, 'rgba(255,248,236,0.38)');
-  light.addColorStop(0.68, 'rgba(255,246,232,0.24)');
-  light.addColorStop(1, 'rgba(84,68,52,0.22)');
+  // Warm diagonal afternoon window sunlight band across center-right of stone
+  const light = ctx.createLinearGradient(w * 0.08, 0, w * 0.92, h);
+  light.addColorStop(0, 'rgba(82,66,50,0.18)');
+  light.addColorStop(0.28, 'rgba(255,249,238,0.44)');
+  light.addColorStop(0.62, 'rgba(255,246,232,0.26)');
+  light.addColorStop(1, 'rgba(78,62,46,0.26)');
   ctx.fillStyle = light;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft dappled afternoon botanical leaf shadow in top-left corner
-  const drift = Math.sin(elapsed * 0.7) * 2.5;
+  // Soft dappled afternoon botanical leaf shadow drifting gently across top-left
+  const drift = Math.sin(elapsed * 0.6) * 2.2;
   ctx.save();
-  ctx.filter = 'blur(5px)';
-  ctx.fillStyle = 'rgba(78,62,46,0.16)';
+  ctx.filter = 'blur(7px)';
+  ctx.fillStyle = 'rgba(64,48,34,0.24)';
   ctx.beginPath();
-  ctx.moveTo(-6 + drift, -4);
-  ctx.quadraticCurveTo(28 + drift, 18, 62 + drift, 42);
-  ctx.quadraticCurveTo(42 + drift, 52, 16 + drift, 36);
-  ctx.quadraticCurveTo(38 + drift, 62, 52 + drift, 76);
-  ctx.quadraticCurveTo(22 + drift, 74, -4 + drift, 44);
+  ctx.moveTo(-10 + drift, -8);
+  ctx.quadraticCurveTo(36 + drift, 12, 74 + drift, 34);
+  ctx.quadraticCurveTo(50 + drift, 48, 22 + drift, 38);
+  ctx.quadraticCurveTo(48 + drift, 64, 62 + drift, 86);
+  ctx.quadraticCurveTo(26 + drift, 80, -8 + drift, 52);
   ctx.closePath();
+  ctx.fill();
+  // Secondary soft frond shadow along upper-right corner
+  ctx.fillStyle = 'rgba(64,48,34,0.12)';
+  ctx.beginPath();
+  ctx.ellipse(w * 0.86 + drift * 0.6, h * 0.14, 34, 14, -0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // 2. Cluster of ~24 photorealistic 3D roasted Arabica coffee beans
+  // 2. Natural cluster of 26 sculptural 3D roasted Arabica coffee beans
   const o = ORIGINS[idx];
-  const count = 24;
+  const count = 26;
+  const beans = [];
   for (let i = 0; i < count; i++) {
-    const s = o.seed + i * 7.3;
-    const rad = Math.sqrt(rand(s)) * w * 0.34;
+    const s = o.seed + i * 7.31;
+    // Organic dense center cluster with a few scattered edge beans
+    const rad = Math.pow(rand(s), 0.68) * w * 0.36;
     const ang = rand(s + 1.4) * Math.PI * 2;
-    const bx = w * 0.5 + Math.cos(ang) * rad;
-    const by = h * 0.52 + Math.sin(ang) * rad * 0.96;
+    const bx = w * 0.50 + Math.cos(ang) * rad;
+    const by = h * 0.52 + Math.sin(ang) * rad * 0.94;
     const rot = rand(s + 2.8) * Math.PI * 2;
-    const rx = 7.4 + rand(s + 4.1) * 2.2;
-    const ry = rx * 0.68;
-
-    ctx.save();
-    ctx.translate(bx, by);
-    // Directional cast shadow on stone
-    ctx.fillStyle = 'rgba(42, 28, 16, 0.28)';
+    const rx = 8.4 + rand(s + 4.1) * 2.6;
+    const ry = rx * (0.66 + rand(s + 5.2) * 0.08);
+    beans.push({ bx, by, rot, rx, ry });
+  }
+  // Pass 1: Soft directional cast shadows onto travertine stone
+  ctx.save();
+  ctx.filter = 'blur(2.4px)';
+  for (let i = 0; i < beans.length; i++) {
+    const b = beans[i];
+    ctx.fillStyle = 'rgba(40, 24, 12, 0.30)';
     ctx.beginPath();
-    ctx.ellipse(3.5, 4.2, rx * 0.96, ry * 0.9, rot, 0, Math.PI * 2);
+    ctx.ellipse(b.bx + 4.2, b.by + 5.0, b.rx * 0.98, b.ry * 0.92, b.rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Pass 2: Crisp 3D roasted beans with specular oil sheen & curved S-cleft chaff
+  for (let i = 0; i < beans.length; i++) {
+    const b = beans[i];
+    ctx.save();
+    ctx.translate(b.bx, b.by);
+    // Tight contact occlusion shadow directly under bean
+    ctx.fillStyle = 'rgba(26, 14, 6, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(1.2, 1.8, b.rx * 0.96, b.ry * 0.90, b.rot, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3D roasted bean body
-    ctx.rotate(rot);
-    const bg = ctx.createRadialGradient(-rx * 0.28, -ry * 0.32, 1, 0, 0, rx * 1.15);
+    ctx.rotate(b.rot);
+    const bg = ctx.createRadialGradient(-b.rx * 0.28, -b.ry * 0.34, 0.8, 0, 0, b.rx * 1.18);
     bg.addColorStop(0, o.roast[0]);
-    bg.addColorStop(0.55, o.roast[1]);
-    bg.addColorStop(1, o.roast[2]);
+    bg.addColorStop(0.48, o.roast[1]);
+    bg.addColorStop(0.86, o.roast[2]);
+    bg.addColorStop(1, '#190b04');
     ctx.fillStyle = bg;
     ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Characteristic curved S-center crease + chaff highlight
-    ctx.strokeStyle = 'rgba(20, 10, 4, 0.72)';
-    ctx.lineWidth = 1.2;
+    // Subtle warm roasted-oil specular catchlight on upper-left crown
+    ctx.fillStyle = 'rgba(255, 224, 188, 0.20)';
     ctx.beginPath();
-    ctx.moveTo(-rx * 0.78, 0.4);
-    ctx.bezierCurveTo(-rx * 0.25, -1.6, rx * 0.25, 1.6, rx * 0.78, -0.4);
+    ctx.ellipse(-b.rx * 0.28, -b.ry * 0.32, b.rx * 0.36, b.ry * 0.22, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Characteristic curved S-center crease + warm pale silverskin chaff line
+    ctx.strokeStyle = 'rgba(16, 7, 2, 0.78)';
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-b.rx * 0.80, 0.5);
+    ctx.bezierCurveTo(-b.rx * 0.26, -1.9, b.rx * 0.26, 1.9, b.rx * 0.80, -0.5);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(222, 178, 132, 0.32)';
-    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = 'rgba(232, 188, 138, 0.42)';
+    ctx.lineWidth = 0.7;
     ctx.beginPath();
-    ctx.moveTo(-rx * 0.65, -0.5);
-    ctx.bezierCurveTo(-rx * 0.2, -2.2, rx * 0.2, 0.9, rx * 0.65, -1.0);
+    ctx.moveTo(-b.rx * 0.68, -0.4);
+    ctx.bezierCurveTo(-b.rx * 0.22, -2.5, b.rx * 0.22, 1.0, b.rx * 0.68, -1.1);
     ctx.stroke();
     ctx.restore();
   }
@@ -3528,8 +3816,8 @@ cupRing.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    pxS.set(-0.20 + Math.cos(elapsed * 0.65) * 0.26);
-    pyS.set(-0.18 + Math.sin(elapsed * 0.52) * 0.24);
+    pxS.set(-0.22 + Math.cos(elapsed * 0.55) * 0.14);
+    pyS.set(-0.20 + Math.sin(elapsed * 0.45) * 0.14);
   }
   const px = pxS.step(dt), py = pyS.step(dt);
 
@@ -3554,35 +3842,36 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const rx = cx + px * R * 0.72;
   const ry = cy + py * R * 0.72;
 
-  // Velvety chestnut-to-espresso crema radial fill centered softly toward probe
-  const crema = ctx.createRadialGradient(rx * 0.65 + cx * 0.35, ry * 0.65 + cy * 0.35, 6, cx, cy, R);
-  crema.addColorStop(0, '#c88c42');
-  crema.addColorStop(0.38, '#9d6224');
-  crema.addColorStop(0.76, '#6e3b14');
-  crema.addColorStop(1, '#3e1e08');
+  // Luminous golden-honey to rich chestnut-espresso crema radial fill
+  const crema = ctx.createRadialGradient(rx * 0.72 + cx * 0.28, ry * 0.72 + cy * 0.28, 4, cx, cy, R * 1.02);
+  crema.addColorStop(0, '#e9ad54');
+  crema.addColorStop(0.28, '#cc8432');
+  crema.addColorStop(0.62, '#8f4d18');
+  crema.addColorStop(0.88, '#54270a');
+  crema.addColorStop(1, '#311404');
   ctx.fillStyle = crema;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle inner porcelain cup shadow
-  const rimSh = ctx.createRadialGradient(cx, cy, R * 0.76, cx, cy, R);
+  // Subtle inner porcelain cup lip occlusion shadow
+  const rimSh = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R);
   rimSh.addColorStop(0, 'rgba(0,0,0,0)');
-  rimSh.addColorStop(1, 'rgba(20,9,2,0.42)');
+  rimSh.addColorStop(1, 'rgba(18,7,1,0.44)');
   ctx.fillStyle = rimSh;
   ctx.fillRect(0, 0, w, h);
 
-  // Organic topographic swirl contour lines warped smoothly around probe
+  // Delicate organic topographic swirl contour lines warped smoothly around probe
   const rings = 7;
   for (let k = 1; k <= rings; k++) {
-    const baseR = (k / (rings + 0.5)) * R * 1.05;
-    ctx.strokeStyle = 'rgba(255, 240, 214,' + (0.28 - k * 0.024).toFixed(3) + ')';
+    const baseR = (k / (rings + 0.45)) * R * 1.06;
+    ctx.strokeStyle = 'rgba(255, 244, 222,' + (0.32 - k * 0.026).toFixed(3) + ')';
     ctx.lineWidth = 0.85;
     ctx.beginPath();
-    const steps = 64;
+    const steps = 72;
     for (let i = 0; i <= steps; i++) {
       const a = (i / steps) * Math.PI * 2;
       const wobble =
-        Math.sin(a * 3 + elapsed * 0.7 + k * 0.9) * (4 + k * 1.1) +
-        Math.cos(a * 2 - elapsed * 0.45 + px * 2) * (5 + k * 0.8);
+        Math.sin(a * 3 + elapsed * 0.65 + k * 0.85) * (3.6 + k * 1.05) +
+        Math.cos(a * 2 - elapsed * 0.42 + px * 2) * (4.4 + k * 0.75);
       const r = baseR + wobble;
       const ox = FORMA.lerp(rx, cx, k / (rings + 1));
       const oy = FORMA.lerp(ry, cy, k / (rings + 1));
@@ -3594,11 +3883,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.stroke();
   }
 
-  // Crisp floating white circular reticle probe
+  // Crisp floating white circular tasting probe reticle
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-  ctx.lineWidth = 1.6;
-  ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.94)';
+  ctx.lineWidth = 1.65;
+  ctx.shadowColor = 'rgba(0,0,0,0.24)';
   ctx.shadowBlur = 6;
   ctx.beginPath();
   ctx.arc(rx, ry, 11.5, 0, Math.PI * 2);
@@ -3715,36 +4004,48 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, w, h);
 
   const baseY = h * (1 - lvl);
-  const amp = 4.2 + Math.abs(splash) * 0.7;
+  const amp = 3.8 + Math.abs(splash) * 0.65;
 
-  // Rear translucent warm golden crema wave
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 4) {
-    const y = baseY - 3 + Math.sin((x / w) * Math.PI * 2.2 - elapsed * 1.9 * flow + 1.2) * (amp * 0.85);
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(w, h);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(222, 134, 52, 0.45)';
-  ctx.fill();
-
-  // Front rich amber-to-espresso coffee liquid wave
+  // Rear translucent warm golden honey crema wave
   ctx.beginPath();
   ctx.moveTo(0, h);
   for (let x = 0; x <= w; x += 3) {
-    const y = baseY + Math.sin((x / w) * Math.PI * 2.0 + elapsed * 2.4 * flow) * amp;
+    const y = baseY - 2.5 + Math.sin((x / w) * Math.PI * 2.1 - elapsed * 1.8 * flow + 1.1) * (amp * 0.8);
     ctx.lineTo(x, y);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
-  const liqG = ctx.createLinearGradient(0, baseY - 8, 0, h);
-  liqG.addColorStop(0, '#dc7b28');
-  liqG.addColorStop(0.28, '#9f4614');
-  liqG.addColorStop(0.72, '#5a2208');
-  liqG.addColorStop(1, '#311104');
+  const rearG = ctx.createLinearGradient(0, baseY - 8, 0, baseY + 32);
+  rearG.addColorStop(0, 'rgba(234, 158, 72, 0.42)');
+  rearG.addColorStop(1, 'rgba(180, 92, 28, 0.12)');
+  ctx.fillStyle = rearG;
+  ctx.fill();
+
+  // Front rich translucent amber-to-espresso coffee liquid wave
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  const wavePts = [];
+  for (let x = 0; x <= w; x += 2) {
+    const y = baseY + Math.sin((x / w) * Math.PI * 1.9 + elapsed * 2.2 * flow) * amp;
+    ctx.lineTo(x, y);
+    wavePts.push([x, y]);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  const liqG = ctx.createLinearGradient(0, baseY - 6, 0, h);
+  liqG.addColorStop(0, '#e08632');
+  liqG.addColorStop(0.22, '#ab4d16');
+  liqG.addColorStop(0.64, '#5e2409');
+  liqG.addColorStop(1, '#2c0f03');
   ctx.fillStyle = liqG;
   ctx.fill();
+
+  // Delicate luminous amber-gold meniscus highlight hugging the liquid crest
+  ctx.beginPath();
+  wavePts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
+  ctx.strokeStyle = 'rgba(255, 224, 178, 0.46)';
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
 });
 `,
       },
@@ -3901,175 +4202,293 @@ function drawTopDownGT(ctx, cx, cy, s, elapsed, beam, accent, bMul, trunkOpen) {
   ctx.translate(cx, cy);
   ctx.scale(s, s);
 
-  // 1. Feathered volumetric ice-blue matrix headlight beams projecting forward
+  // 1. Sleek conical volumetric ice-blue matrix headlight beams originating from headlamp corners
   if (beam > 0.02) {
-    const fl = 1 + Math.sin(elapsed * 2.0) * 0.03;
+    const fl = 1 + Math.sin(elapsed * 1.8) * 0.03;
     ctx.save();
-    ctx.filter = 'blur(5px)';
+    ctx.filter = 'blur(6px)';
     [-38, 38].forEach((dx) => {
-      const g = ctx.createRadialGradient(dx, -114, 2, dx * 1.12, -165, 68 * fl);
-      g.addColorStop(0, 'rgba(218, 246, 255,' + Math.min(0.9, 0.72 * beam * bMul).toFixed(3) + ')');
-      g.addColorStop(0.38, 'rgba(56, 189, 248,' + Math.min(0.55, 0.34 * beam * bMul).toFixed(3) + ')');
+      const sign = dx < 0 ? -1 : 1;
+      const g = ctx.createLinearGradient(dx, -110, dx + sign * 8, -182 * fl);
+      g.addColorStop(0, 'rgba(218, 246, 255,' + Math.min(0.85, 0.62 * beam * bMul).toFixed(3) + ')');
+      g.addColorStop(0.28, 'rgba(56, 189, 248,' + Math.min(0.45, 0.28 * beam * bMul).toFixed(3) + ')');
+      g.addColorStop(0.70, 'rgba(56, 189, 248,' + Math.min(0.16, 0.10 * beam * bMul).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(dx * 1.06, -152, 13 * fl, 48 * fl, dx < 0 ? -0.1 : 0.1, 0, Math.PI * 2);
+      ctx.moveTo(dx - sign * 8, -112);
+      ctx.lineTo(dx + sign * 6, -112);
+      ctx.lineTo(dx + sign * 22, -180 * fl);
+      ctx.lineTo(dx - sign * 12, -180 * fl);
+      ctx.closePath();
       ctx.fill();
     });
     ctx.restore();
   }
 
-  // 2. Ground contact shadow
-  const sh = ctx.createRadialGradient(0, 6, 24, 0, 6, 148);
-  sh.addColorStop(0, 'rgba(0,0,0,0.92)');
-  sh.addColorStop(0.75, 'rgba(0,0,0,0.45)');
+  // 2. Ground contact shadow + subtle crimson rear floor bounce
+  const sh = ctx.createRadialGradient(0, 8, 22, 0, 8, 154);
+  sh.addColorStop(0, 'rgba(0,0,0,0.94)');
+  sh.addColorStop(0.75, 'rgba(0,0,0,0.48)');
   sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh;
   ctx.beginPath();
-  ctx.ellipse(0, 8, 76, 142, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 10, 78, 146, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. Slender aerodynamic side mirrors
-  ctx.fillStyle = '#9aa3b0';
-  ctx.beginPath();
-  ctx.ellipse(-57, -38, 12, 4.2, -0.22, 0, Math.PI * 2);
-  ctx.ellipse(57, -38, 12, 4.2, 0.22, 0, Math.PI * 2);
-  ctx.fill();
+  const tailGlow = ctx.createRadialGradient(0, 126, 4, 0, 130, 56);
+  tailGlow.addColorStop(0, 'rgba(244, 63, 94, 0.26)');
+  tailGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
+  ctx.fillStyle = tailGlow;
+  ctx.fillRect(-64, 100, 128, 60);
 
-  // 4. Sculpted GT Fastback Liquid-Silver Body Silhouette
+  // 3. Sculpted aerodynamic side mirrors (metallic cap + dark stem)
+  [-1, 1].forEach((side) => {
+    ctx.fillStyle = '#252b34';
+    ctx.fillRect(side > 0 ? 48 : -54, -41, 6, 3.5);
+    const mirG = ctx.createLinearGradient(side * 50, -45, side * 66, -33);
+    mirG.addColorStop(0, '#cfd6df');
+    mirG.addColorStop(0.55, '#86909e');
+    mirG.addColorStop(1, '#313742');
+    ctx.fillStyle = mirG;
+    ctx.beginPath();
+    ctx.ellipse(side * 59, -39, 10.5, 4.2, side * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 4. Sculpted Flagship GT Fastback Liquid-Silver Body Silhouette (muscular front/rear haunches)
   function bodyPath() {
     ctx.beginPath();
-    ctx.moveTo(0, -128);
-    // Front nose & muscular front wheel arch right
-    ctx.bezierCurveTo(28, -128, 48, -114, 52, -88);
-    ctx.bezierCurveTo(56, -64, 53, -38, 50, -14);
-    // Sculpted waist into wide rear GT haunch right
-    ctx.bezierCurveTo(49, 14, 57, 46, 56, 78);
-    ctx.bezierCurveTo(55, 108, 38, 125, 0, 126);
+    ctx.moveTo(0, -129);
+    // Tapered aerodynamic front nose into muscular front fender arch (right)
+    ctx.bezierCurveTo(26, -129, 46, -118, 53, -94);
+    ctx.bezierCurveTo(58, -74, 57, -50, 51, -26);
+    // Taut pinched waist along doors into wide muscular rear GT haunch
+    ctx.bezierCurveTo(48, -2, 51, 24, 57, 56);
+    ctx.bezierCurveTo(60, 82, 55, 108, 38, 121);
+    ctx.bezierCurveTo(25, 128, 12, 129, 0, 129);
     // Mirror left side
-    ctx.bezierCurveTo(-38, 125, -55, 108, -56, 78);
-    ctx.bezierCurveTo(-57, 46, -49, 14, -50, -14);
-    ctx.bezierCurveTo(-53, -38, -56, -64, -52, -88);
-    ctx.bezierCurveTo(-48, -114, -28, -128, 0, -128);
+    ctx.bezierCurveTo(-12, 129, -25, 128, -38, 121);
+    ctx.bezierCurveTo(-55, 108, -60, 82, -57, 56);
+    ctx.bezierCurveTo(-51, 24, -48, -2, -51, -26);
+    ctx.bezierCurveTo(-57, -50, -58, -74, -53, -94);
+    ctx.bezierCurveTo(-46, -118, -26, -129, 0, -129);
     ctx.closePath();
   }
 
   ctx.save();
   bodyPath();
-  const silverG = ctx.createLinearGradient(-58, 0, 58, 0);
-  silverG.addColorStop(0, '#3a414c');
-  silverG.addColorStop(0.14, '#c4cbd4');
-  silverG.addColorStop(0.28, '#eef2f7');
-  silverG.addColorStop(0.46, '#9ca5b2');
-  silverG.addColorStop(0.56, '#7a8391');
-  silverG.addColorStop(0.75, '#dce2ea');
-  silverG.addColorStop(0.89, '#a5aebc');
-  silverG.addColorStop(1, '#313742');
+  // Studio metallic titanium-silver body base gradient
+  const silverG = ctx.createLinearGradient(-59, 0, 59, 0);
+  silverG.addColorStop(0, '#2a303a');
+  silverG.addColorStop(0.10, '#8d96a4');
+  silverG.addColorStop(0.20, '#e3e8ef');
+  silverG.addColorStop(0.32, '#b6becb');
+  silverG.addColorStop(0.47, '#7d8694');
+  silverG.addColorStop(0.54, '#8d96a4');
+  silverG.addColorStop(0.69, '#dce2ea');
+  silverG.addColorStop(0.82, '#eceff5');
+  silverG.addColorStop(0.92, '#7d8694');
+  silverG.addColorStop(1, '#242a33');
   ctx.fillStyle = silverG;
   ctx.fill();
+  ctx.clip();
 
-  // Vertical studio specular sweep across hood & rear deck
-  const vSpec = ctx.createLinearGradient(0, -128, 0, 128);
-  vSpec.addColorStop(0, 'rgba(255,255,255,0.28)');
-  vSpec.addColorStop(0.25, 'rgba(255,255,255,0.06)');
-  vSpec.addColorStop(0.55, 'rgba(10,14,22,0.22)');
-  vSpec.addColorStop(0.85, 'rgba(255,255,255,0.20)');
-  vSpec.addColorStop(1, 'rgba(10,14,22,0.45)');
+  // Longitudinal studio reflection falloff (bright nose & rear deck, deeper waist)
+  const vSpec = ctx.createLinearGradient(0, -129, 0, 129);
+  vSpec.addColorStop(0, 'rgba(255,255,255,0.22)');
+  vSpec.addColorStop(0.24, 'rgba(255,255,255,0.04)');
+  vSpec.addColorStop(0.52, 'rgba(8,12,18,0.26)');
+  vSpec.addColorStop(0.80, 'rgba(255,255,255,0.16)');
+  vSpec.addColorStop(0.94, 'rgba(18,22,30,0.42)');
+  vSpec.addColorStop(1, 'rgba(6,8,12,0.72)');
   ctx.fillStyle = vSpec;
+  ctx.fillRect(-65, -135, 130, 270);
+
+  // Sculpted muscular wheel-arch fender highlights (4 corners)
+  [[-43, -78, 12, 34], [43, -78, 12, 34], [-45, 68, 13, 38], [45, 68, 13, 38]].forEach(([fx, fy, frx, fry]) => {
+    const fg = ctx.createRadialGradient(fx * 0.94, fy, 1, fx, fy, fry);
+    fg.addColorStop(0, 'rgba(255,255,255,0.34)');
+    fg.addColorStop(0.55, 'rgba(220,228,238,0.08)');
+    fg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, frx, fry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Recessed central sculpted hood valley & crisp power-dome character lines
+  const hoodValley = ctx.createLinearGradient(0, -124, 0, -56);
+  hoodValley.addColorStop(0, 'rgba(20,24,32,0.22)');
+  hoodValley.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+  hoodValley.addColorStop(1, 'rgba(12,16,22,0.26)');
+  ctx.fillStyle = hoodValley;
+  ctx.beginPath();
+  ctx.moveTo(-24, -120);
+  ctx.quadraticCurveTo(-30, -88, -28, -56);
+  ctx.lineTo(28, -56);
+  ctx.quadraticCurveTo(30, -88, 24, -120);
+  ctx.closePath();
   ctx.fill();
 
-  // Sculpted hood crease lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.34)';
-  ctx.lineWidth = 1.1;
+  // Hood shutline & fender crease highlights
+  ctx.strokeStyle = 'rgba(20,24,32,0.38)';
+  ctx.lineWidth = 0.85;
   ctx.beginPath();
-  ctx.moveTo(-25, -116); ctx.quadraticCurveTo(-31, -82, -26, -54);
-  ctx.moveTo(25, -116); ctx.quadraticCurveTo(31, -82, 26, -54);
+  ctx.moveTo(-25, -118); ctx.quadraticCurveTo(-32, -86, -29, -58);
+  ctx.moveTo(25, -118); ctx.quadraticCurveTo(32, -86, 29, -58);
   ctx.stroke();
 
-  // Outer body hairline rim
-  bodyPath();
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(-26.5, -117); ctx.quadraticCurveTo(-33.5, -86, -30.5, -58);
+  ctx.moveTo(26.5, -117); ctx.quadraticCurveTo(33.5, -86, 30.5, -58);
   ctx.stroke();
+
+  // Rear haunch shoulder crease lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  ctx.moveTo(-45, 22); ctx.quadraticCurveTo(-51, 64, -40, 106);
+  ctx.moveTo(45, 22); ctx.quadraticCurveTo(51, 64, 40, 106);
+  ctx.stroke();
+
+  // Dark recessed rear diffuser lip at very bottom
+  ctx.fillStyle = 'rgba(8, 10, 15, 0.78)';
+  ctx.beginPath();
+  ctx.ellipse(0, 128, 36, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 
-  // 5. Dark Tinted Teardrop Panoramic Glass Canopy
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, -64);
-  ctx.bezierCurveTo(28, -64, 40, -48, 38, -22);
-  ctx.bezierCurveTo(37, 14, 34, 58, 25, 86);
-  ctx.bezierCurveTo(18, 97, -18, 97, -25, 86);
-  ctx.bezierCurveTo(-34, 58, -37, 14, -38, -22);
-  ctx.bezierCurveTo(-40, -48, -28, -64, 0, -64);
-  ctx.closePath();
+  // Crisp metallic outer silhouette catchlight
+  bodyPath();
+  ctx.strokeStyle = 'rgba(232,240,250,0.30)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
 
-  const glassG = ctx.createLinearGradient(-34, -60, 34, 90);
-  glassG.addColorStop(0, '#10151d');
-  glassG.addColorStop(0.32, '#2a3340');
-  glassG.addColorStop(0.55, '#0b0e14');
-  glassG.addColorStop(0.82, '#1f2732');
-  glassG.addColorStop(1, '#090c11');
+  // 5. Sculpted Teardrop Smoked Panoramic Glass Canopy (Windshield + Roof + Rear Backlight)
+  function canopyPath() {
+    ctx.beginPath();
+    ctx.moveTo(0, -64);
+    ctx.bezierCurveTo(28, -64, 41, -50, 39, -22);
+    ctx.bezierCurveTo(38, 14, 34, 58, 25, 88);
+    ctx.bezierCurveTo(18, 99, -18, 99, -25, 88);
+    ctx.bezierCurveTo(-34, 58, -38, 14, -39, -22);
+    ctx.bezierCurveTo(-41, -50, -28, -64, 0, -64);
+    ctx.closePath();
+  }
+
+  ctx.save();
+  canopyPath();
+  const glassG = ctx.createLinearGradient(-34, -64, 34, 96);
+  glassG.addColorStop(0, '#1c2430');
+  glassG.addColorStop(0.20, '#0a0e14');
+  glassG.addColorStop(0.45, '#19222e');
+  glassG.addColorStop(0.72, '#090c12');
+  glassG.addColorStop(1, '#161d28');
   ctx.fillStyle = glassG;
   ctx.fill();
   ctx.clip();
 
-  // Subtle interior cockpit console + seats visible beneath smoked glass
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  // Subtle dark interior cockpit visible beneath smoked glass: dash, steering wheel, center console, 4 bucket seats
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
   ctx.beginPath();
-  ctx.roundRect(-24, -14, 18, 34, 6);
-  ctx.roundRect(6, -14, 18, 34, 6);
+  ctx.roundRect(-28, -36, 56, 12, 5); // dashboard cowl
+  ctx.roundRect(-4, -22, 8, 66, 3);   // center tunnel console
   ctx.fill();
-  // Warm subtle driver seat glow
-  const seatG = ctx.createRadialGradient(-15, 4, 2, -15, 4, 22);
-  seatG.addColorStop(0, 'rgba(249,115,22,0.42)');
+  // Steering wheel ring (left driver side)
+  ctx.strokeStyle = 'rgba(210,220,235,0.14)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(-16, -24, 7.5, 4.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Front & rear sculpted leather bucket seats
+  ctx.fillStyle = 'rgba(255,255,255,0.065)';
+  ctx.beginPath();
+  ctx.roundRect(-27, -12, 19, 34, 6);
+  ctx.roundRect(8, -12, 19, 34, 6);
+  ctx.roundRect(-24, 32, 17, 26, 5);
+  ctx.roundRect(7, 32, 17, 26, 5);
+  ctx.fill();
+
+  // Warm driver seat ambient heater bloom beneath smoked glass
+  const seatG = ctx.createRadialGradient(-17, 6, 1, -17, 6, 22);
+  seatG.addColorStop(0, 'rgba(249,115,22,0.52)');
+  seatG.addColorStop(0.55, 'rgba(234,88,12,0.18)');
   seatG.addColorStop(1, 'rgba(249,115,22,0)');
   ctx.fillStyle = seatG;
-  ctx.fillRect(-38, -24, 48, 56);
+  ctx.fillRect(-39, -22, 48, 56);
 
-  // Curved glass roof specular streak
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 2.4;
+  // Curved raked windshield sky reflection band at top of glass
+  const wsG = ctx.createLinearGradient(0, -64, 0, -34);
+  wsG.addColorStop(0, 'rgba(220,234,248,0.28)');
+  wsG.addColorStop(0.5, 'rgba(180,202,224,0.08)');
+  wsG.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = wsG;
+  ctx.fillRect(-42, -64, 84, 32);
+
+  // Subtle cross-beam B-pillar & C-pillar roof frame seams under glass
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(-22, -52);
-  ctx.bezierCurveTo(-28, -14, -26, 36, -18, 76);
+  ctx.moveTo(-40, -34); ctx.quadraticCurveTo(0, -39, 40, -34);
+  ctx.moveTo(-36, 48); ctx.quadraticCurveTo(0, 52, 36, 48);
+  ctx.stroke();
+
+  // Sleek curved specular highlights along left & right canopy glass bevels
+  ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-25, -52); ctx.bezierCurveTo(-32, -14, -29, 36, -19, 78);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(25, -52); ctx.bezierCurveTo(32, -14, 29, 36, 19, 78);
   ctx.stroke();
   ctx.restore();
 
-  // Crisp bright metallic canopy frame
-  ctx.strokeStyle = 'rgba(235,242,250,0.42)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(0, -64);
-  ctx.bezierCurveTo(28, -64, 40, -48, 38, -22);
-  ctx.bezierCurveTo(37, 14, 34, 58, 25, 86);
-  ctx.bezierCurveTo(18, 97, -18, 97, -25, 86);
-  ctx.bezierCurveTo(-34, 58, -37, 14, -38, -22);
-  ctx.bezierCurveTo(-40, -48, -28, -64, 0, -64);
+  // Satin-silver metallic roof cant-rails & A/C-pillar frame
+  canopyPath();
+  ctx.strokeStyle = 'rgba(228,236,246,0.48)';
+  ctx.lineWidth = 1.3;
   ctx.stroke();
 
-  // 6. Front Matrix LED Corner Blades
+  // 6. Front Matrix LED Headlamp Housings & Razor-Sharp White-Cyan Blades
   ctx.save();
-  ctx.strokeStyle = '#e0f4ff';
-  ctx.lineWidth = 2.4;
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = 10 * beam;
-  ctx.beginPath();
-  ctx.moveTo(-45, -104); ctx.quadraticCurveTo(-39, -114, -30, -118);
-  ctx.moveTo(45, -104); ctx.quadraticCurveTo(39, -114, 30, -118);
-  ctx.stroke();
-  ctx.restore();
-
-  // 7. Full-Width Glowing Crimson Rear LED Tail-Light Bar
-  ctx.save();
-  ctx.strokeStyle = trunkOpen ? '#ff6b7d' : '#f43f5e';
-  ctx.lineWidth = trunkOpen ? 3.4 : 2.6;
+  ctx.strokeStyle = '#e8f8ff';
+  ctx.lineWidth = 2.2;
   ctx.lineCap = 'round';
-  ctx.shadowColor = '#f43f5e';
-  ctx.shadowBlur = trunkOpen ? 18 : 11;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 12 * beam;
   ctx.beginPath();
-  ctx.moveTo(-40, 113);
-  ctx.quadraticCurveTo(0, 121, 40, 113);
+  ctx.moveTo(-46, -102); ctx.quadraticCurveTo(-40, -114, -29, -119);
+  ctx.moveTo(46, -102); ctx.quadraticCurveTo(40, -114, 29, -119);
+  ctx.stroke();
+  ctx.restore();
+
+  // 7. Full-Width Recessed Crimson Rear LED Tail-Light Bar
+  ctx.save();
+  ctx.strokeStyle = '#24080e';
+  ctx.lineWidth = 5.0;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-44, 110); ctx.quadraticCurveTo(0, 121, 44, 110);
+  ctx.stroke();
+
+  ctx.strokeStyle = trunkOpen ? '#ff7b8b' : '#f43f5e';
+  ctx.lineWidth = trunkOpen ? 3.2 : 2.5;
+  ctx.shadowColor = '#f43f5e';
+  ctx.shadowBlur = trunkOpen ? 18 : 12;
+  ctx.beginPath();
+  ctx.moveTo(-43, 110); ctx.quadraticCurveTo(0, 121, 43, 110);
+  ctx.stroke();
+  // Bright inner hot core along center of tail bar
+  ctx.strokeStyle = 'rgba(255, 210, 218, 0.72)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-36, 112); ctx.quadraticCurveTo(0, 120.5, 36, 112);
   ctx.stroke();
   ctx.restore();
 
@@ -4199,7 +4618,7 @@ seatR.addEventListener('click', () => { idle.markInput(); seatR.classList.toggle
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tempS.set(20.5 + Math.sin(elapsed * 0.55) * 1.0);
+    tempS.set(20.5 + Math.sin(elapsed * 0.45) * 0.35);
   }
   const t = tempS.step(dt);
   tVal.textContent = (Math.round(t * 2) / 2).toFixed(1);
@@ -4215,83 +4634,165 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = '#030508';
   ctx.fillRect(0, 0, w, h);
 
-  const cx = w * 0.5, cy = h * 0.53;
+  const cx = w * 0.5, cy = h * 0.54;
   const accent = FORMA.params.accent || '#38bdf8';
   const warm = t >= 23.0;
   const flowCol = warm ? '#fb923c' : accent;
 
-  // 1. Macro Close-Up Top-Down Liquid-Silver GT Body & Roof
+  // 1. Macro Close-Up Top-Down Sculpted Liquid-Silver GT Body, Fenders & Panoramic Roof
   ctx.save();
   ctx.translate(cx, cy);
-  const s = (w / 128);
+  const s = (w / 122);
   ctx.scale(s, s);
 
-  // Side mirrors peeking at upper flanks
-  ctx.fillStyle = '#8b95a3';
-  ctx.beginPath();
-  ctx.ellipse(-60, -48, 12, 4.5, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(60, -48, 12, 4.5, 0.2, 0, Math.PI * 2);
-  ctx.fill();
+  // Aerodynamic sculpted side mirrors with dark stems & metallic caps
+  [-1, 1].forEach((side) => {
+    ctx.fillStyle = '#1b2029';
+    ctx.fillRect(side > 0 ? 50 : -56, -50, 6, 4);
+    const mg = ctx.createLinearGradient(side * 52, -54, side * 66, -42);
+    mg.addColorStop(0, '#d5dce6'); mg.addColorStop(0.6, '#7c8694'); mg.addColorStop(1, '#262c36');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.ellipse(side * 60, -48, 10, 4.4, side * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
-  // Wide metallic body
-  ctx.beginPath();
-  ctx.moveTo(0, -124);
-  ctx.bezierCurveTo(32, -124, 52, -110, 56, -82);
-  ctx.bezierCurveTo(60, -56, 56, -24, 54, 4);
-  ctx.bezierCurveTo(53, 32, 60, 62, 58, 88);
-  ctx.bezierCurveTo(56, 114, 38, 124, 0, 124);
-  ctx.bezierCurveTo(-38, 124, -56, 114, -58, 88);
-  ctx.bezierCurveTo(-60, 62, -53, 32, -54, 4);
-  ctx.bezierCurveTo(-56, -24, -60, -56, -56, -82);
-  ctx.bezierCurveTo(-52, -110, -32, -124, 0, -124);
-  ctx.closePath();
+  function macroBody() {
+    ctx.beginPath();
+    ctx.moveTo(0, -126);
+    ctx.bezierCurveTo(28, -126, 48, -114, 54, -88);
+    ctx.bezierCurveTo(59, -64, 57, -38, 52, -16);
+    ctx.bezierCurveTo(49, 8, 52, 34, 58, 64);
+    ctx.bezierCurveTo(60, 88, 55, 112, 36, 123);
+    ctx.bezierCurveTo(22, 128, -22, 128, -36, 123);
+    ctx.bezierCurveTo(-55, 112, -60, 88, -58, 64);
+    ctx.bezierCurveTo(-52, 34, -49, 8, -52, -16);
+    ctx.bezierCurveTo(-57, -38, -59, -64, -54, -88);
+    ctx.bezierCurveTo(-48, -114, -28, -126, 0, -126);
+    ctx.closePath();
+  }
 
+  ctx.save();
+  macroBody();
   const bodyG = ctx.createLinearGradient(-60, 0, 60, 0);
-  bodyG.addColorStop(0, '#2c323c');
-  bodyG.addColorStop(0.12, '#a7b0bd');
-  bodyG.addColorStop(0.24, '#dce2ea');
-  bodyG.addColorStop(0.5, '#68717e');
-  bodyG.addColorStop(0.76, '#d6dde6');
-  bodyG.addColorStop(0.9, '#939caa');
-  bodyG.addColorStop(1, '#272d36');
+  bodyG.addColorStop(0, '#222730');
+  bodyG.addColorStop(0.09, '#8b94a2');
+  bodyG.addColorStop(0.18, '#e1e7ee');
+  bodyG.addColorStop(0.28, '#9aa3b2');
+  bodyG.addColorStop(0.50, '#5a6370');
+  bodyG.addColorStop(0.72, '#a3acb9');
+  bodyG.addColorStop(0.83, '#e4e9f0');
+  bodyG.addColorStop(0.92, '#7c8593');
+  bodyG.addColorStop(1, '#1e232b');
   ctx.fillStyle = bodyG;
   ctx.fill();
+  ctx.clip();
 
-  // Wide panoramic dark smoked glass canopy
+  // Longitudinal hood & rear haunch studio shading
+  const mLong = ctx.createLinearGradient(0, -126, 0, 128);
+  mLong.addColorStop(0, 'rgba(18,22,28,0.45)');
+  mLong.addColorStop(0.22, 'rgba(255,255,255,0.12)');
+  mLong.addColorStop(0.52, 'rgba(8,10,16,0.22)');
+  mLong.addColorStop(0.82, 'rgba(255,255,255,0.14)');
+  mLong.addColorStop(1, 'rgba(4,6,10,0.85)');
+  ctx.fillStyle = mLong;
+  ctx.fillRect(-66, -130, 132, 265);
+
+  // Muscular fender crease highlights & shutlines
+  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+  ctx.lineWidth = 1.05;
   ctx.beginPath();
-  ctx.moveTo(0, -76);
-  ctx.bezierCurveTo(34, -76, 46, -56, 44, -22);
-  ctx.bezierCurveTo(43, 18, 38, 66, 28, 92);
-  ctx.bezierCurveTo(20, 102, -20, 102, -28, 92);
-  ctx.bezierCurveTo(-38, 66, -43, 18, -44, -22);
-  ctx.bezierCurveTo(-46, -56, -34, -76, 0, -76);
-  ctx.closePath();
-  const canopyG = ctx.createLinearGradient(0, -76, 0, 100);
-  canopyG.addColorStop(0, '#0a0e14');
-  canopyG.addColorStop(0.4, '#18202c');
-  canopyG.addColorStop(1, '#070a0f');
-  ctx.fillStyle = canopyG;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(235,243,252,0.34)';
-  ctx.lineWidth = 1.0;
+  ctx.moveTo(-27, -118); ctx.quadraticCurveTo(-36, -86, -34, -64);
+  ctx.moveTo(27, -118); ctx.quadraticCurveTo(36, -86, 34, -64);
+  ctx.moveTo(-48, 12); ctx.quadraticCurveTo(-55, 56, -42, 108);
+  ctx.moveTo(48, 12); ctx.quadraticCurveTo(55, 56, 42, 108);
   ctx.stroke();
 
-  // Subtle interior front seats outline
-  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  // Door window sill dark separation grooves
+  ctx.strokeStyle = 'rgba(8,10,14,0.55)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.roundRect(-30, -8, 22, 42, 7);
-  ctx.roundRect(8, -8, 22, 42, 7);
-  ctx.fill();
+  ctx.moveTo(-49, -46); ctx.bezierCurveTo(-52, -4, -49, 44, -39, 86);
+  ctx.moveTo(49, -46); ctx.bezierCurveTo(52, -4, 49, 44, 39, 86);
+  ctx.stroke();
   ctx.restore();
 
-  // Top & bottom obsidian vignette masks so macro car emerges cleanly beneath the temp header
+  // Wide panoramic smoked glass canopy with raked windshield reflection & interior details
+  function macroCanopy() {
+    ctx.beginPath();
+    ctx.moveTo(0, -76);
+    ctx.bezierCurveTo(33, -76, 46, -58, 44, -22);
+    ctx.bezierCurveTo(43, 18, 38, 66, 28, 94);
+    ctx.bezierCurveTo(19, 104, -19, 104, -28, 94);
+    ctx.bezierCurveTo(-38, 66, -43, 18, -44, -22);
+    ctx.bezierCurveTo(-46, -58, -33, -76, 0, -76);
+    ctx.closePath();
+  }
+  ctx.save();
+  macroCanopy();
+  const canopyG = ctx.createLinearGradient(0, -76, 0, 104);
+  canopyG.addColorStop(0, '#1e2734');
+  canopyG.addColorStop(0.18, '#0b0f16');
+  canopyG.addColorStop(0.46, '#151d28');
+  canopyG.addColorStop(0.76, '#080b10');
+  canopyG.addColorStop(1, '#121822');
+  ctx.fillStyle = canopyG;
+  ctx.fill();
+  ctx.clip();
+
+  // Subtle dashboard, center console tunnel, and 4 sculpted seats visible under tinted glass
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.beginPath();
+  ctx.roundRect(-34, -48, 68, 13, 5);
+  ctx.roundRect(-4.5, -34, 9, 82, 3);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.055)';
+  ctx.beginPath();
+  ctx.roundRect(-32, -16, 23, 40, 7);
+  ctx.roundRect(9, -16, 23, 40, 7);
+  ctx.roundRect(-27, 36, 20, 30, 6);
+  ctx.roundRect(7, 36, 20, 30, 6);
+  ctx.fill();
+
+  // Curved windshield sky reflection band + side glass rim highlights
+  const ws = ctx.createLinearGradient(0, -76, 0, -40);
+  ws.addColorStop(0, 'rgba(218,232,248,0.24)');
+  ws.addColorStop(0.55, 'rgba(180,202,224,0.07)');
+  ws.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ws;
+  ctx.fillRect(-48, -76, 96, 36);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-30, -64); ctx.bezierCurveTo(-37, -18, -33, 38, -22, 84);
+  ctx.moveTo(30, -64); ctx.bezierCurveTo(37, -18, 33, 38, 22, 84);
+  ctx.stroke();
+
+  // Subtle panoramic glass roof cross-seam
+  ctx.strokeStyle = 'rgba(0,0,0,0.62)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-45, -42); ctx.quadraticCurveTo(0, -48, 45, -42);
+  ctx.moveTo(-40, 50); ctx.quadraticCurveTo(0, 55, 40, 50);
+  ctx.stroke();
+  ctx.restore();
+
+  // Metallic A/C-pillar canopy frame surround
+  macroCanopy();
+  ctx.strokeStyle = 'rgba(226,236,248,0.44)';
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+  ctx.restore();
+
+  // Top & bottom obsidian vignette masks so macro car emerges smoothly beneath temp header
   ctx.fillStyle = '#030508';
-  ctx.fillRect(0, 0, w, 78);
-  const topMask = ctx.createLinearGradient(0, 76, 0, h * 0.25);
+  ctx.fillRect(0, 0, w, 74);
+  const topMask = ctx.createLinearGradient(0, 72, 0, h * 0.24);
   topMask.addColorStop(0, '#030508');
   topMask.addColorStop(1, 'rgba(3,5,8,0)');
   ctx.fillStyle = topMask;
-  ctx.fillRect(0, 76, w, h * 0.22);
+  ctx.fillRect(0, 72, w, h * 0.20);
 
   const botMask = ctx.createLinearGradient(0, h * 0.72, 0, h * 0.89);
   botMask.addColorStop(0, 'rgba(3,5,8,0)');
@@ -4299,44 +4800,48 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = botMask;
   ctx.fillRect(0, h * 0.70, w, h * 0.30);
 
-  // 2. Silky Luminous Vertical Cabin Airflow Streamlines
-  const lanes = [-42, -28, -14, 0, 14, 28, 42];
+  // 2. Graceful Curving Laminar Cabin Airflow Ribbons (fanning smoothly from windshield vents across cabin)
+  const lanes = [-1.0, -0.72, -0.45, -0.18, 0.18, 0.45, 0.72, 1.0];
   const bMul = Number(FORMA.params.beam || 1);
-  lanes.forEach((dx, i) => {
-    const startY = h * 0.24;
+  lanes.forEach((normX, i) => {
+    const startY = h * 0.23;
     const endY = h * 0.79;
-    const sway = Math.sin(elapsed * 1.4 + i * 0.85) * 3.0;
+    const x0 = cx + normX * 26;
+    const x1 = cx + normX * 52 + Math.sin(elapsed * 1.3 + i * 0.8) * 3.5;
+    const x2 = cx + normX * 48 - Math.sin(elapsed * 1.1 + i * 0.6) * 3.0;
+    const x3 = cx + normX * 34;
 
+    // Soft translucent aerodynamic airflow channel ribbon
     const railG = ctx.createLinearGradient(0, startY, 0, endY);
     railG.addColorStop(0, flowCol + '00');
-    railG.addColorStop(0.22, flowCol + '48');
-    railG.addColorStop(0.78, flowCol + '48');
+    railG.addColorStop(0.18, flowCol + '55');
+    railG.addColorStop(0.76, flowCol + '42');
     railG.addColorStop(1, flowCol + '00');
     ctx.strokeStyle = railG;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.moveTo(cx + dx * 0.72, startY);
-    ctx.bezierCurveTo(cx + dx + sway, h * 0.43, cx + dx - sway, h * 0.61, cx + dx * 0.88, endY);
+    ctx.moveTo(x0, startY);
+    ctx.bezierCurveTo(x1, h * 0.42, x2, h * 0.62, x3, endY);
     ctx.stroke();
 
-    // Long silky laminar light ribbons traveling smoothly down the cabin
+    // Long silky glowing luminous wind streaks flowing continuously along each curved path
     const streakG = ctx.createLinearGradient(0, startY, 0, endY);
     streakG.addColorStop(0, 'rgba(224,244,255,0)');
-    streakG.addColorStop(0.2, warm ? 'rgba(254,215,170,0.92)' : 'rgba(224,244,255,0.92)');
-    streakG.addColorStop(0.8, warm ? 'rgba(254,215,170,0.85)' : 'rgba(224,244,255,0.85)');
+    streakG.addColorStop(0.18, warm ? 'rgba(255,222,184,0.92)' : 'rgba(228,246,255,0.92)');
+    streakG.addColorStop(0.78, warm ? 'rgba(255,222,184,0.82)' : 'rgba(218,242,255,0.82)');
     streakG.addColorStop(1, 'rgba(224,244,255,0)');
 
     ctx.save();
     ctx.strokeStyle = streakG;
-    ctx.lineWidth = 1.65;
+    ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
     ctx.shadowColor = flowCol;
-    ctx.shadowBlur = 9 * bMul;
-    ctx.setLineDash([56, 48]);
-    ctx.lineDashOffset = -elapsed * (64 + (i % 3) * 11) - i * 27;
+    ctx.shadowBlur = 10 * bMul;
+    ctx.setLineDash([62, 46]);
+    ctx.lineDashOffset = -elapsed * (66 + (i % 3) * 10) - i * 31;
     ctx.beginPath();
-    ctx.moveTo(cx + dx * 0.72, startY);
-    ctx.bezierCurveTo(cx + dx + sway, h * 0.43, cx + dx - sway, h * 0.61, cx + dx * 0.88, endY);
+    ctx.moveTo(x0, startY);
+    ctx.bezierCurveTo(x1, h * 0.42, x2, h * 0.62, x3, endY);
     ctx.stroke();
     ctx.restore();
   });
@@ -4442,133 +4947,216 @@ chgStage.addEventListener('pointerup', () => { draggingCap = false; });
 function drawWheel(ctx, x, y, r, rot) {
   ctx.save();
   ctx.translate(x, y);
-  // Tire
-  ctx.fillStyle = '#0c0e12';
+  // Deep rubber tire with subtle sidewall sheen
+  const tireG = ctx.createRadialGradient(-r * 0.15, -r * 0.25, r * 0.62, 0, 0, r);
+  tireG.addColorStop(0, '#12151b');
+  tireG.addColorStop(0.84, '#1b1f27');
+  tireG.addColorStop(1, '#080a0e');
+  ctx.fillStyle = tireG;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.stroke();
-  // Alloy rim outer ring
-  ctx.fillStyle = '#1b2029';
-  ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#9aa5b4'; ctx.lineWidth = 1.4; ctx.stroke();
-  // 10 crisp alloy spokes
-  ctx.strokeStyle = '#c5ceda'; ctx.lineWidth = 1.1;
-  for (let i = 0; i < 10; i++) {
-    const a = rot + (i / 10) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18);
-    ctx.lineTo(Math.cos(a) * r * 0.70, Math.sin(a) * r * 0.70);
-    ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 0.85; ctx.stroke();
+
+  // Inner dark brake rotor & metallic disc behind spokes
+  ctx.fillStyle = '#0d1016';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2); ctx.fill();
+  const discG = ctx.createRadialGradient(0, 0, r * 0.18, 0, 0, r * 0.56);
+  discG.addColorStop(0, '#2a303a'); discG.addColorStop(1, '#181d25');
+  ctx.fillStyle = discG;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.fill();
+
+  // Machined silver outer alloy lip
+  ctx.strokeStyle = '#aeb8c6'; ctx.lineWidth = 1.35;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.73, 0, Math.PI * 2); ctx.stroke();
+
+  // 5-twin-spoke (10-spoke) GT turbine machined alloy spokes
+  for (let i = 0; i < 5; i++) {
+    const baseA = rot + (i / 5) * Math.PI * 2;
+    [-0.14, 0.14].forEach((off) => {
+      const a = baseA + off;
+      ctx.strokeStyle = '#d4dce6';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18);
+      ctx.lineTo(Math.cos(a) * r * 0.71, Math.sin(a) * r * 0.71);
+      ctx.stroke();
+    });
   }
-  // Center hub
-  ctx.fillStyle = '#dce3ec';
+  // Center crest hub
+  ctx.fillStyle = '#e2e8f0';
   ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#181e27';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.08, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
 function drawSideGT(ctx, cx, baseY, w, accent, elapsed) {
-  const carW = w * 0.86;
+  const carW = w * 0.89;
   const x0 = cx - carW * 0.5;
-  const wheelR = carW * 0.088;
+  const wheelR = carW * 0.095;
   const rearWX = x0 + carW * 0.21;
-  const frontWX = x0 + carW * 0.81;
+  const frontWX = x0 + carW * 0.805;
   const wheelY = baseY - wheelR;
 
-  // Floor shadow & subtle electric underbody glow
-  const ug = ctx.createRadialGradient(cx, baseY + 6, 12, cx, baseY + 12, carW * 0.55);
-  ug.addColorStop(0, accent + '36');
-  ug.addColorStop(0.6, accent + '0c');
+  // Floor contact shadow & subtle electric cyan underbody studio reflection
+  const ug = ctx.createRadialGradient(cx, baseY + 6, 10, cx, baseY + 12, carW * 0.54);
+  ug.addColorStop(0, accent + '38');
+  ug.addColorStop(0.55, accent + '12');
   ug.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = ug;
   ctx.beginPath();
-  ctx.ellipse(cx, baseY + 12, carW * 0.56, 26, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseY + 12, carW * 0.54, 24, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Sleek side-profile GT Fastback body silhouette (facing right)
-  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.92)';
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.02, wheelY - 4);
-  // Rear bumper & crisp fastback deck
-  ctx.lineTo(x0 + carW * 0.01, wheelY - 22);
-  ctx.quadraticCurveTo(x0 + carW * 0.04, wheelY - 30, x0 + carW * 0.14, wheelY - 33);
-  // Sweeping coupe roofline
-  ctx.bezierCurveTo(x0 + carW * 0.30, wheelY - 50, x0 + carW * 0.48, wheelY - 52, x0 + carW * 0.65, wheelY - 34);
-  // Low aerodynamic sloping hood
-  ctx.bezierCurveTo(x0 + carW * 0.78, wheelY - 32, x0 + carW * 0.94, wheelY - 26, x0 + carW * 0.99, wheelY - 12);
-  // Front splitter & lower rocker line
-  ctx.quadraticCurveTo(x0 + carW * 0.98, wheelY + 2, x0 + carW * 0.91, wheelY + 3);
-  ctx.lineTo(x0 + carW * 0.08, wheelY + 3);
-  ctx.closePath();
+  ctx.ellipse(cx, baseY + 2, carW * 0.49, 6.5, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  const paintG = ctx.createLinearGradient(0, wheelY - 52, 0, wheelY + 4);
-  paintG.addColorStop(0, '#eef3f8');
-  paintG.addColorStop(0.32, '#c8d0dc');
-  paintG.addColorStop(0.52, '#6c7583');
-  paintG.addColorStop(0.66, '#b8c2cf');
-  paintG.addColorStop(0.86, '#39404c');
-  paintG.addColorStop(1, '#1a1f27');
+  // Low-slung Flagship 4-Door GT Fastback Coupe Silhouette (facing right)
+  function sideBodyPath() {
+    ctx.beginPath();
+    ctx.moveTo(x0 + carW * 0.015, wheelY - 3);
+    // Sculpted rear diffuser & sharp ducktail spoiler lip
+    ctx.lineTo(x0 + carW * 0.008, wheelY - 21);
+    ctx.quadraticCurveTo(x0 + carW * 0.025, wheelY - 29, x0 + carW * 0.10, wheelY - 32);
+    // Sweeping low coupe fastback roofline
+    ctx.bezierCurveTo(x0 + carW * 0.26, wheelY - 48, x0 + carW * 0.46, wheelY - 50, x0 + carW * 0.65, wheelY - 32);
+    // Long low sloping sports hood & muscular front fender peak
+    ctx.bezierCurveTo(x0 + carW * 0.78, wheelY - 30, x0 + carW * 0.93, wheelY - 25, x0 + carW * 0.992, wheelY - 12);
+    // Aerodynamic front nose & splitter
+    ctx.quadraticCurveTo(x0 + carW * 0.99, wheelY + 2, x0 + carW * 0.91, wheelY + 3.5);
+    ctx.lineTo(x0 + carW * 0.075, wheelY + 3.5);
+    ctx.quadraticCurveTo(x0 + carW * 0.02, wheelY + 2, x0 + carW * 0.015, wheelY - 3);
+    ctx.closePath();
+  }
+
+  ctx.save();
+  sideBodyPath();
+  // Photorealistic multi-band studio silver metallic automotive paint reflection
+  const paintG = ctx.createLinearGradient(0, wheelY - 50, 0, wheelY + 4);
+  paintG.addColorStop(0.00, '#f2f6fa');
+  paintG.addColorStop(0.24, '#d3dbe5');
+  paintG.addColorStop(0.42, '#8b95a4');
+  paintG.addColorStop(0.52, '#3d4552'); // crisp dark studio horizon reflection
+  paintG.addColorStop(0.64, '#c2ccd8'); // bright lower door reflection
+  paintG.addColorStop(0.80, '#5a6372');
+  paintG.addColorStop(0.92, '#242a34');
+  paintG.addColorStop(1.00, '#10141a');
   ctx.fillStyle = paintG;
   ctx.fill();
+  ctx.clip();
 
-  // Crisp bright shoulder crease highlight
-  ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+  // Horizontal studio front/rear light wrap
+  const hWrap = ctx.createLinearGradient(x0, 0, x0 + carW, 0);
+  hWrap.addColorStop(0, 'rgba(0,0,0,0.34)');
+  hWrap.addColorStop(0.18, 'rgba(255,255,255,0.10)');
+  hWrap.addColorStop(0.58, 'rgba(255,255,255,0.16)');
+  hWrap.addColorStop(0.88, 'rgba(255,255,255,0.08)');
+  hWrap.addColorStop(1, 'rgba(0,0,0,0.32)');
+  ctx.fillStyle = hWrap;
+  ctx.fillRect(x0, wheelY - 54, carW, 60);
+
+  // Crisp upper shoulder beltline highlight + sculpted lower sill crease
+  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
   ctx.lineWidth = 1.1;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.05, wheelY - 24);
-  ctx.bezierCurveTo(x0 + carW * 0.36, wheelY - 28, x0 + carW * 0.72, wheelY - 24, x0 + carW * 0.94, wheelY - 16);
+  ctx.moveTo(x0 + carW * 0.04, wheelY - 24);
+  ctx.bezierCurveTo(x0 + carW * 0.34, wheelY - 28, x0 + carW * 0.68, wheelY - 24, x0 + carW * 0.94, wheelY - 16);
   ctx.stroke();
+
+  // Lower sculpted rocker side-skirt shadow scoop
+  ctx.strokeStyle = 'rgba(10,14,20,0.65)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.32, wheelY - 4);
+  ctx.lineTo(x0 + carW * 0.68, wheelY - 5);
+  ctx.stroke();
+
+  // Subtle door panel shutlines & flush aerodynamic door handles
+  ctx.strokeStyle = 'rgba(16,20,28,0.42)';
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.43, wheelY - 29); ctx.lineTo(x0 + carW * 0.42, wheelY - 3);
+  ctx.moveTo(x0 + carW * 0.65, wheelY - 27); ctx.lineTo(x0 + carW * 0.66, wheelY - 4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(220,230,242,0.55)';
+  ctx.fillRect(x0 + carW * 0.36, wheelY - 22, 6, 1.4);
+  ctx.fillRect(x0 + carW * 0.54, wheelY - 22, 6, 1.4);
   ctx.restore();
 
-  // Dark tinted greenhouse side windows
+  // Dark tinted greenhouse side windows with satin-aluminum trim & angled glass sky glint
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.21, wheelY - 30);
-  ctx.bezierCurveTo(x0 + carW * 0.34, wheelY - 45, x0 + carW * 0.49, wheelY - 46, x0 + carW * 0.62, wheelY - 31);
+  ctx.moveTo(x0 + carW * 0.19, wheelY - 29.5);
+  ctx.bezierCurveTo(x0 + carW * 0.32, wheelY - 44.5, x0 + carW * 0.48, wheelY - 45.5, x0 + carW * 0.635, wheelY - 30.5);
+  ctx.quadraticCurveTo(x0 + carW * 0.42, wheelY - 28.5, x0 + carW * 0.19, wheelY - 29.5);
   ctx.closePath();
-  ctx.fillStyle = '#0c1018';
+  const winG = ctx.createLinearGradient(x0 + carW * 0.20, wheelY - 46, x0 + carW * 0.62, wheelY - 28);
+  winG.addColorStop(0, '#0a0e16');
+  winG.addColorStop(0.45, '#1b2432');
+  winG.addColorStop(0.55, '#0c111a');
+  winG.addColorStop(1, '#141b26');
+  ctx.fillStyle = winG;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(220,230,242,0.45)';
-  ctx.lineWidth = 0.9;
+  ctx.strokeStyle = 'rgba(232,240,248,0.56)';
+  ctx.lineWidth = 0.95;
   ctx.stroke();
-  // B-pillar
-  ctx.strokeStyle = '#141922';
-  ctx.lineWidth = 2;
+  // Glossy black B-pillar & C-pillar divider
+  ctx.strokeStyle = '#0c1018';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.43, wheelY - 44);
-  ctx.lineTo(x0 + carW * 0.41, wheelY - 30);
+  ctx.moveTo(x0 + carW * 0.44, wheelY - 44);
+  ctx.lineTo(x0 + carW * 0.42, wheelY - 29);
   ctx.stroke();
+  // Wing mirror silhouette on A-pillar corner
+  ctx.fillStyle = '#adb7c6';
+  ctx.beginPath();
+  ctx.ellipse(x0 + carW * 0.61, wheelY - 30.5, 4.2, 2.2, -0.15, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 
   // Rear crimson LED tail lamp & front ice-blue matrix headlamp
   ctx.save();
   ctx.strokeStyle = '#f43f5e';
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
   ctx.shadowColor = '#f43f5e';
   ctx.shadowBlur = 10;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.015, wheelY - 23);
-  ctx.lineTo(x0 + carW * 0.07, wheelY - 23);
+  ctx.moveTo(x0 + carW * 0.012, wheelY - 22.5);
+  ctx.lineTo(x0 + carW * 0.075, wheelY - 22.5);
   ctx.stroke();
 
-  ctx.strokeStyle = '#e0f4ff';
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#e6f6ff';
+  ctx.lineWidth = 2.0;
   ctx.shadowColor = accent;
   ctx.shadowBlur = 12;
   ctx.beginPath();
-  ctx.moveTo(x0 + carW * 0.91, wheelY - 19);
-  ctx.lineTo(x0 + carW * 0.98, wheelY - 15);
+  ctx.moveTo(x0 + carW * 0.90, wheelY - 19);
+  ctx.lineTo(x0 + carW * 0.985, wheelY - 15);
   ctx.stroke();
   ctx.restore();
 
-  // Wheel arches + alloy wheels
-  ctx.fillStyle = '#040609';
+  // Deep wheel arch cutouts + detailed 10-spoke GT turbine wheels
+  ctx.fillStyle = '#030508';
   ctx.beginPath();
-  ctx.arc(rearWX, wheelY + 1, wheelR + 3, 0, Math.PI * 2);
-  ctx.arc(frontWX, wheelY + 1, wheelR + 3, 0, Math.PI * 2);
+  ctx.arc(rearWX, wheelY + 1.5, wheelR + 3.2, 0, Math.PI * 2);
+  ctx.arc(frontWX, wheelY + 1.5, wheelR + 3.2, 0, Math.PI * 2);
   ctx.fill();
-  drawWheel(ctx, rearWX, wheelY + 1, wheelR, 0.2);
-  drawWheel(ctx, frontWX, wheelY + 1, wheelR, 0.4);
+  drawWheel(ctx, rearWX, wheelY + 1.5, wheelR, 0.25);
+  drawWheel(ctx, frontWX, wheelY + 1.5, wheelR, 0.52);
 
-  return { portX: x0 + carW * 0.69, portY: wheelY - 18 };
+  // Subtle glowing charging port node right behind the front fender
+  const portX = x0 + carW * 0.70;
+  const portY = wheelY - 19;
+  const pGlow = ctx.createRadialGradient(portX, portY, 0.5, portX, portY, 12);
+  pGlow.addColorStop(0, '#e0f4ff');
+  pGlow.addColorStop(0.35, accent + 'bb');
+  pGlow.addColorStop(1, accent + '00');
+  ctx.fillStyle = pGlow;
+  ctx.beginPath(); ctx.arc(portX, portY, 12, 0, Math.PI * 2); ctx.fill();
+
+  return { portX, portY };
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
@@ -4595,25 +5183,31 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const bMul = Number(FORMA.params.beam || 1);
   const carBaseY = h * 0.50;
 
-  // 1. Draw side-profile GT coupe
+  // 1. Draw low-slung photorealistic side-profile GT coupe
   const port = drawSideGT(ctx, cx, carBaseY, w, accent, elapsed);
 
-  // 2. Horizontal 800V Segmented Battery Bar
-  const padX = 20;
+  // 2. Sleek 800V Segmented Gradient Battery Pill Bar (tightly packed luminous cells)
+  const padX = 18;
   const barW = w - padX * 2;
-  const barY = h * 0.64;
-  const barH = 11;
-  const segs = 16;
-  const gap = 2.4;
+  const barY = h * 0.635;
+  const barH = 12;
+  const segs = 18;
+  const gap = 1.4;
   const segW = (barW - gap * (segs - 1)) / segs;
   const litSegs = Math.round(soc * segs);
 
-  // Soft glow beneath battery bar
-  const barGlow = ctx.createRadialGradient(cx, barY + barH / 2, 10, cx, barY + 10, barW * 0.55);
-  barGlow.addColorStop(0, accent + '30');
+  // Atmospheric electric-blue glow beneath battery bar
+  const barGlow = ctx.createRadialGradient(cx, barY + barH / 2, 10, cx, barY + 8, barW * 0.58);
+  barGlow.addColorStop(0, accent + '36');
   barGlow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = barGlow;
-  ctx.fillRect(0, barY - 18, w, 64);
+  ctx.fillRect(0, barY - 22, w, 68);
+
+  // Recessed outer dark capsule housing behind cells
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.beginPath();
+  ctx.roundRect(padX - 2, barY - 2, barW + 4, barH + 4, 6);
+  ctx.fill();
 
   for (let i = 0; i < segs; i++) {
     const sx = padX + i * (segW + gap);
@@ -4622,45 +5216,68 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.save();
     if (isLit) {
       const frac = i / Math.max(litSegs - 1, 1);
-      ctx.fillStyle = isHead
-        ? '#e0f4ff'
-        : frac < 0.55 ? '#2b6cb0' : '#38bdf8';
+      const cellG = ctx.createLinearGradient(sx, barY, sx, barY + barH);
+      if (isHead) {
+        cellG.addColorStop(0, '#ffffff');
+        cellG.addColorStop(1, '#bae6fd');
+      } else {
+        const r = Math.round(FORMA.lerp(42, 110, frac));
+        const g = Math.round(FORMA.lerp(116, 208, frac));
+        const b = Math.round(FORMA.lerp(220, 255, frac));
+        cellG.addColorStop(0, 'rgb(' + Math.min(255, r + 30) + ',' + Math.min(255, g + 26) + ',' + b + ')');
+        cellG.addColorStop(1, 'rgb(' + r + ',' + g + ',' + Math.max(180, b - 24) + ')');
+      }
+      ctx.fillStyle = cellG;
       ctx.shadowColor = accent;
-      ctx.shadowBlur = (isHead ? 14 : 6) * bMul;
+      ctx.shadowBlur = (isHead ? 16 : 6) * bMul;
       if (charging) {
-        const wave = 0.8 + Math.sin(elapsed * 4.5 - i * 0.45) * 0.2;
+        const wave = 0.84 + Math.sin(elapsed * 4.5 - i * 0.42) * 0.16;
         ctx.globalAlpha = isHead ? 1 : wave;
       }
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
     }
+    const rad = i === 0 ? [4, 1.5, 1.5, 4] : i === segs - 1 ? [1.5, 4, 4, 1.5] : 1.5;
     ctx.beginPath();
-    ctx.roundRect(sx, barY, segW, barH, 2.8);
+    ctx.roundRect(sx, barY, segW, barH, rad);
     ctx.fill();
     ctx.restore();
   }
 
-  // 3. Glowing charge-port energy line arcing from fender port into battery head
+  // 3. Glowing charge-port energy stream & cascading particles from fender port to active charge head
   if (charging) {
     const headX = padX + (litSegs - 0.5) * (segW + gap);
+    const ctrlX = (port.portX + headX) * 0.5 - 6;
+    const ctrlY = (port.portY + barY) * 0.52;
     ctx.save();
-    ctx.strokeStyle = accent + '78';
-    ctx.lineWidth = 1.2;
+    const arcG = ctx.createLinearGradient(port.portX, port.portY, headX, barY);
+    arcG.addColorStop(0, '#bae6fd');
+    arcG.addColorStop(0.5, accent + '88');
+    arcG.addColorStop(1, '#e0f4ff');
+    ctx.strokeStyle = arcG;
+    ctx.lineWidth = 1.3;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 8;
     ctx.beginPath();
     ctx.moveTo(port.portX, port.portY);
-    ctx.quadraticCurveTo(port.portX - 8, (port.portY + barY) * 0.52, headX, barY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, headX, barY);
     ctx.stroke();
 
-    // Animated energy spark bead along the arc
-    const tBead = (elapsed * 0.9) % 1;
-    const bx = (1 - tBead) * (1 - tBead) * port.portX + 2 * (1 - tBead) * tBead * (port.portX - 8) + tBead * tBead * headX;
-    const by = (1 - tBead) * (1 - tBead) * port.portY + 2 * (1 - tBead) * tBead * ((port.portY + barY) * 0.52) + tBead * tBead * barY;
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
-    ctx.fill();
+    // 3 cascading luminous energy particles arcing along the charge stream
+    for (let p = 0; p < 3; p++) {
+      const tBead = (elapsed * 0.82 + p / 3) % 1;
+      const u = 1 - tBead;
+      const bx = u * u * port.portX + 2 * u * tBead * ctrlX + tBead * tBead * headX;
+      const by = u * u * port.portY + 2 * u * tBead * ctrlY + tBead * tBead * barY;
+      const pG = ctx.createRadialGradient(bx, by, 0.5, bx, by, 7);
+      pG.addColorStop(0, '#ffffff');
+      pG.addColorStop(0.4, accent + 'cc');
+      pG.addColorStop(1, accent + '00');
+      ctx.fillStyle = pG;
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -4796,20 +5413,23 @@ btnFrunk.addEventListener('click', () => { btnFrunk.classList.toggle('active'); 
 btnRear.addEventListener('click', () => { btnRear.classList.toggle('active'); pings.push({ r: 30, a: 0.8 }); });
 
 function fobPath(ctx, w, h) {
+  // Sculpted luxury automotive smart-key contour (chamfered crown, flared upper shoulders, tapered ergonomic waist)
   ctx.beginPath();
-  ctx.moveTo(0, -h * 0.5);
-  ctx.bezierCurveTo(w * 0.42, -h * 0.5, w * 0.54, -h * 0.36, w * 0.50, -h * 0.14);
-  ctx.bezierCurveTo(w * 0.44, h * 0.06, w * 0.48, h * 0.28, w * 0.41, h * 0.42);
-  ctx.bezierCurveTo(w * 0.33, h * 0.52, -w * 0.33, h * 0.52, -w * 0.41, h * 0.42);
-  ctx.bezierCurveTo(-w * 0.48, h * 0.28, -w * 0.44, h * 0.06, -w * 0.50, -h * 0.14);
-  ctx.bezierCurveTo(-w * 0.54, -h * 0.36, -w * 0.42, -h * 0.5, 0, -h * 0.5);
+  ctx.moveTo(0, -h * 0.50);
+  ctx.bezierCurveTo(w * 0.36, -h * 0.50, w * 0.54, -h * 0.39, w * 0.53, -h * 0.22);
+  ctx.bezierCurveTo(w * 0.52, -h * 0.06, w * 0.45, h * 0.06, w * 0.44, h * 0.22);
+  ctx.bezierCurveTo(w * 0.44, h * 0.36, w * 0.38, h * 0.47, w * 0.24, h * 0.50);
+  ctx.bezierCurveTo(w * 0.12, h * 0.52, -w * 0.12, h * 0.52, -w * 0.24, h * 0.50);
+  ctx.bezierCurveTo(-w * 0.38, h * 0.47, -w * 0.44, h * 0.36, -w * 0.44, h * 0.22);
+  ctx.bezierCurveTo(-w * 0.45, h * 0.06, -w * 0.52, -h * 0.06, -w * 0.53, -h * 0.22);
+  ctx.bezierCurveTo(-w * 0.54, -h * 0.39, -w * 0.36, -h * 0.50, 0, -h * 0.50);
   ctx.closePath();
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tiltX.set(0.18 + Math.sin(elapsed * 0.8) * 0.22);
-    tiltY.set(Math.cos(elapsed * 0.6) * 0.14);
+    tiltX.set(0.18 + Math.sin(elapsed * 0.72) * 0.16);
+    tiltY.set(Math.cos(elapsed * 0.55) * 0.10);
   }
   const tx = tiltX.step(dt), ty = tiltY.step(dt);
 
@@ -4826,30 +5446,53 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const accent = FORMA.params.accent || '#38bdf8';
   const bMul = Number(FORMA.params.beam || 1);
 
+  // Subtle dark ambient metallic halo behind key
+  const halo = ctx.createRadialGradient(cx, cy, 14, cx, cy, 128);
+  halo.addColorStop(0, 'rgba(130, 178, 220, 0.10)');
+  halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.035)');
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, w, h);
+
   // Subtle concentric UWB halo circles
-  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.036)';
+  ctx.lineWidth = 0.9;
   [82, 114].forEach((rad) => {
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
   });
 
-  // Tilted 3D elliptical dotted UWB radar orbit
-  ctx.save();
-  ctx.translate(cx, cy + 4);
-  ctx.rotate(-0.34);
-  const dots = 64;
-  const orbR = 96;
-  for (let i = 0; i < dots; i++) {
-    const a = (i / dots) * Math.PI * 2 + elapsed * 0.35;
-    const x = Math.cos(a) * orbR;
-    const y = Math.sin(a) * orbR * 0.34;
-    const depth = (Math.sin(a) + 1) * 0.5;
-    ctx.fillStyle = i % 16 === 0 ? accent : 'rgba(180,210,235,' + (0.12 + depth * 0.35).toFixed(2) + ')';
+  // Tilted 3D UWB radar orbit split cleanly into back half (behind fob) and front half (in front of fob)
+  const orbR = 98;
+  const drawUwbOrbit = (isFront) => {
+    ctx.save();
+    ctx.translate(cx, cy + 6);
+    ctx.rotate(-0.34);
+    ctx.strokeStyle = isFront ? 'rgba(186,216,242,0.18)' : 'rgba(186,216,242,0.08)';
+    ctx.lineWidth = 0.65;
     ctx.beginPath();
-    ctx.arc(x, y, i % 16 === 0 ? 1.8 : 0.95, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
+    ctx.ellipse(0, 0, orbR, orbR * 0.34, 0, isFront ? 0 : Math.PI, isFront ? Math.PI : Math.PI * 2);
+    ctx.stroke();
+
+    const ticks = 76;
+    for (let i = 0; i < ticks; i++) {
+      const a = (i / ticks) * Math.PI * 2 + elapsed * 0.24;
+      const sa = Math.sin(a);
+      if ((isFront && sa < 0) || (!isFront && sa >= 0)) continue;
+      const ca = Math.cos(a);
+      const isMaj = i % 12 === 0;
+      const r0 = orbR - (isMaj ? 2 : 0);
+      const r1 = orbR + (isMaj ? 5.5 : 2.6);
+      const alpha = isFront ? 0.16 + sa * 0.34 : 0.08 + (1 + sa) * 0.08;
+      ctx.strokeStyle = i % 19 === 0 ? accent : 'rgba(192,220,244,' + alpha.toFixed(2) + ')';
+      ctx.lineWidth = isMaj ? 1.0 : 0.6;
+      ctx.beginPath();
+      ctx.moveTo(ca * r0, sa * r0 * 0.34);
+      ctx.lineTo(ca * r1, sa * r1 * 0.34);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  drawUwbOrbit(false);
 
   // Interactive UWB ping pulses
   for (let i = pings.length - 1; i >= 0; i--) {
@@ -4865,76 +5508,105 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.globalAlpha = 1;
   }
 
-  // 3D Sculpted Brushed-Titanium & Obsidian-Glass Smart Key Fob
-  const fw = 76, fh = 178;
+  // 3D Sculpted Brushed Warm-Titanium & Obsidian-Sapphire Smart Key Fob
+  const fw = 78, fh = 186;
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(0.11 + tx * 0.14);
+  ctx.rotate(0.12 + tx * 0.12);
 
-  // Side extruded titanium thickness shadow (creates authentic 3D depth)
-  ctx.save();
-  ctx.translate(6 + tx * 8, 5 + ty * 6);
-  fobPath(ctx, fw + 4, fh + 2);
-  const sideG = ctx.createLinearGradient(-fw * 0.5, -fh * 0.5, fw * 0.5, fh * 0.5);
-  sideG.addColorStop(0, '#4f5256');
-  sideG.addColorStop(0.35, '#9d9a92');
-  sideG.addColorStop(0.65, '#3a3b3e');
-  sideG.addColorStop(1, '#7c7972');
-  ctx.fillStyle = sideG;
-  ctx.fill();
-  ctx.restore();
+  // Multi-slice extruded 3D titanium side flank (creates genuine machined billet thickness)
+  const depthX = 8 + tx * 7;
+  const depthY = 5 + ty * 5;
+  for (let s = 5; s >= 1; s--) {
+    const f = s / 5;
+    ctx.save();
+    ctx.translate(depthX * f, depthY * f);
+    fobPath(ctx, fw + 4 * f, fh + 2 * f);
+    const sideG = ctx.createLinearGradient(-fw * 0.5, -fh * 0.5, fw * 0.5, fh * 0.5);
+    sideG.addColorStop(0, '#3e3d3a');
+    sideG.addColorStop(0.22, '#9e9a90');
+    sideG.addColorStop(0.45, '#595854');
+    sideG.addColorStop(0.68, '#b8b3a8');
+    sideG.addColorStop(0.86, '#383836');
+    sideG.addColorStop(1, '#6f6c64');
+    ctx.fillStyle = sideG;
+    ctx.fill();
+    ctx.restore();
+  }
 
-  // Outer machined brushed-titanium bevel chassis
+  // Outer machined satin-titanium chamfered bezel chassis
   fobPath(ctx, fw, fh);
-  const tiG = ctx.createLinearGradient(-fw * 0.6 + tx * 28, -fh * 0.4, fw * 0.6 + tx * 28, fh * 0.4);
-  tiG.addColorStop(0, '#626366');
-  tiG.addColorStop(0.22, '#e2dfd7');
-  tiG.addColorStop(0.45, '#8a8985');
-  tiG.addColorStop(0.72, '#d5d2ca');
-  tiG.addColorStop(1, '#4c4d50');
+  const tiG = ctx.createLinearGradient(-fw * 0.65 + tx * 24, -fh * 0.45, fw * 0.65 + tx * 24, fh * 0.45);
+  tiG.addColorStop(0, '#4f4e4b');
+  tiG.addColorStop(0.18, '#dcd8ce');
+  tiG.addColorStop(0.38, '#f5f2ea');
+  tiG.addColorStop(0.54, '#7d7b76');
+  tiG.addColorStop(0.76, '#cbc7be');
+  tiG.addColorStop(0.92, '#8b8882');
+  tiG.addColorStop(1, '#3e3e3c');
   ctx.fillStyle = tiG;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = 'rgba(255,253,248,0.52)';
+  ctx.lineWidth = 1.05;
   ctx.stroke();
 
-  // Flush glossy obsidian black glass inner faceplate
+  // Inner dark recessed chamfer bevel surrounding the glass face
+  fobPath(ctx, fw * 0.83, fh * 0.915);
+  ctx.fillStyle = '#181a1f';
+  ctx.fill();
+
+  // Flush glossy obsidian-sapphire black glass faceplate
   ctx.save();
-  fobPath(ctx, fw * 0.78, fh * 0.89);
-  const obG = ctx.createLinearGradient(-fw * 0.4, -fh * 0.45, fw * 0.4, fh * 0.45);
-  obG.addColorStop(0, '#141820');
-  obG.addColorStop(0.32, '#07090d');
-  obG.addColorStop(0.68, '#10151e');
+  fobPath(ctx, fw * 0.77, fh * 0.875);
+  const obG = ctx.createLinearGradient(-fw * 0.38, -fh * 0.45, fw * 0.38, fh * 0.45);
+  obG.addColorStop(0, '#222833');
+  obG.addColorStop(0.24, '#0c1017');
+  obG.addColorStop(0.52, '#06080c');
+  obG.addColorStop(0.80, '#121720');
   obG.addColorStop(1, '#040508');
   ctx.fillStyle = obG;
   ctx.fill();
   ctx.clip();
 
-  // Moving diagonal studio glass reflection sheen
-  const sheenX = -10 + tx * 42;
+  // Crisp curved upper studio softbox reflection across top of obsidian glass
+  const topGlint = ctx.createRadialGradient(0, -fh * 0.36, 2, 0, -fh * 0.30, fw * 0.62);
+  topGlint.addColorStop(0, 'rgba(232,244,255,0.34)');
+  topGlint.addColorStop(0.52, 'rgba(180,206,232,0.08)');
+  topGlint.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = topGlint;
+  ctx.fillRect(-fw, -fh * 0.55, fw * 2, fh * 0.55);
+
+  // Subtle moving diagonal sapphire glass reflection sheen
+  const sheenX = -8 + tx * 38;
   const shG = ctx.createLinearGradient(sheenX - 24, -fh * 0.5, sheenX + 24, fh * 0.5);
   shG.addColorStop(0, 'rgba(255,255,255,0)');
-  shG.addColorStop(0.45, 'rgba(255,255,255,0.14)');
-  shG.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+  shG.addColorStop(0.45, 'rgba(220,234,250,0.14)');
+  shG.addColorStop(0.55, 'rgba(220,234,250,0.03)');
   shG.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = shG;
   ctx.fillRect(-fw, -fh, fw * 2, fh * 2);
   ctx.restore();
 
+  // Subtle metallic inner glass rim catchlight
+  fobPath(ctx, fw * 0.77, fh * 0.875);
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
+
   // Top luminous ice-blue LED status slit
   ctx.save();
-  ctx.fillStyle = unlocked ? '#a5f3fc' : '#bae6fd';
+  ctx.fillStyle = unlocked ? '#a5f3fc' : '#e0f4ff';
   ctx.shadowColor = accent;
   ctx.shadowBlur = (unlocked ? 14 : 9) * bMul;
   ctx.beginPath();
-  ctx.roundRect(-7, -fh * 0.34, 14, 2.6, 1.3);
+  ctx.roundRect(-7.5, -fh * 0.345, 15, 2.5, 1.25);
   ctx.fill();
   ctx.restore();
 
-  // Minimalist centered lock/unlock glyph on obsidian glass
+  // Minimalist centered lock/unlock glyph etched into obsidian glass
   ctx.save();
-  ctx.strokeStyle = unlocked ? accent : 'rgba(230,238,248,0.48)';
-  ctx.lineWidth = 1.35;
+  ctx.strokeStyle = unlocked ? accent : 'rgba(232,240,250,0.52)';
+  ctx.lineWidth = 1.3;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -4948,8 +5620,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   ctx.stroke();
   ctx.restore();
-
   ctx.restore();
+
+  // Front half of tilted 3D UWB radar orbit crossing smoothly in front of the key fob
+  drawUwbOrbit(true);
 });
 `,
       },

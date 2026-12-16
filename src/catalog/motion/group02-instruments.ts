@@ -971,14 +971,14 @@ FORMA.createLoop(({ dt }) => {
 .st-pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 9px 12px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
-  border: 1px solid rgba(15,23,42,0.055);
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8fd 100%);
+  border: 1px solid rgba(15,23,42,0.06);
   box-shadow:
-    0 18px 38px rgba(15,23,42,0.085),
-    0 4px 10px rgba(15,23,42,0.045),
+    0 20px 44px rgba(15,23,42,0.095),
+    0 5px 12px rgba(15,23,42,0.05),
     inset 0 1px 0 #ffffff;
   will-change: transform;
 }
@@ -988,8 +988,8 @@ FORMA.createLoop(({ dt }) => {
   box-shadow: 0 20px 44px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .st-btn {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid transparent;
   background: transparent;
@@ -998,7 +998,7 @@ FORMA.createLoop(({ dt }) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 120ms cubic-bezier(0.22,1,0.36,1), background 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: transform 140ms cubic-bezier(0.22,1,0.36,1), background 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 [data-theme="dark"] .st-btn {
   background: rgba(255,255,255,0.04);
@@ -1011,23 +1011,23 @@ FORMA.createLoop(({ dt }) => {
 }
 .st-btn:active,
 .st-btn.pulse {
-  transform: scale(0.88);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  transform: scale(0.9);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .st-badge {
   position: relative;
-  height: 40px;
-  min-width: 64px;
-  padding: 0 14px;
+  height: 46px;
+  min-width: 78px;
+  padding: 0 18px;
   border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 62%, #7cc4ff) 0%, color-mix(in srgb, var(--accent) 92%, #3b96ff) 52%, color-mix(in srgb, var(--accent) 88%, #0052cc) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 56%, #8ed0ff) 0%, color-mix(in srgb, var(--accent) 90%, #2f92ff) 48%, color-mix(in srgb, var(--accent) 92%, #004ec4) 100%);
   box-shadow:
-    0 9px 22px color-mix(in srgb, var(--accent) 38%, transparent),
-    0 3px 8px color-mix(in srgb, var(--accent) 26%, transparent),
-    inset 0 1px 1px rgba(255,255,255,0.62),
-    inset 0 -1px 2px rgba(0,30,90,0.18);
+    0 11px 26px color-mix(in srgb, var(--accent) 42%, transparent),
+    0 3px 9px color-mix(in srgb, var(--accent) 28%, transparent),
+    inset 0 1.5px 1.5px rgba(255,255,255,0.68),
+    inset 0 -1.5px 3px rgba(0,30,90,0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1037,26 +1037,27 @@ FORMA.createLoop(({ dt }) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  height: 36px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 14%, #000 28%, #000 72%, rgba(0,0,0,0.6) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 14%, #000 28%, #000 72%, rgba(0,0,0,0.6) 86%, transparent 100%);
 }
 .st-col {
-  width: 16px;
-  height: 30px;
+  width: 17px;
+  height: 36px;
   overflow: hidden;
 }
 .st-strip {
   display: flex;
   flex-direction: column;
+  padding-top: 4px;
   will-change: transform;
 }
 .st-strip span {
-  height: 30px;
-  line-height: 30px;
+  height: 28px;
+  line-height: 28px;
   text-align: center;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #ffffff;
@@ -1078,30 +1079,31 @@ for (let i = 0; i < 10; i++) {
   const b = document.createElement('span'); b.textContent = String(i); stripOne.appendChild(b);
 }
 
-let count = 5;
-const tenS = new FORMA.Spring(0, { stiffness: 320, damping: 24 });
-const oneS = new FORMA.Spring(5, { stiffness: 320, damping: 22 });
-const kickX = new FORMA.Spring(0, { stiffness: 380, damping: 20 });
-const badgePop = new FORMA.Spring(1, { stiffness: 420, damping: 20 });
+let count = 4;
+const tenS = new FORMA.Spring(0, { stiffness: 200, damping: 18 });
+const oneS = new FORMA.Spring(4, { stiffness: 190, damping: 16 });
+const kickX = new FORMA.Spring(0, { stiffness: 320, damping: 18 });
+const badgePop = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
 
 function syncParams() {
   const k = Number(FORMA.params.stiffness) || 360;
-  tenS.stiffness = oneS.stiffness = k;
+  tenS.stiffness = Math.round(k * 0.56);
+  oneS.stiffness = Math.round(k * 0.52);
 }
 syncParams();
 FORMA.onUpdate(syncParams);
 
 function pulseBtn(btn) {
   btn.classList.add('pulse');
-  setTimeout(() => btn.classList.remove('pulse'), 180);
+  setTimeout(() => btn.classList.remove('pulse'), 280);
 }
 
 function step(delta) {
   count = FORMA.clamp(count + delta, 0, 99);
   tenS.set(Math.floor(count / 10));
   oneS.set(count % 10);
-  kickX.impulse(delta * 115);
-  badgePop.impulse(1.65);
+  kickX.impulse(delta * 130);
+  badgePop.impulse(1.8);
   pulseBtn(delta > 0 ? incBtn : decBtn);
 }
 
@@ -1110,7 +1112,7 @@ incBtn.addEventListener('click', () => { step(1); idle.markInput(); });
 
 const demoSeq = [1, 1, 1, -1, -1, -1];
 let seqIdx = 0;
-let timer = 0.05;
+let timer = 0.44;
 FORMA.createLoop(({ dt }) => {
   if (idle.idle) {
     timer += dt;
@@ -1124,8 +1126,8 @@ FORMA.createLoop(({ dt }) => {
   const o = oneS.step(dt);
   const kx = kickX.step(dt);
   const bp = badgePop.step(dt);
-  stripTen.style.transform = 'translate3d(0,' + (-t * 30).toFixed(2) + 'px,0)';
-  stripOne.style.transform = 'translate3d(0,' + (-o * 30).toFixed(2) + 'px,0)';
+  stripTen.style.transform = 'translate3d(0,' + (-t * 28).toFixed(2) + 'px,0)';
+  stripOne.style.transform = 'translate3d(0,' + (-o * 28).toFixed(2) + 'px,0)';
   pill.style.transform = 'translate3d(' + kx.toFixed(2) + 'px, 0, 0)';
   badge.style.transform = 'scale(' + FORMA.clamp(bp, 0.92, 1.1).toFixed(3) + ')';
 });
@@ -1158,13 +1160,13 @@ FORMA.createLoop(({ dt }) => {
     },
     html: `
 <div class="az-stage" id="azStage">
-  <canvas class="az-canvas" id="azCanvas" width="280" height="280"></canvas>
+  <canvas class="az-canvas" id="azCanvas" width="320" height="320"></canvas>
 </div>`,
     css: `
 .az-stage {
   position: relative;
-  width: 280px;
-  height: 280px;
+  width: 320px;
+  height: 320px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1172,8 +1174,8 @@ FORMA.createLoop(({ dt }) => {
   user-select: none;
 }
 .az-canvas {
-  width: 280px;
-  height: 280px;
+  width: 320px;
+  height: 320px;
   display: block;
 }
 `,
@@ -1183,7 +1185,7 @@ const canvas = document.getElementById('azCanvas');
 const ctx = canvas.getContext('2d');
 const idle = FORMA.createIdleController(azStage, 2200);
 
-const SIZE = 280;
+const SIZE = 320;
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 canvas.width = SIZE * DPR;
 canvas.height = SIZE * DPR;
@@ -1221,9 +1223,9 @@ function hexToRgb(hex) {
 }
 
 const rings = [
-  { r: 94, baseX: 0.68, ampX: 0.34, freqX: 0.55, speedY: 0.52, speedZ: 0.28, phaseY: 0.4, phaseZ: 0.35, dotSpeed: 1.45, width: 1.15, tint: 'silver' },
-  { r: 70, baseX: 0.96, ampX: 0.28, freqX: -0.68, speedY: -0.58, speedZ: 0.38, phaseY: 1.55, phaseZ: -0.65, dotSpeed: -1.85, width: 1.25, tint: 'accent' },
-  { r: 48, baseX: 0.52, ampX: 0.32, freqX: 0.82, speedY: 0.72, speedZ: -0.45, phaseY: 2.4, phaseZ: 1.15, dotSpeed: 2.35, width: 1.1, tint: 'bright' },
+  { r: 112, baseX: 0.42, ampX: 0.36, freqX: 0.52, speedY: 0.48, speedZ: 0.34, phaseY: 0.35, phaseZ: 0.52, dotSpeed: 1.55, width: 1.55, tint: 'silver' },
+  { r: 92, baseX: 0.88, ampX: 0.30, freqX: -0.62, speedY: -0.54, speedZ: 0.42, phaseY: 1.48, phaseZ: -0.78, dotSpeed: -1.9, width: 1.5, tint: 'accent' },
+  { r: 72, baseX: 1.12, ampX: 0.28, freqX: 0.74, speedY: 0.66, speedZ: -0.48, phaseY: 2.35, phaseZ: 1.25, dotSpeed: 2.4, width: 1.35, tint: 'bright' },
 ];
 
 FORMA.createLoop(({ dt, elapsed }) => {
@@ -1240,21 +1242,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.clearRect(0, 0, SIZE, SIZE);
   const cx = SIZE / 2;
   const cy = SIZE / 2;
-  const fov = 440;
+  const fov = 460;
 
   // Ambient halo behind core
-  const amb = ctx.createRadialGradient(cx, cy, 4, cx, cy, 82);
-  amb.addColorStop(0, 'rgba(' + Math.round(rgb.r * 0.55) + ',' + Math.round(rgb.g * 0.82) + ',255,' + (isLight ? 0.32 : 0.46) + ')');
-  amb.addColorStop(0.42, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.12)');
+  const amb = ctx.createRadialGradient(cx, cy, 6, cx, cy, 108);
+  amb.addColorStop(0, 'rgba(' + Math.round(rgb.r * 0.55) + ',' + Math.round(rgb.g * 0.85) + ',255,' + (isLight ? 0.34 : 0.52) + ')');
+  amb.addColorStop(0.42, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.16)');
   amb.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
   ctx.fillStyle = amb;
   ctx.beginPath();
-  ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 108, 0, Math.PI * 2);
   ctx.fill();
 
-  const segments = 96;
+  const segments = 104;
   const ringData = rings.map((rg) => {
-    const rx = rg.baseX + Math.sin(elapsed * rg.freqX + rg.phaseY) * rg.ampX + gx * 0.8;
+    const rx = rg.baseX + Math.sin(elapsed * rg.freqX + rg.phaseY) * rg.ampX + gx * 0.85;
     const ry = rg.phaseY + elapsed * rg.speedY + gy + pointerAngle * 0.15;
     const rz = rg.phaseZ + elapsed * rg.speedZ;
     const pts = [];
@@ -1278,31 +1280,31 @@ FORMA.createLoop(({ dt, elapsed }) => {
         const zm = (p0.z + p1.z) * 0.5;
         if (frontPass ? zm < 0 : zm >= 0) continue;
         const depthAlpha = FORMA.clamp((zm + rg.r) / (2 * rg.r), 0, 1);
-        const alpha = (frontPass ? 0.36 + depthAlpha * 0.52 : 0.14 + depthAlpha * 0.28);
+        const alpha = (frontPass ? 0.44 + depthAlpha * 0.54 : 0.18 + depthAlpha * 0.30);
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.lineWidth = rg.width * ((p0.sc + p1.sc) * 0.5);
         if (rg.tint === 'silver') {
           ctx.strokeStyle = isLight
-            ? 'rgba(30,41,59,' + (alpha * 0.68).toFixed(3) + ')'
-            : 'rgba(218,232,248,' + (alpha * 0.78).toFixed(3) + ')';
+            ? 'rgba(30,41,59,' + (alpha * 0.72).toFixed(3) + ')'
+            : 'rgba(226,238,252,' + (alpha * 0.88).toFixed(3) + ')';
         } else if (rg.tint === 'bright') {
-          ctx.strokeStyle = 'rgba(' + Math.min(255, rgb.r + 75) + ',' + Math.min(255, rgb.g + 55) + ',255,' + (alpha * 0.88).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + Math.min(255, rgb.r + 85) + ',' + Math.min(255, rgb.g + 65) + ',255,' + (alpha * 0.92).toFixed(3) + ')';
         } else {
-          ctx.strokeStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (alpha * 0.85).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (alpha * 0.90).toFixed(3) + ')';
         }
         ctx.stroke();
       }
       if ((frontPass && dot.z >= 0) || (!frontPass && dot.z < 0)) {
-        const rDot = (rg.tint === 'silver' ? 1.85 : 1.65) * dot.sc;
-        const dg = ctx.createRadialGradient(dot.x, dot.y, 0.3, dot.x, dot.y, rDot * 4.0);
+        const rDot = (rg.tint === 'silver' ? 2.55 : 2.2) * dot.sc;
+        const dg = ctx.createRadialGradient(dot.x, dot.y, 0.3, dot.x, dot.y, rDot * 4.2);
         dg.addColorStop(0, '#ffffff');
-        dg.addColorStop(0.35, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.85)');
+        dg.addColorStop(0.35, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0.9)');
         dg.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
         ctx.fillStyle = dg;
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, rDot * 4.0, 0, Math.PI * 2);
+        ctx.arc(dot.x, dot.y, rDot * 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -1316,21 +1318,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
   strokeArcs(false);
 
   // 2. Central glowing sapphire sphere
-  const coreR = 17.5;
-  const corona = ctx.createRadialGradient(cx, cy, coreR * 0.35, cx, cy, coreR * 2.5);
-  corona.addColorStop(0, 'rgba(56,162,255,0.72)');
-  corona.addColorStop(0.5, 'rgba(30,115,245,0.18)');
+  const coreR = 22;
+  const corona = ctx.createRadialGradient(cx, cy, coreR * 0.35, cx, cy, coreR * 2.8);
+  corona.addColorStop(0, 'rgba(64,175,255,0.84)');
+  corona.addColorStop(0.48, 'rgba(30,120,250,0.26)');
   corona.addColorStop(1, 'rgba(30,115,245,0)');
   ctx.fillStyle = corona;
   ctx.beginPath();
-  ctx.arc(cx, cy, coreR * 2.5, 0, Math.PI * 2);
+  ctx.arc(cx, cy, coreR * 2.8, 0, Math.PI * 2);
   ctx.fill();
 
-  const sph = ctx.createRadialGradient(cx - 5, cy - 5, 1.2, cx, cy, coreR);
+  const sph = ctx.createRadialGradient(cx - 6, cy - 6, 1.5, cx, cy, coreR);
   sph.addColorStop(0, '#ffffff');
-  sph.addColorStop(0.24, '#bae6fd');
-  sph.addColorStop(0.62, '#2596ff');
-  sph.addColorStop(1, '#0b3b8c');
+  sph.addColorStop(0.26, '#c7ecff');
+  sph.addColorStop(0.62, '#2a9cff');
+  sph.addColorStop(1, '#09378a');
   ctx.fillStyle = sph;
   ctx.beginPath();
   ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
@@ -3097,19 +3099,20 @@ FORMA.createLoop(({ dt }) => {
     },
     html: `
 <div class="hc-stage" id="hcStage">
+  <div class="hc-ripple" id="hcRipple"></div>
   <button class="hc-pill" id="hcPill">
-    <span class="hc-fill" id="hcFill"></span>
+    <span class="hc-fill-clip"><span class="hc-fill" id="hcFill"></span></span>
     <svg class="hc-rim-svg" viewBox="0 0 296 64" width="296" height="64">
       <defs>
         <filter id="hcGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="2.6" result="b"/>
+          <feGaussianBlur stdDeviation="2.4" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
       <path id="hcPerimeter" d="M32 2 H264 A30 30 0 0 1 264 62 H32 A30 30 0 0 1 32 2 Z" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="1.4"/>
       <path id="hcTrace" d="M32 2 H264 A30 30 0 0 1 264 62 H32 A30 30 0 0 1 32 2 Z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" filter="url(#hcGlow)"/>
-      <circle id="hcCometHalo" cx="32" cy="2" r="8" fill="var(--accent)" opacity="0.34" filter="url(#hcGlow)"/>
-      <circle id="hcComet" cx="32" cy="2" r="3.4" fill="#ffffff" stroke="var(--accent)" stroke-width="1.5"/>
+      <circle id="hcCometHalo" cx="32" cy="2" r="7.5" fill="var(--accent)" opacity="0.28" filter="url(#hcGlow)"/>
+      <circle id="hcComet" cx="32" cy="2" r="3.2" fill="#ffffff" stroke="var(--accent)" stroke-width="1.5"/>
     </svg>
     <span class="hc-content">
       <span class="hc-left">
@@ -3130,10 +3133,28 @@ FORMA.createLoop(({ dt }) => {
 </div>`,
     css: `
 .hc-stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
+}
+.hc-ripple {
+  position: absolute;
+  width: 296px;
+  height: 64px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+.hc-ripple.burst {
+  animation: hcBurst 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes hcBurst {
+  0% { opacity: 0.65; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.13, 1.38); }
 }
 .hc-pill {
   position: relative;
@@ -3144,7 +3165,7 @@ FORMA.createLoop(({ dt }) => {
   border-radius: 999px;
   background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
   box-shadow:
-    0 20px 44px rgba(37,99,235,0.12),
+    0 20px 44px rgba(37,99,235,0.11),
     0 6px 16px rgba(15,23,42,0.06),
     inset 0 1px 0 #ffffff;
   color: #0f172a;
@@ -3160,27 +3181,33 @@ FORMA.createLoop(({ dt }) => {
 }
 .hc-pill.done {
   box-shadow:
-    0 22px 46px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 20px 44px color-mix(in srgb, var(--accent) 20%, transparent),
     0 6px 16px rgba(15,23,42,0.06),
     inset 0 1px 0 #ffffff;
 }
+.hc-fill-clip {
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
 .hc-fill {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--accent) 16%, #e0f2fe) 0%,
-    color-mix(in srgb, var(--accent) 34%, #bae6fd) 65%,
-    color-mix(in srgb, var(--accent) 52%, #7dd3fc) 100%);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.85);
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 8%, #eef7ff) 0%,
+    color-mix(in srgb, var(--accent) 18%, #d2ebff) 55%,
+    color-mix(in srgb, var(--accent) 26%, #b6dfff) 100%);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.92), inset 0 -1px 2px color-mix(in srgb, var(--accent) 12%, transparent);
   pointer-events: none;
-  overflow: hidden;
 }
 [data-theme="dark"] .hc-fill {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 52%, transparent));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 44%, transparent));
 }
 .hc-rim-svg {
   position: absolute;
@@ -3196,7 +3223,7 @@ FORMA.createLoop(({ dt }) => {
   z-index: 2;
   width: 100%;
   height: 100%;
-  padding: 0 20px 0 14px;
+  padding: 0 22px 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3221,7 +3248,7 @@ FORMA.createLoop(({ dt }) => {
 }
 .hc-pill.done .hc-ico {
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #60a5fa), var(--accent));
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 44%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .hc-ico svg { position: absolute; transition: opacity 200ms ease, transform 240ms ease; }
 .hc-ico-ok { opacity: 0; transform: scale(0.5); }
@@ -3245,6 +3272,7 @@ FORMA.createLoop(({ dt }) => {
     js: `
 const stageEl = document.getElementById('hcStage');
 const pill = document.getElementById('hcPill');
+const ripple = document.getElementById('hcRipple');
 const fill = document.getElementById('hcFill');
 const trace = document.getElementById('hcTrace');
 const comet = document.getElementById('hcComet');
@@ -3258,6 +3286,12 @@ trace.style.strokeDasharray = (totalLen * 0.36).toFixed(1) + ' ' + totalLen.toFi
 
 let holding = false, progress = 0, doneTimer = 0, demoClock = 0, orbitPos = 0;
 const scaleS = new FORMA.Spring(1, { stiffness: 360, damping: 22 });
+
+function triggerBurst() {
+  ripple.classList.remove('burst');
+  void ripple.offsetWidth;
+  ripple.classList.add('burst');
+}
 
 pill.addEventListener('pointerdown', (e) => {
   holding = true;
@@ -3282,8 +3316,8 @@ FORMA.createLoop(({ dt }) => {
     demoClock += dt;
     if (demoClock < dur + 0.08) {
       activeHold = true;
-      scaleS.set(0.98);
-    } else if (demoClock < dur + 1.85) {
+      scaleS.set(0.985);
+    } else if (demoClock < dur + 2.1) {
       activeHold = false;
       scaleS.set(1);
     } else {
@@ -3306,15 +3340,16 @@ FORMA.createLoop(({ dt }) => {
     progress = Math.min(1, progress + dt / dur);
     if (progress >= 1) {
       pill.classList.add('done');
-      doneTimer = 1.6;
-      scaleS.impulse(2.2);
+      doneTimer = 1.9;
+      scaleS.impulse(2.0);
+      triggerBurst();
     }
   } else {
     progress = Math.max(0, progress - dt * 2.2);
   }
 
   const isDone = pill.classList.contains('done');
-  fill.style.width = 'calc(' + (progress * 100).toFixed(2) + '% - ' + (progress > 0.02 ? 4 : 0) + 'px)';
+  fill.style.width = (progress * 100).toFixed(2) + '%';
   label.textContent = isDone ? 'Deployed' : 'Deploying...';
   rightEl.textContent = isDone ? '✓ LIVE' : (Math.round(progress * 100) + '%');
 
@@ -3365,35 +3400,35 @@ FORMA.createLoop(({ dt }) => {
   <button class="sc-btn" id="scBtn">
     <div class="sc-aura" id="scAura"></div>
     <span class="sc-inner">
-      <svg class="sc-spark" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z" fill="currentColor"/></svg>
+      <span class="sc-sheen" id="scSheen"></span>
+      <svg class="sc-spark" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z" fill="currentColor"/></svg>
       <span class="sc-txt">Get Pro Access</span>
       <span class="sc-arrow">→</span>
     </span>
-    <svg class="sc-svg" viewBox="0 0 248 56" width="248" height="56">
+    <svg class="sc-svg" viewBox="0 0 264 60" width="264" height="60">
       <defs>
-        <filter id="scFlare" x="-60%" y="-120%" width="220%" height="340%">
-          <feGaussianBlur stdDeviation="3.6" result="b"/>
+        <filter id="scFlare" x="-50%" y="-100%" width="200%" height="300%">
+          <feGaussianBlur stdDeviation="3.4" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
         <radialGradient id="scSpot" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-          <stop offset="28%" stop-color="var(--accent)" stop-opacity="0.72"/>
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+          <stop offset="35%" stop-color="var(--accent)" stop-opacity="0.34"/>
           <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <path id="scTrack" d="M28 1.5 H220 A26.5 26.5 0 0 1 220 54.5 H28 A26.5 26.5 0 0 1 28 1.5 Z" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-      <path id="scStreak" d="M28 1.5 H220 A26.5 26.5 0 0 1 220 54.5 H28 A26.5 26.5 0 0 1 28 1.5 Z" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" filter="url(#scFlare)"/>
-      <path id="scHot" d="M28 1.5 H220 A26.5 26.5 0 0 1 220 54.5 H28 A26.5 26.5 0 0 1 28 1.5 Z" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-      <circle id="scHalo" cx="124" cy="1.5" r="22" fill="url(#scSpot)"/>
-      <circle id="scDot" cx="124" cy="1.5" r="2.6" fill="#ffffff"/>
+      <path id="scTrack" d="M30 1.5 H234 A28.5 28.5 0 0 1 234 58.5 H30 A28.5 28.5 0 0 1 30 1.5 Z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <path id="scStreak" d="M30 1.5 H234 A28.5 28.5 0 0 1 234 58.5 H30 A28.5 28.5 0 0 1 30 1.5 Z" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" opacity="0.88" filter="url(#scFlare)"/>
+      <path id="scHot" d="M30 1.5 H234 A28.5 28.5 0 0 1 234 58.5 H30 A28.5 28.5 0 0 1 30 1.5 Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.92"/>
+      <circle id="scHalo" cx="132" cy="1.5" r="14" fill="url(#scSpot)"/>
     </svg>
   </button>
 </div>`,
     css: `
 .sc-zone {
   position: relative;
-  width: 380px;
-  height: 220px;
+  width: 390px;
+  height: 230px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3403,17 +3438,17 @@ FORMA.createLoop(({ dt }) => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px);
+    linear-gradient(rgba(148,163,184,0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,0.09) 1px, transparent 1px);
   background-size: 16px 16px;
-  -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 0%, transparent 100%);
-  mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 0%, transparent 100%);
   pointer-events: none;
 }
 .sc-btn {
   position: relative;
-  width: 248px;
-  height: 56px;
+  width: 264px;
+  height: 60px;
   padding: 0;
   border: none;
   border-radius: 999px;
@@ -3423,13 +3458,13 @@ FORMA.createLoop(({ dt }) => {
 }
 .sc-aura {
   position: absolute;
-  width: 140px;
-  height: 90px;
-  margin-left: -70px;
-  margin-top: -45px;
+  width: 170px;
+  height: 108px;
+  margin-left: -85px;
+  margin-top: -54px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 70%);
-  filter: blur(18px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 72%);
+  filter: blur(22px);
   pointer-events: none;
   will-change: transform;
 }
@@ -3439,24 +3474,45 @@ FORMA.createLoop(({ dt }) => {
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(26,31,42,0.94) 0%, rgba(11,14,20,0.98) 100%);
-  box-shadow: 0 22px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.12);
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(30,36,48,0.92) 0%, rgba(12,15,22,0.98) 100%);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.14);
   color: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
+.sc-sheen {
+  position: absolute;
+  width: 110px;
+  height: 70px;
+  margin-left: -55px;
+  margin-top: -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,0.18)) 0%, transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  will-change: transform;
+}
 .sc-spark {
-  color: color-mix(in srgb, var(--accent) 55%, #ffffff);
-  opacity: 0.9;
+  position: relative;
+  z-index: 1;
+  color: color-mix(in srgb, var(--accent) 48%, #ffffff);
+  opacity: 0.92;
+}
+.sc-txt {
+  position: relative;
+  z-index: 1;
 }
 .sc-arrow {
+  position: relative;
+  z-index: 1;
   display: inline-block;
-  color: rgba(255,255,255,0.72);
+  color: rgba(255,255,255,0.74);
   transition: transform 180ms cubic-bezier(0.22,1,0.36,1);
 }
 .sc-btn:hover .sc-arrow { transform: translateX(4px); color: #ffffff; }
@@ -3472,15 +3528,15 @@ FORMA.createLoop(({ dt }) => {
 const zone = document.getElementById('scZone');
 const btn = document.getElementById('scBtn');
 const aura = document.getElementById('scAura');
+const sheen = document.getElementById('scSheen');
 const streak = document.getElementById('scStreak');
 const hot = document.getElementById('scHot');
 const halo = document.getElementById('scHalo');
-const dot = document.getElementById('scDot');
 const idle = FORMA.createIdleController(zone, 2100);
 
 const totalLen = streak.getTotalLength();
-const streakLen = 84;
-const hotLen = 28;
+const streakLen = 112;
+const hotLen = 42;
 streak.style.strokeDasharray = streakLen + ' ' + totalLen.toFixed(1);
 hot.style.strokeDasharray = hotLen + ' ' + totalLen.toFixed(1);
 
@@ -3523,9 +3579,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   hot.style.strokeDashoffset = (-(dist - hotLen * 0.5)).toFixed(2);
   halo.setAttribute('cx', pt.x.toFixed(2));
   halo.setAttribute('cy', pt.y.toFixed(2));
-  dot.setAttribute('cx', pt.x.toFixed(2));
-  dot.setAttribute('cy', pt.y.toFixed(2));
   aura.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0)';
+  sheen.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0)';
 });
 `,
   },
@@ -3841,18 +3896,25 @@ FORMA.createLoop(({ dt }) => {
     },
     html: `
 <div class="mpb-stage" id="mpbStage">
+  <div class="mpb-halo" id="mpbHalo"></div>
   <button class="mpb-shell" id="mpbBtn" aria-label="Sync progress">
     <div class="mpb-ring-layer" id="mpbRingLayer">
-      <svg class="mpb-svg" viewBox="0 0 120 120" width="120" height="120">
+      <svg class="mpb-svg" viewBox="0 0 156 156" width="156" height="156">
         <defs>
+          <linearGradient id="mpbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="var(--accent)"/>
+          </linearGradient>
           <filter id="mpbGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="2.8" result="b"/>
+            <feGaussianBlur stdDeviation="2.6" result="b"/>
             <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
         </defs>
-        <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(15,23,42,0.06)" stroke-width="5"/>
-        <circle id="mpbArc" cx="60" cy="60" r="46" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 60 60)" filter="url(#mpbGlow)"/>
-        <circle id="mpbTip" cx="60" cy="14" r="3.8" fill="#ffffff" stroke="var(--accent)" stroke-width="2" opacity="0"/>
+        <circle cx="78" cy="78" r="66" fill="none" stroke="rgba(15,23,42,0.045)" stroke-width="1"/>
+        <circle cx="78" cy="78" r="56" fill="none" stroke="rgba(15,23,42,0.065)" stroke-width="5.5"/>
+        <circle cx="78" cy="78" r="46" fill="none" stroke="rgba(15,23,42,0.05)" stroke-width="1" stroke-dasharray="2 5"/>
+        <circle id="mpbArc" cx="78" cy="78" r="56" fill="none" stroke="url(#mpbGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86" transform="rotate(-90 78 78)" filter="url(#mpbGlow)"/>
+        <circle id="mpbTip" cx="78" cy="22" r="4.2" fill="#ffffff" stroke="#38bdf8" stroke-width="2" opacity="0"/>
       </svg>
       <div class="mpb-dial-txt">
         <strong class="mpb-pct mono" id="mpbPct">0%</strong>
@@ -3861,7 +3923,7 @@ FORMA.createLoop(({ dt }) => {
     </div>
     <div class="mpb-done-layer" id="mpbDoneLayer">
       <span class="mpb-ok-badge">
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="M5 10.5L8.5 14L15 7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><path d="M5 10.5L8.5 14L15 7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
       <span class="mpb-done-txt">Saved to Local</span>
       <span class="mpb-mini-ok">✓</span>
@@ -3870,22 +3932,37 @@ FORMA.createLoop(({ dt }) => {
 </div>`,
     css: `
 .mpb-stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
 }
+.mpb-halo {
+  position: absolute;
+  width: 184px;
+  height: 184px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56,189,248,0.16);
+  box-shadow: 0 0 28px rgba(37,99,235,0.07);
+  pointer-events: none;
+  will-change: width, height, opacity;
+  transition: border-color 320ms ease;
+}
+[data-theme="dark"] .mpb-halo {
+  border-color: rgba(56,189,248,0.2);
+}
 .mpb-shell {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 156px;
+  height: 156px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgba(15,23,42,0.06);
+  border: 1px solid rgba(15,23,42,0.065);
   background: linear-gradient(180deg, #ffffff 0%, #f1f5fb 100%);
   box-shadow:
-    0 20px 44px rgba(15,23,42,0.1),
-    0 5px 14px rgba(15,23,42,0.05),
+    0 22px 48px rgba(15,23,42,0.105),
+    0 6px 16px rgba(15,23,42,0.05),
     inset 0 2px 2px #ffffff,
     inset 0 -3px 8px rgba(15,23,42,0.04);
   cursor: pointer;
@@ -3903,18 +3980,18 @@ FORMA.createLoop(({ dt }) => {
 }
 .mpb-shell.done {
   box-shadow:
-    0 18px 40px color-mix(in srgb, var(--accent) 18%, rgba(15,23,42,0.08)),
-    0 4px 12px rgba(15,23,42,0.05),
+    0 20px 44px color-mix(in srgb, var(--accent) 18%, rgba(15,23,42,0.08)),
+    0 5px 14px rgba(15,23,42,0.05),
     inset 0 1px 0 #ffffff;
 }
 .mpb-ring-layer {
   position: absolute;
-  width: 120px;
-  height: 120px;
+  width: 156px;
+  height: 156px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 220ms ease, transform 260ms ease;
+  transition: opacity 200ms ease, transform 260ms ease;
 }
 .mpb-svg {
   position: absolute;
@@ -3927,10 +4004,10 @@ FORMA.createLoop(({ dt }) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 .mpb-pct {
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.03em;
@@ -3939,19 +4016,19 @@ FORMA.createLoop(({ dt }) => {
 }
 [data-theme="dark"] .mpb-pct { color: #f8fafc; }
 .mpb-sub {
-  font-size: 7.5px;
+  font-size: 8.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: var(--accent);
 }
 .mpb-done-layer {
   position: absolute;
   inset: 0;
-  padding: 0 20px 0 14px;
+  padding: 0 22px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
@@ -3960,17 +4037,17 @@ FORMA.createLoop(({ dt }) => {
 }
 .mpb-shell.done .mpb-ring-layer {
   opacity: 0;
-  transform: scale(0.84);
+  transform: scale(0.8);
 }
 .mpb-shell.done .mpb-done-layer {
   opacity: 1;
   transform: scale(1);
 }
 .mpb-ok-badge {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 68%, #60a5fa), var(--accent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 65%, #60a5fa), var(--accent));
   box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 42%, transparent);
   display: flex;
   align-items: center;
@@ -3978,7 +4055,7 @@ FORMA.createLoop(({ dt }) => {
   flex-shrink: 0;
 }
 .mpb-done-txt {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: #0f172a;
@@ -3987,7 +4064,7 @@ FORMA.createLoop(({ dt }) => {
 }
 [data-theme="dark"] .mpb-done-txt { color: #f8fafc; }
 .mpb-mini-ok {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(15,23,42,0.34);
   font-weight: 600;
 }
@@ -3995,25 +4072,30 @@ FORMA.createLoop(({ dt }) => {
 `,
     js: `
 const stageEl = document.getElementById('mpbStage');
+const halo = document.getElementById('mpbHalo');
 const btn = document.getElementById('mpbBtn');
 const arc = document.getElementById('mpbArc');
 const tip = document.getElementById('mpbTip');
 const pctEl = document.getElementById('mpbPct');
 const idle = FORMA.createIdleController(stageEl, 2400);
 
-const CIRC = 2 * Math.PI * 46;
-let phase = 'loading'; // loading | morph | done
+const CIRC = 2 * Math.PI * 56;
+let phase = 'loading'; // loading | done
 let prog = 0, timer = 0;
-const wS = new FORMA.Spring(120, { stiffness: 220, damping: 20 });
-const hS = new FORMA.Spring(120, { stiffness: 220, damping: 20 });
+const wS = new FORMA.Spring(156, { stiffness: 210, damping: 20 });
+const hS = new FORMA.Spring(156, { stiffness: 210, damping: 20 });
+const hwS = new FORMA.Spring(184, { stiffness: 170, damping: 18 });
+const hhS = new FORMA.Spring(184, { stiffness: 170, damping: 18 });
 
 function resetCycle() {
   phase = 'loading';
   prog = 0;
   timer = 0;
   btn.classList.remove('done');
-  wS.set(120);
-  hS.set(120);
+  wS.set(156);
+  hS.set(156);
+  hwS.set(184);
+  hhS.set(184);
 }
 
 btn.addEventListener('click', () => {
@@ -4025,27 +4107,21 @@ FORMA.createLoop(({ dt }) => {
   const spd = Number(FORMA.params.speed) || 1;
   if (phase === 'loading') {
     timer += dt;
-    if (timer > 0.48) {
-      prog = Math.min(1, prog + dt * 0.78 * spd);
+    if (timer > 0.14) {
+      prog = Math.min(1, prog + dt * 0.68 * spd);
     }
     if (prog >= 1) {
-      phase = 'morph';
-      timer = 0;
-      wS.set(164);
-      hS.set(92);
-    }
-  } else if (phase === 'morph') {
-    timer += dt;
-    if (timer > 0.34) {
       phase = 'done';
       timer = 0;
       btn.classList.add('done');
-      wS.set(248);
-      hS.set(58);
+      wS.set(276);
+      hS.set(66);
+      hwS.set(316);
+      hhS.set(96);
     }
   } else if (phase === 'done') {
     timer += dt;
-    if (timer > 2.2 && idle.idle) {
+    if (timer > 2.25 && idle.idle) {
       resetCycle();
     }
   }
@@ -4054,8 +4130,8 @@ FORMA.createLoop(({ dt }) => {
   pctEl.textContent = Math.round(prog * 100) + '%';
   if (prog > 0.02 && prog < 0.99) {
     const rad = (prog * 360 - 90) * Math.PI / 180;
-    tip.setAttribute('cx', (60 + Math.cos(rad) * 46).toFixed(2));
-    tip.setAttribute('cy', (60 + Math.sin(rad) * 46).toFixed(2));
+    tip.setAttribute('cx', (78 + Math.cos(rad) * 56).toFixed(2));
+    tip.setAttribute('cy', (78 + Math.sin(rad) * 56).toFixed(2));
     tip.setAttribute('opacity', '1');
   } else {
     tip.setAttribute('opacity', '0');
@@ -4063,6 +4139,10 @@ FORMA.createLoop(({ dt }) => {
 
   btn.style.width = wS.step(dt).toFixed(1) + 'px';
   btn.style.height = hS.step(dt).toFixed(1) + 'px';
+  halo.style.width = hwS.step(dt).toFixed(1) + 'px';
+  halo.style.height = hhS.step(dt).toFixed(1) + 'px';
+  const haloAlpha = phase === 'done' ? Math.max(0.18, 0.85 - timer * 0.42) : 0.72;
+  halo.style.opacity = haloAlpha.toFixed(3);
 });
 `,
   },
@@ -4675,30 +4755,35 @@ FORMA.createLoop(({ dt }) => {
     <div class="up-wave" id="upWave"></div>
     <button class="up-btn uploading" id="upBtn" aria-label="Upload">
       <div class="up-ring-wrap" id="upRingWrap">
-        <svg class="up-svg" viewBox="0 0 100 100" width="100" height="100">
+        <svg class="up-svg" viewBox="0 0 148 148" width="148" height="148">
           <defs>
+            <linearGradient id="upGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="50%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="#2563eb"/>
+            </linearGradient>
             <filter id="upGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="2.8" result="b"/>
+              <feGaussianBlur stdDeviation="3.4" result="b"/>
               <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.6"/>
-          <circle id="upArc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 50 50)" filter="url(#upGlow)"/>
-          <circle id="upTip" cx="50" cy="6" r="3.2" fill="#ffffff" filter="url(#upGlow)" opacity="0"/>
+          <circle cx="74" cy="74" r="65" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.6"/>
+          <circle id="upArc" cx="74" cy="74" r="65" fill="none" stroke="url(#upGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="408.4" stroke-dashoffset="408.4" transform="rotate(-90 74 74)" filter="url(#upGlow)"/>
+          <circle id="upTip" cx="74" cy="9" r="4.4" fill="#ffffff" filter="url(#upGlow)" opacity="0"/>
         </svg>
         <div class="up-dial">
-          <svg class="up-arr" viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="M8 12V4M4.5 7.5L8 4L11.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="up-arr" viewBox="0 0 16 16" width="15" height="15" fill="none"><path d="M8 12.5V3.5M4.2 7.3L8 3.5L11.8 7.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="up-pct mono" id="upPct">0%</span>
         </div>
       </div>
       <div class="up-pill-row up-done-row" id="upDoneRow">
         <span class="up-ok-ico">
-          <svg viewBox="0 0 16 16" width="10" height="10" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <span>Done</span>
       </div>
       <div class="up-pill-row up-idle-row" id="upIdleRow">
-        <svg viewBox="0 0 18 18" width="14" height="14" fill="none"><path d="M9 11.5V4M6 7L9 4L12 7M3.5 11.5V13.5C3.5 14.1 4 14.5 4.5 14.5H13.5C14 14.5 14.5 14.1 14.5 13.5V11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 18 18" width="16" height="16" fill="none"><path d="M9 11.5V4M6 7L9 4L12 7M3.5 11.5V13.5C3.5 14.1 4 14.5 4.5 14.5H13.5C14 14.5 14.5 14.1 14.5 13.5V11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Upload</span>
       </div>
     </button>
@@ -4706,8 +4791,8 @@ FORMA.createLoop(({ dt }) => {
 </div>`,
     css: `
 .up-stage {
-  width: 260px;
-  height: 200px;
+  width: 300px;
+  height: 230px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4721,32 +4806,33 @@ FORMA.createLoop(({ dt }) => {
 }
 .up-wave {
   position: absolute;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 1.4px solid var(--accent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
+  width: 224px;
+  height: 66px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 42%, transparent);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
 }
 .up-btn {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 148px;
+  height: 148px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: radial-gradient(circle at 50% 30%, #202633 0%, #10141c 68%, #0a0d13 100%);
+  border: 1px solid rgba(255,255,255,0.13);
+  background: radial-gradient(circle at 50% 28%, #222938 0%, #111520 66%, #0a0d14 100%);
   color: #f8fafc;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 22px 46px rgba(0,0,0,0.72),
-    inset 0 1px 0 rgba(255,255,255,0.16),
-    inset 0 -2px 6px rgba(0,0,0,0.65);
+    0 24px 56px rgba(0,0,0,0.78),
+    0 0 44px color-mix(in srgb, var(--accent) 16%, transparent),
+    inset 0 1px 0 rgba(255,255,255,0.18),
+    inset 0 -3px 8px rgba(0,0,0,0.7);
   overflow: visible;
   will-change: width, height;
 }
@@ -4755,15 +4841,15 @@ FORMA.createLoop(({ dt }) => {
 }
 .up-ring-wrap {
   position: absolute;
-  width: 100px;
-  height: 100px;
+  width: 148px;
+  height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   transform: scale(0.84);
   pointer-events: none;
-  transition: opacity 200ms ease, transform 240ms ease;
+  transition: opacity 180ms ease, transform 220ms ease;
 }
 .up-btn.uploading .up-ring-wrap { opacity: 1; transform: scale(1); }
 .up-svg { position: absolute; inset: 0; overflow: visible; }
@@ -4773,11 +4859,11 @@ FORMA.createLoop(({ dt }) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
-.up-arr { color: color-mix(in srgb, var(--accent) 75%, #ffffff); }
+.up-arr { color: color-mix(in srgb, var(--accent) 70%, #ffffff); }
 .up-pct {
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #f8fafc;
@@ -4788,9 +4874,10 @@ FORMA.createLoop(({ dt }) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 10px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: #f1f5f9;
   white-space: nowrap;
   opacity: 0;
@@ -4801,16 +4888,16 @@ FORMA.createLoop(({ dt }) => {
 .up-btn.done .up-done-row { opacity: 1; transform: scale(1); }
 .up-btn.idle .up-idle-row { opacity: 1; transform: scale(1); }
 .up-ok-ico {
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 22%, rgba(56,189,248,0.16));
-  border: 1.2px solid color-mix(in srgb, var(--accent) 75%, #ffffff);
-  color: color-mix(in srgb, var(--accent) 75%, #ffffff);
+  background: color-mix(in srgb, var(--accent) 24%, rgba(56,189,248,0.16));
+  border: 1.4px solid color-mix(in srgb, var(--accent) 78%, #ffffff);
+  color: color-mix(in srgb, var(--accent) 78%, #ffffff);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 48%, transparent);
 }
 `,
     js: `
@@ -4822,10 +4909,10 @@ const pctEl = document.getElementById('upPct');
 const wave = document.getElementById('upWave');
 const idle = FORMA.createIdleController(stageEl, 2400);
 
-const CIRC = 2 * Math.PI * 44;
+const CIRC = 2 * Math.PI * 65;
 let phase = 'uploading', prog = 0, timer = 0, waveT = 1;
-const wS = new FORMA.Spring(100, { stiffness: 250, damping: 22 });
-const hS = new FORMA.Spring(100, { stiffness: 250, damping: 22 });
+const wS = new FORMA.Spring(148, { stiffness: 240, damping: 22 });
+const hS = new FORMA.Spring(148, { stiffness: 240, damping: 22 });
 
 function setPhase(next) {
   phase = next;
@@ -4834,15 +4921,15 @@ function setPhase(next) {
   btn.classList.add(next);
   if (next === 'uploading') {
     prog = 0;
-    wS.set(100);
-    hS.set(100);
+    wS.set(148);
+    hS.set(148);
   } else if (next === 'done') {
-    wS.set(164);
-    hS.set(50);
+    wS.set(224);
+    hS.set(66);
     waveT = 0;
   } else {
-    wS.set(164);
-    hS.set(50);
+    wS.set(224);
+    hS.set(66);
   }
 }
 
@@ -4854,11 +4941,11 @@ btn.addEventListener('click', () => {
 FORMA.createLoop(({ dt }) => {
   const spd = Number(FORMA.params.uploadSpeed) || 1;
   if (phase === 'uploading') {
-    prog = Math.min(1, prog + dt * 0.62 * spd);
+    prog = Math.min(1, prog + dt * 0.44 * spd);
     if (prog >= 1) setPhase('done');
   } else if (phase === 'done') {
     timer += dt;
-    if (timer > 1.55 && idle.idle) setPhase('idle');
+    if (timer > 1.75 && idle.idle) setPhase('idle');
   } else if (phase === 'idle' && idle.idle) {
     timer += dt;
     if (timer > 1.15) setPhase('uploading');
@@ -4868,17 +4955,17 @@ FORMA.createLoop(({ dt }) => {
   pctEl.textContent = Math.round(prog * 100) + '%';
   if (phase === 'uploading' && prog > 0.02 && prog < 0.99) {
     const rad = (prog * 360 - 90) * Math.PI / 180;
-    tip.setAttribute('cx', (50 + Math.cos(rad) * 44).toFixed(2));
-    tip.setAttribute('cy', (50 + Math.sin(rad) * 44).toFixed(2));
+    tip.setAttribute('cx', (74 + Math.cos(rad) * 65).toFixed(2));
+    tip.setAttribute('cy', (74 + Math.sin(rad) * 65).toFixed(2));
     tip.setAttribute('opacity', '1');
   } else {
     tip.setAttribute('opacity', '0');
   }
 
   if (waveT < 1) {
-    waveT = Math.min(1, waveT + dt * 1.5);
-    wave.style.transform = 'scale(' + (0.95 + waveT * 0.55).toFixed(3) + ')';
-    wave.style.opacity = ((1 - waveT) * 0.65).toFixed(3);
+    waveT = Math.min(1, waveT + dt * 1.45);
+    wave.style.transform = 'scale(' + (1 + waveT * 0.16).toFixed(3) + ',' + (1 + waveT * 0.42).toFixed(3) + ')';
+    wave.style.opacity = ((1 - waveT) * 0.52).toFixed(3);
   } else {
     wave.style.opacity = '0';
   }
@@ -5096,9 +5183,9 @@ FORMA.createLoop(({ dt }) => {
     },
     html: `
 <div class="sa-wrap" id="saWrap">
+  <div class="sa-ripple" id="saRipple"></div>
   <div class="sa-rail" id="saRail">
     <div class="sa-fill" id="saFill"></div>
-    <div class="sa-ripple" id="saRipple"></div>
     <span class="sa-label mono" id="saLabel">SLIDE TO DEPLOY &nbsp;› › ›</span>
     <div class="sa-knob" id="saKnob">
       <svg viewBox="0 0 20 20" width="16" height="16"><path id="saIcon" d="M6 10H14M10.5 6.5L14 10L10.5 13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -5107,6 +5194,7 @@ FORMA.createLoop(({ dt }) => {
 </div>`,
     css: `
 .sa-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5149,24 +5237,22 @@ FORMA.createLoop(({ dt }) => {
   left: 4px;
   width: 52px;
   border-radius: 999px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent) 72%, #2563eb) 100%);
-  opacity: 0.42;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, #0c2240) 0%, color-mix(in srgb, var(--accent) 72%, #2563eb) 100%);
+  opacity: 0.48;
   pointer-events: none;
   transition: opacity 220ms ease;
 }
-.sa-rail.done .sa-fill { opacity: 0.92; }
+.sa-rail.done .sa-fill { opacity: 0.94; }
 .sa-ripple {
   position: absolute;
-  right: 30px;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border-radius: 50%;
-  border: 1.8px solid #ffffff;
-  box-shadow: 0 0 12px var(--accent);
+  width: 332px;
+  height: 60px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 72%, #ffffff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 42%, transparent);
   opacity: 0;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 .sa-label {
   position: relative;
@@ -5298,10 +5384,10 @@ FORMA.createLoop(({ dt }) => {
   knob.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
   fill.style.width = (x + 52).toFixed(1) + 'px';
   if (rip > 0) {
-    rip = Math.max(0, rip - dt * 1.65);
-    const sc = 1 + (1 - rip) * 14;
-    ripple.style.opacity = (rip * 0.75).toFixed(3);
-    ripple.style.transform = 'scale(' + sc.toFixed(2) + ')';
+    rip = Math.max(0, rip - dt * 1.45);
+    const p = 1 - rip;
+    ripple.style.opacity = (rip * 0.62).toFixed(3);
+    ripple.style.transform = 'scale(' + (1 + p * 0.1).toFixed(3) + ',' + (1 + p * 0.36).toFixed(3) + ')';
   } else {
     ripple.style.opacity = '0';
   }
@@ -6278,14 +6364,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="bt-glow" id="btGlow"></div>
   <div class="bt-unit">
     <div class="bt-shell" id="btShell">
-      <svg class="bt-svg" viewBox="0 0 206 70" width="206" height="70">
+      <svg class="bt-svg" viewBox="0 0 224 86" width="224" height="86">
         <defs>
-          <clipPath id="btClip"><rect x="4" y="4" width="198" height="62" rx="13"/></clipPath>
+          <clipPath id="btClip"><rect x="4" y="4" width="216" height="78" rx="16"/></clipPath>
           <linearGradient id="btLiq" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#1d4ed8"/>
-            <stop offset="52%" stop-color="#2563eb"/>
-            <stop offset="86%" stop-color="var(--accent)"/>
-            <stop offset="100%" stop-color="#a5f3fc"/>
+            <stop offset="50%" stop-color="#2563eb"/>
+            <stop offset="85%" stop-color="var(--accent)"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
           </linearGradient>
         </defs>
         <g clip-path="url(#btClip)">
@@ -6295,7 +6381,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         </g>
       </svg>
       <div class="bt-overlay">
-        <svg class="bt-bolt" viewBox="0 0 16 20" width="12" height="15" fill="none">
+        <svg class="bt-bolt" viewBox="0 0 16 20" width="14" height="17" fill="none">
           <path d="M9.4 1.5L2.5 11H8L6.6 18.5L13.5 9H8L9.4 1.5Z" fill="#ffffff"/>
         </svg>
         <strong class="bt-pct mono" id="btPct">46%</strong>
@@ -6307,8 +6393,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
     css: `
 .bt-stage {
   position: relative;
-  width: 280px;
-  height: 160px;
+  width: 300px;
+  height: 170px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6317,11 +6403,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .bt-glow {
   position: absolute;
-  width: 220px;
-  height: 104px;
+  width: 248px;
+  height: 120px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 42% 50%, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 72%);
-  filter: blur(20px);
+  background: radial-gradient(ellipse at 42% 50%, color-mix(in srgb, var(--accent) 36%, transparent) 0%, transparent 72%);
+  filter: blur(22px);
   pointer-events: none;
   will-change: opacity;
 }
@@ -6334,25 +6420,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .bt-shell {
   position: relative;
-  width: 206px;
-  height: 70px;
-  border-radius: 17px;
-  background: linear-gradient(180deg, rgba(28,34,46,0.9) 0%, rgba(10,13,20,0.96) 100%);
-  border: 1.5px solid rgba(255,255,255,0.16);
+  width: 224px;
+  height: 86px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(28,34,46,0.92) 0%, rgba(10,13,20,0.97) 100%);
+  border: 1.5px solid rgba(255,255,255,0.17);
   box-shadow:
-    0 22px 48px rgba(0,0,0,0.74),
-    inset 0 1px 1px rgba(255,255,255,0.22),
-    inset 0 -3px 8px rgba(0,0,0,0.72);
+    0 24px 52px rgba(0,0,0,0.76),
+    inset 0 1px 1px rgba(255,255,255,0.24),
+    inset 0 -3px 8px rgba(0,0,0,0.74);
   overflow: hidden;
 }
 [data-theme="light"] .bt-shell {
   box-shadow: 0 18px 36px rgba(15,23,42,0.22), inset 0 1px 1px rgba(255,255,255,0.28);
 }
 .bt-nub {
-  width: 6px;
-  height: 24px;
-  border-radius: 0 5px 5px 0;
-  background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.1));
+  width: 7px;
+  height: 28px;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.1));
   border: 1px solid rgba(255,255,255,0.14);
   border-left: none;
 }
@@ -6364,16 +6450,16 @@ FORMA.createLoop(({ dt, elapsed }) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   color: #ffffff;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.55);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.62);
   pointer-events: none;
 }
 .bt-bolt {
-  filter: drop-shadow(0 0 6px rgba(255,255,255,0.65));
+  filter: drop-shadow(0 0 7px rgba(255,255,255,0.7));
 }
 .bt-pct {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -6395,9 +6481,9 @@ const bubbles = Array.from({ length: 12 }, (_, i) => {
   bubG.appendChild(c);
   return {
     el: c,
-    x: 10 + ((i * 23) % 160),
-    y: 12 + ((i * 17) % 46),
-    r: 1 + (i % 3) * 0.75,
+    x: 12 + ((i * 25) % 176),
+    y: 14 + ((i * 19) % 58),
+    r: 1.0 + (i % 3) * 0.7,
     spd: 22 + (i % 4) * 11,
   };
 });
@@ -6418,32 +6504,32 @@ FORMA.createLoop(({ dt, elapsed }) => {
     lvlS.set(FORMA.clamp(wave, 0.22, 0.95));
   }
   const v = FORMA.clamp(lvlS.step(dt), 0.12, 1);
-  const edgeX = 4 + v * 198;
+  const edgeX = 4 + v * 216;
 
   function buildWave(phase, amp) {
     let d = 'M0 0 L' + edgeX.toFixed(1) + ' 0 ';
-    for (let y = 0; y <= 70; y += 5) {
-      const wx = edgeX + Math.sin(y * 0.14 - elapsed * 5.2 + phase) * amp * (v < 0.98 ? 1 : 0);
+    for (let y = 0; y <= 86; y += 6) {
+      const wx = edgeX + Math.sin(y * 0.055 - elapsed * 3.8 + phase) * amp * (v < 0.98 ? 1 : 0);
       d += 'L' + wx.toFixed(1) + ' ' + y + ' ';
     }
-    d += 'L0 70 Z';
+    d += 'L0 86 Z';
     return d;
   }
 
-  waveBack.setAttribute('d', buildWave(1.6, 5.2));
-  waveEl.setAttribute('d', buildWave(0, 3.6));
+  waveBack.setAttribute('d', buildWave(1.5, 4.4));
+  waveEl.setAttribute('d', buildWave(0, 3.0));
 
   bubbles.forEach((b) => {
     b.x += b.spd * dt * rate;
-    if (b.x > edgeX - 6) b.x = 8;
+    if (b.x > edgeX - 8) b.x = 8;
     b.el.setAttribute('cx', b.x.toFixed(1));
-    b.el.setAttribute('cy', (b.y + Math.sin(elapsed * 3.4 + b.r * 3) * 3).toFixed(1));
+    b.el.setAttribute('cy', (b.y + Math.sin(elapsed * 3.0 + b.r * 3) * 3).toFixed(1));
     b.el.setAttribute('r', b.r.toFixed(2));
-    b.el.setAttribute('opacity', b.x < edgeX - 5 ? '0.62' : '0');
+    b.el.setAttribute('opacity', b.x < edgeX - 6 ? '0.58' : '0');
   });
 
   pctEl.textContent = Math.round(v * 100) + '%';
-  glow.style.opacity = (0.42 + v * 0.52).toFixed(3);
+  glow.style.opacity = (0.44 + v * 0.52).toFixed(3);
 });
 `,
   },
@@ -6476,27 +6562,27 @@ FORMA.createLoop(({ dt, elapsed }) => {
 <div class="sm-stage" id="smStage">
   <button class="sm-medallion night" id="smToggle" aria-label="Toggle day and night theme">
     <span class="sm-inner">
-      <svg class="sm-svg" viewBox="0 0 64 64" width="64" height="64">
+      <svg class="sm-svg" viewBox="0 0 64 64" width="96" height="96">
         <defs>
           <mask id="eclipseMask">
             <rect width="64" height="64" fill="#ffffff"/>
-            <circle id="maskCut" cx="40.5" cy="24" r="14" fill="#000000"/>
+            <circle id="maskCut" cx="41.5" cy="22.5" r="16.2" fill="#000000"/>
           </mask>
         </defs>
-        <g id="sunRays" stroke="#0f172a" stroke-width="2.9" stroke-linecap="round">
-          <line x1="32" y1="8" x2="32" y2="14"/>
-          <line x1="32" y1="50" x2="32" y2="56"/>
-          <line x1="8" y1="32" x2="14" y2="32"/>
-          <line x1="50" y1="32" x2="56" y2="32"/>
-          <line x1="15" y1="15" x2="19.2" y2="19.2"/>
-          <line x1="44.8" y1="44.8" x2="49" y2="49"/>
-          <line x1="49" y1="15" x2="44.8" y2="19.2"/>
-          <line x1="19.2" y1="44.8" x2="15" y2="49"/>
+        <g id="sunRays" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round">
+          <line x1="32" y1="6.5" x2="32" y2="13"/>
+          <line x1="32" y1="51" x2="32" y2="57.5"/>
+          <line x1="6.5" y1="32" x2="13" y2="32"/>
+          <line x1="51" y1="32" x2="57.5" y2="32"/>
+          <line x1="14" y1="14" x2="18.6" y2="18.6"/>
+          <line x1="45.4" y1="45.4" x2="50" y2="50"/>
+          <line x1="50" y1="14" x2="45.4" y2="18.6"/>
+          <line x1="18.6" y1="45.4" x2="14" y2="50"/>
         </g>
-        <circle id="celestialBody" cx="32" cy="32" r="16" fill="var(--accent)" mask="url(#eclipseMask)"/>
+        <circle id="celestialBody" cx="32" cy="32" r="19.5" fill="var(--accent)" mask="url(#eclipseMask)"/>
         <g id="lunarStars" fill="var(--accent)">
-          <circle id="st1" cx="40" cy="25.5" r="2.0"/>
-          <circle id="st2" cx="44.8" cy="30" r="1.35"/>
+          <circle id="st1" cx="41.5" cy="23.5" r="2.3"/>
+          <circle id="st2" cx="47.2" cy="29.5" r="1.5"/>
         </g>
       </svg>
     </span>
@@ -6617,15 +6703,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
   toggle.style.transform = 'scale(' + sc.toFixed(3) + ')';
 
   // Eclipse mask carves crescent moon at t=1; retreats off disc at t=0
-  const cx = FORMA.lerp(56, 39.5, t);
-  const cy = FORMA.lerp(11, 24.5, t);
-  const cutR = FORMA.lerp(11.5, 14.0, t);
+  const cx = FORMA.lerp(58, 41.2, t);
+  const cy = FORMA.lerp(9, 23.0, t);
+  const cutR = FORMA.lerp(12.5, 16.4, t);
   maskCut.setAttribute('cx', cx.toFixed(2));
   maskCut.setAttribute('cy', cy.toFixed(2));
   maskCut.setAttribute('r', cutR.toFixed(2));
 
   // Disc radius shrinks slightly for sun core vs moon crescent
-  const bodyR = FORMA.lerp(11.5, 16.2, t);
+  const bodyR = FORMA.lerp(13.2, 19.6, t);
   body.setAttribute('r', bodyR.toFixed(2));
 
   // Blend body fill from deep obsidian-navy (sun) to vibrant accent sapphire (moon)

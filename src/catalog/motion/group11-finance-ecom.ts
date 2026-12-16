@@ -134,8 +134,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         transition: border-color 280ms ease, box-shadow 280ms ease;
       }
       .bt-card.yearly {
-        border-color: color-mix(in srgb, var(--accent) 36%, #e2e8f0);
-        box-shadow: 0 22px 48px color-mix(in srgb, var(--accent) 15%, rgba(15, 23, 42, 0.08)), 0 2px 8px rgba(15, 23, 42, 0.04);
+        border-color: color-mix(in srgb, var(--accent) 26%, #e2e8f0);
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08), 0 4px 16px color-mix(in srgb, var(--accent) 9%, transparent);
       }
       [data-theme="dark"] .bt-card {
         border-color: rgba(255, 255, 255, 0.12);
@@ -144,7 +144,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .bt-wash {
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--accent) 19%, transparent) 0%, color-mix(in srgb, var(--accent) 6%, transparent) 42%, transparent 72%);
+        background: radial-gradient(circle at 86% 10%, color-mix(in srgb, var(--accent) 11%, transparent) 0%, color-mix(in srgb, var(--accent) 3%, transparent) 36%, transparent 64%);
         opacity: 0;
         pointer-events: none;
         will-change: opacity;
@@ -216,8 +216,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         display: inline-flex;
         height: 44px;
         overflow: hidden;
-        mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
       }
       .bt-col {
         width: 24px;
@@ -358,14 +358,14 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         col.appendChild(strip);
         digitsEl.appendChild(col);
         cols.push(strip);
-        digitSprings.push(new FORMA.Spring(0, { stiffness: 150, damping: 21 }));
+        digitSprings.push(new FORMA.Spring(0, { stiffness: 230, damping: 27 }));
       }
 
       const idle = FORMA.createIdleController(shell, 2600);
       const thumbSpring = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
       const badgeSpring = new FORMA.Spring(0, { stiffness: 320, damping: 20 });
       let annual = false;
-      let lastPhase = -1;
+      let lastPhase = 0;
 
       function computePrice() {
         const m = Math.round(Number(FORMA.params.monthlyPrice) || 39);
@@ -399,6 +399,16 @@ export const MOTION_GROUP_11: ComponentItem[] = [
 
       btnM.addEventListener('click', () => { annual = false; idle.markInput(); syncTargets(true); });
       btnA.addEventListener('click', () => { annual = true; idle.markInput(); syncTargets(true); });
+      let downX = 0;
+      let downY = 0;
+      card.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+      card.addEventListener('click', (e) => {
+        if (e.target === ctaEl || ctaEl.contains(e.target)) return;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+        annual = !annual;
+        idle.markInput();
+        syncTargets(true);
+      });
       ctaEl.addEventListener('click', () => {
         ctaEl.textContent = annual ? 'Yearly Pro Activated ✓' : 'Monthly Pro Activated ✓';
         idle.markInput();
@@ -415,8 +425,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = t % 4.6;
-          const phase = cyc >= 1.15 && cyc < 3.65 ? 1 : 0;
+          const cyc = t % 4.8;
+          const phase = cyc >= 0.65 && cyc < 3.65 ? 1 : 0;
           if (phase !== lastPhase) {
             lastPhase = phase;
             annual = phase === 1;
@@ -870,9 +880,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         <div class="ps-seal-zone">
           <canvas class="ps-canvas" id="psCanvas"></canvas>
           <div class="ps-center">
-            <span class="ps-pct mono" id="psPct">96%</span>
-            <svg class="ps-svg" id="psSvg" viewBox="0 0 44 44" width="44" height="44" fill="none">
-              <path id="psCheck" d="M12.5 22.8L19.2 29.4L32.2 15.6" stroke="#f0f9ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg class="ps-svg" id="psSvg" viewBox="0 0 56 56" width="56" height="56" fill="none">
+              <path id="psCheck" d="M15.5 29.2L24.2 37.8L41.2 19.6" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
         </div>
@@ -973,7 +982,6 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       const wrap = document.getElementById('psWrap');
       const canvas = document.getElementById('psCanvas');
       const ctx = canvas.getContext('2d');
-      const pctEl = document.getElementById('psPct');
       const svgEl = document.getElementById('psSvg');
       const checkPath = document.getElementById('psCheck');
       const pillEl = document.getElementById('psPill');
@@ -984,13 +992,13 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       canvas.height = S * dpr;
       ctx.scale(dpr, dpr);
 
-      const pathLen = 36;
+      const pathLen = 46;
       checkPath.style.strokeDasharray = String(pathLen);
 
       let manualClock = -1;
 
       wrap.addEventListener('click', () => {
-        manualClock = 0;
+        manualClock = 1.05;
       });
 
       function hexToRgb(hex) {
@@ -1015,20 +1023,17 @@ export const MOTION_GROUP_11: ComponentItem[] = [
           localT = (Math.max(0, elapsed) * spd) % 4.8;
         }
 
-        const scanDone = localT >= 1.12;
-        const scanP = FORMA.clamp(localT / 1.12, 0, 1);
-        const postT = Math.max(0, localT - 1.12);
+        const scanDone = localT >= 0.96;
+        const scanP = FORMA.clamp(localT / 0.96, 0, 1);
+        const postT = Math.max(0, localT - 0.96);
 
-        const checkP = scanDone ? FORMA.clamp((postT - 0.04) / 0.56, 0, 1) : 0;
+        const checkP = scanDone ? FORMA.clamp((postT - 0.02) / 0.42, 0, 1) : 0;
         const easeCheck = 1 - Math.pow(1 - checkP, 3);
-        const pillP = scanDone ? FORMA.clamp((postT - 0.2) / 0.5, 0, 1) : 0;
+        const pillP = scanDone ? FORMA.clamp((postT - 0.14) / 0.45, 0, 1) : 0;
         const easePill = 1 - Math.pow(1 - pillP, 3);
 
-        pctEl.style.opacity = scanDone ? '0' : (1 - Math.max(0, (scanP - 0.88) / 0.12)).toFixed(3);
-        pctEl.textContent = Math.round(78 + scanP * 22) + '%';
-
         svgEl.style.opacity = scanDone ? '1' : '0';
-        const cScale = scanDone ? (0.9 + 0.22 * easeCheck + Math.exp(-postT * 5.0) * 0.1) : 0.85;
+        const cScale = scanDone ? (0.94 + 0.12 * easeCheck + Math.exp(-postT * 5.2) * 0.12) : 0.82;
         svgEl.style.transform = 'scale(' + cScale.toFixed(3) + ')';
         checkPath.style.strokeDashoffset = (pathLen * (1 - easeCheck)).toFixed(2);
 
@@ -1040,36 +1045,44 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const cy = S * 0.5;
         const rBase = 64;
 
-        const flashBoost = scanDone ? Math.exp(-postT * 2.2) * 0.36 : 0;
-        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 128);
-        halo.addColorStop(0, rgba(0.22 + flashBoost));
-        halo.addColorStop(0.55, rgba(0.08 + flashBoost * 0.45));
+        const flashBoost = scanDone ? Math.exp(-postT * 2.0) * 0.52 : 0;
+        const halo = ctx.createRadialGradient(cx, cy, 18, cx, cy, 130);
+        halo.addColorStop(0, rgba(0.24 + flashBoost));
+        halo.addColorStop(0.52, rgba(0.09 + flashBoost * 0.5));
         halo.addColorStop(1, rgba(0));
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, cy, 128, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 130, 0, Math.PI * 2);
         ctx.fill();
 
-        const discGrad = ctx.createRadialGradient(cx - 14, cy - 18, 4, cx, cy, rBase);
-        discGrad.addColorStop(0, 'rgba(34, 52, 82, 0.58)');
-        discGrad.addColorStop(1, 'rgba(7, 11, 19, 0.90)');
+        const discGrad = ctx.createRadialGradient(cx - 12, cy - 16, 4, cx, cy, rBase);
+        discGrad.addColorStop(0, 'rgba(38, 60, 96, 0.62)');
+        discGrad.addColorStop(0.75, 'rgba(12, 20, 36, 0.90)');
+        discGrad.addColorStop(1, 'rgba(6, 10, 18, 0.96)');
         ctx.fillStyle = discGrad;
         ctx.beginPath();
         ctx.arc(cx, cy, rBase, 0, Math.PI * 2);
         ctx.fill();
 
-        const tickCount = 52;
+        // Inner mechanical dial bezel ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, rBase - 14, 0, Math.PI * 2);
+        ctx.strokeStyle = scanDone ? rgba(0.32 + flashBoost * 0.45) : 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        const tickCount = 56;
         for (let i = 0; i < tickCount; i++) {
           const ang = (i / tickCount) * Math.PI * 2 - Math.PI * 0.5;
           const activeTick = scanDone || (i / tickCount) <= scanP;
-          const len = i % 4 === 0 ? 7 : 4;
-          const r1 = rBase - 12;
+          const len = i % 4 === 0 ? 7.5 : 4.2;
+          const r1 = rBase - 12.5;
           const r2 = r1 + len;
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
           ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
-          ctx.strokeStyle = activeTick ? rgba(0.62) : 'rgba(148, 163, 184, 0.18)';
-          ctx.lineWidth = i % 4 === 0 ? 1.3 : 0.95;
+          ctx.strokeStyle = activeTick ? rgba(scanDone ? 0.56 + flashBoost * 0.35 : 0.72) : 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = i % 4 === 0 ? 1.35 : 0.95;
           ctx.stroke();
         }
 
@@ -1079,33 +1092,56 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
+        if (!scanDone) {
+          // Orbiting luminous optical scanner bead inside the dial
+          const orbitAng = scanP * Math.PI * 3.2 - Math.PI * 0.8;
+          const orbitR = 24 * (1 - scanP * 0.35);
+          const bx = cx + Math.cos(orbitAng) * orbitR;
+          const by = cy + Math.sin(orbitAng) * orbitR;
+          const beadHalo = ctx.createRadialGradient(bx, by, 1, bx, by, 18);
+          beadHalo.addColorStop(0, 'rgba(240, 249, 255, 0.95)');
+          beadHalo.addColorStop(0.35, rgba(0.65));
+          beadHalo.addColorStop(1, rgba(0));
+          ctx.fillStyle = beadHalo;
+          ctx.beginPath();
+          ctx.arc(bx, by, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, orbitR, orbitAng - 1.15, orbitAng);
+          ctx.strokeStyle = rgba(0.45);
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
         ctx.save();
-        ctx.shadowColor = rgba(0.95);
-        ctx.shadowBlur = scanDone ? (18 + flashBoost * 34) : 12;
+        ctx.shadowColor = rgba(0.98);
+        ctx.shadowBlur = scanDone ? (22 + flashBoost * 42) : 14;
         ctx.beginPath();
         const endAng = -Math.PI * 0.5 + (scanDone ? Math.PI * 2 : scanP * Math.PI * 2);
         ctx.arc(cx, cy, rBase, -Math.PI * 0.5, endAng);
-        ctx.strokeStyle = scanDone ? 'rgba(224, 242, 254, ' + Math.min(1, 0.85 + flashBoost).toFixed(3) + ')' : rgba(0.95);
-        ctx.lineWidth = scanDone ? (2.4 + flashBoost * 4.2) : 2.4;
+        ctx.strokeStyle = scanDone ? 'rgba(240, 249, 255, ' + Math.min(1, 0.90 + flashBoost).toFixed(3) + ')' : rgba(0.95);
+        ctx.lineWidth = scanDone ? (2.8 + flashBoost * 3.6) : 2.5;
         ctx.lineCap = 'round';
         ctx.stroke();
         ctx.restore();
 
         if (scanDone) {
           for (let i = 0; i < rings; i++) {
-            const delay = i * 0.28;
-            const rp = (postT - delay) / 1.9;
-            if (rp > 0 && rp < 1.15) {
-              const ep = 1 - Math.pow(1 - Math.min(1, rp), 2.1);
-              const rr = rBase + 6 + ep * 58;
-              const alpha = Math.max(0, Math.sin(Math.min(1, rp) * Math.PI) * (i === 0 ? 0.95 : 0.72));
+            const delay = i * 0.24;
+            const rp = (postT - delay) / 1.85;
+            if (rp > 0 && rp < 1.12) {
+              const ep = 1 - Math.pow(1 - Math.min(1, rp), 2.0);
+              const rr = rBase + 7 + ep * 58;
+              const alpha = Math.max(0, Math.sin(Math.min(1, rp) * Math.PI) * (i === 0 ? 0.98 : 0.78));
               ctx.save();
               ctx.shadowColor = rgba(Math.min(1, alpha * 1.1));
-              ctx.shadowBlur = 16;
+              ctx.shadowBlur = 18;
               ctx.beginPath();
               ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-              ctx.strokeStyle = i === 0 ? 'rgba(186, 230, 253, ' + alpha.toFixed(3) + ')' : rgba(alpha);
-              ctx.lineWidth = (2.6 - i * 0.35) * (1 - rp * 0.32);
+              ctx.strokeStyle = i === 0 ? 'rgba(224, 242, 254, ' + alpha.toFixed(3) + ')' : rgba(alpha);
+              ctx.lineWidth = (2.8 - i * 0.35) * (1 - rp * 0.3);
               ctx.stroke();
               ctx.restore();
             }
@@ -1113,8 +1149,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
           const breath = 0.5 + 0.5 * Math.sin(postT * 2.2);
           ctx.beginPath();
           ctx.arc(cx, cy, rBase + 22 + breath * 3, 0, Math.PI * 2);
-          ctx.strokeStyle = rgba(0.2 + breath * 0.1);
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = rgba(0.22 + breath * 0.12);
+          ctx.lineWidth = 1.25;
           ctx.stroke();
         }
       });
@@ -1336,10 +1372,10 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       ];
 
       const idle = FORMA.createIdleController(wrap, 2400);
-      const springs = btns.map((_, i) => new FORMA.Spring(i === 0 ? 1.12 : 0.96, { stiffness: 230, damping: 19 }));
-      const stemX = new FORMA.Spring(70, { stiffness: 220, damping: 24 });
-      let activeIdx = 0;
-      let lastCycle = -1;
+      const springs = btns.map((_, i) => new FORMA.Spring(i === 1 ? 1.12 : 0.94, { stiffness: 230, damping: 19 }));
+      const stemX = new FORMA.Spring(232, { stiffness: 220, damping: 24 });
+      let activeIdx = 1;
+      let lastCycle = 1;
 
       function getBubbleCenterX(idx) {
         const wr = wrap.getBoundingClientRect();
@@ -1367,16 +1403,16 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       });
 
       FORMA.onUpdate(() => select(activeIdx, false));
-      select(0, false);
-      stemX.snap(getBubbleCenterX(0));
+      select(1, false);
+      stemX.snap(getBubbleCenterX(1));
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const amp = Number(FORMA.params.floatAmp) || 4.5;
 
         if (idle.idle) {
-          const cyc = t % 4.5;
-          const idx = cyc < 1.0 ? 0 : (cyc < 2.6 ? 1 : 2);
+          const cyc = t % 4.8;
+          const idx = cyc < 2.35 ? 1 : (cyc < 3.7 ? 2 : 0);
           if (idx !== lastCycle) {
             lastCycle = idx;
             select(idx, true);
@@ -1508,7 +1544,6 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         align-items: center;
         justify-content: center;
         gap: 6px;
-        perspective: 520px;
       }
       .rt-slot {
         position: relative;
@@ -1517,72 +1552,54 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         border-radius: 9px;
         background: #0d111a;
         box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(148, 163, 184, 0.14);
-        transform-style: preserve-3d;
+        perspective: 360px;
       }
-      .rt-half {
+      .rt-half, .rt-leaf, .rt-leaf-bot {
         position: absolute;
         left: 0;
         right: 0;
-        height: 50%;
+        height: 34px;
         overflow: hidden;
         backface-visibility: hidden;
-        display: flex;
-        justify-content: center;
+        -webkit-backface-visibility: hidden;
+      }
+      .rt-glyph {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 68px;
+        line-height: 68px;
+        text-align: center;
         font-size: 36px;
         font-weight: 700;
         color: #f8fafc;
-        line-height: 68px;
       }
       .rt-top {
         top: 0;
         border-radius: 9px 9px 0 0;
         background: linear-gradient(180deg, #21293a 0%, #171d2a 100%);
-        align-items: flex-start;
       }
+      .rt-top .rt-glyph, .rt-leaf .rt-glyph { top: 0; }
       .rt-bot {
         bottom: 0;
         border-radius: 0 0 9px 9px;
         background: linear-gradient(180deg, #131824 0%, #1c2332 100%);
-        align-items: flex-end;
       }
+      .rt-bot .rt-glyph, .rt-leaf-bot .rt-glyph { top: -34px; }
       .rt-leaf {
-        position: absolute;
-        left: 0;
-        right: 0;
         top: 0;
-        height: 50%;
         transform-origin: bottom center;
-        overflow: hidden;
         border-radius: 9px 9px 0 0;
         background: linear-gradient(180deg, #263044 0%, #192030 100%);
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        font-size: 36px;
-        font-weight: 700;
-        color: #f8fafc;
-        line-height: 68px;
         z-index: 4;
         will-change: transform;
       }
       .rt-leaf-bot {
-        position: absolute;
-        left: 0;
-        right: 0;
         bottom: 0;
-        height: 50%;
         transform-origin: top center;
-        overflow: hidden;
         border-radius: 0 0 9px 9px;
         background: linear-gradient(180deg, #151b28 0%, #1f2738 100%);
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-        font-size: 36px;
-        font-weight: 700;
-        color: #f8fafc;
-        line-height: 68px;
-        z-index: 3;
+        z-index: 5;
         will-change: transform;
       }
       .rt-hinge {
@@ -1653,22 +1670,24 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         } else {
           const el = document.createElement('div');
           el.className = 'rt-slot';
-          const top = document.createElement('div');
-          top.className = 'rt-half rt-top';
-          top.textContent = ch;
-          const bot = document.createElement('div');
-          bot.className = 'rt-half rt-bot';
-          bot.textContent = ch;
-          const leafTop = document.createElement('div');
-          leafTop.className = 'rt-leaf';
-          leafTop.textContent = ch;
-          const leafBot = document.createElement('div');
-          leafBot.className = 'rt-leaf-bot';
-          leafBot.textContent = ch;
-          leafBot.style.transform = 'rotateX(90deg)';
+          const mkHalf = (cls) => {
+            const box = document.createElement('div');
+            box.className = cls;
+            const g = document.createElement('span');
+            g.className = 'rt-glyph';
+            g.textContent = ch;
+            box.appendChild(g);
+            return { box, g };
+          };
+          const top = mkHalf('rt-half rt-top');
+          const bot = mkHalf('rt-half rt-bot');
+          const leafTop = mkHalf('rt-leaf');
+          leafTop.box.style.display = 'none';
+          const leafBot = mkHalf('rt-leaf-bot');
+          leafBot.box.style.display = 'none';
           const hinge = document.createElement('div');
           hinge.className = 'rt-hinge';
-          el.append(top, bot, leafTop, leafBot, hinge);
+          el.append(top.box, bot.box, leafTop.box, leafBot.box, hinge);
           flapsEl.appendChild(el);
           slots.push({ punct: false, cur: ch, prev: ch, target: ch, prog: 1, delay: 0, top, bot, leafTop, leafBot });
         }
@@ -1708,11 +1727,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const spd = Number(FORMA.params.tickRate) || 1.0;
 
         if (idle.idle) {
-          const cyc = (t * spd) % 7.2;
+          const cyc = (t * spd) % 6.8;
           let phase = 0;
-          if (cyc >= 1.05 && cyc < 3.45) phase = 1;
-          else if (cyc >= 3.45 && cyc < 5.35) phase = 2;
-          else if (cyc >= 5.35) phase = 3;
+          if (cyc >= 1.55 && cyc < 3.45) phase = 1;
+          else if (cyc >= 3.45 && cyc < 5.15) phase = 2;
+          else if (cyc >= 5.15) phase = 3;
           if (phase !== lastPhase) {
             lastPhase = phase;
             qIdx = phase;
@@ -1728,33 +1747,35 @@ export const MOTION_GROUP_11: ComponentItem[] = [
               s.delay = Math.max(0, s.delay - dt);
               continue;
             }
-            s.prog = Math.min(1, s.prog + dt * 2.15 * spd);
-            s.top.textContent = s.target;
-            s.bot.textContent = s.prev;
-            s.leafTop.textContent = s.prev;
-            s.leafBot.textContent = s.target;
+            s.prog = Math.min(1, s.prog + dt * 2.8 * spd);
+            s.top.g.textContent = s.target;
+            s.bot.g.textContent = s.prev;
+            s.leafTop.g.textContent = s.prev;
+            s.leafBot.g.textContent = s.target;
 
             if (s.prog < 0.5) {
               const p1 = s.prog * 2;
-              const ang = -p1 * 90;
-              s.leafTop.style.display = 'flex';
-              s.leafTop.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
-              s.leafBot.style.display = 'none';
+              const ang = -p1 * 89.5;
+              s.leafTop.box.style.display = 'block';
+              s.leafTop.box.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
+              s.leafTop.box.style.filter = 'brightness(' + (1 - p1 * 0.42).toFixed(2) + ')';
+              s.leafBot.box.style.display = 'none';
             } else {
               const p2 = (s.prog - 0.5) * 2;
-              const ang = (1 - p2) * 90;
-              s.leafTop.style.display = 'none';
-              s.leafBot.style.display = 'flex';
-              s.leafBot.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
+              const ang = (1 - p2) * 89.5;
+              s.leafTop.box.style.display = 'none';
+              s.leafBot.box.style.display = 'block';
+              s.leafBot.box.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
+              s.leafBot.box.style.filter = 'brightness(' + (0.68 + p2 * 0.32).toFixed(2) + ')';
             }
 
             if (s.prog >= 1) {
               s.cur = s.target;
               s.prev = s.target;
-              s.top.textContent = s.cur;
-              s.bot.textContent = s.cur;
-              s.leafTop.style.display = 'none';
-              s.leafBot.style.display = 'none';
+              s.top.g.textContent = s.cur;
+              s.bot.g.textContent = s.cur;
+              s.leafTop.box.style.display = 'none';
+              s.leafBot.box.style.display = 'none';
             }
           }
         }
@@ -1815,12 +1836,17 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         border-radius: 22px;
         background: var(--card-bg, #ffffff);
         border: 1px solid #e2e8f0;
-        box-shadow: 0 18px 42px color-mix(in srgb, var(--accent) 14%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 18px;
         overflow: hidden;
+        transition: box-shadow 260ms ease, border-color 260ms ease;
+      }
+      .ss-pill.flashing {
+        border-color: color-mix(in srgb, var(--accent) 28%, #e2e8f0);
+        box-shadow: 0 18px 42px color-mix(in srgb, var(--accent) 16%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.04);
       }
       [data-theme="dark"] .ss-pill {
         border-color: rgba(255, 255, 255, 0.12);
@@ -1934,7 +1960,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .ss-curr {
         font-size: 14px;
         font-weight: 700;
-        color: var(--accent);
+        color: var(--ink, #0f172a);
         transition: color 240ms ease;
       }
       .ss-total-num {
@@ -1945,6 +1971,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         line-height: 1;
         transition: color 240ms ease;
       }
+      .ss-price-line.flash .ss-curr,
       .ss-price-line.flash .ss-total-num {
         color: var(--accent);
       }
@@ -1987,8 +2014,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       const totalSpring = new FORMA.Spring(seats * rate0, { stiffness: 190, damping: 22 });
       const barSpring = new FORMA.Spring(seats / 10, { stiffness: 200, damping: 24 });
       const popSpring = new FORMA.Spring(1, { stiffness: 400, damping: 18 });
-      let flashTimer = 0.65;
-      let litBtn = 'plus';
+      let flashTimer = 0;
+      let litBtn = '';
 
       function setSeats(next, dir) {
         const clamped = FORMA.clamp(next, 1, 12);
@@ -2000,7 +2027,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         barSpring.set(FORMA.clamp(seats / 10, 0.1, 1));
         if (dir !== 0) {
           popSpring.impulse(dir > 0 ? 2.6 : -2.2);
-          flashTimer = 0.85;
+          flashTimer = 1.05;
           litBtn = dir > 0 ? 'plus' : 'minus';
         }
       }
@@ -2022,9 +2049,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         if (idle.idle) {
           const cyc = t % 5.0;
           let phase = 0;
-          if (cyc < 1.0) phase = 0;
-          else if (cyc < 2.55) phase = 1;
-          else if (cyc < 3.9) phase = 2;
+          if (cyc < 0.95) phase = 0;
+          else if (cyc < 2.35) phase = 1;
+          else if (cyc < 3.95) phase = 2;
           else phase = 3;
           if (phase !== lastPhase) {
             lastPhase = phase;
@@ -2038,10 +2065,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
 
         if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
         const isFlashing = flashTimer > 0.05;
+        card.classList.toggle('flashing', isFlashing);
         priceLine.classList.toggle('flash', isFlashing);
         btnP.classList.toggle('lit', isFlashing && litBtn === 'plus');
         btnM.classList.toggle('lit', isFlashing && litBtn === 'minus');
-        aura.style.opacity = (0.28 + Math.min(1, flashTimer * 1.4) * 0.55).toFixed(3);
+        aura.style.opacity = (Math.min(1, flashTimer * 1.1) * 0.65).toFixed(3);
 
         const tv = Math.round(totalSpring.step(dt));
         const bv = FORMA.clamp(barSpring.step(dt), 0.08, 1);
@@ -2339,6 +2367,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     `,
     css: `
       .tp-wrap {
+        position: relative;
         width: 344px;
         max-width: 92vw;
         display: flex;
@@ -2346,7 +2375,22 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         align-items: center;
         gap: 6px;
       }
+      .tp-wrap::before {
+        content: "";
+        position: absolute;
+        top: -28px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 240px;
+        height: 140px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent) 7%, transparent) 48%, transparent 74%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      [data-theme="light"] .tp-wrap::before { opacity: 0.45; }
       .tp-sub {
+        position: relative;
+        z-index: 1;
         font-size: 9.5px;
         font-weight: 600;
         letter-spacing: 0.12em;
@@ -2358,25 +2402,28 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         color: color-mix(in srgb, var(--accent) 82%, #93c5fd);
       }
       .tp-total {
+        position: relative;
+        z-index: 1;
         font-size: 38px;
         font-weight: 700;
         letter-spacing: -0.03em;
         color: #f8fafc;
         line-height: 1.08;
-        margin-bottom: 10px;
-        text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 24%, transparent);
+        margin-bottom: 12px;
+        text-shadow: 0 0 32px color-mix(in srgb, var(--accent) 34%, transparent);
       }
       [data-theme="light"] .tp-total { color: #0f172a; }
       .tp-bar {
         position: relative;
+        z-index: 1;
         width: 100%;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         padding: 5px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.045);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        border-radius: 17px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       }
       [data-theme="light"] .tp-bar {
         background: #eef2f6;
@@ -2388,9 +2435,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         top: 5px;
         left: 5px;
         height: calc(100% - 10px);
-        border-radius: 11px;
-        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 76%, #93c5fd), var(--accent));
-        box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 62%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        border-radius: 12px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 68%, #bae6fd) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 88%, #1d4ed8) 100%);
+        box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 76%, transparent), 0 8px 24px color-mix(in srgb, var(--accent) 44%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
         will-change: transform;
       }
       .tp-opt {
@@ -2398,7 +2445,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         z-index: 2;
         border: 0;
         background: transparent;
-        padding: 11px 0;
+        padding: 13px 0;
         font-size: 13px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -2586,7 +2633,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .bm-meter-zone {
         position: relative;
-        height: 28px;
+        height: 32px;
         display: flex;
         align-items: center;
         cursor: ew-resize;
@@ -2595,11 +2642,16 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .bm-track {
         position: relative;
         width: 100%;
-        height: 16px;
-        border-radius: 8px;
+        height: 18px;
+        border-radius: 9px;
         background: #f1f5f9;
         border: 1px solid #e2e8f0;
         overflow: hidden;
+        transition: box-shadow 260ms ease, border-color 260ms ease;
+      }
+      .bm-meter-zone.hit .bm-track {
+        border-color: color-mix(in srgb, var(--accent) 32%, #cbd5e1);
+        box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 26%, transparent), 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent);
       }
       [data-theme="dark"] .bm-track {
         background: rgba(255, 255, 255, 0.08);
@@ -2608,9 +2660,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .bm-bar {
         height: 100%;
         width: 63%;
-        border-radius: 7px;
-        background: linear-gradient(90deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 82%, #3b82f6) 60%, var(--accent) 100%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        border-radius: 8px;
+        background: linear-gradient(90deg, #60a5fa 0%, color-mix(in srgb, var(--accent) 86%, #3b82f6) 62%, var(--accent) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
         will-change: width;
       }
       .bm-pin {
@@ -2625,11 +2677,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         pointer-events: none;
       }
       .bm-pin-head {
-        width: 7px;
-        height: 7px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background: #ffffff;
-        border: 1.8px solid #64748b;
+        border: 2px solid #64748b;
         transition: border-color 220ms ease, box-shadow 220ms ease;
       }
       .bm-pin-stem {
@@ -2640,11 +2692,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .bm-pin.hit .bm-pin-head {
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 26%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 65%, transparent);
       }
       .bm-pin.hit .bm-pin-stem {
         background: var(--accent);
-        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+        box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 78%, transparent);
       }
       .bm-axis {
         position: relative;
@@ -2737,6 +2789,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         capLbl.style.left = warnPct + '%';
         capLbl.textContent = warnPct + '% CAP';
         pinEl.classList.toggle('hit', hitCap);
+        meter.classList.toggle('hit', hitCap);
         capLbl.classList.toggle('hit', hitCap);
         pctEl.classList.toggle('capped', hitCap);
 
@@ -3154,8 +3207,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         gap: 7px;
       }
       .sb-tile.a {
-        background: color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.72));
-        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, rgba(15, 23, 42, 0.78)) 0%, color-mix(in srgb, var(--accent) 12%, rgba(11, 16, 28, 0.84)) 100%);
+        border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 32%, transparent), 0 8px 22px color-mix(in srgb, var(--accent) 14%, transparent);
       }
       .sb-tile.b {
         background: rgba(255, 255, 255, 0.04);
@@ -3229,12 +3283,12 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: absolute;
         top: 50%;
         left: 0;
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
-        background: #0f172a;
-        border: 2.5px solid #60a5fa;
-        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 75%, transparent), 0 4px 10px rgba(0, 0, 0, 0.5);
+        background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0b1120 100%);
+        border: 2.5px solid #93c5fd;
+        box-shadow: 0 0 26px 4px color-mix(in srgb, var(--accent) 76%, transparent), 0 0 54px 10px color-mix(in srgb, var(--accent) 32%, transparent), 0 4px 12px rgba(0, 0, 0, 0.55);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -3309,7 +3363,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const v = FORMA.clamp(sp.step(dt), 0.1, 0.9);
         const rw = wrap.clientWidth || 356;
         fillEl.style.width = (v * 100).toFixed(2) + '%';
-        knobEl.style.transform = 'translate3d(' + (v * rw - 11).toFixed(2) + 'px, -50%, 0)';
+        knobEl.style.transform = 'translate3d(' + (v * rw - 12).toFixed(2) + 'px, -50%, 0)';
 
         const total = Number(FORMA.params.billTotal) || 100;
         totalEl.textContent = '$' + total.toFixed(2);
@@ -4070,7 +4124,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         background: linear-gradient(135deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 82%, #3b82f6) 55%, var(--accent) 100%);
         border-color: transparent;
         color: #ffffff;
-        box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 48%, transparent);
+        box-shadow: 0 0 28px 6px color-mix(in srgb, var(--accent) 36%, transparent), 0 10px 28px color-mix(in srgb, var(--accent) 52%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
       }
       .wt-ck {
         display: none;
@@ -4174,9 +4228,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
           <span class="cs-num tabular" id="csValUsd">$49.00</span>
         </div>
         <button class="cs-swap" id="csSwap" type="button" aria-label="Swap currencies">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
-            <path d="M5.5 8.5A4.8 4.8 0 0 1 14 6.6M14.5 11.5A4.8 4.8 0 0 1 6 13.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M12.2 6.8h2.2V4.6M7.8 13.2H5.6v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 20 20" width="19" height="19" fill="none">
+            <path d="M5.2 8.4A5.1 5.1 0 0 1 14.3 6.5M14.8 11.6A5.1 5.1 0 0 1 5.7 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12.1 6.7h2.5V4.2M7.9 13.3H5.4v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
       </div>
@@ -4186,7 +4240,19 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: relative;
         width: 332px;
         max-width: 92vw;
-        height: 118px;
+        height: 120px;
+      }
+      .cs-stack::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 184px;
+        height: 144px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 34%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 46%, transparent 74%);
+        pointer-events: none;
+        z-index: 3;
       }
       .cs-slot {
         position: absolute;
@@ -4248,20 +4314,20 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: absolute;
         left: 50%;
         top: 50%;
-        z-index: 4;
-        width: 36px;
-        height: 36px;
-        margin-left: -18px;
-        margin-top: -18px;
+        z-index: 5;
+        width: 42px;
+        height: 42px;
+        margin-left: -21px;
+        margin-top: -21px;
         border-radius: 50%;
-        border: 1.5px solid color-mix(in srgb, var(--accent) 62%, rgba(255, 255, 255, 0.2));
-        background: #0a101d;
-        color: var(--accent);
+        border: 1.8px solid color-mix(in srgb, var(--accent) 82%, #bae6fd);
+        background: radial-gradient(circle at 35% 30%, #162238 0%, #090f1c 100%);
+        color: #f0f9ff;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 44%, transparent), 0 6px 16px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 0 30px 4px color-mix(in srgb, var(--accent) 62%, transparent), 0 0 56px color-mix(in srgb, var(--accent) 28%, transparent), 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.25);
         will-change: transform;
       }
     `,
@@ -4770,13 +4836,13 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         <div class="ep-body">
           <div class="ep-orb-zone" id="epOrbZone">
             <div class="ep-halo" id="epHalo"></div>
-            <svg class="ep-ring" id="epRing" viewBox="0 0 56 56" width="56" height="56">
-              <circle cx="28" cy="28" r="23" fill="none" stroke="#e2e8f0" stroke-width="2.2"/>
-              <circle id="epArc" cx="28" cy="28" r="23" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="96"/>
+            <svg class="ep-ring" id="epRing" viewBox="0 0 64 64" width="64" height="64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="2.4"/>
+              <circle id="epArc" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="104"/>
             </svg>
             <div class="ep-orb" id="epOrb">
-              <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
-                <path id="epCheck" d="M7.5 14.5L12 18.8L20.5 9.8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"/>
+              <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+                <path id="epCheck" d="M7.2 14.6L12 19.2L21 9.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="24"/>
               </svg>
             </div>
           </div>
@@ -4786,18 +4852,22 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     `,
     css: `
       .ep-sheet {
-        width: 286px;
+        width: 266px;
         max-width: 90vw;
-        padding: 18px 20px 22px;
+        padding: 18px 20px 26px;
         border-radius: 22px;
         background: var(--card-bg, #ffffff);
         border: 1px solid #e2e8f0;
         box-shadow: 0 24px 52px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03);
         display: flex;
         flex-direction: column;
-        gap: 22px;
+        gap: 26px;
         cursor: pointer;
         user-select: none;
+        transition: box-shadow 260ms ease;
+      }
+      .ep-sheet.paid {
+        box-shadow: 0 26px 56px color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.07)), 0 4px 12px rgba(15, 23, 42, 0.03);
       }
       [data-theme="dark"] .ep-sheet {
         border-color: rgba(255, 255, 255, 0.12);
@@ -4846,18 +4916,19 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .ep-orb-zone {
         position: relative;
-        width: 68px;
-        height: 68px;
+        width: 78px;
+        height: 78px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       .ep-halo {
         position: absolute;
-        inset: 0;
+        inset: -2px;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
-        border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 40%, color-mix(in srgb, var(--accent) 6%, transparent) 72%, transparent 100%);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 22%, transparent);
+        box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
         opacity: 0;
         transform: scale(0.7);
         will-change: transform, opacity;
@@ -4869,11 +4940,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .ep-orb {
         position: relative;
         z-index: 2;
-        width: 48px;
-        height: 48px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
-        background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--accent) 72%, #93c5fd), var(--accent));
-        box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 44%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--accent) 70%, #93c5fd), var(--accent));
+        box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 50%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -4923,7 +4994,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
           lt = (Math.max(0, elapsed) * spd) % 4.4;
         }
 
-        const paid = lt >= 0.92;
+        const paid = lt >= 1.15;
         orbSpring.set(paid ? 1 : 0);
         const ov = FORMA.clamp(orbSpring.step(dt), 0, 1.25);
 
@@ -4936,10 +5007,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         halo.style.opacity = (Math.min(1, ov) * 0.95).toFixed(3);
         halo.style.transform = 'scale(' + (0.72 + ov * 0.28).toFixed(3) + ')';
 
-        const ckP = paid ? FORMA.clamp((lt - 0.98) / 0.34, 0, 1) : 0;
+        const ckP = paid ? FORMA.clamp((lt - 1.2) / 0.34, 0, 1) : 0;
         const eCk = 1 - Math.pow(1 - ckP, 3);
-        check.style.strokeDashoffset = (22 * (1 - eCk)).toFixed(2);
+        check.style.strokeDashoffset = (24 * (1 - eCk)).toFixed(2);
 
+        sheet.classList.toggle('paid', paid);
         label.textContent = paid ? 'Paid' : 'Verifying';
         label.classList.toggle('done', paid);
       });
@@ -5429,15 +5501,14 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         height: 60px;
         width: 212px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.14);
         box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
         overflow: hidden;
         will-change: transform;
-        transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+        transition: border-color 240ms ease, box-shadow 240ms ease;
       }
       .ab-morph.active {
-        background: #ffffff;
         border-color: #e2e8f0;
         box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.03);
       }
@@ -5451,13 +5522,15 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .ab-add {
         border: 0;
-        background: transparent;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
         color: #ffffff;
         font-size: 15.5px;
         font-weight: 600;
         gap: 9px;
         cursor: pointer;
         white-space: nowrap;
+        z-index: 2;
       }
       .ab-step {
         justify-content: space-between;
@@ -5534,11 +5607,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = t % 4.8;
+          const cyc = t % 5.4;
           let phase = 0;
-          if (cyc < 0.95) phase = 0;
-          else if (cyc < 2.55) phase = 1;
-          else if (cyc < 3.85) phase = 2;
+          if (cyc < 1.35) phase = 0;
+          else if (cyc < 3.05) phase = 1;
+          else if (cyc < 4.55) phase = 2;
           else phase = 0;
           if (phase !== lastPhase) {
             lastPhase = phase;
@@ -5547,11 +5620,11 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         }
         const m = FORMA.clamp(morphSpring.step(dt), 0, 1);
         const qp = qtyPop.step(dt);
-        addBtn.style.opacity = (1 - m).toFixed(3);
-        addBtn.style.transform = 'scale(' + (1 - m * 0.14).toFixed(3) + ')';
+        addBtn.style.opacity = FORMA.clamp(1 - m * 1.15, 0, 1).toFixed(3);
+        addBtn.style.transform = 'scale(' + (1 - m * 0.08).toFixed(3) + ')';
         addBtn.style.pointerEvents = m < 0.5 ? 'auto' : 'none';
-        stepBox.style.opacity = m.toFixed(3);
-        stepBox.style.transform = 'scale(' + (0.86 + m * 0.14).toFixed(3) + ')';
+        stepBox.style.opacity = FORMA.clamp(m * 1.25, 0, 1).toFixed(3);
+        stepBox.style.transform = 'scale(' + (0.9 + m * 0.1).toFixed(3) + ')';
         qtyEl.style.transform = 'scale(' + FORMA.clamp(qp, 0.85, 1.2).toFixed(3) + ')';
       });
     `,
@@ -5900,19 +5973,30 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     `,
     css: `
       .fd-card {
+        position: relative;
         width: 332px;
         max-width: 92vw;
         padding: 16px 20px 18px;
         border-radius: 18px;
         background: linear-gradient(180deg, #111623 0%, #090c14 100%);
         border: 1px solid rgba(148, 163, 184, 0.16);
-        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 32px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: flex;
         flex-direction: column;
         gap: 12px;
         color: #f8fafc;
         cursor: pointer;
         user-select: none;
+      }
+      .fd-card::after {
+        content: "";
+        position: absolute;
+        left: 20px;
+        right: 48px;
+        bottom: 6px;
+        height: 28px;
+        background: radial-gradient(ellipse at 55% 60%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 72%);
+        pointer-events: none;
       }
       .fd-top {
         display: flex;
@@ -6004,9 +6088,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       makeCells(oStrip);
 
       const idle = FORMA.createIdleController(card, 2400);
-      const fillSpring = new FORMA.Spring(0.81, { stiffness: 160, damping: 24 });
-      const spT = new FORMA.Spring(1, { stiffness: 200, damping: 22 });
-      const spO = new FORMA.Spring(9, { stiffness: 200, damping: 22 });
+      const fillSpring = new FORMA.Spring(0.81, { stiffness: 180, damping: 25 });
+      const spT = new FORMA.Spring(1, { stiffness: 300, damping: 28 });
+      const spO = new FORMA.Spring(9, { stiffness: 300, damping: 28 });
       let remaining = 19;
       let lastPhase = 0;
 
@@ -6029,17 +6113,17 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       spT.snap(1);
       spO.snap(9);
 
-      const seq = [19, 18, 17, 12];
+      const seq = [19, 18, 16, 12];
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.pulseSpeed) || 1.0;
 
         if (idle.idle) {
-          const cyc = (t * spd) % 4.6;
+          const cyc = (t * spd) % 5.4;
           let phase = 0;
-          if (cyc < 0.85) phase = 0;
-          else if (cyc < 1.85) phase = 1;
-          else if (cyc < 2.55) phase = 2;
+          if (cyc < 1.4) phase = 0;
+          else if (cyc < 2.65) phase = 1;
+          else if (cyc < 3.85) phase = 2;
           else phase = 3;
           if (phase !== lastPhase) {
             lastPhase = phase;

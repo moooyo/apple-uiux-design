@@ -498,16 +498,16 @@ function drawBullionCoin(ctx, cx, cy, R, angle, luster, showShadow, shadeMul) {
     const rot = angle * 0.7 - 0.85;
     if (typeof ctx.createConicGradient === 'function') {
       const cg = ctx.createConicGradient(rot, 0, 0);
-      cg.addColorStop(0.00, '#c8bba1');
-      cg.addColorStop(0.11, '#f4eee1');
-      cg.addColorStop(0.22, '#b9aa8f');
-      cg.addColorStop(0.34, '#92836a');
-      cg.addColorStop(0.46, '#d9ceb8');
-      cg.addColorStop(0.58, '#f6f0e4');
-      cg.addColorStop(0.70, '#c2b499');
-      cg.addColorStop(0.84, '#8f8067');
-      cg.addColorStop(0.94, '#d3c7b0');
-      cg.addColorStop(1.00, '#c8bba1');
+      cg.addColorStop(0.00, '#d2c6b0');
+      cg.addColorStop(0.11, '#f4efe4');
+      cg.addColorStop(0.22, '#c5b89f');
+      cg.addColorStop(0.34, '#aa9c83');
+      cg.addColorStop(0.46, '#dfd6c2');
+      cg.addColorStop(0.58, '#f6f1e6');
+      cg.addColorStop(0.70, '#ccc0a7');
+      cg.addColorStop(0.84, '#a6987f');
+      cg.addColorStop(0.94, '#dad0bc');
+      cg.addColorStop(1.00, '#d2c6b0');
       ctx.fillStyle = cg;
       ctx.beginPath();
       ctx.arc(0, 0, R, 0, Math.PI * 2);
@@ -516,51 +516,51 @@ function drawBullionCoin(ctx, cx, cy, R, angle, luster, showShadow, shadeMul) {
 
     // Subtle soft directional studio keylight
     const keyG = ctx.createLinearGradient(-R, -R, R, R);
-    keyG.addColorStop(0, 'rgba(255,253,247,' + Math.min(0.32, 0.22 * luster).toFixed(2) + ')');
+    keyG.addColorStop(0, 'rgba(255,253,247,' + Math.min(0.28, 0.20 * luster).toFixed(2) + ')');
     keyG.addColorStop(0.55, 'rgba(255,253,247,0)');
-    keyG.addColorStop(1, 'rgba(62,52,36,' + (0.20 / Math.max(0.6, sm)).toFixed(2) + ')');
+    keyG.addColorStop(1, 'rgba(68,58,42,' + (0.14 / Math.max(0.65, sm)).toFixed(2) + ')');
     ctx.fillStyle = keyG;
     ctx.beginPath();
     ctx.arc(0, 0, R, 0, Math.PI * 2);
     ctx.fill();
 
     // Fine concentric lathe micro-grooves
-    for (let gr = R * 0.14; gr < R * 0.86; gr += 3.6) {
-      ctx.strokeStyle = 'rgba(255,252,244,0.08)';
-      ctx.lineWidth = 0.55;
+    for (let gr = R * 0.14; gr < R * 0.86; gr += 3.4) {
+      ctx.strokeStyle = 'rgba(255,252,244,0.075)';
+      ctx.lineWidth = 0.5;
       ctx.beginPath();
       ctx.arc(0, 0, gr, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Subtle center lathe dimple
-    const cd = ctx.createRadialGradient(-0.8, -0.8, 0.4, 0, 0, 3.8);
-    cd.addColorStop(0, 'rgba(255,253,248,0.62)');
-    cd.addColorStop(1, 'rgba(102,90,70,0.28)');
+    const cd = ctx.createRadialGradient(-0.8, -0.8, 0.4, 0, 0, 3.6);
+    cd.addColorStop(0, 'rgba(255,253,248,0.58)');
+    cd.addColorStop(1, 'rgba(116,104,84,0.22)');
     ctx.fillStyle = cd;
     ctx.beginPath();
-    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
 
     // Recessed inner bevel ring (crisp shadow + bright catchlight)
-    ctx.strokeStyle = 'rgba(78, 66, 48, 0.42)';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(92, 80, 62, 0.30)';
+    ctx.lineWidth = 1.15;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx * 0.87, R * 0.87, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 252, 246, 0.62)';
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = 'rgba(255, 252, 246, 0.58)';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.ellipse(cx + 0.65, cy + 0.65, rx * 0.84, R * 0.84, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 0.6, cy + 0.6, rx * 0.84, R * 0.84, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   // Optional rear-coin depth shading
   if (sm < 0.99) {
-    ctx.fillStyle = 'rgba(42, 34, 22, ' + ((1 - sm) * 0.65).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(54, 45, 32, ' + ((1 - sm) * 0.42).toFixed(3) + ')';
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, R, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1268,8 +1268,8 @@ ${STILL_THEME_CSS}
 .ins-tall {
   border-radius: 18px; padding: 11px;
   background:
-    radial-gradient(circle at 18% 12%, rgba(46,184,114,0.22), transparent 62%),
-    radial-gradient(circle at 82% 86%, rgba(46,184,114,0.10), transparent 58%),
+    radial-gradient(circle at 18% 16%, rgba(46,184,114,0.28), transparent 64%),
+    radial-gradient(circle at 82% 86%, rgba(46,184,114,0.12), transparent 58%),
     var(--app-surface);
   border: 1px solid var(--app-line);
   box-shadow: var(--app-shadow);
@@ -1389,10 +1389,10 @@ FORMA.createLoop(({ elapsed }) => {
   ctx.clearRect(0, 0, w, h);
 
   const acc = FORMA.params.accent || '#2580ee';
-  const minV = 1.0, maxV = 4.8;
+  const minV = 1.35, maxV = 4.35;
   const coords = d.pts.map((v, i) => ({
     x: 6 + (i / (d.pts.length - 1)) * (w - 12),
-    y: h - 10 - ((v + Math.sin(elapsed * 1.4 + i * 0.7) * 0.06 - minV) / (maxV - minV)) * (h - 22)
+    y: h - 10 - ((v + Math.sin(elapsed * 1.4 + i * 0.7) * 0.05 - minV) / (maxV - minV)) * (h - 20)
   }));
 
   // Soft vertical fill under smooth spline
@@ -1504,10 +1504,10 @@ ${STILL_THEME_CSS}
 .rev-backdrop {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 85% 42% at 62% 24%, rgba(82,164,255,0.24), transparent 64%),
-    radial-gradient(ellipse 75% 32% at 30% 18%, rgba(168,208,248,0.22), transparent 62%),
-    radial-gradient(ellipse 80% 34% at 64% 44%, rgba(246,192,150,0.34), transparent 58%),
-    radial-gradient(ellipse 65% 30% at 22% 45%, rgba(112,208,192,0.16), transparent 60%),
+    radial-gradient(ellipse 85% 38% at 64% 20%, rgba(102,174,255,0.26), transparent 64%),
+    radial-gradient(ellipse 75% 30% at 26% 16%, rgba(182,216,250,0.24), transparent 62%),
+    radial-gradient(ellipse 78% 22% at 68% 38%, rgba(246,190,146,0.42), transparent 60%),
+    radial-gradient(ellipse 65% 24% at 22% 38%, rgba(140,214,198,0.18), transparent 60%),
     var(--app-bg);
 }
 .rev-spacer { flex: 0.78; min-height: 146px; position: relative; z-index: 1; }
@@ -1551,7 +1551,7 @@ ${STILL_THEME_CSS}
 }
 .rev-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .rev-score-wrap { display: flex; align-items: baseline; gap: 7px; }
-.rev-score { font-size: 32px; font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
+.rev-score { font-size: 34px; font-weight: 400; letter-spacing: -0.04em; line-height: 0.94; }
 .rev-score-lbl { font-size: 9px; color: rgba(255,255,255,0.8); font-weight: 500; }
 .rev-close {
   width: 24px; height: 24px; border-radius: 50%;
@@ -1593,15 +1593,15 @@ const revHr = document.getElementById('revHr');
 const revReset = document.getElementById('revReset');
 
 const idle = FORMA.createIdleController(stage, 3600);
-const scrubS = new FORMA.Spring(0.62, { stiffness: 180, damping: 22 });
+const scrubS = new FORMA.Spring(0.622, { stiffness: 180, damping: 22 });
 let down = false;
 
 function sampleFlow(t) {
   return (
-    0.26 +
-    0.28 * Math.sin(t * Math.PI * 0.88) +
-    0.13 * Math.exp(-Math.pow((t - 0.63) / 0.22, 2)) +
-    0.045 * Math.sin(t * Math.PI * 2.8)
+    0.18 +
+    0.40 * Math.exp(-Math.pow((t - 0.28) / 0.24, 2)) +
+    0.58 * Math.exp(-Math.pow((t - 0.64) / 0.25, 2)) +
+    0.05 * Math.sin(t * Math.PI * 3.1)
   );
 }
 
@@ -1612,19 +1612,19 @@ function setFrom(e) {
 canvas.addEventListener('pointerdown', (e) => { down = true; canvas.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
 canvas.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
 canvas.addEventListener('pointerup', () => { down = false; });
-revReset.addEventListener('click', () => { idle.markInput(); scrubS.set(0.62); });
+revReset.addEventListener('click', () => { idle.markInput(); scrubS.set(0.622); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    scrubS.set(0.62 + Math.sin(elapsed * 0.55) * 0.05);
+    scrubS.set(0.622 + Math.sin(elapsed * 0.52) * 0.018);
   }
   const sc = FORMA.clamp(scrubS.step(dt), 0.04, 0.96);
   const fVal = sampleFlow(sc);
-  const idx = Math.round(FORMA.clamp(68 + fVal * 39.5, 70, 98));
+  const idx = Math.round(FORMA.clamp(68.2 + fVal * 32.8, 70, 98));
   const mins = Math.round(sc * 45);
   revScore.textContent = String(idx);
   revMeta.textContent = 'flow index · ' + mins + (Math.abs(mins - 28) <= 2 ? 'm peak' : 'm mark');
-  revHr.textContent = String(Math.round(63 - fVal * 7.5)) + ' bpm';
+  revHr.textContent = String(Math.round(64 - fVal * 7.6)) + ' bpm';
 
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1637,14 +1637,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const steps = 64;
   // Soft luminous area fill under main ribbon
-  const ag = ctx.createLinearGradient(0, h * 0.15, 0, h);
-  ag.addColorStop(0, 'rgba(255,255,255,0.24)');
+  const ag = ctx.createLinearGradient(0, h * 0.14, 0, h);
+  ag.addColorStop(0, 'rgba(255,255,255,0.26)');
   ag.addColorStop(1, 'rgba(255,255,255,0.0)');
   ctx.fillStyle = ag;
   ctx.beginPath();
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const y = h - 14 - sampleFlow(t) * (h - 32) + Math.sin(t * 7 + elapsed * 1.4) * 2.2;
+    const y = h - 14 - sampleFlow(t) * (h - 32) + Math.sin(t * 7 + elapsed * 1.4) * 2.0;
     const x = 6 + t * (w - 12);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
@@ -1654,14 +1654,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fill();
 
   // Multi-strand silky harmonic ribbons
-  for (let s = 0; s < 5; s++) {
-    ctx.strokeStyle = 'rgba(255,255,255,' + (s === 0 ? 0.92 : 0.34 - s * 0.055).toFixed(3) + ')';
-    ctx.lineWidth = s === 0 ? 1.8 : 1;
+  for (let s = 0; s < 6; s++) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (s === 0 ? 0.94 : 0.36 - s * 0.052).toFixed(3) + ')';
+    ctx.lineWidth = s === 0 ? 1.85 : 0.95;
     ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const spread = (s - 2) * (3.2 + 3.8 * Math.sin(t * Math.PI));
-      const ripple = Math.sin(t * 8 + elapsed * (1.3 + s * 0.22) + s * 0.9) * (1.8 + s * 0.45);
+      const spread = (s - 2.5) * (2.6 + 3.4 * Math.sin(t * Math.PI));
+      const ripple = Math.sin(t * 8.5 + elapsed * (1.25 + s * 0.2) + s * 0.85) * (1.6 + s * 0.38);
       const y = h - 14 - sampleFlow(t) * (h - 32) + spread + ripple;
       const x = 6 + t * (w - 12);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -1671,7 +1671,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Vertical dashed inspection line & glowing white dot
   const px = 6 + sc * (w - 12);
-  const py = h - 14 - fVal * (h - 32) + Math.sin(sc * 7 + elapsed * 1.4) * 2.2;
+  const py = h - 14 - fVal * (h - 32) + Math.sin(sc * 7 + elapsed * 1.4) * 2.0;
   ctx.save();
   ctx.setLineDash([2.5, 3.5]);
   ctx.strokeStyle = 'rgba(255,255,255,0.45)';
@@ -2164,23 +2164,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
   // Seamless wide elliptical horizon mist (fades to 0 well inside canvas bounds)
   ctx.save();
   ctx.translate(w * 0.5, midY);
-  ctx.scale(1, 0.42);
-  const rad = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.52);
-  rad.addColorStop(0, 'rgba(' + col + ',' + (0.16 * breath * gMul).toFixed(3) + ')');
-  rad.addColorStop(0.42, 'rgba(' + col + ',' + (0.055 * breath).toFixed(3) + ')');
-  rad.addColorStop(0.78, 'rgba(' + col + ',' + (0.014 * breath).toFixed(3) + ')');
+  ctx.scale(1, 0.48);
+  const rad = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.54);
+  rad.addColorStop(0, 'rgba(' + col + ',' + (0.24 * breath * gMul).toFixed(3) + ')');
+  rad.addColorStop(0.38, 'rgba(' + col + ',' + (0.095 * breath).toFixed(3) + ')');
+  rad.addColorStop(0.74, 'rgba(' + col + ',' + (0.022 * breath).toFixed(3) + ')');
   rad.addColorStop(1, 'rgba(' + col + ',0)');
   ctx.fillStyle = rad;
   ctx.beginPath();
-  ctx.arc(0, 0, w * 0.52, 0, Math.PI * 2);
+  ctx.arc(0, 0, w * 0.54, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   // Razor-thin luminous horizontal line
   const lg = ctx.createLinearGradient(0, midY, w, midY);
-  lg.addColorStop(0, 'rgba(' + col + ',0.02)');
-  lg.addColorStop(0.5, 'rgba(' + col + ',' + (0.40 * breath).toFixed(3) + ')');
-  lg.addColorStop(1, 'rgba(' + col + ',0.02)');
+  lg.addColorStop(0, 'rgba(' + col + ',0.03)');
+  lg.addColorStop(0.24, 'rgba(' + col + ',' + (0.18 * breath).toFixed(3) + ')');
+  lg.addColorStop(0.5, 'rgba(' + col + ',' + (0.62 * breath).toFixed(3) + ')');
+  lg.addColorStop(0.76, 'rgba(' + col + ',' + (0.18 * breath).toFixed(3) + ')');
+  lg.addColorStop(1, 'rgba(' + col + ',0.03)');
   ctx.strokeStyle = lg;
   ctx.lineWidth = 0.9;
   ctx.beginPath();
@@ -2590,11 +2592,11 @@ ${VELA_THEME_CSS}
 .vp-card.vp-list { padding: 2px 10px; }
 .vp-seg {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
-  padding: 2.5px; border-radius: 10px; background: var(--app-bg);
+  padding: 2.5px; border-radius: 9px; background: var(--app-bg);
   border: 1px solid var(--app-line); margin-bottom: 10px;
 }
 .vp-seg-b {
-  border: none; border-radius: 8px; padding: 5.5px 4px;
+  border: none; border-radius: 6.5px; padding: 5.5px 4px;
   background: transparent; color: var(--app-muted); font-size: 9px; font-weight: 600;
 }
 .vp-seg-b.active { background: var(--vela-inv-bg); color: var(--vela-inv-fg); }
@@ -2684,7 +2686,7 @@ depthTrack.addEventListener('pointermove', (e) => { if (down) setD(e); });
 depthTrack.addEventListener('pointerup', () => { down = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) depthS.set(0.50 + Math.sin(elapsed * 0.52) * 0.07);
+  if (idle.idle) depthS.set(0.50 + Math.sin(elapsed * 0.52) * 0.028);
   const v = FORMA.clamp(depthS.step(dt), 0.05, 0.95);
   depthFill.style.width = (v * 100).toFixed(1) + '%';
   depthThumb.style.left = (v * 100).toFixed(1) + '%';
@@ -3068,13 +3070,13 @@ ${AURUM_THEME_CSS}
 }
 .spay-pend { font-size: 8.5px; color: var(--app-muted); font-weight: 500; }
 .spay-coin {
-  height: 112px; flex-shrink: 0;
+  height: 98px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }
 #payCoin { width: 100%; height: 100%; }
 .spay-deck {
-  flex: 1; display: flex; align-items: center; justify-content: center;
-  padding: 6px 2px 10px;
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  padding: 6px 2px 16px;
 }
 .spay-card {
   width: 100%; border-radius: 22px; padding: 9px;
@@ -3089,7 +3091,7 @@ ${AURUM_THEME_CSS}
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 .spay-plate {
-  border-radius: 16px; padding: 26px 14px 24px;
+  border-radius: 16px; padding: 30px 14px 28px;
   background: linear-gradient(160deg, #17171a 0%, #0d0d0f 100%);
   color: #ffffff; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -3228,8 +3230,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cctx.clearRect(0, 0, w, h);
 
-  const floatY = Math.sin(elapsed * 1.5) * 2;
-  drawBullionCoin(cctx, w / 2, h * 0.43 + floatY, Math.min(w, h) * 0.36, coinAngle, Number(FORMA.params.luster || 1), true);
+  const floatY = Math.sin(elapsed * 1.5) * 1.8;
+  drawBullionCoin(cctx, w / 2, h * 0.44 + floatY, Math.min(w, h) * 0.31, coinAngle, Number(FORMA.params.luster || 1), true);
 });
 `,
       },
@@ -3635,21 +3637,24 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   const luster = Number(FORMA.params.luster || 1);
   const cy = h * 0.50;
-  const R = Math.min(w, h) * 0.31;
-  const sway = Math.sin(elapsed * 0.85) * 0.12;
+  const R = Math.min(w, h) * 0.295;
+  const sway = Math.sin(elapsed * 0.85) * 0.10;
 
-  // Left rear coin (deeper warm antique champagne)
-  drawBullionCoin(ctx, w * 0.27, cy + 4 + Math.sin(elapsed * 1.2 + 1) * 1.8, R * 0.82, 0.44 + sway + burst * 0.5, luster * 0.90, false, 0.82);
-  // Right rear coin (sculpted warm champagne)
-  drawBullionCoin(ctx, w * 0.73, cy + 1 + Math.sin(elapsed * 1.2 + 2.2) * 1.8, R * 0.88, -0.36 + sway + burst * 0.6, luster * 0.94, false, 0.84);
-  // Soft separation shadow behind center hero coin
-  ctx.save();
-  ctx.shadowColor = 'rgba(24, 18, 10, 0.24)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetX = -3;
-  ctx.shadowOffsetY = 3;
-  drawBullionCoin(ctx, w * 0.50, cy - 2 + Math.sin(elapsed * 1.2) * 2.2, R * 1.06, 0.30 + sway + burst * 0.8, luster * 1.08, false, 1.0);
-  ctx.restore();
+  // Left rear coin (soft recessed satin champagne)
+  drawBullionCoin(ctx, w * 0.30, cy + 2 + Math.sin(elapsed * 1.2 + 1) * 1.6, R * 0.80, 0.46 + sway + burst * 0.5, luster * 0.94, false, 0.88);
+  // Right rear coin (sculpted satin champagne)
+  drawBullionCoin(ctx, w * 0.70, cy - 1 + Math.sin(elapsed * 1.2 + 2.2) * 1.6, R * 0.88, -0.34 + sway + burst * 0.6, luster * 0.96, false, 0.90);
+  // Single clean ambient occlusion ellipse behind center coin (no stacked multi-pass shadow)
+  const ao = ctx.createRadialGradient(w * 0.50, cy + 2, R * 0.72, w * 0.50, cy + 2, R * 1.16);
+  ao.addColorStop(0, 'rgba(38, 32, 22, 0.22)');
+  ao.addColorStop(0.7, 'rgba(38, 32, 22, 0.08)');
+  ao.addColorStop(1, 'rgba(38, 32, 22, 0)');
+  ctx.fillStyle = ao;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.50, cy + 2, R * 1.14, R * 1.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Center hero coin
+  drawBullionCoin(ctx, w * 0.50, cy - 1 + Math.sin(elapsed * 1.2) * 2.0, R * 1.04, 0.32 + sway + burst * 0.8, luster * 1.06, false, 1.0);
 });
 `,
       },
@@ -3902,34 +3907,33 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(cx, cy, R + 5.5, 0, Math.PI * 2); ctx.stroke();
 
-  const rimGlow = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.8, cy + R * 0.1);
-  rimGlow.addColorStop(0, 'rgba(242,92,25,0)');
-  rimGlow.addColorStop(0.45, 'rgba(242,92,25,0.52)');
-  rimGlow.addColorStop(0.8, 'rgba(242,92,25,0.18)');
+  const rimGlow = ctx.createLinearGradient(cx, cy - R, cx + R, cy + R * 0.35);
+  rimGlow.addColorStop(0, 'rgba(242,92,25,0.58)');
+  rimGlow.addColorStop(0.55, 'rgba(242,92,25,0.38)');
   rimGlow.addColorStop(1, 'rgba(242,92,25,0)');
   ctx.strokeStyle = rimGlow;
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, R + 5.5, -Math.PI * 0.72, -Math.PI * 0.08);
+  ctx.arc(cx, cy, R + 5.5, -Math.PI * 0.56, Math.PI * 0.18);
   ctx.stroke();
 
   // 180g Deep black vinyl disc with seamless photoreal conic specular sheen
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
   if (typeof ctx.createConicGradient === 'function') {
-    const cg = ctx.createConicGradient(-1.35, cx, cy);
-    cg.addColorStop(0.00, '#0a0b0d');
-    cg.addColorStop(0.09, '#3e4249');
-    cg.addColorStop(0.15, '#595e66');
-    cg.addColorStop(0.22, '#222429');
-    cg.addColorStop(0.32, '#08090b');
-    cg.addColorStop(0.48, '#0b0c0e');
-    cg.addColorStop(0.58, '#3a3e45');
-    cg.addColorStop(0.64, '#50555d');
-    cg.addColorStop(0.71, '#1e2024');
-    cg.addColorStop(0.83, '#08090b');
-    cg.addColorStop(1.00, '#0a0b0d');
+    const cg = ctx.createConicGradient(-1.58, cx, cy);
+    cg.addColorStop(0.00, '#5a606a');
+    cg.addColorStop(0.07, '#343840');
+    cg.addColorStop(0.16, '#0d0e11');
+    cg.addColorStop(0.28, '#07080a');
+    cg.addColorStop(0.42, '#1c1e23');
+    cg.addColorStop(0.50, '#525861');
+    cg.addColorStop(0.57, '#2d3138');
+    cg.addColorStop(0.67, '#0b0c0e');
+    cg.addColorStop(0.79, '#07080a');
+    cg.addColorStop(0.92, '#22252b');
+    cg.addColorStop(1.00, '#5a606a');
     ctx.fillStyle = cg;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
   } else {
@@ -3990,15 +3994,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   // Machined aluminum tonearm gimbal & straight tube (top-right)
   const px = w - 28, py = 30;
-  const gBase = ctx.createRadialGradient(px - 3, py - 3, 2, px, py, 14);
-  gBase.addColorStop(0, '#52525b');
-  gBase.addColorStop(0.6, '#27272a');
-  gBase.addColorStop(1, '#121215');
+  const gBase = ctx.createRadialGradient(px - 4, py - 4, 2, px, py, 16);
+  gBase.addColorStop(0, '#6a6d76');
+  gBase.addColorStop(0.52, '#2c2d33');
+  gBase.addColorStop(1, '#111216');
   ctx.fillStyle = gBase;
-  ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath(); ctx.arc(px, py, 15.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 1;
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(px, py, 10.5, 0, Math.PI * 2); ctx.stroke();
 
   const armA = FORMA.lerp(0.06, 0.38, armPos);
   ctx.save();
@@ -4242,7 +4249,7 @@ const ledsR = Array.from(vuR.children);
 
 const PRESETS = [
   [0.50, 0.50, 0.50, 0.50, 0.50], // Flat
-  [0.71, 0.58, 0.46, 0.62, 0.75], // Warm (+2.5, +1.0, -0.5, +1.5, +3.0)
+  [0.71, 0.58, 0.46, 0.625, 0.75], // Warm (+2.5, +1.0, -0.5, +1.5, +3.0)
   [0.64, 0.54, 0.42, 0.38, 0.34], // Night
   [0.84, 0.70, 0.44, 0.66, 0.78]  // Club
 ];
@@ -4598,19 +4605,19 @@ FORMA.createLoop(({ dt }) => {
   ctx.fill();
 
   // Soft vertical volumetric amber sunlight inside the glass doorway
-  const shaft = ctx.createLinearGradient(sx + sq * 0.62, sy + sq * 0.24, sx + sq * 0.62, sy + sq * 0.83);
-  shaft.addColorStop(0, 'rgba(0,0,0,0)');
-  shaft.addColorStop(0.28, rec.beam + '44');
-  shaft.addColorStop(0.72, rec.beam + 'aa');
-  shaft.addColorStop(1, rec.beam + 'dd');
+  const shaft = ctx.createRadialGradient(sx + sq * 0.63, sy + sq * 0.68, 2, sx + sq * 0.63, sy + sq * 0.56, sq * 0.34);
+  shaft.addColorStop(0, rec.beam + 'cc');
+  shaft.addColorStop(0.32, rec.beam + '6e');
+  shaft.addColorStop(0.68, rec.beam + '22');
+  shaft.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shaft;
-  ctx.fillRect(sx + sq * 0.56, sy + sq * 0.20, sq * 0.14, sq * 0.62);
+  ctx.fillRect(sx + sq * 0.54, sy + sq * 0.16, sq * 0.34, sq * 0.68);
 
   // Wide atmospheric amber bounce glow across glass & concrete corner
-  const glow = ctx.createRadialGradient(sx + sq * 0.63, sy + sq * 0.72, 2, sx + sq * 0.63, sy + sq * 0.68, sq * 0.44);
-  glow.addColorStop(0, rec.beam + 'cc');
-  glow.addColorStop(0.35, rec.beam + '48');
-  glow.addColorStop(0.72, rec.beam + '14');
+  const glow = ctx.createRadialGradient(sx + sq * 0.62, sy + sq * 0.74, 2, sx + sq * 0.62, sy + sq * 0.68, sq * 0.42);
+  glow.addColorStop(0, rec.beam + '98');
+  glow.addColorStop(0.38, rec.beam + '36');
+  glow.addColorStop(0.75, rec.beam + '10');
   glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(sx + sq * 0.22, sy + sq * 0.18, sq * 0.78, sq * 0.82);

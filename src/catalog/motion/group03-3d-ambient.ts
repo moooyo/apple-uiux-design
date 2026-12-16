@@ -114,28 +114,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const cx = W * 0.5;
   const cy = H * 0.5;
   const minD = Math.min(W, H);
-  const coreR = minD * 0.095 * (1 + 0.04 * Math.sin(elapsed * 2.4 * res) + ptr.pulse * 0.12);
-  const fov = minD * 1.45;
+  const coreR = minD * 0.062 * (1 + 0.04 * Math.sin(elapsed * 2.4 * res) + ptr.pulse * 0.12);
+  const fov = minD * 1.5;
   const t = elapsed * res;
 
   // Soft ambient blue aura behind entire gyroscope
-  const aura = ctx.createRadialGradient(cx, cy, coreR * 0.2, cx, cy, minD * 0.42);
-  aura.addColorStop(0, rgba(accent, dark ? 0.34 : 0.22));
-  aura.addColorStop(0.42, rgba(accent, dark ? 0.11 : 0.08));
+  const aura = ctx.createRadialGradient(cx, cy, coreR * 0.3, cx, cy, minD * 0.36);
+  aura.addColorStop(0, rgba(accent, dark ? 0.32 : 0.2));
+  aura.addColorStop(0.45, rgba(accent, dark ? 0.09 : 0.06));
   aura.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(cx, cy, minD * 0.42, 0, Math.PI * 2);
+  ctx.arc(cx, cy, minD * 0.36, 0, Math.PI * 2);
   ctx.fill();
 
   const segs = 96;
   const ringConfigs = [
-    { rx: 1.08, ry: 0.45, rz: 0.25, wx: 0.38, wy: 0.52, wz: 0.16, radMul: 0.31, bSpd: 1.35, bOff: 0.4 },
-    { rx: 0.52, ry: 1.24, rz: -0.68, wx: -0.44, wy: 0.31, wz: 0.22, radMul: 0.275, bSpd: -1.62, bOff: 2.3 },
-    { rx: 1.36, ry: -0.78, rz: 0.94, wx: 0.29, wy: -0.48, wz: -0.19, radMul: 0.24, bSpd: 1.88, bOff: 4.5 },
-    { rx: 0.85, ry: 0.92, rz: -1.2, wx: -0.32, wy: -0.36, wz: 0.25, radMul: 0.345, bSpd: -1.18, bOff: 1.1 },
-    { rx: 1.62, ry: 0.3, rz: 1.5, wx: 0.26, wy: 0.42, wz: -0.22, radMul: 0.21, bSpd: 2.05, bOff: 3.4 },
-    { rx: 0.35, ry: -1.45, rz: 0.5, wx: -0.28, wy: 0.39, wz: 0.18, radMul: 0.37, bSpd: -1.45, bOff: 5.2 },
+    { rx: 1.08, ry: 0.45, rz: 0.25, wx: 0.38, wy: 0.52, wz: 0.16, radMul: 0.33, bSpd: 1.35, bOff: 0.4 },
+    { rx: 0.52, ry: 1.24, rz: -0.68, wx: -0.44, wy: 0.31, wz: 0.22, radMul: 0.29, bSpd: -1.62, bOff: 2.3 },
+    { rx: 1.36, ry: -0.78, rz: 0.94, wx: 0.29, wy: -0.48, wz: -0.19, radMul: 0.25, bSpd: 1.88, bOff: 4.5 },
+    { rx: 0.85, ry: 0.92, rz: -1.2, wx: -0.32, wy: -0.36, wz: 0.25, radMul: 0.36, bSpd: -1.18, bOff: 1.1 },
+    { rx: 1.62, ry: 0.3, rz: 1.5, wx: 0.26, wy: 0.42, wz: -0.22, radMul: 0.215, bSpd: 2.05, bOff: 3.4 },
+    { rx: 0.35, ry: -1.45, rz: 0.5, wx: -0.28, wy: 0.39, wz: 0.18, radMul: 0.385, bSpd: -1.45, bOff: 5.2 },
   ];
 
   function buildRing(idx) {
@@ -191,9 +191,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.strokeStyle = dark
-        ? 'rgba(' + Math.round(FORMA.lerp(accent[0], 210, depth * 0.65)) + ',' + Math.round(FORMA.lerp(accent[1], 235, depth * 0.65)) + ',255,' + (0.14 + depth * 0.44).toFixed(3) + ')'
-        : rgba(accent, 0.18 + depth * 0.45);
-      ctx.lineWidth = 0.85 + depth * 0.9;
+        ? 'rgba(' + Math.round(FORMA.lerp(accent[0], 210, depth * 0.6)) + ',' + Math.round(FORMA.lerp(accent[1], 232, depth * 0.6)) + ',255,' + (0.12 + depth * 0.38).toFixed(3) + ')'
+        : rgba(accent, 0.16 + depth * 0.42);
+      ctx.lineWidth = 0.72 + depth * 0.72;
       ctx.stroke();
     }
 
@@ -210,7 +210,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
       ctx.strokeStyle = dark
         ? rgba(cyan, f * f * 0.85)
         : rgba(accent, f * f * 0.85);
-      ctx.lineWidth = 1.0 + f * 1.9;
+      ctx.lineWidth = 0.9 + f * 1.6;
       ctx.lineCap = 'round';
       ctx.stroke();
     }
@@ -218,20 +218,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
     // Orbiting glowing photon bead
     if ((ring.bead.z <= 0) === frontPass) {
       const b = ring.bead;
-      const br = (1.7 + b.sc * 1.1) * (minD / 360);
-      const glow = ctx.createRadialGradient(b.x, b.y, 0.3, b.x, b.y, br * 3.8);
+      const br = (1.6 + b.sc * 1.05) * (minD / 360);
+      const glow = ctx.createRadialGradient(b.x, b.y, 0.25, b.x, b.y, br * 3.6);
       glow.addColorStop(0, '#ffffff');
-      glow.addColorStop(0.24, rgba(cyan, dark ? 0.9 : 0.78));
+      glow.addColorStop(0.24, rgba(cyan, dark ? 0.92 : 0.78));
       glow.addColorStop(0.58, rgba(accent, dark ? 0.28 : 0.18));
       glow.addColorStop(1, rgba(accent, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, br * 3.8, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, br * 3.6, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(b.x, b.y, Math.max(1.2, br * 0.58), 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, Math.max(1.15, br * 0.55), 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -239,35 +239,39 @@ FORMA.createLoop(({ dt, elapsed }) => {
   // 1. Back halves of rings (behind core)
   for (let r = 0; r < rings.length; r++) drawRingHalf(rings[r], false);
 
-  // 2. Central luminous 3D sapphire glass core sphere
-  const sphereHalo = ctx.createRadialGradient(cx, cy, coreR * 0.55, cx, cy, coreR * 2.6);
-  sphereHalo.addColorStop(0, rgba(accent, dark ? 0.65 : 0.42));
-  sphereHalo.addColorStop(0.45, rgba(accent, dark ? 0.22 : 0.14));
+  // 2. Central luminous 3D sapphire glass core sphere (soft radiant orb)
+  const sphereHalo = ctx.createRadialGradient(cx, cy, coreR * 0.35, cx, cy, coreR * 3.1);
+  sphereHalo.addColorStop(0, rgba(accent, dark ? 0.78 : 0.48));
+  sphereHalo.addColorStop(0.38, rgba(accent, dark ? 0.32 : 0.18));
+  sphereHalo.addColorStop(0.72, rgba(accent, dark ? 0.08 : 0.04));
   sphereHalo.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = sphereHalo;
   ctx.beginPath();
-  ctx.arc(cx, cy, coreR * 2.6, 0, Math.PI * 2);
+  ctx.arc(cx, cy, coreR * 3.1, 0, Math.PI * 2);
   ctx.fill();
 
-  const lx = cx - coreR * 0.26 + nx * coreR * 0.35;
-  const ly = cy - coreR * 0.28 + ny * coreR * 0.35;
-  const sphereGrad = ctx.createRadialGradient(lx, ly, coreR * 0.06, cx, cy, coreR);
+  const lx = cx - coreR * 0.22 + nx * coreR * 0.28;
+  const ly = cy - coreR * 0.22 + ny * coreR * 0.28;
+  const sphereGrad = ctx.createRadialGradient(lx, ly, coreR * 0.04, cx, cy, coreR * 1.05);
   sphereGrad.addColorStop(0, '#ffffff');
-  sphereGrad.addColorStop(0.24, rgba(cyan, 0.98));
-  sphereGrad.addColorStop(0.58, rgba(accent, 0.96));
-  sphereGrad.addColorStop(0.88, 'rgb(' + Math.round(accent[0] * 0.34) + ',' + Math.round(accent[1] * 0.42) + ',' + Math.round(Math.min(255, accent[2] * 0.72)) + ')');
-  sphereGrad.addColorStop(1, 'rgb(' + Math.round(accent[0] * 0.15) + ',' + Math.round(accent[1] * 0.22) + ',' + Math.round(accent[2] * 0.46) + ')');
+  sphereGrad.addColorStop(0.28, rgba(cyan, 0.98));
+  sphereGrad.addColorStop(0.62, rgba(accent, 0.95));
+  sphereGrad.addColorStop(0.9, 'rgba(' + Math.round(accent[0] * 0.65) + ',' + Math.round(accent[1] * 0.72) + ',255,0.82)');
+  sphereGrad.addColorStop(1, rgba(accent, 0.18));
   ctx.fillStyle = sphereGrad;
   ctx.beginPath();
   ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
   ctx.fill();
 
-  // Subtle rim highlight on core sphere
-  ctx.strokeStyle = dark ? 'rgba(195, 232, 255, 0.55)' : 'rgba(255, 255, 255, 0.65)';
-  ctx.lineWidth = 1.1;
+  // Soft luminous inner core specular bloom
+  const innerBloom = ctx.createRadialGradient(lx, ly, 0, lx, ly, coreR * 0.62);
+  innerBloom.addColorStop(0, 'rgba(255,255,255,0.92)');
+  innerBloom.addColorStop(0.45, rgba(cyan, 0.35));
+  innerBloom.addColorStop(1, rgba(cyan, 0));
+  ctx.fillStyle = innerBloom;
   ctx.beginPath();
-  ctx.arc(cx, cy, coreR - 0.5, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+  ctx.fill();
 
   // 3. Front halves of rings (in front of core)
   for (let r = 0; r < rings.length; r++) drawRingHalf(rings[r], true);
@@ -321,17 +325,17 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillRect(0, 0, W, H);
 
   const cx = W * 0.5;
-  const cy = H * 0.53;
+  const cy = H * 0.56;
   const minD = Math.min(W, H);
-  const span = minD * 0.88;
-  const fov = minD * 1.25;
-  const pitch = 0.62 + (my - 0.5) * 0.22;
-  const yaw = (mx - 0.5) * 0.34;
+  const span = minD * 0.96;
+  const fov = minD * 1.28;
+  const pitch = 0.50 + (my - 0.5) * 0.2;
+  const yaw = (mx - 0.5) * 0.3;
   const cP = Math.cos(pitch), sP = Math.sin(pitch);
   const cY = Math.cos(yaw), sY = Math.sin(yaw);
 
-  const focusX = idle.idle ? 0 : (mx - 0.5) * span * 0.42;
-  const focusZ = idle.idle ? 0 : (my - 0.5) * span * 0.42;
+  const focusX = idle.idle ? 0 : (mx - 0.5) * span * 0.38;
+  const focusZ = idle.idle ? 0 : (my - 0.5) * span * 0.38;
 
   const points = [];
   for (let iz = 0; iz < rows; iz++) {
@@ -341,30 +345,31 @@ FORMA.createLoop(({ dt, elapsed }) => {
       const fx = (ix / (cols - 1)) * 2 - 1;
       const x0 = fx * span * 0.5;
       const rNorm = Math.hypot(fx, fz);
-      if (rNorm > 1.04) continue;
+      if (rNorm > 1.02) continue;
 
-      const edgeMask = Math.pow(FORMA.clamp(1 - rNorm * 0.96, 0, 1), 0.72);
+      const edgeMask = Math.pow(FORMA.clamp(1 - rNorm * 0.9, 0, 1), 0.52);
       const dist = Math.hypot(x0 - focusX, z0 - focusZ) / (span * 0.5);
-      // Concentric traveling harmonic dome wave
-      const phase = dist * 5.2 - elapsed * 2.55;
-      const radialWave = Math.sin(phase) * ampBase * (0.82 + 0.35 * Math.cos(elapsed * 0.85));
-      const clickWave = ptr.pulse > 0.01 ? Math.sin(dist * 10 - elapsed * 7.5) * ampBase * 0.45 * ptr.pulse : 0;
-      const elevation = (radialWave + clickWave) * (0.45 + 0.55 * edgeMask);
-      const y0 = -elevation + minD * 0.05;
+      // Concentric traveling harmonic dome wave with gentle spherical dome arch
+      const domeArch = (1 - rNorm * rNorm) * minD * 0.085;
+      const phase = dist * 6.0 - elapsed * 2.45;
+      const radialWave = Math.sin(phase) * ampBase * (0.78 + 0.24 * Math.cos(elapsed * 0.8));
+      const clickWave = ptr.pulse > 0.01 ? Math.sin(dist * 10 - elapsed * 7.5) * ampBase * 0.42 * ptr.pulse : 0;
+      const elevation = domeArch + (radialWave + clickWave) * (0.5 + 0.5 * edgeMask);
+      const y0 = -elevation + minD * 0.08;
 
       const x1 = x0 * cY + z0 * sY;
       const z1 = -x0 * sY + z0 * cY;
       const y2 = y0 * cP - z1 * sP;
       const z2 = y0 * sP + z1 * cP;
 
-      const depth = z2 + minD * 0.92;
+      const depth = z2 + minD * 0.94;
       if (depth < 40) continue;
       const sc = fov / depth;
       const px = cx + x1 * sc;
       const py = cy + y2 * sc;
-      const hNorm = FORMA.clamp((elevation / (ampBase * 1.05)) * 0.5 + 0.5, 0, 1);
-      const zFade = FORMA.clamp(1 - (depth - minD * 0.45) / (minD * 1.15), 0.14, 1);
-      points.push({ px, py, sc, depth, hNorm, alpha: edgeMask * zFade });
+      const waveNorm = FORMA.clamp((radialWave / Math.max(1, ampBase)) * 0.5 + 0.5, 0, 1);
+      const zFade = FORMA.clamp(1 - (depth - minD * 0.42) / (minD * 1.18), 0.2, 1);
+      points.push({ px, py, sc, depth, hNorm: waveNorm, alpha: edgeMask * zFade });
     }
   }
 
@@ -372,16 +377,16 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
-    const bright = Math.pow(p.hNorm, 1.55);
-    const rad = Math.max(0.75, (0.75 + bright * 1.85) * p.sc * (minD / 420));
-    const a = p.alpha * (0.07 + bright * 0.93);
-    if (a < 0.02) continue;
+    const bright = Math.pow(p.hNorm, 1.35);
+    const rad = Math.max(0.85, (0.95 + bright * 1.35) * p.sc * (minD / 440));
+    const a = p.alpha * (0.22 + bright * 0.78);
+    if (a < 0.03) continue;
 
-    if (dark && bright > 0.35) {
-      const glowR = rad * (2.5 + bright * 2.4);
-      const g = ctx.createRadialGradient(p.px, p.py, rad * 0.15, p.px, p.py, glowR);
-      g.addColorStop(0, rgba(accent, a * 0.72));
-      g.addColorStop(0.5, rgba(accent, a * 0.22));
+    if (dark && bright > 0.3) {
+      const glowR = rad * (1.75 + bright * 1.35);
+      const g = ctx.createRadialGradient(p.px, p.py, rad * 0.2, p.px, p.py, glowR);
+      g.addColorStop(0, rgba(accent, a * 0.52));
+      g.addColorStop(0.55, rgba(accent, a * 0.14));
       g.addColorStop(1, rgba(accent, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -390,9 +395,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
     }
 
     if (dark) {
-      const cr = Math.round(FORMA.lerp(accent[0] * 0.52, 248, bright * 0.92));
-      const cg = Math.round(FORMA.lerp(accent[1] * 0.76, 253, bright * 0.92));
-      const cb = Math.round(FORMA.lerp(accent[2] * 0.94, 255, bright * 0.92));
+      const cr = Math.round(FORMA.lerp(accent[0] * 0.65, 245, bright * 0.9));
+      const cg = Math.round(FORMA.lerp(accent[1] * 0.85, 253, bright * 0.9));
+      const cb = Math.round(FORMA.lerp(accent[2] * 0.96, 255, bright * 0.9));
       ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + a.toFixed(3) + ')';
     } else {
       const cr = Math.round(FORMA.lerp(130, Math.round(accent[0] * 0.35), bright));
@@ -645,18 +650,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const ryIn = elapsed * 0.88 * twist + mx * 1.9 + 0.9;
   const rzIn = -elapsed * 0.34 * twist;
 
-  const innerScale = sz * (0.45 + 0.03 * Math.sin(elapsed * 2.2) + ptr.pulse * 0.1);
+  const innerScale = sz * (0.50 + 0.025 * Math.sin(elapsed * 2.2) + ptr.pulse * 0.09);
   const outer = projectCube(sz, rxOut, ryOut, rzOut);
   const inner = projectCube(innerScale, rxIn, ryIn, rzIn);
 
   // Soft sapphire core ambient glow
-  const bg = ctx.createRadialGradient(cx, cy, innerScale * 0.15, cx, cy, sz * 1.85);
-  bg.addColorStop(0, rgba(accent, dark ? 0.36 : 0.22));
-  bg.addColorStop(0.5, rgba(accent, dark ? 0.1 : 0.07));
+  const bg = ctx.createRadialGradient(cx, cy, innerScale * 0.12, cx, cy, sz * 1.9);
+  bg.addColorStop(0, rgba(accent, dark ? 0.42 : 0.24));
+  bg.addColorStop(0.45, rgba(accent, dark ? 0.12 : 0.07));
   bg.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = bg;
   ctx.beginPath();
-  ctx.arc(cx, cy, sz * 1.85, 0, Math.PI * 2);
+  ctx.arc(cx, cy, sz * 1.9, 0, Math.PI * 2);
   ctx.fill();
 
   // Subtle translucent outer back faces
@@ -671,19 +676,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.moveTo(face.pts[0].x, face.pts[0].y);
     for (let i = 1; i < 4; i++) ctx.lineTo(face.pts[i].x, face.pts[i].y);
     ctx.closePath();
-    ctx.fillStyle = dark ? 'rgba(180,210,255,0.025)' : 'rgba(255,255,255,0.22)';
+    ctx.fillStyle = dark ? 'rgba(155,200,255,0.022)' : 'rgba(255,255,255,0.22)';
     ctx.fill();
-  }
-
-  // Delicate faint hypercube diagonal rays
-  ctx.lineWidth = 0.75;
-  for (let i = 0; i < 8; i++) {
-    const a = outer[i], b = inner[i];
-    ctx.strokeStyle = dark ? rgba(accent, 0.14) : rgba(accent, 0.16);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
   }
 
   // Inner vivid translucent sapphire glass cube (depth-sorted faces)
@@ -692,6 +686,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
     z: (inner[f[0]].z + inner[f[1]].z + inner[f[2]].z + inner[f[3]].z) * 0.25,
   })).sort((a, b) => b.z - a.z);
 
+  const deepSapphire = [Math.round(accent[0] * 0.45), Math.round(accent[1] * 0.58), Math.min(255, Math.round(accent[2] * 0.92))];
+  const brightSapphire = [Math.min(255, accent[0] + 55), Math.min(255, accent[1] + 58), 255];
+
   for (const face of innerFaces) {
     const front = FORMA.clamp((-face.z + innerScale) / (innerScale * 2), 0, 1);
     ctx.beginPath();
@@ -699,8 +696,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
     for (let i = 1; i < 4; i++) ctx.lineTo(face.pts[i].x, face.pts[i].y);
     ctx.closePath();
     const fg = ctx.createLinearGradient(face.pts[0].x, face.pts[0].y, face.pts[2].x, face.pts[2].y);
-    fg.addColorStop(0, rgba([Math.min(255, accent[0] + 65), Math.min(255, accent[1] + 65), 255], 0.28 + front * 0.34));
-    fg.addColorStop(1, rgba(accent, 0.24 + front * 0.38));
+    fg.addColorStop(0, rgba(brightSapphire, 0.26 + front * 0.36));
+    fg.addColorStop(0.55, rgba(accent, 0.24 + front * 0.36));
+    fg.addColorStop(1, rgba(deepSapphire, 0.34 + front * 0.38));
     ctx.fillStyle = fg;
     ctx.fill();
   }
@@ -709,9 +707,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   for (const [i, j] of cubeEdges) {
     const a = inner[i], b = inner[j];
     const zMid = (a.z + b.z) * 0.5;
-    const front = FORMA.clamp((-zMid + innerScale) / (innerScale * 2), 0.3, 1);
-    ctx.strokeStyle = 'rgba(235,246,255,' + (0.48 + front * 0.52).toFixed(3) + ')';
-    ctx.lineWidth = 1.0 + front * 0.95;
+    const front = FORMA.clamp((-zMid + innerScale) / (innerScale * 2), 0.28, 1);
+    ctx.strokeStyle = 'rgba(215,236,255,' + (0.42 + front * 0.54).toFixed(3) + ')';
+    ctx.lineWidth = 0.95 + front * 0.9;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
@@ -727,33 +725,52 @@ FORMA.createLoop(({ dt, elapsed }) => {
     for (let i = 1; i < 4; i++) ctx.lineTo(face.pts[i].x, face.pts[i].y);
     ctx.closePath();
     const fg = ctx.createLinearGradient(face.pts[0].x, face.pts[0].y, face.pts[2].x, face.pts[2].y);
-    fg.addColorStop(0, dark ? 'rgba(255,255,255,' + (0.02 + front * 0.045).toFixed(3) + ')' : 'rgba(255,255,255,0.28)');
+    fg.addColorStop(0, dark ? 'rgba(210,234,255,' + (0.018 + front * 0.042).toFixed(3) + ')' : 'rgba(255,255,255,0.28)');
     fg.addColorStop(1, rgba(accent, dark ? 0.015 + front * 0.03 : 0.04));
     ctx.fillStyle = fg;
     ctx.fill();
   }
 
-  // Outer crystal wireframe edges
+  // Outer crystal wireframe edges (icy blue-white with soft luminous sheen)
   for (const [i, j] of cubeEdges) {
     const a = outer[i], b = outer[j];
     const zMid = (a.z + b.z) * 0.5;
-    const front = FORMA.clamp((-zMid + sz) / (sz * 2), 0.18, 1);
+    const front = FORMA.clamp((-zMid + sz) / (sz * 2), 0.16, 1);
+    if (dark) {
+      ctx.strokeStyle = rgba(accent, 0.08 + front * 0.18);
+      ctx.lineWidth = 2.6 + front * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
     ctx.strokeStyle = dark
-      ? 'rgba(236,245,255,' + (0.24 + front * 0.72).toFixed(3) + ')'
+      ? 'rgba(205,230,255,' + (0.22 + front * 0.72).toFixed(3) + ')'
       : 'rgba(' + Math.round(accent[0] * 0.55) + ',' + Math.round(accent[1] * 0.65) + ',' + Math.round(accent[2] * 0.9) + ',' + (0.28 + front * 0.62).toFixed(3) + ')';
-    ctx.lineWidth = 0.95 + front * 1.25;
+    ctx.lineWidth = 0.9 + front * 1.15;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
 
-  // Crisp specular vertex pinpoints on outer cube
+  // Crisp luminous vertex nodes on outer cube
   for (const v of outer) {
-    const front = FORMA.clamp((-v.z + sz) / (sz * 2), 0.25, 1);
-    ctx.fillStyle = dark ? 'rgba(255,255,255,' + (0.38 + front * 0.62).toFixed(3) + ')' : rgba(accent, 0.55 + front * 0.45);
+    const front = FORMA.clamp((-v.z + sz) / (sz * 2), 0.22, 1);
+    const vr = 1.9 + front * 1.6;
+    if (dark) {
+      const vg = ctx.createRadialGradient(v.x, v.y, 0.2, v.x, v.y, vr * 2.8);
+      vg.addColorStop(0, 'rgba(220,240,255,' + (0.45 + front * 0.45).toFixed(3) + ')');
+      vg.addColorStop(0.5, rgba(accent, 0.16 + front * 0.16));
+      vg.addColorStop(1, rgba(accent, 0));
+      ctx.fillStyle = vg;
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, vr * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = dark ? 'rgba(235,247,255,' + (0.48 + front * 0.52).toFixed(3) + ')' : rgba(accent, 0.58 + front * 0.42);
     ctx.beginPath();
-    ctx.arc(v.x, v.y, 1.4 + front * 1.4, 0, Math.PI * 2);
+    ctx.arc(v.x, v.y, vr, 0, Math.PI * 2);
     ctx.fill();
   }
 });
@@ -807,55 +824,78 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const cx = W * 0.5;
   const cy = H * 0.5;
   const minD = Math.min(W, H);
-  const spanW = Math.min(W * 0.84, H * 1.42);
+  const spanW = Math.min(W * 0.80, H * 1.36);
   const startX = cx - spanW * 0.5;
   const t = elapsed * flow;
 
-  // Soft pale-blue ambient cloud behind the silk wave
-  const aura = ctx.createRadialGradient(cx, cy, minD * 0.04, cx, cy, spanW * 0.42);
-  aura.addColorStop(0, rgba(sky, dark ? 0.18 : 0.13));
-  aura.addColorStop(0.55, rgba(accent, dark ? 0.06 : 0.045));
-  aura.addColorStop(1, rgba(accent, 0));
-  ctx.fillStyle = aura;
+  const steps = 110;
+  const amp = minD * 0.135;
+
+  function evalSilkY(u, f) {
+    const env = Math.pow(Math.sin(u * Math.PI), 1.6);
+    const pDist = u - mx;
+    const ptrLift = Math.exp(-pDist * pDist * 16) * (my - 0.5) * minD * 0.22 * env;
+    const phaseShift = f * 0.16;
+    const spreadY = f * minD * 0.026;
+    const w1 = Math.sin(u * Math.PI * 2.2 - t * 1.25 + phaseShift) * amp * 0.78;
+    const w2 = Math.sin(u * Math.PI * 3.4 + t * 0.82 - phaseShift * 1.15) * amp * 0.24;
+    const fan = Math.sin(u * Math.PI * 1.8 - t * 0.7 + f * 0.65) * spreadY;
+    return cy + (w1 + w2 + fan) * env + ptrLift;
+  }
+
+  // Soft hugging pale-blue ambient mist anchored along the silk curve
+  for (let k = 0; k < 3; k++) {
+    const u = 0.28 + k * 0.22;
+    const gx = startX + u * spanW;
+    const gy = evalSilkY(u, 0);
+    const gr = spanW * 0.22;
+    const aura = ctx.createRadialGradient(gx, gy, minD * 0.015, gx, gy, gr);
+    aura.addColorStop(0, rgba(sky, dark ? 0.15 : 0.11));
+    aura.addColorStop(0.55, rgba(accent, dark ? 0.05 : 0.035));
+    aura.addColorStop(1, rgba(accent, 0));
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Continuous gossamer translucent silk veil between outer strand bounds
+  const upperPts = [];
+  const lowerPts = [];
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const x = startX + u * spanW;
+    upperPts.push([x, evalSilkY(u, -1)]);
+    lowerPts.push([x, evalSilkY(u, 1)]);
+  }
+  const veilG = ctx.createLinearGradient(startX, cy, startX + spanW, cy);
+  veilG.addColorStop(0, rgba(sky, 0));
+  veilG.addColorStop(0.22, rgba(sky, dark ? 0.14 : 0.12));
+  veilG.addColorStop(0.5, rgba(accent, dark ? 0.22 : 0.18));
+  veilG.addColorStop(0.78, rgba(sky, dark ? 0.14 : 0.12));
+  veilG.addColorStop(1, rgba(sky, 0));
   ctx.beginPath();
-  ctx.arc(cx, cy, spanW * 0.42, 0, Math.PI * 2);
+  ctx.moveTo(upperPts[0][0], upperPts[0][1]);
+  for (let i = 1; i <= steps; i++) ctx.lineTo(upperPts[i][0], upperPts[i][1]);
+  for (let i = steps; i >= 0; i--) ctx.lineTo(lowerPts[i][0], lowerPts[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = veilG;
   ctx.fill();
 
-  const steps = 110;
-  const amp = minD * 0.175;
-
-  for (let r = 0; r < count; r++) {
-    const f = count > 1 ? (r / (count - 1)) * 2 - 1 : 0; // -1..1
-    const coreWeight = Math.exp(-f * f * 2.8);
+  const strandCount = Math.max(14, count + 6);
+  for (let r = 0; r < strandCount; r++) {
+    const f = strandCount > 1 ? (r / (strandCount - 1)) * 2 - 1 : 0; // -1..1
+    const coreWeight = Math.exp(-f * f * 2.6);
     const col = [
       Math.round(FORMA.lerp(sky[0], accent[0], coreWeight)),
       Math.round(FORMA.lerp(sky[1], accent[1], coreWeight)),
       Math.round(FORMA.lerp(sky[2], accent[2], coreWeight)),
     ];
 
-    const phaseShift = f * 0.24;
-    const spreadY = f * minD * 0.046;
-    const pts = [];
-
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const x = startX + u * spanW;
-      const env = Math.pow(Math.sin(u * Math.PI), 1.65);
-      const pDist = u - mx;
-      const ptrLift = Math.exp(-pDist * pDist * 18) * (my - 0.5) * minD * 0.28 * env;
-
-      const w1 = Math.sin(u * Math.PI * 2.4 - t * 1.35 + phaseShift) * amp * 0.72;
-      const w2 = Math.sin(u * Math.PI * 3.8 + t * 0.92 - phaseShift * 1.4) * amp * 0.34;
-      const fan = Math.sin(u * Math.PI * 1.9 - t * 0.75 + f * 0.8) * spreadY;
-      const y = cy + (w1 + w2 + fan) * env + ptrLift;
-      pts.push([x, y]);
-    }
-
-    // Draw tapered translucent ribbon stroke using horizontal fade gradient
     const g = ctx.createLinearGradient(startX, cy, startX + spanW, cy);
     const peakAlpha = dark
-      ? 0.08 + coreWeight * 0.62
-      : 0.06 + coreWeight * 0.58;
+      ? 0.06 + coreWeight * 0.44
+      : 0.05 + coreWeight * 0.42;
     g.addColorStop(0, rgba(col, 0));
     g.addColorStop(0.18, rgba(col, peakAlpha * 0.55));
     g.addColorStop(0.5, rgba(col, peakAlpha));
@@ -863,10 +903,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
     g.addColorStop(1, rgba(col, 0));
 
     ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i <= steps; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = startX + u * spanW;
+      const y = evalSilkY(u, f);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
     ctx.strokeStyle = g;
-    ctx.lineWidth = (1.0 + coreWeight * 2.8) * Math.max(0.85, minD / 380);
+    ctx.lineWidth = (0.75 + coreWeight * 1.9) * Math.max(0.85, minD / 380);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -875,25 +920,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
   // Luminous crisp specular core silk spine
   const spineG = ctx.createLinearGradient(startX, cy, startX + spanW, cy);
   spineG.addColorStop(0, rgba(accent, 0));
-  spineG.addColorStop(0.22, rgba(sky, dark ? 0.55 : 0.45));
-  spineG.addColorStop(0.5, rgba(accent, dark ? 0.92 : 0.85));
-  spineG.addColorStop(0.78, rgba(sky, dark ? 0.55 : 0.45));
+  spineG.addColorStop(0.22, rgba(sky, dark ? 0.52 : 0.42));
+  spineG.addColorStop(0.5, rgba(accent, dark ? 0.88 : 0.8));
+  spineG.addColorStop(0.78, rgba(sky, dark ? 0.52 : 0.42));
   spineG.addColorStop(1, rgba(accent, 0));
   ctx.beginPath();
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
     const x = startX + u * spanW;
-    const env = Math.pow(Math.sin(u * Math.PI), 1.65);
-    const pDist = u - mx;
-    const ptrLift = Math.exp(-pDist * pDist * 18) * (my - 0.5) * minD * 0.28 * env;
-    const w1 = Math.sin(u * Math.PI * 2.4 - t * 1.35) * amp * 0.72;
-    const w2 = Math.sin(u * Math.PI * 3.8 + t * 0.92) * amp * 0.34;
-    const y = cy + (w1 + w2) * env + ptrLift;
+    const y = evalSilkY(u, 0);
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.strokeStyle = spineG;
-  ctx.lineWidth = Math.max(2.0, minD * 0.008);
+  ctx.lineWidth = Math.max(1.8, minD * 0.0072);
   ctx.stroke();
 });
 `,
@@ -1288,16 +1328,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const xCentered = u * 2 - 1;
-      const xMask = Math.exp(-xCentered * xCentered * 2.55);
+      const xMask = Math.exp(-xCentered * xCentered * 2.35);
       const mask = xMask * zMask;
 
       const x = rowStartX + u * rowSpan;
-      const w1 = Math.sin(xCentered * 4.2 + t * 1.15 - fz * 2.4) * elev * 0.72;
-      const w2 = Math.cos(xCentered * 2.6 - t * 0.78 + fz * 3.1) * elev * 0.48;
-      const focusPull = Math.exp(-Math.pow((x - crestX) / (spanW * 0.24), 2) - Math.pow((baseY - crestY) / (spanH * 0.42), 2));
-      const h = (w1 + w2 + focusPull * elev * 0.55) * mask;
+      const w1 = Math.sin(xCentered * 4.4 + t * 1.15 - fz * 1.15) * elev * 0.56;
+      const w2 = Math.cos(xCentered * 2.7 - t * 0.88 + fz * 1.45) * elev * 0.34;
+      const w3 = Math.sin(xCentered * 6.4 - t * 1.35 + fz * 0.9) * elev * 0.14;
+      const focusPull = Math.exp(-Math.pow((x - crestX) / (spanW * 0.26), 2) - Math.pow((baseY - crestY) / (spanH * 0.5), 2));
+      const dome = elev * 0.38 + focusPull * elev * 0.24;
+      const h = (w1 + w2 + w3 + dome) * mask;
       const y = baseY - h;
-      const crestBright = FORMA.clamp((h / Math.max(1, elev * 0.95)) * 0.65 + 0.35, 0, 1) * mask;
+      const localPeak = FORMA.clamp((w1 + w2 + w3) / Math.max(1, elev * 0.85) * 0.5 + 0.5, 0, 1);
+      const crestBright = FORMA.clamp(0.24 + localPeak * 0.58 + focusPull * 0.24, 0, 1) * mask;
       pts.push({ x, y, mask, bright: crestBright });
     }
 
@@ -1306,21 +1349,23 @@ FORMA.createLoop(({ dt, elapsed }) => {
       const b = pts[i + 1];
       const m = (a.mask + b.mask) * 0.5;
       if (m < 0.015) continue;
-      const br = Math.pow((a.bright + b.bright) * 0.5, 1.25);
-      const alpha = FORMA.clamp(m * (0.14 + br * 0.86 * glowStr), 0, 0.96);
+      const rawBr = (a.bright + b.bright) * 0.5;
+      const br = Math.pow(rawBr, 1.3);
+      const spec = Math.pow(rawBr, 2.8);
+      const alpha = FORMA.clamp(m * (0.22 + br * 0.68 * glowStr), 0, 0.9);
 
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       if (dark) {
-        const cr = Math.round(FORMA.lerp(accent[0] * 0.5, 236, br * 0.88));
-        const cg = Math.round(FORMA.lerp(accent[1] * 0.72, 248, br * 0.88));
-        const cb = Math.round(FORMA.lerp(accent[2] * 0.95, 255, br * 0.88));
+        const cr = Math.round(FORMA.lerp(accent[0] * 0.36, 198, spec * 0.78 + br * 0.26));
+        const cg = Math.round(FORMA.lerp(accent[1] * 0.62, 236, spec * 0.78 + br * 0.32));
+        const cb = Math.round(FORMA.lerp(accent[2] * 0.92, 255, spec * 0.82 + br * 0.38));
         ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha.toFixed(3) + ')';
       } else {
         ctx.strokeStyle = rgba(accent, alpha * 0.85);
       }
-      ctx.lineWidth = (0.75 + br * 1.35) * Math.max(0.85, minD / 420);
+      ctx.lineWidth = (0.72 + br * 1.1) * Math.max(0.85, minD / 420);
       ctx.lineCap = 'round';
       ctx.stroke();
     }
@@ -1397,16 +1442,16 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const flow = (elapsed * spd * 0.24 + warpBoost * 0.16) % 1;
 
   // Misty luminous cyan-silver core at vanishing point
-  const vx = cx + mx * minD * 0.22;
-  const vy = cy + my * minD * 0.22;
-  const cg = ctx.createRadialGradient(vx, vy, minD * 0.01, vx, vy, minD * 0.34);
-  cg.addColorStop(0, dark ? 'rgba(215, 236, 255, 0.42)' : rgba(accent, 0.26));
-  cg.addColorStop(0.32, rgba(accent, dark ? 0.24 : 0.14));
-  cg.addColorStop(0.72, rgba(accent, dark ? 0.06 : 0.04));
+  const vx = cx + mx * minD * 0.16;
+  const vy = cy + my * minD * 0.16;
+  const cg = ctx.createRadialGradient(vx, vy, minD * 0.01, vx, vy, minD * 0.32);
+  cg.addColorStop(0, dark ? 'rgba(215, 236, 255, 0.46)' : rgba(accent, 0.26));
+  cg.addColorStop(0.28, rgba(accent, dark ? 0.26 : 0.14));
+  cg.addColorStop(0.68, rgba(accent, dark ? 0.06 : 0.04));
   cg.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = cg;
   ctx.beginPath();
-  ctx.arc(vx, vy, minD * 0.34, 0, Math.PI * 2);
+  ctx.arc(vx, vy, minD * 0.32, 0, Math.PI * 2);
   ctx.fill();
 
   const frames = [];
@@ -1416,21 +1461,23 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   frames.sort((a, b) => a - b);
 
-  const globalTwist = Math.sin(elapsed * 0.45 * spd) * 0.14;
+  const globalTwist = Math.sin(elapsed * 0.42 * spd) * 0.08;
   for (let i = 0; i < frames.length; i++) {
     const z = frames[i];
-    const persp = Math.pow(z, 1.55);
+    const persp = Math.pow(z, 1.52);
     const size = minD * 0.055 + persp * maxSize;
-    const cornerR = size * 0.23;
-    const ox = cx + mx * minD * 0.24 * (1 - persp);
-    const oy = cy + my * minD * 0.24 * (1 - persp);
-    const rot = (1 - z) * 0.38 + globalTwist + mx * 0.25 * (1 - z);
+    const cornerR = size * 0.22;
+    const ox = cx + mx * minD * 0.18 * (1 - persp);
+    const oy = cy + my * minD * 0.18 * (1 - persp);
+    // Keep outer architectural frame poised upright; spiral gently inward with depth
+    const inward = Math.pow(1 - z, 1.25);
+    const rot = inward * (0.24 + globalTwist + mx * 0.22);
 
     // Smooth fade-in from center and graceful fade-out at outer perimeter
-    const inFade = FORMA.clamp(z / 0.18, 0, 1);
-    const outFade = Math.pow(FORMA.clamp((1 - z) / 0.45, 0, 1), 1.35);
-    const midBell = 0.28 + 0.72 * Math.sin(z * Math.PI);
-    const alpha = inFade * outFade * midBell * (dark ? 0.78 : 0.72);
+    const inFade = FORMA.clamp(z / 0.16, 0, 1);
+    const outFade = Math.pow(FORMA.clamp((1 - z) / 0.42, 0, 1), 1.3);
+    const midBell = 0.26 + 0.74 * Math.sin(z * Math.PI);
+    const alpha = inFade * outFade * midBell * (dark ? 0.72 : 0.72);
     if (alpha < 0.015) continue;
 
     ctx.save();
@@ -1440,21 +1487,21 @@ FORMA.createLoop(({ dt, elapsed }) => {
     // Subtle glassy inner tint on deep frames
     if (dark && z < 0.55) {
       drawRoundedRect(ctx, -size * 0.5, -size * 0.5, size, size, cornerR);
-      ctx.fillStyle = rgba(accent, (1 - z / 0.55) * 0.055);
+      ctx.fillStyle = rgba(accent, (1 - z / 0.55) * 0.06);
       ctx.fill();
     }
 
     drawRoundedRect(ctx, -size * 0.5, -size * 0.5, size, size, cornerR);
     if (dark) {
-      const hi = FORMA.clamp(1 - z * 0.9, 0, 1);
-      const cr = Math.round(FORMA.lerp(accent[0] * 0.7, 215, hi * 0.55));
-      const cgC = Math.round(FORMA.lerp(accent[1] * 0.85, 238, hi * 0.55));
-      const cb = Math.round(FORMA.lerp(accent[2], 255, hi * 0.55));
+      const hi = FORMA.clamp(1 - z * 0.92, 0, 1);
+      const cr = Math.round(FORMA.lerp(28, 210, hi * 0.62));
+      const cgC = Math.round(FORMA.lerp(88, 234, hi * 0.65));
+      const cb = Math.round(FORMA.lerp(188, 255, hi * 0.72));
       ctx.strokeStyle = 'rgba(' + cr + ',' + cgC + ',' + cb + ',' + alpha.toFixed(3) + ')';
     } else {
       ctx.strokeStyle = rgba(accent, alpha);
     }
-    ctx.lineWidth = (1.1 + (1 - z) * 1.15) * Math.max(0.85, minD / 420);
+    ctx.lineWidth = (0.95 + (1 - z) * 0.95) * Math.max(0.85, minD / 420);
     ctx.stroke();
     ctx.restore();
   }
@@ -1550,7 +1597,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const p = spherePts[i];
     const dy = p[1] - bandY;
     const bandEnergy = Math.exp(-(dy * dy) / (bandWidth * bandWidth));
-    const expand = 1 + bandEnergy * 0.14 + ptr.pulse * 0.16;
+    const expand = 1 + bandEnergy * 0.045 + ptr.pulse * 0.12;
 
     const x0 = p[0] * rad * expand;
     const y0 = p[1] * rad * expand;
@@ -1578,15 +1625,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const front = FORMA.clamp((-q.z + rad) / (rad * 2), 0, 1);
     const e = q.energy;
     const lum = e * (0.25 + 0.75 * front);
-    const baseAlpha = 0.08 + front * 0.22;
-    const alpha = FORMA.clamp(baseAlpha + lum * 0.92, 0.06, 1);
-    const dotR = (0.7 + front * 0.65 + lum * 3.1) * q.sc * (minD / 380);
+    const baseAlpha = 0.09 + front * 0.22;
+    const alpha = FORMA.clamp(baseAlpha + lum * 0.9, 0.06, 1);
+    const dotR = (0.55 + front * 0.48 + lum * 1.65) * q.sc * (minD / 380);
 
-    if (dark && lum > 0.22) {
-      const glowR = dotR * (2.6 + lum * 2.1);
+    if (dark && lum > 0.2) {
+      const glowR = dotR * (2.8 + lum * 2.2);
       const g = ctx.createRadialGradient(q.x, q.y, dotR * 0.15, q.x, q.y, glowR);
-      g.addColorStop(0, rgba(accent, lum * 0.72));
-      g.addColorStop(0.5, rgba(accent, lum * 0.22));
+      g.addColorStop(0, rgba(accent, lum * 0.78));
+      g.addColorStop(0.48, rgba(accent, lum * 0.24));
       g.addColorStop(1, rgba(accent, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -1595,9 +1642,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
     }
 
     if (dark) {
-      const cr = Math.round(FORMA.lerp(130, 248, lum * 0.92));
-      const cg = Math.round(FORMA.lerp(160, 253, lum * 0.92));
-      const cb = Math.round(FORMA.lerp(195, 255, lum * 0.92));
+      const coreHot = Math.pow(lum, 1.45);
+      const cr = Math.round(FORMA.lerp(accent[0] * 0.8, 245, coreHot * 0.88));
+      const cg = Math.round(FORMA.lerp(accent[1] * 0.92, 253, coreHot * 0.88));
+      const cb = Math.round(FORMA.lerp(225, 255, coreHot * 0.9));
       ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha.toFixed(3) + ')';
     } else {
       ctx.fillStyle = rgba(accent, alpha * 0.92);
@@ -1676,12 +1724,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillStyle = dark ? '#040507' : '#f4f6fa';
   ctx.fillRect(0, 0, W, H);
 
-  const effR = fieldR * (1 + ptr.pulse * 0.35);
+  const effR = fieldR * 0.88 * (1 + ptr.pulse * 0.32);
 
   // Subtle dark-cyan spherical lens ambient glow
   const halo = ctx.createRadialGradient(mx, my, 4, mx, my, effR * 1.05);
-  halo.addColorStop(0, rgba(accent, dark ? 0.18 : 0.14));
-  halo.addColorStop(0.65, rgba(accent, dark ? 0.06 : 0.04));
+  halo.addColorStop(0, rgba(accent, dark ? 0.14 : 0.12));
+  halo.addColorStop(0.65, rgba(accent, dark ? 0.045 : 0.035));
   halo.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = halo;
   ctx.beginPath();
@@ -1689,14 +1737,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fill();
 
   // Faint hollow center pole reticle inside lens
-  ctx.strokeStyle = rgba(accent, dark ? 0.24 : 0.3);
-  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = rgba(accent, dark ? 0.22 : 0.28);
+  ctx.lineWidth = 1.0;
   ctx.beginPath();
-  ctx.arc(mx, my, effR * 0.17, 0, Math.PI * 2);
+  ctx.arc(mx, my, effR * 0.16, 0, Math.PI * 2);
   ctx.stroke();
 
   const h = Math.min(dt, 0.032);
-  const maxPush = effR * 0.28 * force;
+  const maxPush = effR * 0.26 * force;
 
   for (let i = 0; i < dots.length; i++) {
     const d = dots[i];
@@ -1714,8 +1762,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
       targetX = d.bx + (bdx / bDist) * pushMag;
       targetY = d.by + (bdy / bDist) * pushMag;
       // Crisp circular lens brightness mask (bright ring + soft center dim)
-      const edgeFade = Math.pow(FORMA.clamp(1 - Math.pow(u, 2.8), 0, 1), 0.75);
-      const centerDip = 0.22 + 0.78 * Math.min(1, u * 2.1);
+      const edgeFade = Math.pow(FORMA.clamp(1 - Math.pow(u, 2.9), 0, 1), 0.72);
+      const centerDip = 0.2 + 0.8 * Math.min(1, u * 2.15);
       inLens = edgeFade * centerDip;
     }
 
@@ -1729,11 +1777,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
     d.y += d.vy * h;
 
     if (inLens > 0.04) {
-      const r = (1.35 + inLens * 2.35) * Math.max(0.85, minD / 420);
-      if (dark && inLens > 0.2) {
-        const gR = r * 3.1;
+      const r = (0.85 + inLens * 1.45) * Math.max(0.85, minD / 420);
+      if (dark && inLens > 0.22) {
+        const gR = r * 2.6;
         const g = ctx.createRadialGradient(d.x, d.y, r * 0.2, d.x, d.y, gR);
-        g.addColorStop(0, rgba(accent, inLens * 0.65));
+        g.addColorStop(0, rgba(accent, inLens * 0.48));
         g.addColorStop(1, rgba(accent, 0));
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -1741,10 +1789,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
         ctx.fill();
       }
       if (dark) {
-        const cr = Math.round(FORMA.lerp(accent[0], 250, inLens * 0.92));
-        const cg = Math.round(FORMA.lerp(accent[1], 253, inLens * 0.92));
-        const cb = Math.round(FORMA.lerp(accent[2], 255, inLens * 0.92));
-        ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.14 + inLens * 0.86).toFixed(3) + ')';
+        const cr = Math.round(FORMA.lerp(accent[0] * 0.85, 246, inLens * 0.92));
+        const cg = Math.round(FORMA.lerp(accent[1] * 0.92, 251, inLens * 0.92));
+        const cb = Math.round(FORMA.lerp(235, 255, inLens * 0.94));
+        ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.16 + inLens * 0.84).toFixed(3) + ')';
       } else {
         ctx.fillStyle = rgba(accent, 0.2 + inLens * 0.8);
       }
@@ -1752,10 +1800,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
       ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Ultra-subtle ambient background dot matrix
-      ctx.fillStyle = dark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.1)';
+      // Subtle ambient background dot matrix
+      ctx.fillStyle = dark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.12)';
       ctx.beginPath();
-      ctx.arc(d.x, d.y, 1.05, 0, Math.PI * 2);
+      ctx.arc(d.x, d.y, 1.0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -2095,34 +2143,45 @@ FORMA.createLoop(({ dt, elapsed }) => {
     grid.push(row);
   }
 
-  // Draw curved caustic web filaments
+  // Draw smooth organic spline caustic web filaments (fluid water-caustic ripples, no boxy corners)
   ctx.save();
   ctx.lineCap = 'round';
-  const lineAlpha = Math.min(0.98, (dark ? 0.4 : 0.82) * intensity);
+  ctx.lineJoin = 'round';
+  const lineAlpha = Math.min(0.98, (dark ? 0.42 : 0.78) * intensity);
 
   for (let pass = 0; pass < 2; pass++) {
     ctx.strokeStyle = pass === 0
-      ? (dark ? rgba(accent, lineAlpha * 0.45) : 'rgba(255,255,255,' + (lineAlpha * 0.52).toFixed(3) + ')')
-      : (dark ? 'rgba(230,246,255,' + (lineAlpha * 0.88).toFixed(3) + ')' : 'rgba(255,255,255,' + lineAlpha.toFixed(3) + ')');
-    ctx.lineWidth = pass === 0 ? 5.6 : 1.75;
+      ? (dark ? rgba(accent, lineAlpha * 0.45) : 'rgba(255,255,255,' + (lineAlpha * 0.48).toFixed(3) + ')')
+      : (dark ? 'rgba(230,246,255,' + (lineAlpha * 0.85).toFixed(3) + ')' : 'rgba(255,255,255,' + lineAlpha.toFixed(3) + ')');
+    ctx.lineWidth = pass === 0 ? 7.2 : 1.85;
 
     ctx.beginPath();
+    // Smooth continuous quadratic splines along each row
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols - 1; c++) {
         const a = grid[r][c];
         const b = grid[r][c + 1];
-        const midX = (a.x + b.x) * 0.5;
-        const midY = (a.y + b.y) * 0.5 + Math.sin(t * 1.4 + r + c) * 5;
+        const nx = -(b.y - a.y);
+        const ny = b.x - a.x;
+        const len = Math.hypot(nx, ny) || 1;
+        const bow = Math.sin(t * 1.35 + r * 1.7 + c * 1.1) * cell * 0.26;
+        const midX = (a.x + b.x) * 0.5 + (nx / len) * bow;
+        const midY = (a.y + b.y) * 0.5 + (ny / len) * bow;
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo(midX, midY, b.x, b.y);
       }
     }
+    // Smooth continuous quadratic splines along each column
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows - 1; r++) {
         const a = grid[r][c];
         const b = grid[r + 1][c];
-        const midX = (a.x + b.x) * 0.5 + Math.cos(t * 1.2 + r - c) * 5;
-        const midY = (a.y + b.y) * 0.5;
+        const nx = -(b.y - a.y);
+        const ny = b.x - a.x;
+        const len = Math.hypot(nx, ny) || 1;
+        const bow = Math.cos(t * 1.2 + r * 1.3 - c * 1.6) * cell * 0.26;
+        const midX = (a.x + b.x) * 0.5 + (nx / len) * bow;
+        const midY = (a.y + b.y) * 0.5 + (ny / len) * bow;
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo(midX, midY, b.x, b.y);
       }
@@ -2130,54 +2189,58 @@ FORMA.createLoop(({ dt, elapsed }) => {
     ctx.stroke();
   }
 
-  // Crisp 4-pointed sparkling caustic star flares at lattice intersections
+  // Crisp sparkling caustic star flares at lattice intersections
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const p = grid[r][c];
       if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) continue;
-      const pulse = 0.55 + 0.45 * Math.sin(t * 1.85 + r * 1.4 + c * 1.1);
-      const sr = (7 + pulse * 8.5) * intensity;
-      const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, sr * 1.9);
+      const pulse = 0.52 + 0.48 * Math.sin(t * 1.75 + r * 1.5 + c * 1.1);
+      const sr = (7.5 + pulse * 9.5) * intensity;
+      const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, sr * 2.1);
       g.addColorStop(0, dark ? 'rgba(240,249,255,' + (0.85 * pulse).toFixed(3) + ')' : 'rgba(255,255,255,' + Math.min(1, 0.98 * pulse).toFixed(3) + ')');
-      g.addColorStop(0.4, dark ? rgba(accent, 0.3 * pulse) : 'rgba(255,255,255,' + (0.48 * pulse).toFixed(3) + ')');
+      g.addColorStop(0.42, dark ? rgba(accent, 0.28 * pulse) : 'rgba(255,255,255,' + (0.46 * pulse).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, sr * 1.9, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, sr * 2.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4-point diamond star glint
+      // 4-point caustic star glint
       ctx.fillStyle = dark ? 'rgba(240,249,255,' + (0.72 * pulse).toFixed(3) + ')' : 'rgba(255,255,255,' + (0.9 * pulse).toFixed(3) + ')';
       ctx.beginPath();
-      ctx.moveTo(p.x, p.y - sr * 1.35);
-      ctx.quadraticCurveTo(p.x + sr * 0.16, p.y - sr * 0.16, p.x + sr * 1.35, p.y);
-      ctx.quadraticCurveTo(p.x + sr * 0.16, p.y + sr * 0.16, p.x, p.y + sr * 1.35);
-      ctx.quadraticCurveTo(p.x - sr * 0.16, p.y + sr * 0.16, p.x - sr * 1.35, p.y);
-      ctx.quadraticCurveTo(p.x - sr * 0.16, p.y - sr * 0.16, p.x, p.y - sr * 1.35);
+      ctx.moveTo(p.x, p.y - sr * 1.25);
+      ctx.quadraticCurveTo(p.x + sr * 0.18, p.y - sr * 0.18, p.x + sr * 1.25, p.y);
+      ctx.quadraticCurveTo(p.x + sr * 0.18, p.y + sr * 0.18, p.x, p.y + sr * 1.25);
+      ctx.quadraticCurveTo(p.x - sr * 0.18, p.y + sr * 0.18, p.x - sr * 1.25, p.y);
+      ctx.quadraticCurveTo(p.x - sr * 0.18, p.y - sr * 0.18, p.x, p.y - sr * 1.25);
       ctx.fill();
     }
   }
 
-  // Broad luminous diagonal silk sunlight caustic washes drifting across the mesh
-  ctx.translate(W * 0.5, H * 0.5);
-  ctx.rotate(-0.56);
-  const diag = Math.hypot(W, H) * 1.15;
-  const beamConfigs = [
-    { off: Math.sin(t * 0.52) * diag * 0.24 - diag * 0.14, width: diag * 0.34, alpha: 0.88 },
-    { off: Math.cos(t * 0.41 + 1.2) * diag * 0.22 + diag * 0.22, width: diag * 0.24, alpha: 0.72 },
-    { off: Math.sin(t * 0.35 + 2.4) * diag * 0.3, width: diag * 0.18, alpha: 0.58 },
+  // Organic sunlit caustic bloom clouds drifting fluidly across the water surface
+  const minD = Math.min(W, H);
+  const clouds = [
+    { x: W * (0.48 + Math.sin(t * 0.65) * 0.22), y: H * (0.45 + Math.cos(t * 0.52) * 0.18), rx: minD * 0.52, ry: minD * 0.24, rot: -0.72 + Math.sin(t * 0.3) * 0.2, a: 0.94 },
+    { x: W * (0.30 + Math.cos(t * 0.48 + 1.1) * 0.24), y: H * (0.35 + Math.sin(t * 0.62) * 0.2), rx: minD * 0.42, ry: minD * 0.18, rot: -0.45 + Math.cos(t * 0.35) * 0.22, a: 0.82 },
+    { x: W * (0.68 + Math.sin(t * 0.55 + 2.3) * 0.2), y: H * (0.62 + Math.cos(t * 0.46 + 0.8) * 0.18), rx: minD * 0.38, ry: minD * 0.16, rot: -0.88 + Math.sin(t * 0.4) * 0.2, a: 0.76 },
+    { x: mx, y: my, rx: minD * 0.32, ry: minD * 0.16, rot: -0.58, a: 0.68 },
   ];
-  for (let i = 0; i < beamConfigs.length; i++) {
-    const b = beamConfigs[i];
-    const peak = Math.min(0.96, b.alpha * intensity * (dark ? 0.24 : 1));
-    const bg = ctx.createLinearGradient(0, b.off - b.width * 0.5, 0, b.off + b.width * 0.5);
-    bg.addColorStop(0, dark ? rgba(accent, 0) : 'rgba(255,255,255,0)');
-    bg.addColorStop(0.35, dark ? rgba(accent, peak * 0.7) : 'rgba(255,255,255,' + (peak * 0.72).toFixed(3) + ')');
-    bg.addColorStop(0.5, dark ? 'rgba(230,245,255,' + peak.toFixed(3) + ')' : 'rgba(255,255,255,' + peak.toFixed(3) + ')');
-    bg.addColorStop(0.65, dark ? rgba(accent, peak * 0.7) : 'rgba(255,255,255,' + (peak * 0.72).toFixed(3) + ')');
-    bg.addColorStop(1, dark ? rgba(accent, 0) : 'rgba(255,255,255,0)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(-diag * 0.65, b.off - b.width * 0.5, diag * 1.3, b.width);
+  for (let i = 0; i < clouds.length; i++) {
+    const c = clouds[i];
+    const peak = Math.min(0.98, c.a * intensity * (dark ? 0.24 : 1));
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.scale(1, c.ry / c.rx);
+    const cg = ctx.createRadialGradient(0, 0, c.rx * 0.08, 0, 0, c.rx);
+    cg.addColorStop(0, dark ? 'rgba(235,248,255,' + peak.toFixed(3) + ')' : 'rgba(255,255,255,' + peak.toFixed(3) + ')');
+    cg.addColorStop(0.45, dark ? rgba(accent, peak * 0.58) : 'rgba(255,255,255,' + (peak * 0.68).toFixed(3) + ')');
+    cg.addColorStop(1, dark ? rgba(accent, 0) : 'rgba(255,255,255,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(0, 0, c.rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 });
@@ -2387,7 +2450,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'slats', labelZh: '百叶叶片', labelEn: 'Slats', type: 'range', defaultValue: 6, min: 4, max: 10, step: 1 },
+      { key: 'slats', labelZh: '百叶叶片', labelEn: 'Slats', type: 'range', defaultValue: 7, min: 4, max: 10, step: 1 },
       { key: 'aperture', labelZh: '透光开合', labelEn: 'Aperture', type: 'range', defaultValue: 0.58, min: 0.25, max: 0.82, step: 0.02 },
       { key: 'warmth', labelZh: '日光暖度', labelEn: 'Sun Warmth', type: 'range', defaultValue: 0.15, min: 0, max: 1, step: 0.05 },
     ],
@@ -2400,7 +2463,7 @@ FORMA.onUpdate((u) => { params = Object.assign({}, u.params); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
-  const slats = Math.round(Number(params.slats) || 6);
+  const slats = Math.round(Number(params.slats) || 7);
   const aperture = Number(params.aperture) || 0.58;
   const warmth = Number(params.warmth ?? 0.15);
 
@@ -2420,43 +2483,43 @@ FORMA.createLoop(({ dt, elapsed }) => {
     wallG.addColorStop(0, '#0a0e16');
     wallG.addColorStop(1, '#121927');
   } else {
-    wallG.addColorStop(0, '#e3eaf4');
-    wallG.addColorStop(0.55, '#d5dfed');
-    wallG.addColorStop(1, '#cad6e7');
+    wallG.addColorStop(0, '#dae3f0');
+    wallG.addColorStop(0.52, '#cad6e6');
+    wallG.addColorStop(1, '#bccadd');
   }
   ctx.fillStyle = wallG;
   ctx.fillRect(0, 0, W, H);
 
   const minD = Math.min(W, H);
-  const winW = Math.min(W * 0.72, minD * 0.96);
-  const winH = Math.min(H * 0.64, minD * 0.68);
-  const angle = -0.36 + (mx - 0.5) * 0.18;
+  const winW = Math.min(W * 0.74, minD * 1.02);
+  const winH = Math.min(H * 0.68, minD * 0.72);
+  const angle = -0.45 + (mx - 0.5) * 0.16;
   const openRatio = FORMA.clamp(aperture + (my - 0.5) * 0.22 + Math.sin(elapsed * 0.65) * 0.045, 0.2, 0.84);
-  const driftX = (mx - 0.5) * minD * 0.08 + Math.sin(elapsed * 0.45) * minD * 0.025;
-  const driftY = (my - 0.5) * minD * 0.06 + Math.cos(elapsed * 0.38) * minD * 0.02;
+  const driftX = (mx - 0.5) * minD * 0.07 + Math.sin(elapsed * 0.45) * minD * 0.022;
+  const driftY = (my - 0.5) * minD * 0.05 + Math.cos(elapsed * 0.38) * minD * 0.018;
 
   const sunR = 255;
   const sunG = Math.round(FORMA.lerp(253, 246, warmth));
   const sunB = Math.round(FORMA.lerp(255, 226, warmth));
-  const peakA = dark ? 0.26 : 0.94;
+  const peakA = dark ? 0.28 : 0.96;
 
   ctx.save();
   ctx.translate(W * 0.5 + driftX, H * 0.5 + driftY);
   ctx.rotate(angle);
-  ctx.transform(1, 0, -0.12, 1, 0, 0);
+  ctx.transform(1, 0, -0.14, 1, 0, 0);
 
   // Soft diffused sunlit bounce glow around entire window projection
-  const bounce = ctx.createRadialGradient(0, 0, winW * 0.08, 0, 0, winW * 0.72);
-  bounce.addColorStop(0, 'rgba(' + sunR + ',' + sunG + ',' + sunB + ',' + (dark ? 0.12 : 0.38) + ')');
+  const bounce = ctx.createRadialGradient(0, 0, winW * 0.08, 0, 0, winW * 0.7);
+  bounce.addColorStop(0, 'rgba(' + sunR + ',' + sunG + ',' + sunB + ',' + (dark ? 0.12 : 0.34) + ')');
   bounce.addColorStop(1, 'rgba(' + sunR + ',' + sunG + ',' + sunB + ',0)');
   ctx.fillStyle = bounce;
   ctx.fillRect(-winW * 0.8, -winH * 0.8, winW * 1.6, winH * 1.6);
 
   const pitch = winH / slats;
   const slatH = pitch * openRatio;
-  const mullionW = Math.max(8, winW * 0.036);
+  const mullionW = Math.max(6, winW * 0.024);
   const paneW = (winW - mullionW) * 0.5;
-  const feather = Math.max(6, slatH * 0.32);
+  const feather = Math.max(5, slatH * 0.26);
 
   function drawSunSlat(x, y, w, h) {
     // Soft horizontal penumbra blur layers + bright crisp center
@@ -2526,8 +2589,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const relief = Number(params.relief) || 1.0;
 
   if (idle.idle) {
-    sx.set(0.5 + Math.cos(elapsed * 0.42) * 0.14);
-    sy.set(0.5 + Math.sin(elapsed * 0.35) * 0.1);
+    sx.set(0.5 + Math.cos(elapsed * 0.42) * 0.08);
+    sy.set(0.49 + Math.sin(elapsed * 0.35) * 0.06);
   } else {
     sx.set(ptr.x);
     sy.set(ptr.y);
@@ -2541,12 +2604,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const cols = 68, rows = 50;
   const field = new Float32Array((cols + 1) * (rows + 1));
   const t = elapsed * 0.75;
-  const breath = 0.62 + 0.44 * Math.sin(elapsed * 1.45 + 0.6);
+  const breath = 0.68 + 0.38 * Math.sin(elapsed * 1.45 + 0.6);
+  const royal = [37, 118, 255];
 
-  // Subtle deep sapphire glow behind central topographic summit
-  const domeG = ctx.createRadialGradient(mx * W, my * H, 6, mx * W, my * H, Math.min(W, H) * 0.46);
-  domeG.addColorStop(0, rgba(accent, dark ? 0.18 * breath : 0.12));
-  domeG.addColorStop(1, rgba(accent, 0));
+  // Rich deep sapphire ambient glow behind central topographic summit
+  const domeG = ctx.createRadialGradient(mx * W, my * H, 8, mx * W, my * H, Math.min(W, H) * 0.48);
+  domeG.addColorStop(0, rgba(royal, dark ? 0.28 * breath : 0.14));
+  domeG.addColorStop(0.5, rgba(accent, dark ? 0.11 * breath : 0.06));
+  domeG.addColorStop(1, rgba(royal, 0));
   ctx.fillStyle = domeG;
   ctx.fillRect(0, 0, W, H);
 
@@ -2611,17 +2676,22 @@ FORMA.createLoop(({ dt, elapsed }) => {
     }
 
     if (dark) {
-      if (summitLit > 0.3) {
-        ctx.strokeStyle = rgba(accent, summitLit * 0.34);
-        ctx.lineWidth = 3.2;
+      const midBlue = Math.pow(FORMA.clamp((frac - 0.18) / 0.82, 0, 1), 1.05);
+      if (summitLit > 0.2) {
+        ctx.strokeStyle = rgba(royal, summitLit * 0.46);
+        ctx.lineWidth = 3.6;
         ctx.stroke();
       }
-      const cr = Math.round(FORMA.lerp(64, Math.round(FORMA.lerp(accent[0], 246, summitLit)), Math.min(1, frac * 0.85 + summitLit * 0.8)));
-      const cg = Math.round(FORMA.lerp(88, Math.round(FORMA.lerp(accent[1], 252, summitLit)), Math.min(1, frac * 0.85 + summitLit * 0.8)));
-      const cb = Math.round(FORMA.lerp(118, Math.round(FORMA.lerp(accent[2], 255, summitLit)), Math.min(1, frac * 0.85 + summitLit * 0.8)));
-      const alpha = FORMA.clamp(0.18 + frac * 0.4 + summitLit * 0.55, 0.16, 0.98);
+      const peakHot = Math.pow(summitLit, 1.55);
+      const baseR = FORMA.lerp(36, accent[0], midBlue);
+      const baseG = FORMA.lerp(72, accent[1], midBlue);
+      const baseB = FORMA.lerp(132, 255, midBlue);
+      const cr = Math.round(FORMA.lerp(baseR, 240, peakHot * 0.92));
+      const cg = Math.round(FORMA.lerp(baseG, 249, peakHot * 0.92));
+      const cb = Math.round(FORMA.lerp(baseB, 255, peakHot * 0.95));
+      const alpha = FORMA.clamp(0.2 + frac * 0.48 + summitLit * 0.52, 0.18, 0.98);
       ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.8 + summitLit * 1.15;
+      ctx.lineWidth = 0.9 + midBlue * 0.55 + peakHot * 0.95;
       ctx.stroke();
     } else {
       ctx.strokeStyle = summitLit > 0.35
@@ -2664,7 +2734,7 @@ stage.addEventListener('pointerdown', () => { clickPulse = 1; });
 FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
   const accent = hexRgb(params.accent, [56, 189, 248]);
-  const blue = [14, 148, 255];
+  const blue = [28, 126, 255];
   const minD = Math.min(W, H);
   const sp = Math.max(16, Math.round((Number(params.spacing) || 28) * (minD / 360)));
   const beamR = (Number(params.beamRadius) || 135) * (minD / 360);
@@ -2680,25 +2750,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const mx = sx.step(dt) * W;
   const my = sy.step(dt) * H;
 
-  ctx.fillStyle = dark ? '#05060a' : '#ffffff';
+  ctx.fillStyle = dark ? '#05060a' : '#fafcfe';
   ctx.fillRect(0, 0, W, H);
 
-  // Soft sky-blue luminous spotlight halo
-  const sg = ctx.createRadialGradient(mx, my, 2, mx, my, beamR * 1.25);
-  sg.addColorStop(0, rgba(accent, dark ? 0.3 : 0.34));
-  sg.addColorStop(0.45, rgba(accent, dark ? 0.14 : 0.18));
-  sg.addColorStop(0.8, rgba(accent, dark ? 0.04 : 0.05));
+  // Vivid Apple-blue luminous radar spotlight halo
+  const sg = ctx.createRadialGradient(mx, my, 2, mx, my, beamR * 1.18);
+  sg.addColorStop(0, rgba(blue, dark ? 0.34 : 0.36));
+  sg.addColorStop(0.42, rgba(accent, dark ? 0.18 : 0.24));
+  sg.addColorStop(0.78, rgba(accent, dark ? 0.05 : 0.07));
   sg.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = sg;
   ctx.beginPath();
-  ctx.arc(mx, my, beamR * 1.25, 0, Math.PI * 2);
+  ctx.arc(mx, my, beamR * 1.18, 0, Math.PI * 2);
   ctx.fill();
 
   const offsetX = ((W * 0.5) % sp);
   const offsetY = ((H * 0.5) % sp);
 
-  // Base ultra-fine architectural square grid lines
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(148,163,184,0.2)';
+  // Crisp architectural square grid lines clearly visible across full canvas
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(100,116,139,0.22)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = offsetX; x <= W; x += sp) {
@@ -2717,11 +2787,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.arc(mx, my, beamR * 1.05, 0, Math.PI * 2);
   ctx.clip();
   const lg = ctx.createRadialGradient(mx, my, 2, mx, my, beamR);
-  lg.addColorStop(0, rgba(blue, dark ? 0.72 : 0.62));
-  lg.addColorStop(0.55, rgba(accent, dark ? 0.42 : 0.38));
+  lg.addColorStop(0, rgba(blue, dark ? 0.82 : 0.78));
+  lg.addColorStop(0.55, rgba(blue, dark ? 0.48 : 0.46));
   lg.addColorStop(1, rgba(accent, 0));
   ctx.strokeStyle = lg;
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 1.25;
   ctx.beginPath();
   for (let x = offsetX; x <= W; x += sp) {
     if (Math.abs(x - mx) > beamR) continue;
@@ -2740,28 +2810,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
   for (let x = offsetX; x <= W; x += sp) {
     for (let y = offsetY; y <= H; y += sp) {
       const d = Math.hypot(x - mx, y - my);
-      const lit = Math.pow(FORMA.clamp(1 - d / beamR, 0, 1), 1.35);
+      const lit = Math.pow(FORMA.clamp(1 - d / beamR, 0, 1), 1.25);
       if (lit > 0.04) {
-        ctx.fillStyle = rgba(blue, 0.25 + lit * 0.75);
+        ctx.fillStyle = rgba(blue, 0.3 + lit * 0.7);
         ctx.beginPath();
-        ctx.arc(x + 0.5, y + 0.5, 1.35 + lit * 1.35, 0, Math.PI * 2);
+        ctx.arc(x + 0.5, y + 0.5, 1.5 + lit * 1.65, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.34)';
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(100,116,139,0.34)';
         ctx.beginPath();
-        ctx.arc(x + 0.5, y + 0.5, 1.0, 0, Math.PI * 2);
+        ctx.arc(x + 0.5, y + 0.5, 1.05, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
 
-  // Two delicate expanding concentric blue radar pulse rings
+  // Two crisp expanding concentric blue radar pulse rings
   for (let k = 0; k < 2; k++) {
     const p = ((elapsed * 0.48 + k * 0.5) % 1);
-    const rr = p * beamR * (0.95 + clickPulse * 0.25);
-    const ra = Math.sin(p * Math.PI) * (dark ? 0.52 : 0.46);
-    ctx.strokeStyle = rgba(accent, ra);
-    ctx.lineWidth = 1.15;
+    const rr = p * beamR * (0.9 + clickPulse * 0.25);
+    const ra = Math.sin(p * Math.PI) * (dark ? 0.62 : 0.62);
+    ctx.strokeStyle = rgba(blue, ra);
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.arc(mx, my, rr, 0, Math.PI * 2);
     ctx.stroke();
@@ -2793,9 +2863,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'columns', labelZh: '棱柱列数', labelEn: 'Prism Columns', type: 'range', defaultValue: 26, min: 14, max: 38, step: 2 },
+      { key: 'columns', labelZh: '棱柱列数', labelEn: 'Prism Columns', type: 'range', defaultValue: 32, min: 14, max: 42, step: 2 },
       { key: 'refraction', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 1.15, min: 0.4, max: 2.0, step: 0.05 },
-      { key: 'accent', labelZh: '冷蓝光谱', labelEn: 'Sapphire Hue', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '冷蓝光谱', labelEn: 'Sapphire Hue', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: FULL_CANVAS_HTML,
     css: FULL_CANVAS_CSS,
@@ -2806,13 +2876,14 @@ FORMA.onUpdate((u) => { params = Object.assign({}, u.params); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const dark = FORMA.theme === 'dark';
-  const accent = hexRgb(params.accent, [56, 189, 248]);
-  const deepBlue = [37, 99, 235];
-  const cols = Math.round(Number(params.columns) || 26);
+  const accent = hexRgb(params.accent, [59, 130, 246]);
+  const deepBlue = [22, 68, 210];
+  const iceCyan = [175, 226, 255];
+  const cols = Math.round(Number(params.columns) || 32);
   const refr = Number(params.refraction) || 1.15;
 
   if (idle.idle) {
-    sx.set(0.5 + Math.sin(elapsed * 0.55) * 0.24);
+    sx.set(0.5 + Math.sin(elapsed * 0.58) * 0.24);
     sy.set(0.5 + Math.cos(elapsed * 0.36) * 0.14);
   } else {
     sx.set(ptr.x);
@@ -2825,85 +2896,116 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.fillRect(0, 0, W, H);
 
   const minD = Math.min(W, H);
-  const curtainW = Math.min(W * 0.82, minD * 1.18);
-  const curtainH = minD * 0.66;
+  const curtainW = Math.min(W * 0.86, minD * 1.24);
+  const curtainH = minD * 0.7;
   const startX = (W - curtainW) * 0.5;
-  const floorY = H * 0.5 + curtainH * 0.44;
+  const floorY = H * 0.5 + curtainH * 0.42;
   const topY = floorY - curtainH;
   const cw = curtainW / cols;
 
-  // Ambient sapphire glow behind the central prism columns
-  const glowX = startX + mx * curtainW;
-  const backGlow = ctx.createRadialGradient(glowX, (topY + floorY) * 0.5, minD * 0.03, glowX, (topY + floorY) * 0.5, curtainW * 0.46);
-  backGlow.addColorStop(0, rgba(accent, dark ? 0.26 : 0.18));
-  backGlow.addColorStop(0.55, rgba(deepBlue, dark ? 0.1 : 0.07));
-  backGlow.addColorStop(1, rgba(deepBlue, 0));
-  ctx.fillStyle = backGlow;
-  ctx.fillRect(0, 0, W, H);
-
-  // Two slow counter-drifting optical refraction peaks
+  // Dual counter-drifting optical refraction peaks creating multi-band fluted caustic light
   const p1 = mx;
-  const p2 = 0.5 + Math.sin(elapsed * 0.42 + 2.1) * 0.32;
+  const p2 = 0.5 - Math.sin(elapsed * 0.52 + 0.85) * 0.28;
+  const p3 = 0.5 + Math.cos(elapsed * 0.38 + 2.4) * 0.19;
+
+  // Ambient sapphire glow behind the refracting peaks
+  for (const pk of [p1, p2]) {
+    const gx = startX + pk * curtainW;
+    const backGlow = ctx.createRadialGradient(gx, (topY + floorY) * 0.5, minD * 0.02, gx, (topY + floorY) * 0.5, curtainW * 0.42);
+    backGlow.addColorStop(0, rgba(iceCyan, dark ? 0.36 : 0.22));
+    backGlow.addColorStop(0.38, rgba(accent, dark ? 0.28 : 0.16));
+    backGlow.addColorStop(0.7, rgba(deepBlue, dark ? 0.12 : 0.06));
+    backGlow.addColorStop(1, rgba(deepBlue, 0));
+    ctx.fillStyle = backGlow;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   for (let i = 0; i < cols; i++) {
     const u = (i + 0.5) / cols;
     const x = startX + i * cw;
-    const edgeEnv = Math.pow(Math.sin(u * Math.PI), 0.75);
-    const w1 = Math.exp(-Math.pow((u - p1) / 0.16, 2));
-    const w2 = Math.exp(-Math.pow((u - p2) / 0.22, 2)) * 0.62;
-    const ripple = 0.24 + 0.28 * Math.sin(i * 1.45 - elapsed * 1.25 + my * 2.0);
-    const lum = FORMA.clamp((w1 * 0.95 + w2 * 0.65 + ripple * 0.35) * edgeEnv * refr, 0, 1.35);
+    const edgeEnv = Math.pow(Math.sin(u * Math.PI), 0.58);
+    const w1 = Math.exp(-Math.pow((u - p1) / 0.14, 2));
+    const w2 = Math.exp(-Math.pow((u - p2) / 0.16, 2)) * 0.85;
+    const w3 = Math.exp(-Math.pow((u - p3) / 0.2, 2)) * 0.42;
+    const ribVar = 0.78 + 0.22 * Math.sin(i * 1.9 - elapsed * 1.1 + my * 1.5);
+    const lum = FORMA.clamp((w1 * 1.05 + w2 * 0.84 + w3 * 0.46 + 0.18) * edgeEnv * ribVar * refr, 0, 1.32);
     if (lum < 0.03) continue;
 
-    // Slight varied architectural column height
-    const colTop = topY + (1 - edgeEnv) * curtainH * 0.14 + Math.sin(i * 2.3 + elapsed * 0.4) * curtainH * 0.035;
+    // Architectural uneven fluted glass column heights
+    const colTop = topY + (1 - edgeEnv) * curtainH * 0.09 + Math.sin(i * 2.1 + elapsed * 0.45) * curtainH * 0.035;
     const colH = floorY - colTop;
 
-    // Vertical fade-in at top, luminous ice-white sapphire body, crisp base at floorY
-    const vg = ctx.createLinearGradient(0, colTop, 0, floorY);
-    const coreA = Math.min(0.98, lum * (dark ? 0.96 : 0.78));
-    const whiteMix = Math.min(1, Math.pow(lum, 1.35) * 0.92);
-    const midCol = 'rgba(' + Math.round(FORMA.lerp(accent[0], 250, whiteMix)) + ',' + Math.round(FORMA.lerp(accent[1], 253, whiteMix)) + ',255,' + coreA.toFixed(3) + ')';
-    vg.addColorStop(0, rgba(deepBlue, 0));
-    vg.addColorStop(0.12, rgba(accent, coreA * 0.78));
-    vg.addColorStop(0.42, dark ? midCol : rgba(accent, coreA));
-    vg.addColorStop(0.76, dark ? midCol : rgba(accent, coreA));
-    vg.addColorStop(0.93, rgba(accent, coreA * 0.75));
-    vg.addColorStop(1, rgba(deepBlue, coreA * 0.22));
-
-    // Fluted glass rib width inside column
-    const ribW = cw * (0.58 + Math.min(0.4, lum * 0.36));
+    // Broad luminous fluted glass ribs separated by crisp narrow dark glass grooves
+    const ribW = cw * 0.86;
     const ribX = x + (cw - ribW) * 0.5;
-    ctx.fillStyle = vg;
-    ctx.fillRect(ribX, colTop, ribW, colH);
+    const coreA = Math.min(0.98, lum * (dark ? 0.96 : 0.8));
+    const whiteMix = Math.min(0.88, Math.pow(lum, 1.45) * 0.84);
 
-    // Crisp bright vertical prism edge hairline
+    // Cylindrical fluted glass horizontal shading (sapphire edge -> lush luminous cyan-white body -> sapphire edge)
+    const hg = ctx.createLinearGradient(ribX, 0, ribX + ribW, 0);
+    const spineCol = 'rgba(' + Math.round(FORMA.lerp(iceCyan[0], 248, whiteMix)) + ',' + Math.round(FORMA.lerp(iceCyan[1], 253, whiteMix)) + ',255,' + coreA.toFixed(3) + ')';
+    const bodyCol = 'rgba(' + Math.round(FORMA.lerp(accent[0], 195, whiteMix * 0.72)) + ',' + Math.round(FORMA.lerp(accent[1], 235, whiteMix * 0.72)) + ',255,' + (coreA * 0.88).toFixed(3) + ')';
+    hg.addColorStop(0, rgba(deepBlue, coreA * 0.42));
+    hg.addColorStop(0.18, bodyCol);
+    hg.addColorStop(0.46, dark ? spineCol : rgba(accent, coreA));
+    hg.addColorStop(0.76, bodyCol);
+    hg.addColorStop(1, rgba(deepBlue, coreA * 0.36));
+
+    ctx.save();
+    ctx.fillStyle = hg;
+    ctx.fillRect(ribX, colTop, ribW, colH);
+    if (dark) {
+      // Smooth top & bottom dark glass feathering
+      const topFade = ctx.createLinearGradient(0, colTop, 0, colTop + colH * 0.24);
+      topFade.addColorStop(0, '#030407');
+      topFade.addColorStop(1, 'rgba(3,4,7,0)');
+      ctx.fillStyle = topFade;
+      ctx.fillRect(ribX - 0.5, colTop - 1, ribW + 1, colH * 0.24);
+
+      const botFade = ctx.createLinearGradient(0, floorY - colH * 0.14, 0, floorY);
+      botFade.addColorStop(0, 'rgba(3,4,7,0)');
+      botFade.addColorStop(1, 'rgba(3,4,7,0.48)');
+      ctx.fillStyle = botFade;
+      ctx.fillRect(ribX - 0.5, floorY - colH * 0.14, ribW + 1, colH * 0.14 + 1);
+    }
+
+    // Subtle specular glass bevel hairline
     const hlG = ctx.createLinearGradient(0, colTop, 0, floorY);
     hlG.addColorStop(0, 'rgba(255,255,255,0)');
-    hlG.addColorStop(0.25, 'rgba(235,248,255,' + Math.min(0.95, lum * 0.75).toFixed(3) + ')');
-    hlG.addColorStop(0.8, 'rgba(200,238,255,' + Math.min(0.85, lum * 0.55).toFixed(3) + ')');
+    hlG.addColorStop(0.22, 'rgba(235,248,255,' + Math.min(0.85, lum * 0.62).toFixed(3) + ')');
+    hlG.addColorStop(0.82, 'rgba(195,232,255,' + Math.min(0.72, lum * 0.45).toFixed(3) + ')');
     hlG.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = hlG;
-    ctx.fillRect(ribX, colTop, Math.max(1, cw * 0.08), colH);
+    ctx.fillRect(ribX + ribW * 0.12, colTop, Math.max(1, cw * 0.08), colH);
 
     // Subtle mirror reflection beneath floor horizon line
     const refH = curtainH * 0.14;
     const refG = ctx.createLinearGradient(0, floorY, 0, floorY + refH);
-    refG.addColorStop(0, rgba(accent, coreA * 0.32));
-    refG.addColorStop(1, rgba(accent, 0));
+    refG.addColorStop(0, rgba(accent, coreA * 0.45));
+    refG.addColorStop(1, rgba(deepBlue, 0));
     ctx.fillStyle = refG;
     ctx.fillRect(ribX, floorY, ribW, refH);
+    ctx.restore();
   }
 
-  // Razor-sharp luminous horizontal gallery floor reflection hairline
+  // Crisp luminous horizontal gallery floor reflection hairline + subtle bloom
+  const floorBloom = ctx.createLinearGradient(startX, floorY, startX + curtainW, floorY);
+  floorBloom.addColorStop(0, rgba(accent, 0));
+  floorBloom.addColorStop(0.2, rgba(accent, dark ? 0.32 : 0.2));
+  floorBloom.addColorStop(0.5, rgba(iceCyan, dark ? 0.65 : 0.4));
+  floorBloom.addColorStop(0.8, rgba(accent, dark ? 0.32 : 0.2));
+  floorBloom.addColorStop(1, rgba(accent, 0));
+  ctx.fillStyle = floorBloom;
+  ctx.fillRect(startX, floorY - 2, curtainW, 4);
+
   const floorG = ctx.createLinearGradient(startX, floorY, startX + curtainW, floorY);
   floorG.addColorStop(0, rgba(accent, 0));
-  floorG.addColorStop(0.18, rgba(accent, dark ? 0.38 : 0.28));
-  floorG.addColorStop(0.5, dark ? 'rgba(215, 240, 255, 0.72)' : rgba(accent, 0.55));
-  floorG.addColorStop(0.82, rgba(accent, dark ? 0.38 : 0.28));
+  floorG.addColorStop(0.14, rgba(accent, dark ? 0.52 : 0.35));
+  floorG.addColorStop(0.5, dark ? 'rgba(225, 244, 255, 0.92)' : rgba(accent, 0.65));
+  floorG.addColorStop(0.86, rgba(accent, dark ? 0.52 : 0.35));
   floorG.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = floorG;
-  ctx.fillRect(startX, floorY - 0.5, curtainW, 1.2);
+  ctx.fillRect(startX, floorY - 0.6, curtainW, 1.4);
 });
 `,
   },
@@ -3228,7 +3330,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const minD = Math.min(W, H);
   const R = minD * 0.34;
   const rotY = elapsed * 0.42 * rSpd + 1.2 + mx * 3.2;
-  const rotX = 0.22 + my * 1.25;
+  const rotX = -0.24 + my * 1.15;
   const cY = Math.cos(rotY), sY = Math.sin(rotY);
   const cX = Math.cos(rotX), sX = Math.sin(rotX);
 
@@ -3242,50 +3344,50 @@ FORMA.createLoop(({ dt, elapsed }) => {
     return { x: cx + x1, y: cy + y2, z: z2 };
   }
 
-  // Outer atmospheric blue halo
-  const atm = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.38);
-  atm.addColorStop(0, rgba(accent, dark ? 0.26 : 0.16));
-  atm.addColorStop(0.5, rgba(accent, dark ? 0.08 : 0.05));
+  // Delicate ethereal outer atmospheric blue halo
+  const atm = ctx.createRadialGradient(cx, cy, R * 0.98, cx, cy, R * 1.18);
+  atm.addColorStop(0, rgba(accent, dark ? 0.2 : 0.12));
+  atm.addColorStop(0.45, rgba(accent, dark ? 0.06 : 0.03));
   atm.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = atm;
   ctx.beginPath();
-  ctx.arc(cx, cy, R * 1.38, 0, Math.PI * 2);
+  ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2);
   ctx.fill();
 
-  // Deep obsidian-navy sphere body with razor-thin Fresnel limb illumination
-  const sphereG = ctx.createRadialGradient(cx - R * 0.14, cy - R * 0.14, R * 0.08, cx, cy, R);
+  // Deep obsidian-navy sphere body with ultra-thin Fresnel limb glow
+  const sphereG = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
   if (dark) {
-    sphereG.addColorStop(0, '#060a14');
-    sphereG.addColorStop(0.84, '#081224');
-    sphereG.addColorStop(0.955, rgba(accent, 0.24));
-    sphereG.addColorStop(1, rgba([155, 215, 255], 0.56));
+    sphereG.addColorStop(0, '#050912');
+    sphereG.addColorStop(0.92, '#070f1f');
+    sphereG.addColorStop(0.975, rgba(accent, 0.1));
+    sphereG.addColorStop(1, rgba(accent, 0.24));
   } else {
     sphereG.addColorStop(0, '#f8fbff');
-    sphereG.addColorStop(0.86, '#e3eefc');
-    sphereG.addColorStop(1, rgba(accent, 0.36));
+    sphereG.addColorStop(0.92, '#e6f0fc');
+    sphereG.addColorStop(1, rgba(accent, 0.22));
   }
   ctx.fillStyle = sphereG;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.fill();
 
-  // Crisp luminous rim edge
-  ctx.strokeStyle = dark ? 'rgba(135, 200, 255, 0.62)' : rgba(accent, 0.45);
-  ctx.lineWidth = Math.max(1.1, minD * 0.003);
+  // Razor-thin luminous atmosphere rim hairline
+  ctx.strokeStyle = dark ? rgba(accent, 0.58) : rgba(accent, 0.42);
+  ctx.lineWidth = Math.max(1.0, minD * 0.0026);
   ctx.stroke();
 
-  // Subtle dotted surface
+  // Crisp dotted continental surface
   for (let i = 0; i < globeDots.length; i++) {
     const d = globeDots[i];
     const p = proj(d, 0);
-    if (p.z < -R * 0.1) continue;
+    if (p.z < -R * 0.15) continue;
     const front = FORMA.clamp(p.z / R, 0, 1);
-    const a = d[3] ? 0.18 + front * 0.72 : 0.06 + front * 0.18;
+    const a = d[3] ? 0.22 + front * 0.72 : 0.06 + front * 0.2;
     ctx.fillStyle = dark
-      ? (d[3] ? 'rgba(215, 236, 255, ' + a.toFixed(3) + ')' : rgba(accent, a))
+      ? (d[3] ? 'rgba(205, 232, 255, ' + a.toFixed(3) + ')' : rgba(accent, a))
       : (d[3] ? rgba(accent, a) : 'rgba(15,23,42,' + (a * 0.45).toFixed(3) + ')');
     ctx.beginPath();
-    ctx.arc(p.x, p.y, (d[3] ? 1.45 : 0.85) * Math.max(0.85, minD / 420), 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, (d[3] ? 1.35 : 0.8) * Math.max(0.85, minD / 420), 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -3294,7 +3396,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   for (let l = 0; l < useLinks.length; l++) {
     const aVec = cityVecs[useLinks[l][0]].v;
     const bVec = cityVecs[useLinks[l][1]].v;
-    const steps = 36;
+    const steps = 40;
     const pts = [];
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
@@ -3302,7 +3404,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
       const vy = aVec[1] * (1 - t) + bVec[1] * t;
       const vz = aVec[2] * (1 - t) + bVec[2] * t;
       const len = Math.hypot(vx, vy, vz) || 1;
-      const alt = Math.sin(t * Math.PI) * (0.24 + (l % 3) * 0.055);
+      const alt = Math.sin(t * Math.PI) * (0.26 + (l % 3) * 0.065);
       pts.push(proj([vx / len, vy / len, vz / len], alt));
     }
 
@@ -3316,8 +3418,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
         started = false;
       }
     }
-    ctx.strokeStyle = rgba(accent, dark ? 0.45 : 0.55);
-    ctx.lineWidth = Math.max(0.9, minD * 0.0024);
+    ctx.strokeStyle = dark ? 'rgba(130, 198, 255, 0.56)' : rgba(accent, 0.58);
+    ctx.lineWidth = Math.max(1.0, minD * 0.0026);
     ctx.stroke();
 
     // Glowing traveling photon packet along arc
@@ -3325,10 +3427,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
     const pIdx = Math.floor(pFrac * steps);
     const pkt = pts[pIdx];
     if (pkt && pkt.z > -R * 0.2) {
-      const gr = Math.max(6, minD * 0.018);
-      const pg = ctx.createRadialGradient(pkt.x, pkt.y, 0.5, pkt.x, pkt.y, gr);
+      const gr = Math.max(5.5, minD * 0.017);
+      const pg = ctx.createRadialGradient(pkt.x, pkt.y, 0.4, pkt.x, pkt.y, gr);
       pg.addColorStop(0, '#ffffff');
-      pg.addColorStop(0.35, rgba(accent, 0.85));
+      pg.addColorStop(0.35, rgba(accent, 0.9));
       pg.addColorStop(1, rgba(accent, 0));
       ctx.fillStyle = pg;
       ctx.beginPath();
@@ -4346,17 +4448,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
         <svg class="mono-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
           <defs>
             <filter id="monoGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4.5" result="b1" />
-              <feGaussianBlur stdDeviation="11" result="b2" />
+              <feGaussianBlur stdDeviation="2.4" result="b1" />
+              <feGaussianBlur stdDeviation="6.5" result="b2" />
+              <feColorMatrix in="b2" type="matrix" values="0.3 0 0 0 0.22  0 0.65 0 0 0.52  0 0 1 0 0.95  0 0 0 0.65 0" result="b2Blue" />
               <feMerge>
-                <feMergeNode in="b2" />
+                <feMergeNode in="b2Blue" />
                 <feMergeNode in="b1" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
-          <path d="M36 28 H62 C82 28 92 41 92 60 C92 79 82 92 62 92 H36 Z" stroke="#eaf6ff" stroke-width="6.5" stroke-linejoin="round" filter="url(#monoGlow)" />
-          <rect x="55" y="55" width="10" height="10" rx="2" fill="#ffffff" filter="url(#monoGlow)" />
+          <path d="M32 24 H60 C83 24 94 39 94 60 C94 81 83 96 60 96 H32 Z" stroke="#f0f9ff" stroke-width="5.8" stroke-linejoin="miter" filter="url(#monoGlow)" />
+          <rect x="54" y="55" width="10" height="10" rx="1.2" fill="#ffffff" filter="url(#monoGlow)" />
         </svg>
         <div class="mono-spec" id="mono-spec"></div>
       </div>
@@ -4383,19 +4486,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
 .mono-floor-glow {
   position: absolute;
   left: 50%;
-  top: 72%;
-  width: clamp(190px, 42vmin, 320px);
+  top: 78%;
+  width: clamp(210px, 46vmin, 340px);
   height: clamp(54px, 12vmin, 88px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--mono-accent, #3b9eff) 36%, transparent) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--mono-accent, #3b9eff) 34%, transparent) 0%, transparent 72%);
   pointer-events: none;
 }
 .mono-floor-ring {
   position: absolute;
   left: 50%;
-  top: 72%;
-  width: clamp(170px, 37vmin, 280px);
+  top: 78%;
+  width: clamp(190px, 42vmin, 304px);
   height: clamp(38px, 8.2vmin, 62px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -4409,36 +4512,36 @@ FORMA.createLoop(({ dt, elapsed }) => {
   flex-direction: column;
   align-items: center;
   transform-style: preserve-3d;
-  margin-top: clamp(-6px, -1.2vmin, -10px);
+  margin-top: clamp(16px, 4.2vmin, 30px);
 }
 .mono-slab {
   position: relative;
-  width: clamp(128px, 28vmin, 206px);
-  height: clamp(164px, 36vmin, 264px);
+  width: clamp(154px, 35vmin, 240px);
+  height: clamp(196px, 44.5vmin, 304px);
   transform-style: preserve-3d;
   will-change: transform;
 }
 .mono-slice {
   position: absolute;
   inset: 0;
-  border-radius: clamp(10px, 2.2vmin, 15px);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--mono-accent, #3b9eff) 42%, #183660), rgba(14, 34, 66, 0.72));
-  border: 1px solid color-mix(in srgb, var(--mono-accent, #3b9eff) 48%, rgba(210, 238, 255, 0.5));
+  border-radius: clamp(6px, 1.4vmin, 10px);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--mono-accent, #3b9eff) 46%, #183a6b), rgba(14, 34, 66, 0.78));
+  border: 1px solid color-mix(in srgb, var(--mono-accent, #3b9eff) 54%, rgba(210, 238, 255, 0.56));
   pointer-events: none;
 }
 .mono-front {
   position: absolute;
   inset: 0;
-  border-radius: clamp(10px, 2.2vmin, 15px);
+  border-radius: clamp(6px, 1.4vmin, 10px);
   background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--mono-accent, #3b9eff) 34%, transparent) 0%, transparent 62%),
-    linear-gradient(155deg, rgba(165, 212, 255, 0.24) 0%, rgba(22, 52, 96, 0.62) 48%, rgba(9, 22, 46, 0.88) 100%);
-  border: 1.4px solid rgba(190, 226, 255, 0.52);
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--mono-accent, #3b9eff) 36%, transparent) 0%, transparent 64%),
+    linear-gradient(155deg, rgba(165, 212, 255, 0.28) 0%, rgba(22, 56, 108, 0.64) 48%, rgba(9, 22, 46, 0.88) 100%);
+  border: 1.5px solid rgba(196, 230, 255, 0.58);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.55),
-    inset 0 -10px 24px color-mix(in srgb, var(--mono-accent, #3b9eff) 28%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.62),
+    inset 0 -10px 24px color-mix(in srgb, var(--mono-accent, #3b9eff) 30%, transparent),
     0 20px 54px rgba(0, 0, 0, 0.62),
-    0 0 36px color-mix(in srgb, var(--mono-accent, #3b9eff) 28%, transparent);
+    0 0 38px color-mix(in srgb, var(--mono-accent, #3b9eff) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4447,14 +4550,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .mono-inner-frame {
   position: absolute;
-  inset: clamp(9px, 2vmin, 14px);
-  border-radius: clamp(8px, 1.8vmin, 13px);
-  border: 1px solid rgba(180, 222, 255, 0.22);
+  inset: clamp(7px, 1.6vmin, 11px);
+  border-radius: clamp(4px, 1vmin, 7px);
+  border: 1px solid rgba(188, 226, 255, 0.28);
   pointer-events: none;
 }
 .mono-logo {
-  width: 56%;
-  height: 56%;
+  width: 64%;
+  height: 64%;
   position: relative;
   z-index: 2;
 }
@@ -4465,15 +4568,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
   mix-blend-mode: screen;
 }
 .mono-reflect {
-  width: clamp(128px, 28vmin, 206px);
-  height: clamp(46px, 10vmin, 72px);
-  margin-top: clamp(10px, 2.2vmin, 16px);
-  border-radius: clamp(12px, 2.6vmin, 18px);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--mono-accent, #3b9eff) 28%, rgba(160, 210, 255, 0.16)) 0%, rgba(15, 35, 68, 0.08) 55%, transparent 100%);
-  border-top: 1px solid rgba(185, 224, 255, 0.28);
-  mask-image: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, transparent 100%);
-  filter: blur(1.2px);
+  width: clamp(154px, 35vmin, 240px);
+  height: clamp(54px, 12vmin, 84px);
+  margin-top: clamp(10px, 2vmin, 15px);
+  border-radius: clamp(6px, 1.4vmin, 10px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mono-accent, #3b9eff) 36%, rgba(160, 215, 255, 0.24)) 0%, rgba(18, 46, 92, 0.14) 55%, transparent 100%);
+  border-top: 1.2px solid rgba(196, 232, 255, 0.42);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.78) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.78) 0%, transparent 100%);
+  filter: blur(0.9px);
   pointer-events: none;
   will-change: transform;
 }

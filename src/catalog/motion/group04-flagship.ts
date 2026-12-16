@@ -749,9 +749,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="flow-ambient"></div>
   <svg class="flow-svg" id="flowSvg" viewBox="0 0 492 296" width="492" height="296">
     <defs>
-      <filter id="laserBloom" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="4.2" result="b1"/>
-        <feMerge><feMergeNode in="b1"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+      <filter id="laserBloom" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.8" result="b1"/>
+        <feMerge><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
     </defs>
     <g id="wireBase"></g>
@@ -788,6 +788,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     </div>
     <div class="n-scope">
       <svg viewBox="0 0 132 34" width="132" height="34">
+        <path id="scopeEcho" class="scope-echo" d=""/>
         <path id="scopeWave" class="scope-line" d=""/>
       </svg>
     </div>
@@ -857,30 +858,30 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .w-base {
   fill: none;
-  stroke: rgba(56, 189, 248, 0.32);
-  stroke-width: 1.5;
+  stroke: rgba(56, 189, 248, 0.24);
+  stroke-width: 1.35;
 }
 [data-theme="light"] .w-base { stroke: rgba(14, 165, 233, 0.34); }
 .w-laser {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 2.3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 .ai-node {
   position: absolute;
   z-index: 6;
-  padding: 10px 11px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, rgba(18, 24, 36, 0.94), rgba(9, 13, 22, 0.96));
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(17, 23, 35, 0.94), rgba(9, 13, 21, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: #f8fafc;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5.5px;
   cursor: grab;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 [data-theme="light"] .ai-node {
   background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(244,248,255,0.94));
@@ -890,11 +891,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .ai-node:active { cursor: grabbing; }
 .ai-node.is-lit {
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 12px 32px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  border-color: rgba(56, 189, 248, 0.58);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 12px 30px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255,255,255,0.2);
 }
-.node-sm { width: 118px; }
-.node-mid { width: 146px; }
+.node-sm { width: 122px; }
+.node-mid { width: 150px; padding: 9px 11px; gap: 6px; }
 .n-head { display: flex; justify-content: space-between; align-items: flex-start; }
 .n-tag { display: block; font-size: 7.5px; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 1.5px; }
 .n-head strong { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; }
@@ -920,10 +921,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
 [data-theme="light"] .n-pill.is-hi { color: #0369a1; }
 
 .n-scope {
-  height: 36px;
+  height: 32px;
   border-radius: 7px;
-  background: rgba(4, 7, 14, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: rgba(4, 7, 14, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -931,12 +932,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 [data-theme="light"] .n-scope { background: #09111f; }
 .n-scope svg { width: 100%; height: 100%; }
+.scope-echo {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.28);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
 .scope-line {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.8;
+  stroke: #e0f2fe;
+  stroke-width: 1.55;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.7));
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.75));
 }
 .n-stat {
   display: flex;
@@ -947,65 +954,66 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .n-stat strong { color: #e2e8f0; font-weight: 600; }
 [data-theme="light"] .n-stat strong { color: #0f172a; }
-.n-prog { height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.n-prog { height: 2.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 [data-theme="light"] .n-prog { background: rgba(15, 23, 42, 0.09); }
 .n-prog-fill {
   height: 100%;
   width: 68%;
   border-radius: 99px;
   background: linear-gradient(90deg, #2563eb, var(--accent));
-  box-shadow: 0 0 8px var(--accent);
+  box-shadow: 0 0 7px var(--accent);
 }
 
 .n-preview {
-  height: 28px;
-  border-radius: 7px;
-  background: rgba(14, 165, 233, 0.09);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(14, 165, 233, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 8.5px;
+  font-size: 8.2px;
   color: #e0f2fe;
 }
 [data-theme="light"] .n-preview { color: #0369a1; }
 .play-tri { font-size: 8px; color: #ffffff; }
 [data-theme="light"] .play-tri { color: var(--accent); }
-.n-meta { display: flex; flex-direction: column; gap: 3px; font-size: 7.5px; }
+.n-meta { display: flex; flex-direction: column; gap: 2.5px; font-size: 7.2px; }
 .meta-dim { color: rgba(148, 163, 184, 0.7); }
 .meta-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
-.ok-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.ok-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 5px var(--accent); }
 
 .port {
   position: absolute;
   top: 52%;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #070c14;
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.48);
   transform: translateY(-50%);
 }
 [data-theme="light"] .port { background: #ffffff; }
-.port-l { left: -4.5px; }
-.port-r { right: -4.5px; }
+.port-l { left: -3.5px; }
+.port-r { right: -3.5px; }
 `,
     js: `
 const board = document.getElementById('flowBoard');
 const wireBase = document.getElementById('wireBase');
 const wireLaser = document.getElementById('wireLaser');
 const wireDots = document.getElementById('wireDots');
+const scopeEcho = document.getElementById('scopeEcho');
 const scopeWave = document.getElementById('scopeWave');
 const passMs = document.getElementById('passMs');
 const passFill = document.getElementById('passFill');
 const idle = FORMA.createIdleController(board, 2500);
 
 const nodes = [
-  { el: document.getElementById('n0'), x: 18, y: 52, hx: 18, hy: 52, w: 118, h: 110, minX: 8, maxX: 52 },
-  { el: document.getElementById('n1'), x: 173, y: 122, hx: 173, hy: 122, w: 146, h: 118, minX: 152, maxX: 194 },
-  { el: document.getElementById('n2'), x: 356, y: 52, hx: 356, hy: 52, w: 118, h: 110, minX: 326, maxX: 366 },
+  { el: document.getElementById('n0'), x: 16, y: 74, hx: 16, hy: 74, w: 122, h: 98, minX: 8, maxX: 50 },
+  { el: document.getElementById('n1'), x: 171, y: 114, hx: 171, hy: 114, w: 150, h: 108, minX: 150, maxX: 192 },
+  { el: document.getElementById('n2'), x: 354, y: 74, hx: 354, hy: 74, w: 122, h: 98, minX: 324, maxX: 364 },
 ];
 const edges = [[0, 1], [1, 2]];
 
@@ -1016,10 +1024,10 @@ const edgeEls = edges.map(() => {
   const laser = document.createElementNS(NS, 'path');
   laser.setAttribute('class', 'w-laser');
   const halo = document.createElementNS(NS, 'circle');
-  halo.setAttribute('r', '7.2');
-  halo.setAttribute('opacity', '0.68');
+  halo.setAttribute('r', '4.8');
+  halo.setAttribute('opacity', '0.52');
   const dot = document.createElementNS(NS, 'circle');
-  dot.setAttribute('r', '2.8');
+  dot.setAttribute('r', '2.1');
   dot.setAttribute('fill', '#ffffff');
   wireBase.appendChild(base);
   wireLaser.appendChild(laser);
@@ -1039,7 +1047,7 @@ function layoutNodes() {
     const y1 = a.y + a.h * 0.52;
     const x2 = b.x;
     const y2 = b.y + b.h * 0.52;
-    const dx = Math.max(26, Math.abs(x2 - x1) * 0.68);
+    const dx = Math.max(24, Math.abs(x2 - x1) * 0.64);
     const d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C ' + (x1 + dx).toFixed(1) + ' ' + y1.toFixed(1) + ', ' + (x2 - dx).toFixed(1) + ' ' + y2.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
     edgeEls[i].base.setAttribute('d', d);
     edgeEls[i].laser.setAttribute('d', d);
@@ -1072,41 +1080,57 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const glow = Number(FORMA.params.glow) || 1.1;
   const acc = FORMA.params.accent || '#38bdf8';
 
-  wireLaser.style.opacity = String(FORMA.clamp(0.45 + glow * 0.45, 0.3, 1));
-  wireDots.style.opacity = String(FORMA.clamp(0.55 + glow * 0.4, 0.4, 1));
+  wireLaser.style.opacity = String(FORMA.clamp(0.42 + glow * 0.42, 0.3, 1));
+  wireDots.style.opacity = String(FORMA.clamp(0.5 + glow * 0.4, 0.4, 1));
 
-  // Oscilloscope waveform in WebGL2 Engine node
+  // Dual-trace oscilloscope waveform in WebGL2 Engine node
   let wd = '';
+  let ed = '';
   for (let x = 4; x <= 128; x += 4) {
     const t = (x - 4) / 124;
-    const y = 17 + Math.sin(t * Math.PI * 4.2 - elapsed * 4.5 * spd) * 7.5 * (0.65 + 0.35 * Math.sin(t * Math.PI));
-    wd += (x === 4 ? 'M' : 'L') + x + ' ' + y.toFixed(1) + ' ';
+    const env = 0.55 + 0.45 * Math.sin(t * Math.PI);
+    const y1 = 17 + Math.sin(t * Math.PI * 4.2 - elapsed * 4.5 * spd) * 7.2 * env;
+    const y2 = 17 + Math.sin(t * Math.PI * 4.2 - elapsed * 3.1 * spd + 1.1) * 5.2 * env;
+    wd += (x === 4 ? 'M' : 'L') + x + ' ' + y1.toFixed(1) + ' ';
+    ed += (x === 4 ? 'M' : 'L') + x + ' ' + y2.toFixed(1) + ' ';
   }
   scopeWave.setAttribute('d', wd);
+  scopeEcho.setAttribute('d', ed);
 
   const ms = (0.39 + Math.sin(elapsed * 2.1) * 0.05).toFixed(2);
   passMs.textContent = ms + 'ms · 60FPS';
-  passFill.style.width = (56 + Math.sin(elapsed * 1.6) * 20).toFixed(1) + '%';
 
-  // Stream plasma pulses along both S-curves
-  const cycle = (elapsed * 0.62 * spd) % 2;
-  const lit = [false, false, false];
+  // Sequential pipeline stream: 0..0.44 Edge 0, 0.38..0.72 Node 1 compute, 0.52..0.96 Edge 1 -> Node 2
+  const u = (elapsed * 0.42 * spd) % 1;
+  passFill.style.width = (22 + FORMA.clamp((u - 0.25) / 0.55, 0, 1) * 68).toFixed(1) + '%';
+
+  const lit = [u < 0.16, u >= 0.32 && u <= 0.72, u >= 0.84];
+  const segRanges = [[0.04, 0.44], [0.52, 0.92]];
+
   edgeEls.forEach((e, i) => {
     const len = e.base.getTotalLength() || 80;
-    const phase = (elapsed * 0.72 * spd + i * 0.5) % 1;
-    const dashLen = 28;
-    e.laser.setAttribute('stroke-dasharray', dashLen + ' ' + (len + 40));
-    e.laser.setAttribute('stroke-dashoffset', String(dashLen - phase * (len + dashLen)));
-    const pt = e.base.getPointAtLength(phase * len);
-    e.halo.setAttribute('cx', pt.x.toFixed(1));
-    e.halo.setAttribute('cy', pt.y.toFixed(1));
-    e.halo.setAttribute('fill', acc);
-    e.dot.setAttribute('cx', pt.x.toFixed(1));
-    e.dot.setAttribute('cy', pt.y.toFixed(1));
-    if (phase < 0.25) lit[i] = true;
-    if (phase > 0.75) lit[i + 1] = true;
+    const [s0, s1] = segRanges[i];
+    const active = u >= s0 && u <= s1;
+    if (active) {
+      const p = (u - s0) / (s1 - s0);
+      const dashLen = 22;
+      e.laser.style.opacity = String(Math.sin(p * Math.PI) * 0.92 + 0.08);
+      e.laser.setAttribute('stroke-dasharray', dashLen + ' ' + (len + 40));
+      e.laser.setAttribute('stroke-dashoffset', String(dashLen - p * (len + dashLen)));
+      const pt = e.base.getPointAtLength(p * len);
+      e.halo.setAttribute('cx', pt.x.toFixed(1));
+      e.halo.setAttribute('cy', pt.y.toFixed(1));
+      e.halo.setAttribute('fill', acc);
+      e.halo.setAttribute('opacity', (0.55 * Math.sin(p * Math.PI)).toFixed(2));
+      e.dot.setAttribute('cx', pt.x.toFixed(1));
+      e.dot.setAttribute('cy', pt.y.toFixed(1));
+      e.dot.setAttribute('opacity', (0.95 * Math.sin(p * Math.PI) + 0.05).toFixed(2));
+    } else {
+      e.laser.style.opacity = '0';
+      e.halo.setAttribute('opacity', '0');
+      e.dot.setAttribute('opacity', '0');
+    }
   });
-  if (cycle > 0.4 && cycle < 1.5) lit[1] = true;
   nodes.forEach((n, idx) => n.el.classList.toggle('is-lit', lit[idx]));
 });
 `,
@@ -1750,9 +1774,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   width: 108px;
   height: 108px;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 32%, rgba(56, 189, 248, 0.52) 0%, rgba(29, 78, 216, 0.42) 38%, rgba(8, 18, 40, 0.92) 82%);
-  border: 1.5px solid rgba(56, 189, 248, 0.42);
-  box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.32);
+  background: radial-gradient(circle at 36% 32%, rgba(30, 88, 168, 0.28) 0%, rgba(15, 38, 92, 0.36) 44%, rgba(5, 11, 24, 0.96) 84%);
+  border: 1.5px solid rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
   overflow: hidden;
 }
 .saph-gloss {
@@ -1762,49 +1786,56 @@ FORMA.createLoop(({ dt, elapsed }) => {
   width: 44px;
   height: 28px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(224, 242, 254, 0.65), transparent 72%);
+  background: radial-gradient(ellipse, rgba(224, 242, 254, 0.38), transparent 72%);
   transform: rotate(-30deg);
+  transition: opacity 220ms ease;
 }
 .saph-rim {
   position: absolute;
   inset: 7px;
   border-radius: 50%;
   border: 1.5px solid transparent;
-  border-right-color: rgba(224, 242, 254, 0.8);
+  border-right-color: rgba(224, 242, 254, 0.48);
   transform: rotate(22deg);
 }
 .ring-sapphire.active {
   border-color: #7dd3fc;
-  background: radial-gradient(circle at 36% 32%, rgba(56, 189, 248, 0.44) 0%, rgba(29, 78, 216, 0.36) 44%, rgba(6, 15, 36, 0.94) 84%);
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.5), inset 0 0 20px rgba(125, 211, 252, 0.42);
+  background: radial-gradient(circle at 36% 32%, rgba(125, 211, 252, 0.62) 0%, rgba(37, 99, 235, 0.54) 40%, rgba(7, 22, 54, 0.92) 82%);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.58), inset 0 0 26px rgba(125, 211, 252, 0.52);
+}
+.ring-sapphire.active .saph-gloss {
+  background: radial-gradient(ellipse, rgba(224, 242, 254, 0.85), transparent 72%);
+}
+.ring-sapphire.active .saph-rim {
+  border-right-color: rgba(224, 242, 254, 0.94);
 }
 
 .ring-sensor {
   width: 44px;
   height: 44px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #162642 0%, #09101f 100%);
-  border: 1.2px solid rgba(125, 211, 252, 0.32);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.2);
+  background: linear-gradient(135deg, #0d182d 0%, #060a14 100%);
+  border: 1.2px solid rgba(125, 211, 252, 0.2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72), inset 0 0 6px rgba(56, 189, 248, 0.12);
   overflow: hidden;
 }
 .sensor-grid {
   width: 100%;
   height: 100%;
   background-image:
-    linear-gradient(to right, rgba(125, 211, 252, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 211, 252, 0.22) 1px, transparent 1px);
+    linear-gradient(to right, rgba(125, 211, 252, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.15) 1px, transparent 1px);
   background-size: 5.5px 5.5px;
 }
 .ring-sensor.active {
   border-color: #bae6fd;
-  background: linear-gradient(135deg, #1b3868 0%, #0b1833 100%);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.62), inset 0 0 10px rgba(125, 211, 252, 0.38);
+  background: linear-gradient(135deg, #21457d 0%, #0d2044 100%);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.74), inset 0 0 14px rgba(186, 230, 253, 0.52);
 }
 .ring-sensor.active .sensor-grid {
   background-image:
-    linear-gradient(to right, rgba(186, 230, 253, 0.56) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(186, 230, 253, 0.56) 1px, transparent 1px);
+    linear-gradient(to right, rgba(224, 242, 254, 0.68) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(224, 242, 254, 0.68) 1px, transparent 1px);
 }
 
 .td-card {
@@ -1910,7 +1941,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const gain = Number(FORMA.params.spread) || 1.0;
 
   if (idle.idle) {
-    const autoIdx = order[Math.floor((elapsed * 0.62) % 4)];
+    const autoIdx = order[Math.floor((elapsed * 0.95) % 4)];
     if (autoIdx !== activeIdx) setActive(autoIdx);
     rx.set(Math.sin(elapsed * 0.85) * (maxTilt * 0.45));
     ry.set(Math.cos(elapsed * 0.72) * (maxTilt * 0.55));
@@ -3444,13 +3475,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   justify-content: space-between;
   color: #1e293b;
   background:
-    linear-gradient(125deg, #fbfdff 0%, #eaedf3 28%, #f4f6fa 48%, #dce2ec 74%, #eef2f7 100%);
-  border: 1px solid rgba(148, 163, 184, 0.42);
+    linear-gradient(128deg, #edf1f6 0%, #d4dce6 26%, #e4e9f0 48%, #c7d1de 76%, #dfe5ee 100%);
+  border: 1px solid rgba(148, 163, 184, 0.52);
   box-shadow:
-    0 22px 44px rgba(15, 23, 42, 0.11),
-    0 4px 12px rgba(15, 23, 42, 0.05),
+    0 24px 48px rgba(15, 23, 42, 0.14),
+    0 6px 14px rgba(15, 23, 42, 0.06),
     inset 0 1px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(148, 163, 184, 0.35);
+    inset 0 -1.5px 1px rgba(100, 116, 139, 0.42);
   overflow: hidden;
   transform-style: preserve-3d;
   cursor: pointer;
@@ -3460,14 +3491,22 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.022) 0 1px, rgba(255, 255, 255, 0.16) 1px 2px, transparent 2px 3.5px),
-    repeating-linear-gradient(0deg, rgba(100, 116, 139, 0.032) 0 2px, transparent 2px 9px);
+    repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.036) 0 1px, rgba(255, 255, 255, 0.28) 1px 2px, transparent 2px 3.4px),
+    repeating-linear-gradient(0deg, rgba(71, 85, 105, 0.045) 0 2px, transparent 2px 8px);
   pointer-events: none;
 }
 .ti-sheen {
   position: absolute;
   inset: -65%;
-  background: linear-gradient(116deg, transparent 34%, rgba(255, 255, 255, 0.78) 47%, rgba(186, 230, 253, 0.28) 52%, transparent 64%);
+  background: linear-gradient(
+    114deg,
+    transparent 28%,
+    rgba(148, 163, 184, 0.14) 37%,
+    rgba(255, 255, 255, 0.92) 47%,
+    rgba(224, 242, 254, 0.48) 53%,
+    rgba(148, 163, 184, 0.1) 60%,
+    transparent 70%
+  );
   pointer-events: none;
   will-change: transform;
 }
@@ -3526,15 +3565,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
   tiSheen.style.opacity = String(sheenOp);
 
   if (idle.idle) {
-    rx.set(Math.sin(elapsed * 1.05) * (maxT * 0.55));
-    ry.set(Math.cos(elapsed * 0.85) * (maxT * 0.68));
+    rx.set(Math.sin(elapsed * 1.15) * (maxT * 0.65));
+    ry.set(Math.cos(elapsed * 0.92) * (maxT * 0.78));
   }
   const x = rx.step(dt);
   const y = ry.step(dt);
   const s = sc.step(dt);
   tiCard.style.transform = 'rotateX(' + x.toFixed(2) + 'deg) rotateY(' + y.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
-  tiShadow.style.transform = 'translate3d(' + (-y * 0.9).toFixed(1) + 'px,' + (18 + x * 0.7).toFixed(1) + 'px,0)';
-  const shift = (y / Math.max(1, maxT)) * 110 - (x / Math.max(1, maxT)) * 40;
+  tiShadow.style.transform = 'translate3d(' + (-y * 1.05).toFixed(1) + 'px,' + (19 + x * 0.8).toFixed(1) + 'px,0)';
+  const shift = (y / Math.max(1, maxT)) * 135 - (x / Math.max(1, maxT)) * 45;
   tiSheen.style.transform = 'translate3d(' + shift.toFixed(1) + 'px, 0, 0)';
 });
 `,
@@ -3630,16 +3669,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: radial-gradient(ellipse 74% 38% at 50% 88%, rgba(28, 78, 128, 0.28) 0%, rgba(12, 32, 58, 0.14) 50%, transparent 78%);
+  border-radius: 18px;
 }
 .ob-floor-gleam {
   position: absolute;
-  bottom: 18px;
+  bottom: 16px;
   left: 50%;
-  width: 390px;
-  height: 24px;
+  width: 400px;
+  height: 36px;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 74%);
-  filter: blur(8px);
+  background:
+    linear-gradient(90deg, transparent 5%, rgba(125, 211, 252, 0.24) 36%, rgba(186, 230, 253, 0.42) 50%, rgba(125, 211, 252, 0.24) 64%, transparent 95%) 0 54% / 100% 1.5px no-repeat,
+    radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.14) 45%, transparent 74%);
+  filter: blur(5px);
   pointer-events: none;
   will-change: transform;
 }
@@ -3654,13 +3697,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   justify-content: space-between;
   color: #e2e8f0;
   background:
-    linear-gradient(132deg, #4b5463 0%, #2a303c 24%, #404856 46%, #1f242f 72%, #343c4a 100%);
-  border: 1px solid rgba(125, 211, 252, 0.36);
+    linear-gradient(128deg, #647185 0%, #2c3442 22%, #596578 46%, #1b202b 72%, #444e60 100%);
+  border: 1px solid rgba(125, 211, 252, 0.42);
   box-shadow:
-    0 24px 52px rgba(0, 0, 0, 0.72),
-    0 0 26px rgba(56, 189, 248, 0.18),
-    inset 0 1px 1px rgba(224, 242, 254, 0.45),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.72);
+    0 26px 56px rgba(0, 0, 0, 0.78),
+    0 0 32px rgba(56, 189, 248, 0.22),
+    inset 0 1px 1px rgba(224, 242, 254, 0.62),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.76);
   overflow: hidden;
   cursor: pointer;
   will-change: transform;
@@ -3669,15 +3712,29 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.055) 0 1px, rgba(0, 0, 0, 0.14) 1px 2px, transparent 2px 3.4px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 3px, rgba(0, 0, 0, 0.07) 3px 7px);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.11) 0 1px, rgba(0, 0, 0, 0.24) 1px 2px, transparent 2px 3.2px),
+    repeating-linear-gradient(0deg, rgba(224, 242, 254, 0.055) 0 2.5px, rgba(0, 0, 0, 0.12) 2.5px 6px);
   pointer-events: none;
+  z-index: 1;
 }
 .ob-glint {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(240px circle at 50% 40%, rgba(224, 242, 254, 0.24), transparent 62%);
+  inset: -60%;
+  background:
+    linear-gradient(
+      118deg,
+      transparent 22%,
+      rgba(148, 163, 184, 0.16) 35%,
+      rgba(226, 240, 255, 0.48) 47%,
+      rgba(255, 255, 255, 0.62) 50%,
+      rgba(125, 211, 252, 0.28) 54%,
+      rgba(15, 23, 42, 0.22) 64%,
+      transparent 76%
+    );
+  mix-blend-mode: screen;
   pointer-events: none;
+  will-change: transform;
+  z-index: 1;
 }
 .ob-rim {
   position: absolute;
@@ -3722,6 +3779,7 @@ const obStage = document.getElementById('obStage');
 const obCard = document.getElementById('obCard');
 const obFloor = document.getElementById('obFloor');
 const obGlint = document.getElementById('obGlint');
+const obRim = document.getElementById('obRim');
 const emvChip = document.getElementById('emvChip');
 const obNum = document.getElementById('obNum');
 const obStatus = document.getElementById('obStatus');
@@ -3765,9 +3823,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
   obCard.style.transform = 'rotateX(' + x.toFixed(2) + 'deg) rotateY(' + y.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
   obFloor.style.transform = 'translate3d(calc(-50% + ' + (-y * 1.2).toFixed(1) + 'px), 0, 0)';
-  const gx = 50 + (y / Math.max(1, maxT)) * 45;
-  const gy = 45 - (x / Math.max(1, maxT)) * 40;
-  obGlint.style.background = 'radial-gradient(250px circle at ' + gx.toFixed(1) + '% ' + gy.toFixed(1) + '%, rgba(224,242,254,0.26), rgba(56,189,248,0.08) 38%, transparent 66%)';
+  const shiftX = (y / Math.max(1, maxT)) * 135 - (x / Math.max(1, maxT)) * 42;
+  const shiftY = -(x / Math.max(1, maxT)) * 28;
+  obGlint.style.transform = 'translate3d(' + shiftX.toFixed(1) + 'px,' + shiftY.toFixed(1) + 'px,0)';
+  const rimAng = (128 + y * 2.2 - x * 1.1).toFixed(1);
+  obRim.style.background = 'linear-gradient(' + rimAng + 'deg, rgba(186,230,253,0.9) 0%, var(--accent) 26%, rgba(255,255,255,0.14) 52%, var(--accent) 84%, rgba(186,230,253,0.65) 100%)';
 });
 `,
   },

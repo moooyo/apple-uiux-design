@@ -108,12 +108,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const dark = FORMA.theme === 'dark';
         const isRed = ratio >= redline;
         const [ar, ag, ab] = isRed ? [239, 68, 68] : hexToRgb(accent);
-        const deepR = Math.max(0, Math.round(ar * 0.55));
-        const deepG = Math.max(0, Math.round(ag * 0.62));
-        const deepB = Math.min(255, Math.round(ab * 1.05));
-        const paleR = Math.min(255, Math.round(ar + (255 - ar) * 0.68));
-        const paleG = Math.min(255, Math.round(ag + (255 - ag) * 0.68));
-        const paleB = Math.min(255, Math.round(ab + (255 - ab) * 0.68));
+        const deepR = Math.max(0, Math.round(ar * 0.72));
+        const deepG = Math.max(0, Math.round(ag * 0.8));
+        const deepB = Math.min(255, Math.round(ab * 1.04));
+        const paleR = Math.min(255, Math.round(ar + (255 - ar) * 0.74));
+        const paleG = Math.min(255, Math.round(ag + (255 - ag) * 0.74));
+        const paleB = Math.min(255, Math.round(ab + (255 - ab) * 0.74));
 
         ctx.save();
         ctx.scale(dpr, dpr);
@@ -201,19 +201,19 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const tipY = cy + Math.sin(valA) * radius;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(tipX, tipY, trackW * 0.44, 0, Math.PI * 2);
+        ctx.arc(tipX, tipY, trackW * 0.42, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.5)';
+        ctx.shadowColor = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.45)';
         ctx.shadowBlur = 8;
         ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = 'rgb(' + deepR + ',' + deepG + ',' + deepB + ')';
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',0.72)';
         ctx.stroke();
         ctx.restore();
 
         // Razor-sharp tapered instrument needle
-        const needleTipR = radius - trackW * 0.95;
-        const needleBaseR = 14;
+        const needleTipR = radius - trackW * 1.38;
+        const needleBaseR = 13;
         const nx = Math.cos(valA);
         const ny = Math.sin(valA);
         const px = -ny;
@@ -221,20 +221,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(cx + nx * needleBaseR + px * 2.4, cy + ny * needleBaseR + py * 2.4);
-        ctx.lineTo(cx + nx * needleTipR + px * 0.85, cy + ny * needleTipR + py * 0.85);
-        ctx.lineTo(cx + nx * needleTipR - px * 0.85, cy + ny * needleTipR - py * 0.85);
-        ctx.lineTo(cx + nx * needleBaseR - px * 2.4, cy + ny * needleBaseR - py * 2.4);
+        ctx.moveTo(cx + nx * needleBaseR + px * 2.1, cy + ny * needleBaseR + py * 2.1);
+        ctx.lineTo(cx + nx * needleTipR + px * 0.75, cy + ny * needleTipR + py * 0.75);
+        ctx.lineTo(cx + nx * needleTipR - px * 0.75, cy + ny * needleTipR - py * 0.75);
+        ctx.lineTo(cx + nx * needleBaseR - px * 2.1, cy + ny * needleBaseR - py * 2.1);
         ctx.closePath();
-        ctx.fillStyle = dark ? '#e2e8f0' : '#1e293b';
-        ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.22)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = dark ? '#e2e8f0' : '#263348';
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.16)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
         ctx.fill();
         ctx.restore();
 
         // Ceramic 3D center pivot cap
-        const hubR = Math.max(15, radius * 0.135);
+        const hubR = Math.max(15, radius * 0.132);
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
@@ -244,12 +244,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           hubGrad.addColorStop(1, '#161920');
         } else {
           hubGrad.addColorStop(0, '#ffffff');
-          hubGrad.addColorStop(1, '#edf2f7');
+          hubGrad.addColorStop(1, '#eef3f8');
         }
         ctx.fillStyle = hubGrad;
-        ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.16)';
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetY = 5;
+        ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.14)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 4;
         ctx.fill();
         ctx.lineWidth = 1.2;
         ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.95)';
@@ -257,7 +257,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         ctx.restore();
 
         // Glossy center sapphire gem
-        const gemR = hubR * 0.36;
+        const gemR = hubR * 0.28;
         ctx.save();
         const gemGrad = ctx.createRadialGradient(cx - gemR * 0.3, cy - gemR * 0.35, gemR * 0.1, cx, cy, gemR);
         gemGrad.addColorStop(0, '#ffffff');
@@ -425,11 +425,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
           const x2 = cx + Math.cos(a) * (innerR + len);
           const y2 = cy + Math.sin(a) * (innerR + len);
 
-          // Fiber-optic radial gradient: faint deep base -> luminous ice-white tip
+          // Fiber-optic radial gradient: faint deep base -> luminous ice-cyan tip
           const bGrad = ctx.createLinearGradient(x1, y1, x2, y2);
-          bGrad.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.14 : 0.22) + ')');
-          bGrad.addColorStop(0.58, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.78)');
-          bGrad.addColorStop(1, dark ? 'rgba(232,248,255,0.98)' : 'rgb(' + ar + ',' + ag + ',' + ab + ')');
+          bGrad.addColorStop(0, 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (dark ? 0.1 : 0.2) + ')');
+          bGrad.addColorStop(0.54, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.68)');
+          bGrad.addColorStop(1, dark ? 'rgba(198,236,255,0.92)' : 'rgb(' + ar + ',' + ag + ',' + ab + ')');
 
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -442,16 +442,16 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         // Luminous central sapphire plasma core
         const avg = sum / barCount;
-        const coreR = innerR * (0.68 + avg * 0.1);
-        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.18);
+        const coreR = innerR * (0.56 + avg * 0.08);
+        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.15);
         coreGrad.addColorStop(0, '#ffffff');
-        coreGrad.addColorStop(0.22, 'rgba(224,244,255,0.94)');
-        coreGrad.addColorStop(0.48, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.66)');
-        coreGrad.addColorStop(0.8, 'rgba(' + Math.round(ar * 0.4) + ',' + Math.round(ag * 0.5) + ',' + ab + ',0.2)');
+        coreGrad.addColorStop(0.16, 'rgba(216,242,255,0.9)');
+        coreGrad.addColorStop(0.42, 'rgba(' + ar + ',' + ag + ',' + ab + ',0.58)');
+        coreGrad.addColorStop(0.76, 'rgba(' + Math.round(ar * 0.35) + ',' + Math.round(ag * 0.45) + ',' + ab + ',0.16)');
         coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
 
         ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 1.18, 0, Math.PI * 2);
+        ctx.arc(cx, cy, coreR * 1.15, 0, Math.PI * 2);
         ctx.fillStyle = coreGrad;
         ctx.fill();
 
@@ -974,12 +974,12 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         margin-left: -38px;
         border-radius: 999px;
         background:
-          radial-gradient(ellipse at 50% 24%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 244, 255, 0.9) 34%, rgba(56, 189, 248, 0.84) 72%, rgba(2, 132, 199, 0.96) 100%);
-        border: 1px solid rgba(14, 165, 233, 0.55);
+          radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.98) 0%, rgba(232, 247, 255, 0.92) 38%, rgba(125, 211, 252, 0.82) 70%, rgba(14, 165, 233, 0.92) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.68);
         box-shadow:
-          0 6px 18px rgba(14, 165, 233, 0.36),
-          inset 0 4px 7px rgba(255, 255, 255, 0.92),
-          inset 0 -5px 10px rgba(3, 105, 161, 0.55);
+          0 6px 20px rgba(56, 189, 248, 0.42),
+          inset 0 4px 8px rgba(255, 255, 255, 0.96),
+          inset 0 -5px 9px rgba(2, 132, 199, 0.48);
         will-change: transform;
       }
       .level-stage.is-green-level .vial-bubble {
@@ -994,16 +994,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       .vial-rings {
         position: absolute;
         inset: 0;
+        z-index: 2;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 82px;
+        gap: 80px;
         pointer-events: none;
       }
       .vial-ring {
         width: 1.5px;
         height: 100%;
-        background: linear-gradient(180deg, rgba(100, 116, 139, 0.16) 0%, rgba(51, 65, 85, 0.42) 50%, rgba(100, 116, 139, 0.18) 100%);
+        background: linear-gradient(180deg, rgba(100, 116, 139, 0.24) 0%, rgba(51, 65, 85, 0.56) 50%, rgba(100, 116, 139, 0.24) 100%);
       }
       [data-theme="dark"] .vial-ring {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.44) 50%, rgba(255, 255, 255, 0.14) 100%);
@@ -2848,8 +2849,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
     css: `
       .ring-stage {
         position: relative;
-        width: min(280px, calc(100% - 24px));
-        height: min(280px, calc(100% - 20px));
+        width: min(310px, calc(100% - 16px));
+        height: min(310px, calc(100% - 16px));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2859,8 +2860,8 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .ring-wrap {
         position: relative;
-        width: min(244px, 100%);
-        height: min(244px, 100%);
+        width: min(286px, 100%);
+        height: min(286px, 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2913,15 +2914,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       [data-theme="dark"] .ring-pct-row { color: #f8fafc; }
       #ringPct {
-        font-size: 38px;
-        font-weight: 680;
+        font-size: 42px;
+        font-weight: 600;
         letter-spacing: -0.04em;
       }
       .ring-pct-sym {
-        font-size: 14px;
-        font-weight: 650;
+        font-size: 15px;
+        font-weight: 600;
         color: #64748b;
-        margin-top: 4px;
+        margin-top: 5px;
         margin-left: 2px;
       }
       .ring-kicker {
@@ -3013,16 +3014,17 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         const sw = Number(FORMA.params.strokeWidth) || 16;
         const accent = String(FORMA.params.accent || '#2563eb');
         const [ar, ag, ab] = hexToRgb(accent);
-        const lightHex = 'rgb(' + Math.min(255, Math.round(ar + (125 - ar) * 0.65)) + ',' + Math.min(255, Math.round(ag + (215 - ag) * 0.65)) + ',' + Math.min(255, Math.round(ab + (255 - ab) * 0.65)) + ')';
+        const iceHex = 'rgb(' + Math.min(255, Math.round(ar + (186 - ar) * 0.78)) + ',' + Math.min(255, Math.round(ag + (234 - ag) * 0.78)) + ',' + Math.min(255, Math.round(ab + (255 - ab) * 0.85)) + ')';
+        const cyanHex = 'rgb(' + Math.min(255, Math.round(ar + (56 - ar) * 0.65)) + ',' + Math.min(255, Math.round(ag + (189 - ag) * 0.72)) + ',' + Math.min(255, Math.round(ab + (248 - ab) * 0.75)) + ')';
         const showGlint = FORMA.params.glint !== false;
 
         track.setAttribute('stroke-width', String(sw + 4));
         prog.setAttribute('stroke-width', String(sw));
-        rg0.setAttribute('stop-color', lightHex);
-        rg1.setAttribute('stop-color', accent);
+        rg0.setAttribute('stop-color', iceHex);
+        rg1.setAttribute('stop-color', cyanHex);
         rg2.setAttribute('stop-color', accent);
-        bgMid.setAttribute('stop-color', lightHex);
-        bgEdge.setAttribute('stop-color', accent);
+        bgMid.setAttribute('stop-color', iceHex);
+        bgEdge.setAttribute('stop-color', cyanHex);
 
         const offset = C * (1 - v);
         prog.setAttribute('stroke-dashoffset', offset.toFixed(2));
@@ -3623,14 +3625,15 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 11px;
-        padding: 13px 24px 13px 18px;
+        gap: 13px;
+        padding: 15px 28px 15px 22px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #161a24 0%, #0d1017 100%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(180deg, #171c28 0%, #0d1018 100%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
         box-shadow:
-          0 18px 42px rgba(0, 0, 0, 0.62),
-          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          0 20px 46px rgba(0, 0, 0, 0.65),
+          -8px 0 32px rgba(56, 189, 248, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.13);
         cursor: pointer;
         will-change: transform;
       }
@@ -3641,20 +3644,20 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .live-halo {
         position: absolute;
-        left: 2px;
+        left: -6px;
         top: 50%;
-        width: 48px;
-        height: 48px;
-        margin-top: -24px;
+        width: 76px;
+        height: 76px;
+        margin-top: -38px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, rgba(14, 165, 233, 0) 72%);
-        filter: blur(8px);
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.18) 42%, rgba(14, 165, 233, 0) 74%);
+        filter: blur(11px);
         pointer-events: none;
       }
       .live-beacon {
         position: relative;
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -3668,28 +3671,28 @@ export const MOTION_GROUP_10: ComponentItem[] = [
       }
       .live-dot {
         position: relative;
-        width: 7px;
-        height: 7px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background: #ffffff;
-        box-shadow: 0 0 8px #38bdf8, 0 0 14px #0ea5e9;
+        box-shadow: 0 0 10px #38bdf8, 0 0 18px #0ea5e9;
       }
       .live-digits {
         display: inline-flex;
         align-items: center;
-        font-size: 22px;
+        font-size: 25px;
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #f8fafc;
-        height: 26px;
-        line-height: 26px;
+        height: 30px;
+        line-height: 30px;
         overflow: hidden;
       }
       [data-theme="light"] .live-digits { color: #0f172a; }
       .live-slot {
         position: relative;
         width: 0.62em;
-        height: 26px;
+        height: 30px;
         overflow: hidden;
       }
       .live-slot.is-comma {
@@ -3707,11 +3710,11 @@ export const MOTION_GROUP_10: ComponentItem[] = [
         will-change: transform;
       }
       .live-strip span {
-        height: 26px;
-        line-height: 26px;
+        height: 30px;
+        line-height: 30px;
       }
       .live-lbl {
-        font-size: 12.5px;
+        font-size: 14px;
         font-weight: 500;
         color: #64748b;
         margin-left: -3px;
@@ -3815,7 +3818,7 @@ export const MOTION_GROUP_10: ComponentItem[] = [
 
         for (let i = 0; i < 4; i++) {
           const d = digitSprings[i].step(dt);
-          strips[i].style.transform = 'translate3d(0, ' + (-d * 26).toFixed(2) + 'px, 0)';
+          strips[i].style.transform = 'translate3d(0, ' + (-d * 30).toFixed(2) + 'px, 0)';
         }
 
         const sc = scaleSpring.step(dt);

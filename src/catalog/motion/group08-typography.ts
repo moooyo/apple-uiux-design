@@ -50,8 +50,10 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .ww-band {
         position: relative;
-        width: min(560px, 86vw);
-        height: 148px;
+        width: fit-content;
+        min-width: min(410px, 84vw);
+        padding: 0 38px;
+        height: 136px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -62,11 +64,11 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         left: 0;
         right: 0;
         height: 1px;
-        background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.08) 12%, rgba(15, 23, 42, 0.08) 88%, transparent 100%);
+        background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.09) 10%, rgba(15, 23, 42, 0.09) 90%, transparent 100%);
         pointer-events: none;
       }
       [data-theme="dark"] .ww-rail {
-        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 12%, rgba(255, 255, 255, 0.1) 88%, transparent 100%);
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.11) 10%, rgba(255, 255, 255, 0.11) 90%, transparent 100%);
       }
       .ww-rail-top { top: 0; }
       .ww-rail-bot { bottom: 0; }
@@ -75,35 +77,44 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         top: 0;
         bottom: 0;
         left: 0;
-        width: 112px;
+        width: 108px;
         background: linear-gradient(90deg,
           transparent 0%,
-          color-mix(in srgb, var(--accent) 8%, transparent) 22%,
+          color-mix(in srgb, var(--accent) 6%, transparent) 18%,
           color-mix(in srgb, var(--accent) 16%, transparent) 50%,
-          color-mix(in srgb, var(--accent) 8%, transparent) 78%,
+          color-mix(in srgb, var(--accent) 6%, transparent) 82%,
           transparent 100%);
         pointer-events: none;
         will-change: transform;
       }
+      .ww-lens::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 50%;
+        width: 1px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 32%, transparent), transparent 32%, transparent 68%, color-mix(in srgb, var(--accent) 32%, transparent));
+      }
       .ww-lens-top, .ww-lens-bot {
         position: absolute;
-        left: 8%;
-        right: 8%;
-        height: 1.5px;
+        left: 4%;
+        right: 4%;
+        height: 2px;
         background: linear-gradient(90deg, transparent, var(--accent), transparent);
-        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
       }
       .ww-lens-top::after, .ww-lens-bot::after {
         content: "";
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 4px;
-        height: 4px;
-        margin: -2px 0 0 -2px;
+        width: 4.5px;
+        height: 4.5px;
+        margin: -2.25px 0 0 -2.25px;
         border-radius: 50%;
         background: var(--accent);
-        box-shadow: 0 0 6px var(--accent);
+        box-shadow: 0 0 7px var(--accent);
       }
       .ww-lens-top { top: 0; }
       .ww-lens-bot { bottom: 0; }
@@ -113,10 +124,10 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         display: inline-flex;
         align-items: baseline;
         justify-content: center;
-        font-size: clamp(40px, 7.8vw, 62px);
-        letter-spacing: 0.04em;
+        font-size: clamp(42px, 7.6vw, 60px);
+        letter-spacing: 0.045em;
         line-height: 1;
-        color: #111827;
+        color: #0f172a;
       }
       [data-theme="dark"] .ww-word {
         color: #f8fafc;
@@ -181,7 +192,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
 
       const idle = FORMA.createIdleController(sceneEl, 1800);
-      const lensX = new FORMA.Spring(90, { stiffness: 210, damping: 25 });
+      const lensX = new FORMA.Spring(58, { stiffness: 210, damping: 25 });
       const pulse = new FORMA.Spring(0, { stiffness: 260, damping: 18 });
 
       function applyAccent() {
@@ -207,18 +218,18 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const rad = Number(FORMA.params.lensRadius) || 82;
 
         if (idle.idle) {
-          // Smooth sinusoidal sweep from left edge through center to right edge
-          const u = 0.5 - 0.5 * Math.cos(elapsed * 1.05 * spd);
-          lensX.set(u * (br.width * 0.84) + br.width * 0.08);
+          // Smooth sinusoidal sweep directly across the word from P to N
+          const u = 0.5 - 0.5 * Math.cos(elapsed * 0.92 * spd + 0.15);
+          lensX.set(u * (br.width * 0.80) + br.width * 0.10);
         }
 
         const lx = lensX.step(dt);
         const pBoost = Math.max(0, pulse.step(dt));
-        const lensW = Math.max(82, rad * 1.5);
+        const lensW = Math.max(88, rad * 1.45);
         lensEl.style.width = lensW.toFixed(1) + 'px';
         lensEl.style.transform = 'translate3d(' + (lx - lensW / 2).toFixed(1) + 'px,0,0)';
 
-        const sigma = rad * 0.62;
+        const sigma = rad * 0.58;
         const inv2s2 = 1 / (2 * sigma * sigma);
         const accent = String(FORMA.params.accent || '#0ea5e9');
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -229,14 +240,14 @@ export const MOTION_GROUP_08: ComponentItem[] = [
           const gx = gr.left - br.left + gr.width * 0.5;
           const d = gx - lx;
           const inf = Math.exp(-d * d * inv2s2);
-          const weight = Math.round(240 + inf * 660);
-          const stroke = (inf * 1.15).toFixed(2);
-          const sc = 1 + inf * (0.055 + pBoost * 0.03);
+          const weight = Math.round(280 + inf * 620);
+          const stroke = (inf * 1.45).toFixed(2);
+          const sc = 1 + inf * (0.065 + pBoost * 0.03);
           g.style.fontWeight = String(weight);
           g.style.fontVariationSettings = '"wght" ' + weight;
           g.style.webkitTextStroke = stroke + 'px currentColor';
           g.style.transform = 'scale(' + sc.toFixed(3) + ')';
-          g.style.opacity = (0.78 + inf * 0.22).toFixed(3);
+          g.style.opacity = (0.86 + inf * 0.14).toFixed(3);
         }
 
         const tr = ticksWrap.getBoundingClientRect();
@@ -267,7 +278,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
     defaultStageTheme: 'dark',
     params: [
       { key: 'flipRate', labelZh: '翻牌速度', labelEn: 'Flip Rate', type: 'range', defaultValue: 16, min: 8, max: 30, step: 2, unit: 'Hz' },
-      { key: 'holdSec', labelZh: '停留时长', labelEn: 'Hold Time', type: 'range', defaultValue: 1.4, min: 0.8, max: 3.5, step: 0.2, unit: 's' },
+      { key: 'holdSec', labelZh: '停留时长', labelEn: 'Hold Time', type: 'range', defaultValue: 1.8, min: 0.8, max: 3.5, step: 0.2, unit: 's' },
       { key: 'accent', labelZh: '环境冷光', labelEn: 'Ambient Glow', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
@@ -318,8 +329,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .sf-tray {
         display: grid;
-        grid-template-columns: repeat(8, clamp(34px, 6.2vw, 48px));
-        gap: 5px;
+        grid-template-columns: repeat(8, clamp(36px, 6.4vw, 50px));
+        gap: 4px;
         padding: 4px;
         border-radius: 9px;
         background: #040507;
@@ -327,7 +338,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .sf-cell {
         position: relative;
-        height: clamp(46px, 8.2vw, 64px);
+        height: clamp(48px, 8.4vw, 66px);
         border-radius: 6px;
         perspective: 320px;
         user-select: none;
@@ -351,7 +362,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: clamp(20px, 3.6vw, 28px);
+        font-size: clamp(22px, 3.8vw, 30px);
         font-weight: 700;
         letter-spacing: 0;
         color: #f8fafc;
@@ -489,21 +500,26 @@ export const MOTION_GROUP_08: ComponentItem[] = [
           const target = padded[i];
           c.targetChar = target;
           c.queue = [];
+          if (c.curChar === target && target === ' ') {
+            c.delay = 0;
+            c.flipT = 1;
+            continue;
+          }
           const steps = 4 + (i % 3) * 2;
-          const startPos = Math.max(0, ALPHA.indexOf(c.curChar));
+          const startPos = Math.max(1, ALPHA.indexOf(c.curChar));
           for (let s = 1; s < steps; s++) {
-            const pick = ALPHA[(startPos + s * 5 + i * 3) % ALPHA.length];
-            c.queue.push(pick === ' ' ? '0' : pick);
+            const pick = ALPHA[1 + ((startPos + s * 5 + i * 3) % (ALPHA.length - 1))];
+            c.queue.push(pick);
           }
           c.queue.push(target);
-          c.delay = i * 0.085;
+          c.delay = i * 0.08;
           c.flipT = 1;
         }
       }
 
-      // Start already displaying SHIPPED cleanly, then cascade to CRAFTED after ~0.8s
+      // Start already displaying SHIPPED cleanly, then cascade to CRAFTED after ~1.0s
       snapWord(WORDS[0]);
-      holdTimer = 0.55;
+      holdTimer = 0.8;
 
       board.addEventListener('click', () => {
         idle.markInput();
@@ -631,7 +647,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 10px;
       }
       .rm-tracks::before, .rm-tracks::after {
         content: "";
@@ -641,11 +657,11 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         height: 1px;
         background: linear-gradient(90deg, transparent, rgba(15,23,42,0.06) 20%, rgba(15,23,42,0.06) 80%, transparent);
       }
-      .rm-tracks::before { top: -18px; }
-      .rm-tracks::after { bottom: -18px; }
+      .rm-tracks::before { top: -16px; }
+      .rm-tracks::after { bottom: -16px; }
       .rm-row {
         position: relative;
-        height: 36px;
+        height: 38px;
         overflow: visible;
         display: flex;
         align-items: center;
@@ -657,16 +673,16 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         will-change: transform;
       }
       .rm-row-1 .rm-strip {
-        font-size: clamp(22px, 3.8vw, 30px);
+        font-size: clamp(24px, 4.1vw, 32px);
         font-weight: 800;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
         color: #0f172a;
       }
       .rm-row-2 .rm-strip {
-        font-size: clamp(18px, 3vw, 24px);
+        font-size: clamp(20px, 3.5vw, 27px);
         font-weight: 400;
-        letter-spacing: 0.05em;
-        color: #334155;
+        letter-spacing: 0.03em;
+        color: #1e293b;
       }
       [data-theme="dark"] .rm-row-1 .rm-strip { color: #f8fafc; }
       [data-theme="dark"] .rm-row-2 .rm-strip { color: #cbd5e1; }
@@ -813,15 +829,18 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         base1.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,0,0)';
         base2.style.transform = 'translate3d(' + x2.toFixed(1) + 'px,0,0)';
 
-        // Cylindrical optical magnification centered inside the pill clip (4px inset)
-        const clipHalf = (pillW - 8) * 0.5;
-        const centerInScene = lx + 4 + clipHalf;
-        const mx1 = (x1 - centerInScene) * mag + clipHalf;
-        const mx2 = (x2 - centerInScene) * mag + clipHalf;
+        // Cylindrical optical magnification centered cleanly inside the pill clip (3px inset)
+        const clipInset = 3;
+        const clipHalf = (pillW - clipInset * 2) * 0.5;
+        const centerInScene = lx + clipInset + clipHalf;
+        const scaleX = mag;
+        const scaleY = mag * 1.04;
+        const mx1 = (x1 - centerInScene) * scaleX + clipHalf;
+        const mx2 = (x2 - centerInScene) * scaleX + clipHalf;
         mag1.style.transformOrigin = 'left center';
         mag2.style.transformOrigin = 'left center';
-        mag1.style.transform = 'translate3d(' + mx1.toFixed(1) + 'px,0,0) scale(' + (mag * 1.06).toFixed(3) + ',' + mag.toFixed(3) + ')';
-        mag2.style.transform = 'translate3d(' + mx2.toFixed(1) + 'px,0,0) scale(' + (mag * 1.06).toFixed(3) + ',' + mag.toFixed(3) + ')';
+        mag1.style.transform = 'translate3d(' + mx1.toFixed(1) + 'px,0,0) scale(' + scaleX.toFixed(3) + ',' + scaleY.toFixed(3) + ')';
+        mag2.style.transform = 'translate3d(' + mx2.toFixed(1) + 'px,0,0) scale(' + scaleX.toFixed(3) + ',' + scaleY.toFixed(3) + ')';
       });
     `,
   },
@@ -872,7 +891,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .ls-stage {
         position: relative;
-        padding: 46px 26px;
+        padding: 58px 26px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -880,7 +899,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       .ls-line {
         position: relative;
         z-index: 2;
-        font-size: clamp(18px, 3.6vw, 28px);
+        font-size: clamp(18px, 3.4vw, 26px);
         font-weight: 600;
         letter-spacing: 0.16em;
         white-space: pre;
@@ -888,66 +907,66 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .ls-ch {
         display: inline-block;
-        transition: color 80ms linear;
+        transition: color 70ms linear;
       }
       .ls-ch-clear {
         color: #f8fafc;
-        text-shadow: 0 0 12px rgba(255, 255, 255, 0.24);
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
       }
       .ls-ch-hot {
-        color: #bae6fd;
+        color: #e0f2fe;
         text-shadow: 0 0 10px var(--accent), 0 0 22px var(--accent);
       }
       .ls-ch-enc {
-        color: rgba(255, 255, 255, 0.17);
+        color: rgba(255, 255, 255, 0.16);
       }
       .ls-beam {
         position: absolute;
         top: 0;
         bottom: 0;
         left: 0;
-        width: 44px;
-        margin-left: -22px;
+        width: 24px;
+        margin-left: -12px;
         pointer-events: none;
         z-index: 4;
         will-change: transform, opacity;
       }
       .ls-beam-halo {
         position: absolute;
-        inset: 0;
+        inset: 4% 0;
         background: linear-gradient(180deg,
           transparent 0%,
-          color-mix(in srgb, var(--accent) 44%, transparent) 30%,
-          color-mix(in srgb, var(--accent) 62%, transparent) 50%,
-          color-mix(in srgb, var(--accent) 44%, transparent) 70%,
+          color-mix(in srgb, var(--accent) 42%, transparent) 18%,
+          color-mix(in srgb, var(--accent) 68%, transparent) 50%,
+          color-mix(in srgb, var(--accent) 42%, transparent) 82%,
           transparent 100%);
-        filter: blur(11px);
+        filter: blur(7px);
       }
       .ls-beam-core {
         position: absolute;
-        top: 6%;
-        bottom: 6%;
+        top: 2%;
+        bottom: 2%;
         left: 50%;
-        width: 2.5px;
-        margin-left: -1.25px;
+        width: 2px;
+        margin-left: -1px;
         background: linear-gradient(180deg,
           transparent 0%,
-          var(--accent) 22%,
+          var(--accent) 12%,
           #ffffff 50%,
-          var(--accent) 78%,
+          var(--accent) 88%,
           transparent 100%);
-        box-shadow: 0 0 12px var(--accent), 0 0 26px var(--accent);
+        box-shadow: 0 0 8px var(--accent), 0 0 20px var(--accent);
       }
       .ls-beam-flare {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 34px;
-        height: 34px;
-        margin: -17px 0 0 -17px;
-        border-radius: 50%;
-        background: radial-gradient(circle, #ffffff 0%, color-mix(in srgb, var(--accent) 85%, transparent) 34%, transparent 72%);
-        filter: blur(2px);
+        width: 10px;
+        height: 44px;
+        margin: -22px 0 0 -5px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse, #ffffff 0%, color-mix(in srgb, var(--accent) 80%, transparent) 46%, transparent 78%);
+        filter: blur(1.8px);
       }
     `,
     js: `
@@ -977,9 +996,9 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
 
       const idle = FORMA.createIdleController(box, 2000);
-      const scanSp = new FORMA.Spring(-0.08, { stiffness: 220, damping: 28 });
-      // Cycle: 0..0.22 idle cipher, 0.22..0.88 laser sweep, 0.88..1.35 clean hold
-      let cycleT = 0.05;
+      const scanSp = new FORMA.Spring(-0.02, { stiffness: 180, damping: 26 });
+      // Cycle: 0..0.18 idle cipher with poised beam, 0.18..1.05 cinematic laser sweep, 1.05..1.65 clean hold
+      let cycleT = 0.04;
       let frameTick = 0;
 
       box.addEventListener('pointermove', (e) => {
@@ -989,8 +1008,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       });
       box.addEventListener('click', () => {
         idle.markInput();
-        cycleT = 0.2;
-        scanSp.snap(-0.04);
+        cycleT = 0.18;
+        scanSp.snap(-0.02);
         scanSp.set(1.06);
       });
 
@@ -999,11 +1018,11 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const glow = Number(FORMA.params.beamGlow) || 1.0;
 
         if (idle.idle) {
-          cycleT = (cycleT + dt * 0.34 * spd) % 1.38;
-          if (cycleT < 0.2) {
-            scanSp.snap(-0.08);
-          } else if (cycleT < 0.9) {
-            const u = (cycleT - 0.2) / 0.7;
+          cycleT = (cycleT + dt * 0.30 * spd) % 1.65;
+          if (cycleT < 0.18) {
+            scanSp.snap(-0.02);
+          } else if (cycleT < 1.05) {
+            const u = (cycleT - 0.18) / 0.87;
             // Smooth ease-in-out sweep
             const eased = u * u * (3 - 2 * u);
             scanSp.set(-0.02 + eased * 1.08);
@@ -1104,10 +1123,10 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         position: relative;
         z-index: 3;
         display: flex;
-        gap: clamp(5px, 1.2vw, 10px);
-        font-size: clamp(46px, 9vw, 72px);
+        gap: clamp(9px, 1.6vw, 15px);
+        font-size: clamp(46px, 8.6vw, 68px);
         font-weight: 800;
-        letter-spacing: -0.04em;
+        letter-spacing: 0.01em;
         line-height: 0.94;
         color: #111827;
       }
@@ -1180,15 +1199,15 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const obj = {
           el,
           sh,
-          y: -145 - i * 18,
+          y: -140 - i * 16,
           vy: 0,
-          rot: (i % 2 === 0 ? -1 : 1) * (4 + i * 1.1),
+          rot: (i % 2 === 0 ? -1 : 1) * (3.2 + (i % 3) * 0.8),
           delay: i * 0.068,
           squash: 0,
         };
         slot.addEventListener('pointerenter', () => {
-          obj.vy = -420;
-          obj.rot = (Math.random() - 0.5) * 14;
+          obj.vy = -410;
+          obj.rot = (Math.random() - 0.5) * 9;
           obj.delay = 0;
         });
         letters.push(obj);
@@ -1201,9 +1220,9 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         restTimer = 0;
         for (let i = 0; i < letters.length; i++) {
           const l = letters[i];
-          l.y = -150 - i * 16;
+          l.y = -142 - i * 15;
           l.vy = 0;
-          l.rot = (i % 2 === 0 ? -1 : 1) * (5 + i * 0.9);
+          l.rot = (i % 2 === 0 ? -1 : 1) * (3.4 + (i % 3) * 0.8);
           l.delay = i * 0.065;
           l.squash = 0;
         }
@@ -1276,7 +1295,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
     defaultStageTheme: 'dark',
     params: [
       { key: 'drawSpeed', labelZh: '书写速度', labelEn: 'Draw Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.2, step: 0.1, unit: 'x' },
-      { key: 'strokeW', labelZh: '笔锋粗细', labelEn: 'Stroke Width', type: 'range', defaultValue: 2.2, min: 1.2, max: 4.0, step: 0.2, unit: 'px' },
+      { key: 'strokeW', labelZh: '笔锋粗细', labelEn: 'Stroke Width', type: 'range', defaultValue: 1.9, min: 1.2, max: 4.0, step: 0.2, unit: 'px' },
       { key: 'accent', labelZh: '冷光色调', labelEn: 'Laser Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
@@ -1285,43 +1304,42 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         <svg class="sig-svg" viewBox="0 0 460 180" fill="none">
           <defs>
             <filter id="sigBloom" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="5.5" result="b1" />
-              <feGaussianBlur stdDeviation="2.2" result="b2" />
+              <feGaussianBlur stdDeviation="4.2" result="b1" />
+              <feGaussianBlur stdDeviation="1.6" result="b2" />
               <feMerge>
                 <feMergeNode in="b1" />
                 <feMergeNode in="b2" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
-            <filter id="sigTipGlow" x="-120%" y="-120%" width="340%" height="340%">
-              <feGaussianBlur stdDeviation="6" result="g" />
+            <filter id="sigTipGlow" x="-140%" y="-140%" width="380%" height="380%">
+              <feGaussianBlur stdDeviation="5.5" result="g" />
               <feMerge>
                 <feMergeNode in="g" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
-          <!-- Faint unetched guide ("forma.") -->
+          <!-- Faint unetched calligraphic guide ("forma.") -->
           <path id="sigGhost"
-            d="M 78,108 C 94,86 112,48 117,33 C 121,22 108,22 102,42 C 94,68 85,114 78,136 C 73,150 64,149 69,134 C 76,114 96,95 118,86 C 128,82 142,78 152,82 C 162,86 162,102 151,108 C 140,113 128,106 130,94 C 132,83 145,78 155,84 C 164,90 172,91 182,81 C 187,76 192,76 190,84 C 187,94 183,105 190,108 C 198,111 208,96 218,83 C 224,75 231,77 228,89 C 225,98 222,107 226,107 C 232,107 242,84 252,80 C 259,77 264,82 260,94 C 257,102 255,107 260,107 C 266,107 277,83 288,80 C 296,78 300,84 296,96 C 292,106 298,110 310,101 C 322,92 336,78 350,80 C 361,82 363,94 355,104 C 347,112 333,109 332,98 C 331,88 342,79 354,80 C 363,81 366,89 361,101 C 357,109 367,110 380,99"
-            stroke="rgba(148, 197, 255, 0.08)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            d="M 86,104 C 102,84 118,52 121,36 C 123,26 112,26 107,44 C 100,70 92,116 86,136 C 82,149 74,148 79,134 C 86,115 103,97 124,89 C 134,85 144,81 154,83 C 164,86 165,101 154,107 C 143,112 132,105 135,94 C 138,84 150,80 160,86 C 168,91 176,88 184,79 C 188,74 193,76 190,85 C 187,95 184,106 192,107 C 201,108 212,92 220,82 C 225,76 231,79 227,91 C 224,100 221,107 226,107 C 232,107 244,84 253,80 C 260,77 265,82 261,94 C 258,102 256,107 261,107 C 268,107 280,83 290,80 C 297,78 302,84 297,96 C 293,106 300,109 312,100 C 324,91 337,79 351,81 C 361,83 363,95 354,104 C 345,112 332,109 332,98 C 332,88 343,79 355,81 C 363,82 365,91 360,101 C 356,109 367,109 378,99"
+            stroke="rgba(148, 197, 255, 0.065)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
           <!-- Cold-blue outer glow layer -->
           <path id="sigGlowPath"
-            d="M 78,108 C 94,86 112,48 117,33 C 121,22 108,22 102,42 C 94,68 85,114 78,136 C 73,150 64,149 69,134 C 76,114 96,95 118,86 C 128,82 142,78 152,82 C 162,86 162,102 151,108 C 140,113 128,106 130,94 C 132,83 145,78 155,84 C 164,90 172,91 182,81 C 187,76 192,76 190,84 C 187,94 183,105 190,108 C 198,111 208,96 218,83 C 224,75 231,77 228,89 C 225,98 222,107 226,107 C 232,107 242,84 252,80 C 259,77 264,82 260,94 C 257,102 255,107 260,107 C 266,107 277,83 288,80 C 296,78 300,84 296,96 C 292,106 298,110 310,101 C 322,92 336,78 350,80 C 361,82 363,94 355,104 C 347,112 333,109 332,98 C 331,88 342,79 354,80 C 363,81 366,89 361,101 C 357,109 367,110 380,99"
-            stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" filter="url(#sigBloom)" />
+            d="M 86,104 C 102,84 118,52 121,36 C 123,26 112,26 107,44 C 100,70 92,116 86,136 C 82,149 74,148 79,134 C 86,115 103,97 124,89 C 134,85 144,81 154,83 C 164,86 165,101 154,107 C 143,112 132,105 135,94 C 138,84 150,80 160,86 C 168,91 176,88 184,79 C 188,74 193,76 190,85 C 187,95 184,106 192,107 C 201,108 212,92 220,82 C 225,76 231,79 227,91 C 224,100 221,107 226,107 C 232,107 244,84 253,80 C 260,77 265,82 261,94 C 258,102 256,107 261,107 C 268,107 280,83 290,80 C 297,78 302,84 297,96 C 293,106 300,109 312,100 C 324,91 337,79 351,81 C 361,83 363,95 354,104 C 345,112 332,109 332,98 C 332,88 343,79 355,81 C 363,82 365,91 360,101 C 356,109 367,109 378,99"
+            stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.58" filter="url(#sigBloom)" />
           <!-- Crisp icy-white core -->
           <path id="sigPath"
-            d="M 78,108 C 94,86 112,48 117,33 C 121,22 108,22 102,42 C 94,68 85,114 78,136 C 73,150 64,149 69,134 C 76,114 96,95 118,86 C 128,82 142,78 152,82 C 162,86 162,102 151,108 C 140,113 128,106 130,94 C 132,83 145,78 155,84 C 164,90 172,91 182,81 C 187,76 192,76 190,84 C 187,94 183,105 190,108 C 198,111 208,96 218,83 C 224,75 231,77 228,89 C 225,98 222,107 226,107 C 232,107 242,84 252,80 C 259,77 264,82 260,94 C 257,102 255,107 260,107 C 266,107 277,83 288,80 C 296,78 300,84 296,96 C 292,106 298,110 310,101 C 322,92 336,78 350,80 C 361,82 363,94 355,104 C 347,112 333,109 332,98 C 331,88 342,79 354,80 C 363,81 366,89 361,101 C 357,109 367,110 380,99"
-            stroke="#e8f5ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            d="M 86,104 C 102,84 118,52 121,36 C 123,26 112,26 107,44 C 100,70 92,116 86,136 C 82,149 74,148 79,134 C 86,115 103,97 124,89 C 134,85 144,81 154,83 C 164,86 165,101 154,107 C 143,112 132,105 135,94 C 138,84 150,80 160,86 C 168,91 176,88 184,79 C 188,74 193,76 190,85 C 187,95 184,106 192,107 C 201,108 212,92 220,82 C 225,76 231,79 227,91 C 224,100 221,107 226,107 C 232,107 244,84 253,80 C 260,77 265,82 261,94 C 258,102 256,107 261,107 C 268,107 280,83 290,80 C 297,78 302,84 297,96 C 293,106 300,109 312,100 C 324,91 337,79 351,81 C 361,83 363,95 354,104 C 345,112 332,109 332,98 C 332,88 343,79 355,81 C 363,82 365,91 360,101 C 356,109 367,109 378,99"
+            stroke="#e0f2fe" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
           <!-- Trailing period -->
           <circle id="sigIDot" cx="0" cy="0" r="0" fill="none" opacity="0" />
-          <circle id="sigPeriod" cx="394" cy="105" r="2.7" fill="#e8f5ff" opacity="0" filter="url(#sigBloom)" />
-          <!-- Star-flared laser tip -->
+          <circle id="sigPeriod" cx="390" cy="104" r="2.2" fill="#e0f2fe" opacity="0" filter="url(#sigBloom)" />
+          <!-- Optical pinpoint plasma laser tip -->
           <g id="sigTipGroup" opacity="0">
-            <circle cx="0" cy="0" r="14" fill="var(--accent)" opacity="0.34" filter="url(#sigTipGlow)" />
-            <ellipse cx="0" cy="0" rx="18" ry="1.6" fill="#e0f2fe" opacity="0.72" />
-            <ellipse cx="0" cy="0" rx="1.6" ry="18" fill="#e0f2fe" opacity="0.72" />
-            <circle cx="0" cy="0" r="3.4" fill="#ffffff" />
+            <circle cx="0" cy="0" r="13" fill="var(--accent)" opacity="0.32" filter="url(#sigTipGlow)" />
+            <circle cx="0" cy="0" r="5.5" fill="var(--accent)" opacity="0.72" filter="url(#sigTipGlow)" />
+            <circle cx="0" cy="0" r="2.4" fill="#ffffff" />
           </g>
         </svg>
       </div>
@@ -1343,11 +1361,11 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .sig-ambient {
         position: absolute;
-        width: 440px;
-        height: 220px;
+        width: 520px;
+        height: 240px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 72%);
-        filter: blur(34px);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 72%);
+        filter: blur(42px);
         pointer-events: none;
       }
       .sig-svg {
@@ -1395,15 +1413,15 @@ export const MOTION_GROUP_08: ComponentItem[] = [
 
       FORMA.createLoop(({ dt }) => {
         const spd = Number(FORMA.params.drawSpeed) || 1.0;
-        const sw = Number(FORMA.params.strokeW) || 2.2;
+        const sw = Number(FORMA.params.strokeW) || 1.9;
         path.setAttribute('stroke-width', sw.toFixed(1));
-        glowPath.setAttribute('stroke-width', (sw * 2.1).toFixed(1));
+        glowPath.setAttribute('stroke-width', (sw * 1.95).toFixed(1));
 
         if (progress < 1) {
-          progress = Math.min(1, progress + dt * 0.42 * spd);
+          progress = Math.min(1, progress + dt * 0.36 * spd);
         } else {
           hold += dt;
-          if (hold > 1.45) {
+          if (hold > 2.1) {
             progress = 0;
             hold = 0;
           }
@@ -1706,15 +1724,15 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         if (idle.idle && !dragging) {
           timer += dt;
-          if (autoPhase === 0 && timer > 0.72) {
+          if (autoPhase === 0 && timer > 1.25) {
             autoPhase = 1;
             timer = 0;
             setSaved(true);
-          } else if (autoPhase === 1 && timer > 3.2) {
+          } else if (autoPhase === 1 && timer > 3.6) {
             autoPhase = 2;
             timer = 0;
             setSaved(false);
-          } else if (autoPhase === 2 && timer > 1.2) {
+          } else if (autoPhase === 2 && timer > 1.35) {
             autoPhase = 1;
             timer = 0;
             setSaved(true);
@@ -2110,11 +2128,11 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .fs-wash {
         position: absolute;
-        width: 210px;
-        height: 68px;
+        width: 240px;
+        height: 82px;
         border-radius: 999px;
-        background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
-        filter: blur(10px);
+        background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 28%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 46%, transparent 74%);
+        filter: blur(14px);
         pointer-events: none;
         will-change: transform, opacity;
       }
@@ -2527,7 +2545,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const period = Number(FORMA.params.cycleSec) || 3.4;
         if (idle.idle) {
           timer += dt;
-          if (phase === 0 && timer >= 0.72) {
+          if (phase === 0 && timer >= 1.25) {
             phase = 1;
             timer = 0;
             setOpen(true);
@@ -2535,7 +2553,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
             phase = 2;
             timer = 0;
             setOpen(false);
-          } else if (phase === 2 && timer >= 1.2) {
+          } else if (phase === 2 && timer >= 1.3) {
             phase = 1;
             timer = 0;
             setOpen(true);
@@ -2547,6 +2565,9 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const sc = 0.92 + t * 0.08;
         pop.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
         pop.style.opacity = FORMA.clamp(t, 0, 1).toFixed(3);
+        pop.style.pointerEvents = t > 0.2 ? 'auto' : 'none';
+        const supGlow = open ? (12 + Math.sin(elapsed * 4) * 4) : (4 + (Math.sin(elapsed * 3.4) * 0.5 + 0.5) * 6);
+        sup.style.boxShadow = '0 0 ' + supGlow.toFixed(1) + 'px color-mix(in srgb, var(--accent) ' + (open ? '78%' : '48%') + ', transparent)';
       });
     `,
   },
@@ -2797,8 +2818,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'sparkCount', labelZh: '单次粒子', labelEn: 'Spark Count', type: 'range', defaultValue: 10, min: 4, max: 18, step: 2 },
-      { key: 'burstR', labelZh: '扩散半径', labelEn: 'Burst Radius', type: 'range', defaultValue: 74, min: 48, max: 108, step: 4, unit: 'px' },
+      { key: 'sparkCount', labelZh: '单次粒子', labelEn: 'Spark Count', type: 'range', defaultValue: 12, min: 4, max: 18, step: 2 },
+      { key: 'burstR', labelZh: '扩散半径', labelEn: 'Burst Radius', type: 'range', defaultValue: 92, min: 56, max: 124, step: 4, unit: 'px' },
       { key: 'accent', labelZh: '粒子色', labelEn: 'Spark Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
@@ -2806,24 +2827,24 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         <div class="cl-stage-box">
           <canvas id="clCanvas"></canvas>
           <div class="cl-bubble mono" id="clBubble"><span class="cl-b-dot"></span><span id="clBubText">+1</span></div>
-          <svg class="cl-arc-svg" viewBox="0 0 132 132" width="132" height="132">
+          <svg class="cl-arc-svg" viewBox="0 0 176 176" width="176" height="176">
             <defs>
               <filter id="clGlow" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="2.6" result="b" />
+                <feGaussianBlur stdDeviation="3" result="b" />
                 <feMerge>
                   <feMergeNode in="b" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
             </defs>
-            <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1" />
-            <circle cx="66" cy="66" r="45" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.4" />
-            <circle id="clArc" cx="66" cy="66" r="45" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="282.74" stroke-dashoffset="282.74" filter="url(#clGlow)" />
+            <circle cx="88" cy="88" r="76" fill="none" stroke="rgba(148,163,184,0.10)" stroke-width="1.2" />
+            <circle cx="88" cy="88" r="60" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1.6" />
+            <circle id="clArc" cx="88" cy="88" r="60" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" transform="rotate(-90 88 88)" stroke-dasharray="376.99" stroke-dashoffset="376.99" filter="url(#clGlow)" />
           </svg>
           <button class="cl-btn" id="clBtn" type="button" aria-label="Applause">
-            <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
-              <path d="M10.8 5.2l-0.8-2.2M14 4.5V2.2M17.2 5.2l0.8-2.2" stroke="#93c5fd" stroke-width="1.4" stroke-linecap="round" opacity="0.85" />
-              <path d="M11.6 11.4V8.8a1.1 1.1 0 0 1 2.2 0v2.4m0-1.6V7.6a1.1 1.1 0 0 1 2.2 0v4.1m0-2.5a1.1 1.1 0 0 1 2.2 0v4.8c0 3.7-2.6 6.4-6 6.4-2.5 0-4.6-1.5-5.6-3.7l-1.4-3.1a1.15 1.15 0 0 1 1.9-1.2l1.6 1.8V10.4a1.1 1.1 0 0 1 2.2 0v1" fill="#e0f2fe" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+            <svg viewBox="0 0 28 28" width="32" height="32" fill="none">
+              <path d="M10.4 5.2l-0.9-2.4M14 4.4V1.8M17.6 5.2l0.9-2.4" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round" opacity="0.95" />
+              <path d="M11.6 11.4V8.8a1.1 1.1 0 0 1 2.2 0v2.4m0-1.6V7.6a1.1 1.1 0 0 1 2.2 0v4.1m0-2.5a1.1 1.1 0 0 1 2.2 0v4.8c0 3.7-2.6 6.4-6 6.4-2.5 0-4.6-1.5-5.6-3.7l-1.4-3.1a1.15 1.15 0 0 1 1.9-1.2l1.6 1.8V10.4a1.1 1.1 0 0 1 2.2 0v1" fill="#e0f2fe" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </div>
@@ -2845,8 +2866,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .cl-stage-box {
         position: relative;
-        width: 260px;
-        height: 260px;
+        width: 300px;
+        height: 300px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2854,8 +2875,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       #clCanvas {
         position: absolute;
         inset: 0;
-        width: 260px;
-        height: 260px;
+        width: 300px;
+        height: 300px;
         pointer-events: none;
         z-index: 2;
       }
@@ -2868,44 +2889,44 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         position: absolute;
         top: 52px;
         z-index: 5;
-        height: 22px;
-        padding: 0 9px;
+        height: 24px;
+        padding: 0 10px;
         border-radius: 999px;
-        background: rgba(15, 23, 38, 0.9);
-        border: 1px solid color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.14));
+        background: rgba(15, 23, 38, 0.94);
+        border: 1px solid color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.16));
         color: #e0f2fe;
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.58), 0 0 16px color-mix(in srgb, var(--accent) 32%, transparent);
         pointer-events: none;
         will-change: transform, opacity;
       }
       .cl-b-dot {
-        width: 4px;
-        height: 4px;
+        width: 4.5px;
+        height: 4.5px;
         border-radius: 50%;
         background: var(--accent);
-        box-shadow: 0 0 6px var(--accent);
+        box-shadow: 0 0 7px var(--accent);
       }
       .cl-btn {
         position: relative;
         z-index: 4;
-        width: 64px;
-        height: 64px;
+        width: 78px;
+        height: 78px;
         border-radius: 50%;
-        border: 1px solid color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.14));
-        background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 26%, #17233b) 0%, #0d1320 68%, #080b12 100%);
+        border: 1px solid color-mix(in srgb, var(--accent) 42%, rgba(255, 255, 255, 0.18));
+        background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 34%, #1a2946) 0%, #0d1524 68%, #080c14 100%);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         box-shadow:
-          0 0 28px color-mix(in srgb, var(--accent) 24%, transparent),
-          0 12px 28px rgba(0, 0, 0, 0.72),
-          inset 0 1px 1px rgba(255, 255, 255, 0.22);
+          0 0 36px color-mix(in srgb, var(--accent) 34%, transparent),
+          0 14px 32px rgba(0, 0, 0, 0.74),
+          inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
         will-change: transform;
       }
     `,
@@ -2927,12 +2948,12 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       if (FORMA.onUpdate) FORMA.onUpdate(applyAccent);
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = 260, H = 260;
+      const W = 300, H = 300;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      const CIRC = 2 * Math.PI * 45;
+      const CIRC = 2 * Math.PI * 60;
       const idle = FORMA.createIdleController(stageEl, 2200);
       const scaleSp = new FORMA.Spring(1, { stiffness: 400, damping: 16 });
       const bubY = new FORMA.Spring(0, { stiffness: 260, damping: 20 });
@@ -2951,25 +2972,25 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         bubY.snap(10);
         bubY.set(-8);
         scaleSp.impulse(-2.6);
-        chargeSp.set(FORMA.clamp(combo / 14, 0.12, 1));
+        chargeSp.set(FORMA.clamp(combo / 14, 0.14, 1));
 
-        rings.push({ r: 34, maxR: 102, life: 1.0 });
+        rings.push({ r: 44, maxR: 132, life: 1.0 });
 
-        const n = Math.round(Number(FORMA.params.sparkCount) || 10);
-        const rad = Number(FORMA.params.burstR) || 74;
+        const n = Math.round(Number(FORMA.params.sparkCount) || 12);
+        const rad = Number(FORMA.params.burstR) || 92;
         for (let i = 0; i < n; i++) {
-          const ang = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
-          const spd = rad * (1.25 + Math.random() * 0.9);
+          const ang = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+          const spd = rad * (1.15 + Math.random() * 0.85);
           sparks.push({
-            x: W / 2 + Math.cos(ang) * 34,
-            y: H / 2 + Math.sin(ang) * 34,
+            x: W / 2 + Math.cos(ang) * 44,
+            y: H / 2 + Math.sin(ang) * 44,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
             ang,
-            tri: i % 2 === 0,
+            shape: i % 3,
             life: 1,
-            size: 3.2 + Math.random() * 2.6,
-            tint: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#93c5fd' : null),
+            size: 4.8 + Math.random() * 3.4,
+            tint: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#60a5fa' : null),
           });
         }
       }
@@ -2980,7 +3001,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       FORMA.createLoop(({ dt }) => {
         if (idle.idle) {
           autoT += dt;
-          if (autoT >= 0.58) {
+          if (autoT >= 0.54) {
             autoT = 0;
             clap();
           }
@@ -2991,12 +3012,12 @@ export const MOTION_GROUP_08: ComponentItem[] = [
 
         for (let i = rings.length - 1; i >= 0; i--) {
           const rg = rings[i];
-          rg.life -= dt * 1.45;
+          rg.life -= dt * 1.25;
           if (rg.life <= 0) { rings.splice(i, 1); continue; }
-          const r = 34 + (1 - rg.life) * (rg.maxR - 34);
+          const r = 44 + (1 - rg.life) * (rg.maxR - 44);
           ctx.strokeStyle = accent;
-          ctx.globalAlpha = rg.life * 0.42;
-          ctx.lineWidth = 1.2;
+          ctx.globalAlpha = rg.life * 0.58;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
           ctx.stroke();
@@ -3004,30 +3025,42 @@ export const MOTION_GROUP_08: ComponentItem[] = [
 
         for (let i = sparks.length - 1; i >= 0; i--) {
           const p = sparks[i];
-          p.life -= dt * 1.55;
+          p.life -= dt * 1.25;
           if (p.life <= 0) { sparks.splice(i, 1); continue; }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vx *= 0.92;
-          p.vy *= 0.92;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
 
-          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.15));
           ctx.fillStyle = p.tint || accent;
-          if (p.tri) {
+          const s = p.size * (0.45 + p.life * 0.72);
+          if (p.shape === 0) {
             ctx.save();
             ctx.translate(p.x, p.y);
             ctx.rotate(p.ang);
-            const s = p.size * (0.5 + p.life * 0.65);
+            ctx.beginPath();
+            ctx.moveTo(s * 1.15, 0);
+            ctx.lineTo(-s * 0.75, -s * 0.62);
+            ctx.lineTo(-s * 0.75, s * 0.62);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else if (p.shape === 1) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.ang);
             ctx.beginPath();
             ctx.moveTo(s, 0);
-            ctx.lineTo(-s * 0.7, -s * 0.55);
-            ctx.lineTo(-s * 0.7, s * 0.55);
+            ctx.lineTo(0, -s * 0.45);
+            ctx.lineTo(-s, 0);
+            ctx.lineTo(0, s * 0.45);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
           } else {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 0.48 * p.life, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, s * 0.42, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -3122,15 +3155,22 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         cursor: pointer;
         will-change: transform;
       }
+      .qc-card.is-copied {
+        border-color: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.1));
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.74),
+          0 0 38px color-mix(in srgb, var(--accent) 16%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
       .qc-copy-glow {
         position: absolute;
         right: 12px;
         bottom: -8px;
-        width: 150px;
-        height: 82px;
+        width: 170px;
+        height: 92px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 52%, transparent) 0%, transparent 72%);
-        filter: blur(18px);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 56%, transparent) 0%, transparent 72%);
+        filter: blur(20px);
         opacity: 0;
         pointer-events: none;
         transition: opacity 280ms ease;
@@ -3265,7 +3305,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         const period = Number(FORMA.params.cycleSec) || 3.4;
         if (idle.idle) {
           timer += dt;
-          if (phase === 0 && timer >= 0.85) {
+          if (phase === 0 && timer >= 1.35) {
             phase = 1;
             timer = 0;
             triggerCopy(true);
@@ -3273,7 +3313,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
             phase = 2;
             timer = 0;
             triggerCopy(false);
-          } else if (phase === 2 && timer >= 1.2) {
+          } else if (phase === 2 && timer >= 1.4) {
             phase = 1;
             timer = 0;
             triggerCopy(true);
@@ -3336,16 +3376,17 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .rp-pill {
         position: relative;
-        width: min(326px, 84vw);
-        height: 52px;
-        padding: 0 22px 0 18px;
+        width: min(296px, 84vw);
+        height: 50px;
+        padding: 0 20px 0 16px;
         border-radius: 999px;
         background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.07);
-        box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08), 0 3px 8px rgba(15, 23, 42, 0.03);
+        border: 1px solid rgba(15, 23, 42, 0.065);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 3px 8px rgba(15, 23, 42, 0.03);
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 11px;
+        overflow: hidden;
       }
       [data-theme="dark"] .rp-pill {
         background: #141822;
@@ -3396,35 +3437,35 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .rp-track {
         position: absolute;
-        left: 24px;
-        right: 24px;
-        bottom: 1px;
-        height: 2.5px;
+        left: 18px;
+        right: 18px;
+        bottom: 0;
+        height: 3px;
         border-radius: 99px;
-        background: rgba(15, 23, 42, 0.05);
+        background: rgba(15, 23, 42, 0.04);
         overflow: visible;
       }
       [data-theme="dark"] .rp-track {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.07);
       }
       .rp-fill {
         position: relative;
         height: 100%;
         width: 23%;
         border-radius: 99px;
-        background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #38bdf8));
-        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+        background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #38bdf8));
+        box-shadow: 0 -2px 12px color-mix(in srgb, var(--accent) 52%, transparent), 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
         will-change: width;
       }
       .rp-flare {
         position: absolute;
-        right: -3px;
-        top: 50%;
-        width: 10px;
-        height: 10px;
-        margin-top: -5px;
-        border-radius: 50%;
-        background: radial-gradient(circle, #ffffff 0%, color-mix(in srgb, var(--accent) 80%, #38bdf8) 45%, transparent 72%);
+        right: -4px;
+        top: -2px;
+        width: 22px;
+        height: 6px;
+        border-radius: 99px;
+        background: radial-gradient(ellipse, #ffffff 0%, color-mix(in srgb, var(--accent) 70%, #38bdf8) 52%, transparent 80%);
+        filter: blur(2px);
       }
     `,
     js: `
@@ -3604,9 +3645,9 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .th-btn em { font-family: Georgia, serif; font-style: italic; font-weight: 600; }
       .th-btn.is-active {
-        background: var(--accent);
-        color: #ffffff;
-        box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 60%, transparent);
+        background: color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.08));
+        color: #93c5fd;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 44%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent);
       }
       .th-card {
         width: 100%;
@@ -3718,8 +3759,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       function setOpen(v) {
         open = v;
         popSp.set(open ? 1 : 0);
-        wipeSp.set(open ? 1 : 0.72);
-        handles.forEach((h) => { h.style.opacity = open ? '1' : '0.85'; });
+        wipeSp.set(open ? 1 : 0);
+        handles.forEach((h) => { h.style.opacity = open ? '1' : '0'; });
       }
 
       btns.forEach((b, i) => b.addEventListener('click', (e) => {
@@ -3744,23 +3785,27 @@ export const MOTION_GROUP_08: ComponentItem[] = [
 
       setTool(0);
       setOpen(false);
-      wipeSp.snap(0.45);
+      wipeSp.snap(0.2);
       wipeSp.set(1);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const period = Number(FORMA.params.cycleSec) || 3.4;
         if (idle.idle) {
           timer += dt;
-          if (phase === 0 && timer >= 0.72) {
+          if (phase === 0 && timer >= 1.15) {
             phase = 1;
             timer = 0;
             setOpen(true);
-          } else if (phase === 1 && timer >= period) {
+          } else if (phase === 1 && timer >= 1.35) {
             phase = 2;
             timer = 0;
+            setTool(1);
+          } else if (phase === 2 && timer >= period - 1.0) {
+            phase = 3;
+            timer = 0;
             setOpen(false);
-            setTool(toolIdx + 1);
-          } else if (phase === 2 && timer >= 1.1) {
+            setTool(0);
+          } else if (phase === 3 && timer >= 1.2) {
             phase = 1;
             timer = 0;
             setOpen(true);
@@ -3789,8 +3834,8 @@ export const MOTION_GROUP_08: ComponentItem[] = [
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'blurPx', labelZh: '初始雾度', labelEn: 'Fog Radius', type: 'range', defaultValue: 8, min: 4, max: 14, step: 1, unit: 'px' },
-      { key: 'cycleSec', labelZh: '显影周期', labelEn: 'Cycle Period', type: 'range', defaultValue: 3.8, min: 1.8, max: 5.5, step: 0.2, unit: 's' },
+      { key: 'blurPx', labelZh: '初始雾度', labelEn: 'Fog Radius', type: 'range', defaultValue: 9, min: 4, max: 14, step: 1, unit: 'px' },
+      { key: 'cycleSec', labelZh: '显影周期', labelEn: 'Cycle Period', type: 'range', defaultValue: 4.4, min: 1.8, max: 5.5, step: 0.2, unit: 's' },
       { key: 'accent', labelZh: '强调蓝', labelEn: 'Hint Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
@@ -3997,17 +4042,17 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         setRev(!revealed);
       });
 
-      // Start blurred at t=0..0.75s, then de-fog cleanly for t=1.30s..3.00s
+      // Start blurred at t=0..1.25s, then de-fog cleanly for t=1.30s..3.00s, interactive click re-blurs
       setRev(false);
       revealSp.snap(0);
 
       FORMA.createLoop(({ dt }) => {
-        const period = Number(FORMA.params.cycleSec) || 3.8;
-        const maxBlur = Number(FORMA.params.blurPx) || 8;
+        const period = Number(FORMA.params.cycleSec) || 4.4;
+        const maxBlur = Number(FORMA.params.blurPx) || 9;
 
         if (idle.idle) {
           timer += dt;
-          if (phase === 0 && timer >= 0.72) {
+          if (phase === 0 && timer >= 1.25) {
             phase = 1;
             timer = 0;
             setRev(true);
@@ -4015,7 +4060,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
             phase = 2;
             timer = 0;
             setRev(false);
-          } else if (phase === 2 && timer >= 1.35) {
+          } else if (phase === 2 && timer >= 1.55) {
             phase = 1;
             timer = 0;
             setRev(true);
@@ -4455,7 +4500,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       function setEdit(v) {
         editing = v;
         field.classList.toggle('is-edit', editing);
-        actSp.set(editing ? 1 : 0.32);
+        actSp.set(editing ? 1 : 0);
       }
 
       field.addEventListener('click', () => {
@@ -4486,21 +4531,20 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const period = Number(FORMA.params.cycleSec) || 3.6;
         if (idle.idle) {
-          cycleT = (cycleT + dt) % (period + 1.1);
-          // 0..0.75s: focused showing OLD_TITLE
-          // 0.75..1.10s: clears & starts typing NEW_TITLE
-          // 1.10..2.05s: typing NEW_TITLE char by char
-          // 2.05..2.75s: full NEW_TITLE focused
-          // 2.75..3.9s: committed (unfocused soft state)
-          if (cycleT < 0.75) {
+          cycleT = (cycleT + dt) % (period + 1.4);
+          // 0..1.65s: focused showing OLD_TITLE cleanly
+          // 1.65..2.35s: typing NEW_TITLE char by char
+          // 2.35..3.95s: full NEW_TITLE focused
+          // 3.95..5.0s: committed (clean saved state)
+          if (cycleT < 1.65) {
             setEdit(true);
             textEl.textContent = OLD_TITLE;
-          } else if (cycleT < 1.95) {
+          } else if (cycleT < 2.35) {
             setEdit(true);
-            const u = (cycleT - 0.75) / 1.2;
+            const u = (cycleT - 1.65) / 0.7;
             const n = Math.max(1, Math.min(NEW_TITLE.length, Math.floor(u * (NEW_TITLE.length + 1))));
             textEl.textContent = NEW_TITLE.slice(0, n);
-          } else if (cycleT < 2.65) {
+          } else if (cycleT < 3.95) {
             setEdit(true);
             textEl.textContent = NEW_TITLE;
           } else {
@@ -4508,9 +4552,10 @@ export const MOTION_GROUP_08: ComponentItem[] = [
             textEl.textContent = NEW_TITLE;
           }
         }
-        const t = FORMA.clamp(actSp.step(dt), 0.25, 1);
+        const t = FORMA.clamp(actSp.step(dt), 0, 1);
         acts.style.opacity = t.toFixed(3);
-        acts.style.transform = 'scale(' + (0.92 + t * 0.08).toFixed(3) + ')';
+        acts.style.transform = 'scale(' + (0.86 + t * 0.14).toFixed(3) + ')';
+        acts.style.pointerEvents = t > 0.2 ? 'auto' : 'none';
         const blink = editing && (Math.sin(elapsed * 7.5) > -0.35);
         caret.style.opacity = blink ? '1' : '0';
       });
@@ -4779,45 +4824,58 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .cd-ambient {
         position: absolute;
-        width: 340px;
-        height: 130px;
+        width: 400px;
+        height: 155px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%);
-        filter: blur(26px);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 72%);
+        filter: blur(28px);
         pointer-events: none;
       }
       .cd-pill {
         position: relative;
         z-index: 2;
-        padding: 12px 16px 15px;
-        border-radius: 18px;
-        background: linear-gradient(180deg, #131823 0%, #090c12 100%);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        padding: 15px 20px 18px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, #151b28 0%, #090c13 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         cursor: pointer;
       }
       .cd-groups {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
+        gap: 11px;
       }
       .cd-pair {
         position: relative;
-        height: 44px;
-        padding: 0 12px;
-        border-radius: 10px;
-        background: linear-gradient(180deg, #19202e 0%, #0d111a 100%);
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 6px rgba(0, 0, 0, 0.55);
+        height: 54px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #1b2333 0%, #0d111b 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -3px 8px rgba(0, 0, 0, 0.6);
         display: inline-flex;
         align-items: center;
-        gap: 1px;
+        gap: 2px;
+      }
+      .cd-pair::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        right: 3px;
+        top: 50%;
+        height: 1px;
+        background: rgba(0, 0, 0, 0.42);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+        pointer-events: none;
       }
       .cd-col {
         position: relative;
-        width: 17px;
-        height: 36px;
+        width: 21px;
+        height: 44px;
         overflow: hidden;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
       }
       .cd-strip {
         display: flex;
@@ -4825,35 +4883,36 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         will-change: transform;
       }
       .cd-digit {
-        height: 36px;
-        line-height: 36px;
+        height: 44px;
+        line-height: 44px;
         text-align: center;
-        font-size: 22px;
+        font-size: 27px;
         font-weight: 700;
         color: #f8fafc;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
       }
       .cd-sep {
         display: inline-flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 0 1px;
+        gap: 7px;
+        padding: 0 2px;
       }
       .cd-sep i {
         display: block;
-        width: 4px;
-        height: 4px;
+        width: 4.5px;
+        height: 4.5px;
         border-radius: 50%;
         background: var(--accent);
-        box-shadow: 0 0 8px var(--accent);
+        box-shadow: 0 0 9px var(--accent);
       }
       .cd-track {
         position: absolute;
-        left: 18px;
-        right: 18px;
-        bottom: 4px;
-        height: 2px;
+        left: 22px;
+        right: 22px;
+        bottom: 5px;
+        height: 2.5px;
         border-radius: 99px;
-        background: rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.07);
       }
       .cd-fill {
         position: relative;
@@ -4861,18 +4920,18 @@ export const MOTION_GROUP_08: ComponentItem[] = [
         width: 92%;
         border-radius: 99px;
         background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, #2563eb), var(--accent));
-        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 75%, transparent);
+        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 80%, transparent);
         will-change: width;
       }
       .cd-flare {
         position: absolute;
-        right: -3px;
-        top: 50%;
-        width: 9px;
-        height: 9px;
-        margin-top: -4.5px;
-        border-radius: 50%;
-        background: radial-gradient(circle, #ffffff 0%, var(--accent) 48%, transparent 74%);
+        right: -4px;
+        top: -1.5px;
+        width: 18px;
+        height: 5.5px;
+        border-radius: 99px;
+        background: radial-gradient(ellipse, #ffffff 0%, var(--accent) 52%, transparent 80%);
+        filter: blur(1.6px);
       }
     `,
     js: `
@@ -4888,7 +4947,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       applyAccent();
 
-      const DIGIT_H = 36;
+      const DIGIT_H = 44;
       const strips = [];
 
       function buildPair() {
@@ -4907,7 +4966,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
           }
           col.appendChild(strip);
           pair.appendChild(col);
-          strips.push({ strip, sp: new FORMA.Spring(0, { stiffness: 280, damping: 24 }) });
+          strips.push({ strip, sp: new FORMA.Spring(0, { stiffness: 190, damping: 22 }) });
         }
         drumsWrap.appendChild(pair);
       }
@@ -4989,7 +5048,7 @@ export const MOTION_GROUP_08: ComponentItem[] = [
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'minSize', labelZh: '最小字号', labelEn: 'Min Size', type: 'range', defaultValue: 28, min: 20, max: 32, step: 2, unit: 'px' },
+      { key: 'minSize', labelZh: '最小字号', labelEn: 'Min Size', type: 'range', defaultValue: 18, min: 14, max: 28, step: 2, unit: 'px' },
       { key: 'maxSize', labelZh: '最大字号', labelEn: 'Max Size', type: 'range', defaultValue: 48, min: 40, max: 58, step: 2, unit: 'px' },
       { key: 'accent', labelZh: '按钮高亮', labelEn: 'Stepper Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
@@ -5045,9 +5104,9 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       }
       .sz-spec {
         position: relative;
-        height: 112px;
+        height: 124px;
         border-radius: 12px;
-        background: #080b11;
+        background: radial-gradient(ellipse 80% 70% at 50% 42%, rgba(56, 189, 248, 0.08) 0%, #080b11 72%);
         border: 1px solid rgba(255, 255, 255, 0.06);
         display: flex;
         flex-direction: column;
@@ -5180,15 +5239,15 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       if (FORMA.onUpdate) FORMA.onUpdate(applyAccent);
 
       const idle = FORMA.createIdleController(wrap, 2400);
-      const sizeSp = new FORMA.Spring(28, { stiffness: 250, damping: 24 });
-      const STEPS = [28, 40, 46];
+      const sizeSp = new FORMA.Spring(18, { stiffness: 220, damping: 22 });
+      const STEPS = [18, 28, 40, 48];
       let stepIdx = 0;
       let timer = 0;
       let hotBtn = null;
       let hotT = 0;
 
       function goToSize(px, btnEl) {
-        const mn = Number(FORMA.params.minSize) || 28;
+        const mn = Number(FORMA.params.minSize) || 18;
         const mx = Number(FORMA.params.maxSize) || 48;
         const clamped = FORMA.clamp(px, mn, mx);
         sizeSp.set(clamped);
@@ -5211,22 +5270,18 @@ export const MOTION_GROUP_08: ComponentItem[] = [
       wrap.addEventListener('click', (e) => {
         if (e.target.closest('.sz-btn')) return;
         idle.markInput();
-        stepIdx = 0;
-        goToSize(STEPS[0], minus);
+        stepIdx = stepIdx >= STEPS.length - 1 ? 0 : stepIdx + 1;
+        goToSize(STEPS[stepIdx], stepIdx === 0 ? minus : plus);
       });
 
       FORMA.createLoop(({ dt }) => {
         if (idle.idle) {
           timer += dt;
-          if (stepIdx === 0 && timer >= 0.85) {
+          if (stepIdx < STEPS.length - 1 && timer >= 0.85) {
             timer = 0;
-            stepIdx = 1;
-            goToSize(STEPS[1], plus);
-          } else if (stepIdx === 1 && timer >= 0.9) {
-            timer = 0;
-            stepIdx = 2;
-            goToSize(STEPS[2], plus);
-          } else if (stepIdx === 2 && timer >= 1.35) {
+            stepIdx++;
+            goToSize(STEPS[stepIdx], plus);
+          } else if (stepIdx === STEPS.length - 1 && timer >= 1.65) {
             timer = 0;
             stepIdx = 0;
             goToSize(STEPS[0], minus);
@@ -5239,13 +5294,13 @@ export const MOTION_GROUP_08: ComponentItem[] = [
 
         const s = sizeSp.step(dt);
         textEl.style.fontSize = s.toFixed(2) + 'px';
-        frameEl.style.height = (s * 1.18 + 8).toFixed(1) + 'px';
+        frameEl.style.height = (s * 1.15 + 10).toFixed(1) + 'px';
         valEl.textContent = String(Math.round(s));
 
-        const mn = Number(FORMA.params.minSize) || 28;
+        const mn = Number(FORMA.params.minSize) || 18;
         const mx = Number(FORMA.params.maxSize) || 48;
         const frac = FORMA.clamp((s - mn) / Math.max(1, mx - mn), 0, 1);
-        const activeDot = frac < 0.35 ? 0 : (frac < 0.78 ? 1 : 2);
+        const activeDot = frac < 0.3 ? 0 : (frac < 0.72 ? 1 : 2);
         dots.forEach((d, i) => d.classList.toggle('is-on', i === activeDot));
       });
     `,

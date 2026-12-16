@@ -33,44 +33,48 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
           <div class="tg-pill" id="tg-pill"></div>
           <button class="tg-btn active" data-m="move" data-i="0">
             <span class="tg-key mono">W</span>
-            <svg class="tg-ico" width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <g id="tg-move-g" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="16" y1="6.5" x2="16" y2="25.5"/>
-                <line x1="6.5" y1="16" x2="25.5" y2="16"/>
-                <polyline points="13.2,9.3 16,6.3 18.8,9.3"/>
-                <polyline points="13.2,22.7 16,25.7 18.8,22.7"/>
-                <polyline points="9.3,13.2 6.3,16 9.3,18.8"/>
-                <polyline points="22.7,13.2 25.7,16 22.7,18.8"/>
+            <svg class="tg-ico" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <g id="tg-move-g" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="5" x2="19" y2="33"/>
+                <line x1="5" y1="19" x2="33" y2="19"/>
+                <polyline points="15.2,9 19,4.8 22.8,9"/>
+                <polyline points="15.2,29 19,33.2 22.8,29"/>
+                <polyline points="9,15.2 4.8,19 9,22.8"/>
+                <polyline points="29,15.2 33.2,19 29,22.8"/>
               </g>
-              <circle cx="16" cy="16" r="2.1" fill="currentColor"/>
+              <circle cx="19" cy="19" r="2.2" fill="currentColor"/>
             </svg>
             <span class="tg-lbl mono">MOVE</span>
           </button>
           <button class="tg-btn" data-m="rotate" data-i="1">
             <span class="tg-key mono">E</span>
-            <svg class="tg-ico" width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <circle cx="16" cy="16" r="9.5" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.45"/>
-              <ellipse cx="16" cy="16" rx="9.5" ry="4.2" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
-              <circle cx="16" cy="16" r="3" stroke="currentColor" stroke-width="1.5"/>
-              <g id="tg-rot-g">
-                <path d="M16 6.5A9.5 9.5 0 0 1 25.5 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                <circle cx="22.7" cy="9.3" r="2.2" fill="currentColor"/>
+            <svg class="tg-ico" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <circle cx="19" cy="19" r="12.5" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.32" stroke-dasharray="3 3"/>
+              <ellipse cx="19" cy="19" rx="12" ry="5.4" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.34"/>
+              <circle cx="19" cy="19" r="4.2" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="19" cy="19" r="1.5" fill="currentColor"/>
+              <g id="tg-rot-g" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11.5 9.2A12.5 12.5 0 0 1 30.8 15.2" stroke-width="1.9"/>
+                <polyline points="27.4,13.6 31.1,15.5 32.1,11.6" stroke-width="1.75"/>
+                <path d="M26.5 28.8A12.5 12.5 0 0 1 7.2 22.8" stroke-width="1.9"/>
+                <polyline points="10.6,24.4 6.9,22.5 5.9,26.4" stroke-width="1.75"/>
               </g>
             </svg>
             <span class="tg-lbl mono">ROTATE</span>
           </button>
           <button class="tg-btn" data-m="scale" data-i="2">
             <span class="tg-key mono">R</span>
-            <svg class="tg-ico" width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <g id="tg-scale-g" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="8.5" y="8.5" width="15" height="15" rx="2.5"/>
-                <line x1="12.5" y1="19.5" x2="19.5" y2="12.5"/>
-                <polyline points="15.5,12.5 19.5,12.5 19.5,16.5"/>
+            <svg class="tg-ico" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <g id="tg-scale-g" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7.5" y="7.5" width="23" height="23" rx="3"/>
+                <line x1="13" y1="25" x2="25" y2="13"/>
+                <polyline points="18.8,13 25,13 25,19.2"/>
+                <polyline points="19.2,25 13,25 13,18.8"/>
               </g>
-              <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" opacity="0.7"/>
-              <circle cx="23.5" cy="8.5" r="1.5" fill="currentColor" opacity="0.7"/>
-              <circle cx="8.5" cy="23.5" r="1.5" fill="currentColor" opacity="0.7"/>
-              <circle cx="23.5" cy="23.5" r="1.5" fill="currentColor" opacity="0.7"/>
+              <circle cx="7.5" cy="7.5" r="1.7" fill="currentColor" opacity="0.8"/>
+              <circle cx="30.5" cy="7.5" r="1.7" fill="currentColor" opacity="0.8"/>
+              <circle cx="7.5" cy="30.5" r="1.7" fill="currentColor" opacity="0.8"/>
+              <circle cx="30.5" cy="30.5" r="1.7" fill="currentColor" opacity="0.8"/>
             </svg>
             <span class="tg-lbl mono">SCALE</span>
           </button>
@@ -106,10 +110,10 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         top: 50%;
         left: 8px;
         width: 102px;
-        height: 92px;
+        height: 98px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, transparent 72%);
-        filter: blur(18px);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 48%, transparent 78%);
+        filter: blur(22px);
         transform: translate3d(0, -50%, 0);
         pointer-events: none;
         z-index: 0;
@@ -122,13 +126,14 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         height: 86px;
         border-radius: 15px;
         background: linear-gradient(180deg,
-          color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,0.06)) 0%,
-          color-mix(in srgb, var(--accent) 14%, rgba(10,16,28,0.4)) 100%);
-        border: 1.5px solid color-mix(in srgb, var(--accent) 85%, #ffffff);
+          color-mix(in srgb, var(--accent) 34%, rgba(255,255,255,0.08)) 0%,
+          color-mix(in srgb, var(--accent) 18%, rgba(8,16,32,0.52)) 100%);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 88%, #ffffff);
         box-shadow:
-          0 0 26px color-mix(in srgb, var(--accent) 36%, transparent),
-          inset 0 1px 0 rgba(255,255,255,0.38),
-          inset 0 -8px 18px color-mix(in srgb, var(--accent) 16%, transparent);
+          0 0 34px color-mix(in srgb, var(--accent) 46%, transparent),
+          0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent),
+          inset 0 1px 0 rgba(255,255,255,0.44),
+          inset 0 -10px 20px color-mix(in srgb, var(--accent) 22%, transparent);
         pointer-events: none;
         z-index: 1;
         will-change: transform;
@@ -251,12 +256,12 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         moveG.setAttribute('transform', 'translate(' + mShift.toFixed(2) + ',0)');
 
         const rDeg = mode === 'rotate' ? (elapsed * 145) % 360 : 0;
-        rotG.setAttribute('transform', 'rotate(' + rDeg.toFixed(1) + ' 16 16)');
+        rotG.setAttribute('transform', 'rotate(' + rDeg.toFixed(1) + ' 19 19)');
 
-        const sPulse = mode === 'scale' ? 1 + Math.sin(elapsed * 4.4) * 0.11 : 1;
+        const sPulse = mode === 'scale' ? 1 + Math.sin(elapsed * 4.4) * 0.09 : 1;
         scaleG.setAttribute(
           'transform',
-          'translate(16 16) scale(' + sPulse.toFixed(3) + ') translate(-16 -16)'
+          'translate(19 19) scale(' + sPulse.toFixed(3) + ') translate(-19 -19)'
         );
       });
     `,
@@ -524,44 +529,73 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
           ctx.restore();
         }
 
-        // 3. Architectural Wireframe pass
+        // 3. Architectural Wireframe pass (frosted pale-blue translucent body + crisp spherical grid)
         if (wA > 0.01) {
           ctx.save();
           ctx.globalAlpha = wA;
-          ctx.fillStyle = dark ? 'rgba(15,23,42,0.35)' : 'rgba(248,250,252,0.85)';
+          // Soft translucent studio blue spherical body underneath wireframe
+          const wg = ctx.createRadialGradient(-18, -22, 4, 0, 0, R * 1.06);
+          if (dark) {
+            wg.addColorStop(0, 'rgba(186,230,253,0.28)');
+            wg.addColorStop(0.55, 'rgba(56,189,248,0.16)');
+            wg.addColorStop(1, 'rgba(15,23,42,0.52)');
+          } else {
+            wg.addColorStop(0, '#ffffff');
+            wg.addColorStop(0.45, '#e8f1fd');
+            wg.addColorStop(0.82, '#c5daf7');
+            wg.addColorStop(1, '#a8c4ec');
+          }
+          ctx.fillStyle = wg;
           ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
 
-          const wireStroke = dark ? 'rgba(203,213,225,0.75)' : '#475569';
-          ctx.strokeStyle = wireStroke;
-          ctx.lineWidth = 1.15;
-          // Latitude rings
-          [-0.6, -0.22, 0.22, 0.6].forEach((f) => {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.clip();
+
+          // Subtle curved back-hemisphere lines
+          const backStroke = dark ? 'rgba(147,197,253,0.24)' : 'rgba(59,105,175,0.22)';
+          const frontStroke = dark ? 'rgba(186,230,253,0.68)' : 'rgba(51,88,148,0.58)';
+
+          // Latitude parallels (curved front/back arcs)
+          [-0.64, -0.32, 0, 0.32, 0.64].forEach((f) => {
             const y = f * R;
             const r = Math.sqrt(Math.max(0, R * R - y * y));
+            const ry = r * 0.28;
+            ctx.strokeStyle = backStroke;
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
-            ctx.ellipse(0, y, r, r * 0.24, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, y, r, ry, 0, Math.PI, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = frontStroke;
+            ctx.lineWidth = f === 0 ? 1.25 : 1.0;
+            ctx.beginPath();
+            ctx.ellipse(0, y, r, ry, 0, 0, Math.PI);
             ctx.stroke();
           });
+
           // Rotating meridians
           for (let j = 0; j < 4; j++) {
             const a = rot + (j * Math.PI) / 4;
             const rx = Math.abs(Math.cos(a)) * R;
+            ctx.strokeStyle = frontStroke;
+            ctx.lineWidth = 1.0;
             ctx.beginPath();
-            ctx.ellipse(0, 0, Math.max(1.5, rx), R, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, Math.max(1.2, rx), R, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
-          // Outer crisp circle
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
 
-          // Luminous intersection vertex dots
-          ctx.fillStyle = accent;
-          for (let j = 0; j < 4; j++) {
-            const a = rot + (j * Math.PI) / 4;
-            const vx = Math.cos(a) * R * 0.72;
-            const vy = Math.sin(a * 0.5) * 10;
-            ctx.beginPath(); ctx.arc(vx, vy, 2.3, 0, Math.PI * 2); ctx.fill();
-          }
+          // Soft specular glass sheen on top-left
+          const wSpec = ctx.createRadialGradient(-20, -22, 2, -16, -18, R * 0.62);
+          wSpec.addColorStop(0, 'rgba(255,255,255,0.65)');
+          wSpec.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = wSpec;
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+
+          // Crisp outer silhouette ring
+          ctx.strokeStyle = dark ? 'rgba(186,230,253,0.75)' : 'rgba(59,98,162,0.65)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
 
@@ -906,6 +940,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     ],
     html: `
       <div class="kf-card" id="kf-card">
+        <div class="kf-glow" id="kf-glow"></div>
         <div class="kf-top">
           <div class="kf-curve-box">
             <canvas id="kf-curve" width="76" height="36"></canvas>
@@ -931,12 +966,26 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     `,
     css: `
       .kf-card {
+        position: relative;
         width: 360px;
-        background: #ffffff;
-        border: 1px solid rgba(15,23,42,0.06);
+        background: rgba(255,255,255,0.94);
+        border: 1px solid rgba(15,23,42,0.055);
         border-radius: 22px;
         padding: 14px 16px 16px;
-        box-shadow: 0 20px 50px rgba(15,23,42,0.09), 0 2px 8px rgba(15,23,42,0.04);
+        box-shadow: 0 18px 42px rgba(15,23,42,0.065), 0 2px 6px rgba(15,23,42,0.03), inset 0 1px 0 rgba(255,255,255,0.95);
+      }
+      .kf-glow {
+        position: absolute;
+        bottom: -14px;
+        left: 20%;
+        width: 84px;
+        height: 28px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent) 0%, transparent 72%);
+        filter: blur(12px);
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: -1;
       }
       [data-theme="dark"] .kf-card {
         background: #141720;
@@ -1082,31 +1131,33 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       .kf-playhead {
         position: absolute;
-        top: 6px;
-        bottom: 4px;
-        width: 2px;
+        top: 9px;
+        bottom: 5px;
+        width: 1.6px;
         border-radius: 2px;
         background: var(--accent);
-        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 65%, transparent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
         pointer-events: none;
         z-index: 4;
         transform: translateX(-50%);
       }
       .kf-playhead i {
         position: absolute;
-        top: -2px;
+        top: -3.5px;
         left: 50%;
         transform: translateX(-50%);
-        width: 9px;
-        height: 7px;
+        width: 6.5px;
+        height: 6.5px;
+        border-radius: 50%;
         background: var(--accent);
-        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 75%, transparent);
       }
     `,
     js: `
       const tracks = document.getElementById('kf-tracks');
       const fill = document.getElementById('kf-fill');
       const ph = document.getElementById('kf-ph');
+      const glowEl = document.getElementById('kf-glow');
       const pp = document.getElementById('kf-pp');
       const pd0 = document.getElementById('kf-pd0');
       const dotEls = Array.from(document.getElementById('kf-dots').children);
@@ -1166,6 +1217,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         const px = 14 + phPos * railW;
 
         ph.style.left = px.toFixed(1) + 'px';
+        glowEl.style.left = (16 + px).toFixed(1) + 'px';
         fill.style.width = (phPos * 100).toFixed(2) + '%';
 
         const eased = easeInOutCubic(phPos);
@@ -1248,11 +1300,11 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     `,
     css: `
       .mr-card {
-        width: 284px;
+        width: 312px;
         background: linear-gradient(180deg, #131720 0%, #090b10 100%);
         border: 1px solid rgba(255,255,255,0.09);
-        border-radius: 24px;
-        padding: 15px 16px 16px;
+        border-radius: 22px;
+        padding: 14px 16px 15px;
         box-shadow: 0 24px 58px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.08);
       }
       [data-theme="light"] .mr-card {
@@ -1394,28 +1446,70 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.clip();
 
         // Base dark obsidian metal gradient
-        const base = ctx.createRadialGradient(CX - 22, CY - 24, 6, CX, CY, R * 1.12);
-        base.addColorStop(0, '#475569');
-        base.addColorStop(0.48, '#1b2230');
-        base.addColorStop(0.84, '#0c1018');
-        base.addColorStop(1, '#05070b');
+        const base = ctx.createRadialGradient(CX - 22, CY - 24, 6, CX, CY, R * 1.14);
+        base.addColorStop(0, '#334155');
+        base.addColorStop(0.45, '#151c29');
+        base.addColorStop(0.84, '#090d16');
+        base.addColorStop(1, '#04060a');
         ctx.fillStyle = base;
         ctx.fillRect(CX - R, CY - R, R * 2, R * 2);
 
-        // Tilted studio horizon reflection band (razor sharp at low roughness, blurred soft at high)
-        ctx.save();
-        ctx.translate(CX, CY);
-        ctx.rotate(-0.16);
-        const bandH = 3 + rough * 38;
-        const hg = ctx.createLinearGradient(0, -bandH, 0, bandH);
-        hg.addColorStop(0, 'rgba(226,232,240,0)');
-        hg.addColorStop(0.42, 'rgba(226,232,240,' + (0.06 + gloss * 0.34).toFixed(2) + ')');
-        hg.addColorStop(0.50, 'rgba(15,23,42,' + (0.2 + gloss * 0.65).toFixed(2) + ')');
-        hg.addColorStop(0.58, 'rgba(56,189,248,' + (0.05 + gloss * 0.24).toFixed(2) + ')');
-        hg.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = hg;
-        ctx.fillRect(-R, -bandH, R * 2, bandH * 2);
-        ctx.restore();
+        // Curved studio horizon reflection on spherical surface (sharp dark chrome when mirror, dissolves smoothly when satin)
+        const sharp = Math.pow(gloss, 1.65);
+        if (sharp > 0.02) {
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(-0.14);
+          ctx.globalAlpha = sharp;
+
+          // Subtle upper sky reflection band fading smoothly above the horizon
+          const skyG = ctx.createLinearGradient(0, -R * 0.72, 0, 14);
+          skyG.addColorStop(0, 'rgba(148,163,184,0)');
+          skyG.addColorStop(0.62, 'rgba(148,163,184,0.12)');
+          skyG.addColorStop(0.92, 'rgba(226,232,240,0.28)');
+          skyG.addColorStop(1, 'rgba(226,232,240,0)');
+          ctx.fillStyle = skyG;
+          ctx.beginPath();
+          ctx.moveTo(-R - 6, -R - 6);
+          ctx.lineTo(R + 6, -R - 6);
+          ctx.lineTo(R + 6, -3);
+          ctx.quadraticCurveTo(0, 12, -R - 6, -3);
+          ctx.closePath();
+          ctx.fill();
+
+          // Dark obsidian ground reflection curving below horizon
+          const gndG = ctx.createLinearGradient(0, 0, 0, R);
+          gndG.addColorStop(0, 'rgba(4,8,16,0.68)');
+          gndG.addColorStop(0.6, 'rgba(8,16,32,0.34)');
+          gndG.addColorStop(1, 'rgba(56,189,248,0.16)');
+          ctx.fillStyle = gndG;
+          ctx.beginPath();
+          ctx.moveTo(-R - 6, -2);
+          ctx.quadraticCurveTo(0, 13, R + 6, -2);
+          ctx.lineTo(R + 6, R + 6);
+          ctx.lineTo(-R - 6, R + 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp curved chrome horizon highlight line
+          ctx.strokeStyle = 'rgba(226,232,240,0.54)';
+          ctx.lineWidth = 1.2 + rough * 5;
+          ctx.beginPath();
+          ctx.moveTo(-R - 4, -2.5);
+          ctx.quadraticCurveTo(0, 12.5, R + 4, -2.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Broad soft satin diffuse scatter at high roughness
+        if (rough > 0.25) {
+          const satG = ctx.createRadialGradient(CX - 14, CY - 16, 4, CX, CY, R * 0.95);
+          satG.addColorStop(0, 'rgba(203,213,225,' + (rough * 0.22).toFixed(2) + ')');
+          satG.addColorStop(0.55, 'rgba(100,116,139,' + (rough * 0.1).toFixed(2) + ')');
+          satG.addColorStop(1, 'rgba(15,23,42,0)');
+          ctx.fillStyle = satG;
+          ctx.fillRect(CX - R, CY - R, R * 2, R * 2);
+        }
 
         // Lower-right cool blue studio bounce reflection
         const bRad = 18 + rough * 30;
@@ -2741,13 +2835,13 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
           <span class="pip-stat mono" id="pip-stat">SNAP · TL</span>
         </div>
         <div class="pip-body" id="pip-body">
-          <svg class="pip-vec" viewBox="0 0 364 178" fill="none">
-            <line id="pip-line" x1="68" y1="42" x2="296" y2="136" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3.5 3.5" opacity="0"/>
+          <svg class="pip-vec" viewBox="0 0 376 184" fill="none">
+            <line id="pip-line" x1="75" y1="48" x2="301" y2="136" stroke="var(--accent)" stroke-width="1.25" stroke-dasharray="3.5 3.5" opacity="0"/>
           </svg>
-          <div class="pip-slot tl" data-c="0"><span class="pip-dlbl mono">DOCK · TL</span><span class="pip-bull"><i></i></span></div>
-          <div class="pip-slot tr" data-c="1"><span class="pip-dlbl mono">DOCK · TR</span><span class="pip-bull"><i></i></span></div>
-          <div class="pip-slot bl" data-c="2"><span class="pip-dlbl mono">DOCK · BL</span><span class="pip-bull"><i></i></span></div>
-          <div class="pip-slot br" data-c="3"><span class="pip-dlbl mono">DOCK · BR</span><span class="pip-bull"><i></i></span></div>
+          <div class="pip-slot tl" data-c="0"><span class="pip-brk"></span><span class="pip-dlbl mono">DOCK · TL</span><span class="pip-bull"><i></i></span></div>
+          <div class="pip-slot tr" data-c="1"><span class="pip-brk"></span><span class="pip-dlbl mono">DOCK · TR</span><span class="pip-bull"><i></i></span></div>
+          <div class="pip-slot bl" data-c="2"><span class="pip-brk"></span><span class="pip-dlbl mono">DOCK · BL</span><span class="pip-bull"><i></i></span></div>
+          <div class="pip-slot br" data-c="3"><span class="pip-brk"></span><span class="pip-dlbl mono">DOCK · BR</span><span class="pip-bull"><i></i></span></div>
           <div class="pip-win" id="pip-win">
             <canvas id="pip-cv" width="118" height="68"></canvas>
             <div class="pip-top">
@@ -2835,10 +2929,28 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .pip-slot.bl { left: 16px; bottom: 14px; }
       .pip-slot.br { right: 16px; bottom: 14px; }
       .pip-slot.aim {
-        background: color-mix(in srgb, var(--accent) 10%, #ffffff);
-        border: 1.2px dashed color-mix(in srgb, var(--accent) 75%, transparent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+        background: color-mix(in srgb, var(--accent) 8%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 12%, transparent);
       }
+      .pip-brk {
+        position: absolute;
+        inset: -2px;
+        border-radius: 13px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 180ms ease;
+        background:
+          linear-gradient(to right, var(--accent) 2px, transparent 2px) 0 0 / 12px 12px no-repeat,
+          linear-gradient(to bottom, var(--accent) 2px, transparent 2px) 0 0 / 12px 12px no-repeat,
+          linear-gradient(to left, var(--accent) 2px, transparent 2px) 100% 0 / 12px 12px no-repeat,
+          linear-gradient(to bottom, var(--accent) 2px, transparent 2px) 100% 0 / 12px 12px no-repeat,
+          linear-gradient(to right, var(--accent) 2px, transparent 2px) 0 100% / 12px 12px no-repeat,
+          linear-gradient(to top, var(--accent) 2px, transparent 2px) 0 100% / 12px 12px no-repeat,
+          linear-gradient(to left, var(--accent) 2px, transparent 2px) 100% 100% / 12px 12px no-repeat,
+          linear-gradient(to top, var(--accent) 2px, transparent 2px) 100% 100% / 12px 12px no-repeat;
+      }
+      .pip-slot.aim .pip-brk { opacity: 0.92; }
       [data-theme="dark"] .pip-slot.aim {
         background: color-mix(in srgb, var(--accent) 16%, #0f172a);
       }
@@ -3038,17 +3150,29 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         bg.addColorStop(0, '#070b14'); bg.addColorStop(1, '#0e2042');
         ctx.fillStyle = bg; ctx.fillRect(0, 0, 118, 68);
 
-        const ox = 64 + Math.sin(elapsed * 1.1) * 14, oy = 32 + Math.cos(elapsed * 0.8) * 5;
-        const rg = ctx.createRadialGradient(ox, oy, 1, ox, oy, 26);
+        const ox = 56 + Math.sin(elapsed * 1.1) * 14, oy = 30 + Math.cos(elapsed * 0.8) * 5;
+        const rg = ctx.createRadialGradient(ox, oy, 1, ox, oy, 28);
         rg.addColorStop(0, '#e0f2fe'); rg.addColorStop(0.32, accent); rg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(ox, oy, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox, oy, 28, 0, Math.PI * 2); ctx.fill();
+
+        // Ambient flowing cinema ribbon wave lines
+        ctx.strokeStyle = 'rgba(125,211,252,0.34)';
+        ctx.lineWidth = 1;
+        for (let w = 0; w < 2; w++) {
+          ctx.beginPath();
+          for (let px = 0; px <= 118; px += 4) {
+            const py = 40 + w * 5 + Math.sin(px * 0.055 + elapsed * 1.8 + w * 1.2) * 7;
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
 
         // Micro centered visualizer bars
-        ctx.fillStyle = 'rgba(186,230,253,0.88)';
+        ctx.fillStyle = 'rgba(224,242,254,0.9)';
         for (let i = 0; i < 11; i++) {
-          const bh = 3 + Math.abs(Math.sin(elapsed * 4.5 + i * 0.65)) * 11;
-          ctx.fillRect(38 + i * 4, 54 - bh / 2, 2, bh);
+          const bh = 3 + Math.abs(Math.sin(elapsed * 4.5 + i * 0.65)) * 10;
+          ctx.fillRect(38 + i * 4, 53 - bh / 2, 2, bh);
         }
       });
     `,
@@ -3584,9 +3708,10 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
             <span class="ps-delta mono" id="ps-db">-15s</span>
             <button class="ps-skip" id="ps-back" aria-label="Skip back">
               <span class="ps-halo" id="ps-hb"></span>
-              <svg id="ps-sb" width="38" height="38" viewBox="0 0 38 38" fill="none">
-                <path d="M13 10.2A11.2 11.2 0 1 0 30.2 19.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M13.6 6.2L9.8 10.3L14.5 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <span class="ps-ring" id="ps-rb"></span>
+              <svg id="ps-sb" width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <path d="M16.2 12.6A14.2 14.2 0 1 0 38.2 24.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M17 7.6L12.2 12.8L18.2 16.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               <span class="ps-num mono" id="ps-nb">15</span>
             </button>
@@ -3596,9 +3721,10 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
             <span class="ps-delta mono" id="ps-df">+15s</span>
             <button class="ps-skip" id="ps-fwd" aria-label="Skip forward">
               <span class="ps-halo" id="ps-hf"></span>
-              <svg id="ps-sf" width="38" height="38" viewBox="0 0 38 38" fill="none">
-                <path d="M25 10.2A11.2 11.2 0 1 1 7.8 19.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M24.4 6.2L28.2 10.3L23.5 13.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <span class="ps-ring" id="ps-rf"></span>
+              <svg id="ps-sf" width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <path d="M31.8 12.6A14.2 14.2 0 1 1 9.8 24.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M31 7.6L35.8 12.8L29.8 16.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               <span class="ps-num mono" id="ps-nf">15</span>
             </button>
@@ -3609,7 +3735,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     css: `
       .ps-wrap {
         position: relative;
-        padding: 36px 24px 20px;
+        padding: 44px 32px 28px;
         display: grid;
         place-items: center;
       }
@@ -3617,12 +3743,12 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         position: relative;
         display: flex;
         align-items: center;
-        padding: 12px 20px;
-        gap: 14px;
+        padding: 14px 26px;
+        gap: 20px;
         border-radius: 99px;
-        background: linear-gradient(180deg, #151923 0%, #0c0f16 100%);
-        border: 1px solid rgba(255,255,255,0.1);
-        box-shadow: 0 24px 58px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.09);
+        background: linear-gradient(180deg, #171c28 0%, #0d1018 100%);
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 26px 64px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.11);
       }
       [data-theme="light"] .ps-pill {
         background: #ffffff;
@@ -3636,35 +3762,36 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       .ps-div {
         width: 1px;
-        height: 28px;
-        background: rgba(255,255,255,0.08);
+        height: 36px;
+        background: rgba(255,255,255,0.09);
       }
       [data-theme="light"] .ps-div { background: rgba(15,23,42,0.08); }
       .ps-delta {
         position: absolute;
-        top: -32px;
+        top: -38px;
         left: 50%;
         transform: translateX(-50%);
-        font-size: 9.5px;
-        font-weight: 700;
-        color: #e0f2fe;
-        background: color-mix(in srgb, var(--accent) 28%, #0a1426);
-        border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        color: #f0f9ff;
+        background: color-mix(in srgb, var(--accent) 34%, #0b1930);
+        border: 1px solid color-mix(in srgb, var(--accent) 68%, #ffffff);
+        padding: 3px 10px;
         border-radius: 99px;
-        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
+        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 58%, transparent);
         opacity: 0;
         pointer-events: none;
         white-space: nowrap;
       }
       .ps-skip {
         position: relative;
-        width: 64px;
-        height: 54px;
+        width: 78px;
+        height: 68px;
         border-radius: 99px;
         border: none;
         background: transparent;
-        color: rgba(226,232,240,0.68);
+        color: rgba(226,232,240,0.82);
         display: grid;
         place-items: center;
         cursor: pointer;
@@ -3672,13 +3799,24 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       [data-theme="light"] .ps-skip { color: #475569; }
       .ps-skip.lit {
-        color: color-mix(in srgb, var(--accent) 85%, #ffffff);
+        color: color-mix(in srgb, var(--accent) 72%, #ffffff);
       }
       .ps-halo {
         position: absolute;
-        inset: -2px 2px;
-        border-radius: 99px;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 72%);
+        inset: -20px -16px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 56%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 44%, transparent 74%);
+        filter: blur(8px);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .ps-ring {
+        position: absolute;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 78%, #ffffff);
+        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 75%, transparent), inset 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
         opacity: 0;
         pointer-events: none;
       }
@@ -3688,14 +3826,14 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         will-change: transform;
       }
       .ps-skip.lit svg {
-        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 75%, transparent));
+        filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 88%, transparent));
       }
       .ps-num {
         position: absolute;
         z-index: 3;
-        font-size: 10px;
+        font-size: 13px;
         font-weight: 800;
-        top: 52%;
+        top: 52.5%;
         transform: translateY(-50%);
         pointer-events: none;
       }
@@ -3705,24 +3843,24 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const backBtn = document.getElementById('ps-back'), fwdBtn = document.getElementById('ps-fwd');
       const sb = document.getElementById('ps-sb'), sf = document.getElementById('ps-sf');
       const hb = document.getElementById('ps-hb'), hf = document.getElementById('ps-hf');
+      const rbEl = document.getElementById('ps-rb'), rfEl = document.getElementById('ps-rf');
       const db = document.getElementById('ps-db'), df = document.getElementById('ps-df');
       const nb = document.getElementById('ps-nb'), nf = document.getElementById('ps-nf');
       const idle = FORMA.createIdleController(card, 2600);
 
-      const spBack = new FORMA.Spring(0, { stiffness: 280, damping: 14 });
-      const spFwd = new FORMA.Spring(0, { stiffness: 280, damping: 14 });
-      const spGlowB = new FORMA.Spring(0, { stiffness: 130, damping: 18 });
-      const spGlowF = new FORMA.Spring(0, { stiffness: 130, damping: 18 });
+      const spBack = new FORMA.Spring(0, { stiffness: 260, damping: 14 });
+      const spFwd = new FORMA.Spring(0, { stiffness: 260, damping: 14 });
+      let glowB = 0, glowF = 0;
 
       function doSkip(dir) {
         const step = Number(FORMA.params.skipSec) || 15;
         if (dir < 0) {
-          spBack.impulse(-680);
-          spGlowB.snap(1); spGlowB.set(0);
+          spBack.impulse(-720);
+          glowB = 1;
           db.textContent = '-' + step + 's';
         } else {
-          spFwd.impulse(680);
-          spGlowF.snap(1); spGlowF.set(0);
+          spFwd.impulse(720);
+          glowF = 1;
           df.textContent = '+' + step + 's';
         }
       }
@@ -3731,32 +3869,38 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       fwdBtn.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); doSkip(1); });
       card.addEventListener('click', () => { idle.markInput(); doSkip(dir); dir = -dir; });
 
-      let last = -0.85, dir = 1;
+      let last = -0.95, dir = 1;
       FORMA.createLoop(({ dt, elapsed }) => {
         const step = String(FORMA.params.skipSec || '15');
         nb.textContent = step; nf.textContent = step;
 
-        if (idle.idle && elapsed - last > 1.25) {
+        if (idle.idle && elapsed - last > 1.2) {
           last = elapsed;
           doSkip(dir);
           dir = -dir;
         }
         const rb = spBack.step(dt), rf = spFwd.step(dt);
-        const gb = FORMA.clamp(spGlowB.step(dt), 0, 1);
-        const gf = FORMA.clamp(spGlowF.step(dt), 0, 1);
+        glowB = Math.max(0, glowB - dt * 1.15);
+        glowF = Math.max(0, glowF - dt * 1.15);
+        const gb = glowB * glowB * (3 - 2 * glowB);
+        const gf = glowF * glowF * (3 - 2 * glowF);
 
-        sb.style.transform = 'rotate(' + rb.toFixed(1) + 'deg) scale(' + (1 + gb * 0.08).toFixed(3) + ')';
-        sf.style.transform = 'rotate(' + rf.toFixed(1) + 'deg) scale(' + (1 + gf * 0.08).toFixed(3) + ')';
+        sb.style.transform = 'rotate(' + rb.toFixed(1) + 'deg) scale(' + (1 + gb * 0.1).toFixed(3) + ')';
+        sf.style.transform = 'rotate(' + rf.toFixed(1) + 'deg) scale(' + (1 + gf * 0.1).toFixed(3) + ')';
 
-        backBtn.classList.toggle('lit', gb > 0.14);
-        fwdBtn.classList.toggle('lit', gf > 0.14);
+        backBtn.classList.toggle('lit', gb > 0.12);
+        fwdBtn.classList.toggle('lit', gf > 0.12);
         hb.style.opacity = gb.toFixed(2);
         hf.style.opacity = gf.toFixed(2);
+        rbEl.style.opacity = (gb * 0.85).toFixed(2);
+        rbEl.style.transform = 'scale(' + (0.88 + (1 - gb) * 0.34).toFixed(3) + ')';
+        rfEl.style.opacity = (gf * 0.85).toFixed(2);
+        rfEl.style.transform = 'scale(' + (0.88 + (1 - gf) * 0.34).toFixed(3) + ')';
 
-        db.style.opacity = (gb > 0.05 ? gb : 0).toFixed(2);
-        db.style.transform = 'translateX(-50%) translateY(' + ((1 - gb) * -8).toFixed(1) + 'px)';
-        df.style.opacity = (gf > 0.05 ? gf : 0).toFixed(2);
-        df.style.transform = 'translateX(-50%) translateY(' + ((1 - gf) * -8).toFixed(1) + 'px)';
+        db.style.opacity = (gb > 0.05 ? Math.min(1, gb * 1.25) : 0).toFixed(2);
+        db.style.transform = 'translateX(-50%) translateY(' + ((1 - gb) * -10).toFixed(1) + 'px)';
+        df.style.opacity = (gf > 0.05 ? Math.min(1, gf * 1.25) : 0).toFixed(2);
+        df.style.transform = 'translateX(-50%) translateY(' + ((1 - gf) * -10).toFixed(1) + 'px)';
       });
     `,
   },
@@ -3964,15 +4108,15 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     ],
     html: `
       <div class="mm-stage" id="mm-stage">
-        <canvas id="mm-cv" width="184" height="184"></canvas>
+        <canvas id="mm-cv" width="248" height="248"></canvas>
         <button class="mm-btn" id="mm-pill" aria-label="Toggle microphone">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>
             <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
             <line x1="12" y1="17.5" x2="12" y2="20.5"/>
             <line x1="9" y1="20.5" x2="15" y2="20.5"/>
-            <line class="mm-slash-bg" x1="4" y1="4" x2="20" y2="20" stroke="#141822" stroke-width="4.2"/>
-            <line class="mm-slash" x1="4" y1="4" x2="20" y2="20" stroke="#94a3b8" stroke-width="2"/>
+            <line class="mm-slash-bg" x1="4" y1="4" x2="20" y2="20" stroke="#141822" stroke-width="4.4"/>
+            <line class="mm-slash" x1="4" y1="4" x2="20" y2="20" stroke="#cbd5e1" stroke-width="2.1"/>
           </svg>
         </button>
       </div>
@@ -3980,43 +4124,43 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     css: `
       .mm-stage {
         position: relative;
-        width: 184px;
-        height: 184px;
+        width: 248px;
+        height: 248px;
         display: grid;
         place-items: center;
       }
       #mm-cv {
         position: absolute;
         inset: 0;
-        width: 184px;
-        height: 184px;
+        width: 248px;
+        height: 248px;
         pointer-events: none;
       }
       .mm-btn {
         position: relative;
         z-index: 2;
-        width: 68px;
-        height: 68px;
+        width: 102px;
+        height: 102px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #232a3a, #121620 75%);
-        border: 1px solid rgba(255,255,255,0.14);
+        background: radial-gradient(circle at 35% 28%, #283146, #131824 72%, #0c0f18 100%);
+        border: 1.5px solid rgba(255,255,255,0.16);
         color: #f8fafc;
         display: grid;
         place-items: center;
         cursor: pointer;
-        box-shadow: 0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.16);
+        box-shadow: 0 18px 46px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
         transition: color 220ms ease, border-color 220ms ease, background 220ms ease;
       }
       [data-theme="light"] .mm-btn {
         background: #ffffff;
         color: #0f172a;
         border-color: rgba(15,23,42,0.12);
-        box-shadow: 0 12px 28px rgba(15,23,42,0.12);
+        box-shadow: 0 14px 32px rgba(15,23,42,0.12);
       }
       .mm-btn.muted {
-        color: #64748b;
-        border-color: rgba(255,255,255,0.08);
-        background: radial-gradient(circle at 35% 30%, #1a1e28, #0f1218 75%);
+        color: #7c8aa0;
+        border-color: rgba(255,255,255,0.09);
+        background: radial-gradient(circle at 35% 30%, #1c212e, #10131b 76%);
       }
       [data-theme="light"] .mm-btn.muted { background: #f1f5f9; color: #94a3b8; }
       .mm-slash-bg, .mm-slash {
@@ -4036,7 +4180,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const ctx = cv.getContext('2d');
       const idle = FORMA.createIdleController(stg, 2600);
 
-      const S = 184, C = S / 2;
+      const S = 248, C = S / 2;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = S * dpr; cv.height = S * dpr;
       ctx.scale(dpr, dpr);
@@ -4070,19 +4214,20 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
 
         if (live > 0.01) {
           // Soft central ambient glow
-          const glow = ctx.createRadialGradient(C, C, 24, C, C, 78);
-          glow.addColorStop(0, 'rgba(59,158,255,' + (0.22 * live).toFixed(2) + ')');
+          const glow = ctx.createRadialGradient(C, C, 38, C, C, 114);
+          glow.addColorStop(0, 'rgba(59,158,255,' + (0.34 * live).toFixed(2) + ')');
+          glow.addColorStop(0.55, 'rgba(59,158,255,' + (0.14 * live).toFixed(2) + ')');
           glow.addColorStop(1, 'rgba(59,158,255,0)');
           ctx.fillStyle = glow;
-          ctx.beginPath(); ctx.arc(C, C, 78, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(C, C, 114, 0, Math.PI * 2); ctx.fill();
 
           // 3 concentric breathing acoustic rings
           const lvl = 0.5 + 0.5 * Math.sin(elapsed * 4.2);
-          [42, 54, 66].forEach((baseR, i) => {
-            const r = (baseR + Math.sin(elapsed * 3.2 - i * 0.9) * 3.5 + lvl * 2.5) * (0.72 + 0.28 * live);
+          [64, 82, 100].forEach((baseR, i) => {
+            const r = (baseR + Math.sin(elapsed * 3.2 - i * 0.9) * 4.5 + lvl * 3.2) * (0.74 + 0.26 * live);
             ctx.strokeStyle = accent;
-            ctx.globalAlpha = live * (0.48 - i * 0.13);
-            ctx.lineWidth = i === 0 ? 1.6 : 1.15;
+            ctx.globalAlpha = live * (0.62 - i * 0.17);
+            ctx.lineWidth = i === 0 ? 2.0 : 1.35;
             ctx.beginPath();
             ctx.arc(C, C, r, 0, Math.PI * 2);
             ctx.stroke();
@@ -4346,7 +4491,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         <div class="ls-bar">
           <button class="ls-btn" id="ls-shuf" title="Shuffle">
             <span class="ls-glow"></span>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
             </svg>
             <i class="ls-dot"></i>
@@ -4354,7 +4499,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
           <div class="ls-div"></div>
           <button class="ls-btn on" id="ls-loop" title="Loop">
             <span class="ls-glow"></span>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 2l4 4-4 4"/>
               <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
               <path d="M7 22l-4-4 4-4"/>
@@ -4372,28 +4517,28 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .ls-bar {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 8px 10px;
+        gap: 10px;
+        padding: 10px 14px;
         border-radius: 99px;
-        background: linear-gradient(180deg, #151923 0%, #0c0f16 100%);
-        border: 1px solid rgba(255,255,255,0.1);
-        box-shadow: 0 22px 54px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.09);
+        background: linear-gradient(180deg, #161b26 0%, #0c0f17 100%);
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.1);
       }
       [data-theme="light"] .ls-bar {
         background: #ffffff;
         border-color: rgba(15,23,42,0.09);
         box-shadow: 0 16px 38px rgba(15,23,42,0.1);
       }
-      .ls-div { width: 1px; height: 24px; background: rgba(255,255,255,0.07); }
+      .ls-div { width: 1px; height: 32px; background: rgba(255,255,255,0.08); }
       [data-theme="light"] .ls-div { background: rgba(15,23,42,0.08); }
       .ls-btn {
         position: relative;
-        width: 72px;
-        height: 48px;
+        width: 96px;
+        height: 64px;
         border-radius: 99px;
         border: none;
         background: transparent;
-        color: rgba(226,232,240,0.42);
+        color: rgba(226,232,240,0.48);
         display: grid;
         place-items: center;
         cursor: pointer;
@@ -4401,27 +4546,28 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       [data-theme="light"] .ls-btn { color: #94a3b8; }
       .ls-btn:active { transform: scale(0.92); }
-      .ls-btn.on { color: var(--accent); }
+      .ls-btn.on { color: color-mix(in srgb, var(--accent) 82%, #e0f2fe); }
       .ls-glow {
         position: absolute;
-        inset: 0;
+        inset: -10px -6px;
         border-radius: 99px;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 74%);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, color-mix(in srgb, var(--accent) 14%, transparent) 48%, transparent 76%);
+        filter: blur(10px);
         opacity: 0;
         transition: opacity 220ms ease;
         pointer-events: none;
       }
       .ls-btn.on .ls-glow { opacity: 1; }
       .ls-btn svg { position: relative; z-index: 2; }
-      .ls-btn.on svg { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 65%, transparent)); }
+      .ls-btn.on svg { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 80%, transparent)); }
       .ls-dot {
         position: absolute;
-        bottom: 6px;
-        width: 3.5px;
-        height: 3.5px;
+        bottom: 8px;
+        width: 4.5px;
+        height: 4.5px;
         border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 8px var(--accent);
+        background: color-mix(in srgb, var(--accent) 70%, #ffffff);
+        box-shadow: 0 0 10px var(--accent);
         transform: scale(0);
         transition: transform 220ms cubic-bezier(0.34,1.6,0.64,1);
       }
@@ -4429,16 +4575,17 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .ls-one {
         position: absolute;
         z-index: 3;
-        font-size: 8.5px;
+        font-size: 9px;
         font-weight: 800;
-        color: #ffffff;
-        background: var(--accent);
-        width: 13px;
-        height: 13px;
+        color: #f0f9ff;
+        background: #0c172b;
+        border: 1.4px solid color-mix(in srgb, var(--accent) 85%, #ffffff);
+        width: 15px;
+        height: 15px;
         border-radius: 50%;
         display: grid;
         place-items: center;
-        box-shadow: 0 0 10px var(--accent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
         transform: scale(0);
         transition: transform 220ms cubic-bezier(0.34,1.6,0.64,1);
       }
@@ -4731,7 +4878,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       <button class="ap-pill" id="ap-card" aria-label="AirPlay Cast">
         <span class="ap-halo" id="ap-halo"></span>
         <span class="ap-ico-well" id="ap-well">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <path id="ap-a3" d="M4.2 15.8A9 9 0 1 1 19.8 15.8"/>
             <path id="ap-a2" d="M7.1 14.5A5.8 5.8 0 1 1 16.9 14.5"/>
             <path id="ap-a1" d="M9.8 13.4A2.8 2.8 0 1 1 14.2 13.4"/>
@@ -4739,11 +4886,9 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
           </svg>
         </span>
         <span class="ap-txt-clip">
-          <span class="ap-txt-stack" id="ap-stack">
-            <span class="ap-lbl">Cast Device</span>
-            <span class="ap-lbl">Connecting...</span>
-            <span class="ap-lbl">Studio Display</span>
-          </span>
+          <span class="ap-lbl" id="ap-l0">Cast Device</span>
+          <span class="ap-lbl" id="ap-l1">Connecting...</span>
+          <span class="ap-lbl" id="ap-l2">Studio Display</span>
         </span>
         <span class="ap-dot" id="ap-dot"></span>
       </button>
@@ -4751,16 +4896,16 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     css: `
       .ap-pill {
         position: relative;
-        width: 280px;
-        height: 62px;
-        padding: 0 20px 0 11px;
+        width: 320px;
+        height: 74px;
+        padding: 0 24px 0 13px;
         border-radius: 99px;
-        background: linear-gradient(180deg, #151923 0%, #0b0e15 100%);
-        border: 1px solid rgba(255,255,255,0.1);
-        box-shadow: 0 24px 58px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.09);
+        background: linear-gradient(180deg, #161b26 0%, #0b0e16 100%);
+        border: 1px solid rgba(255,255,255,0.11);
+        box-shadow: 0 26px 64px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.1);
         display: flex;
         align-items: center;
-        gap: 13px;
+        gap: 15px;
         cursor: pointer;
         color: #f8fafc;
         transition: border-color 240ms ease;
@@ -4772,18 +4917,18 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         box-shadow: 0 16px 38px rgba(15,23,42,0.1);
       }
       .ap-pill.active {
-        border-color: color-mix(in srgb, var(--accent) 42%, rgba(255,255,255,0.12));
+        border-color: color-mix(in srgb, var(--accent) 48%, rgba(255,255,255,0.14));
       }
       .ap-halo {
         position: absolute;
-        left: 6px;
+        left: -2px;
         top: 50%;
-        width: 58px;
-        height: 58px;
+        width: 82px;
+        height: 82px;
         border-radius: 50%;
         transform: translateY(-50%);
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 46%, transparent) 0%, transparent 72%);
-        filter: blur(10px);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 46%, transparent 74%);
+        filter: blur(14px);
         opacity: 0;
         pointer-events: none;
         transition: opacity 260ms ease;
@@ -4792,49 +4937,51 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .ap-ico-well {
         position: relative;
         z-index: 2;
-        width: 40px;
-        height: 40px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
-        background: rgba(255,255,255,0.05);
-        border: 1px solid rgba(255,255,255,0.1);
-        color: rgba(226,232,240,0.62);
+        background: rgba(255,255,255,0.06);
+        border: 1.2px solid rgba(255,255,255,0.12);
+        color: rgba(226,232,240,0.72);
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease;
+        transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 240ms ease;
       }
       [data-theme="light"] .ap-ico-well { background: #f1f5f9; border-color: rgba(15,23,42,0.08); color: #64748b; }
       .ap-pill.active .ap-ico-well {
-        background: color-mix(in srgb, var(--accent) 18%, rgba(10,16,28,0.6));
-        border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-        color: #bae6fd;
+        background: color-mix(in srgb, var(--accent) 28%, rgba(12,24,48,0.72));
+        border-color: color-mix(in srgb, var(--accent) 78%, #ffffff);
+        color: #f0f9ff;
+        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 52%, transparent), inset 0 1px 0 rgba(255,255,255,0.3);
       }
       .ap-txt-clip {
         position: relative;
         flex: 1;
-        height: 22px;
+        height: 36px;
         overflow: hidden;
         text-align: left;
       }
-      .ap-txt-stack {
-        display: flex;
-        flex-direction: column;
-        will-change: transform;
-      }
       .ap-lbl {
-        height: 22px;
-        line-height: 22px;
-        font-size: 13px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 24px;
+        line-height: 24px;
+        margin-top: -12px;
+        font-size: 14.5px;
         font-weight: 600;
         letter-spacing: -0.01em;
-        color: rgba(248,250,252,0.9);
+        color: rgba(248,250,252,0.94);
+        will-change: transform, opacity;
       }
       [data-theme="light"] .ap-lbl { color: #0f172a; }
       .ap-dot {
-        width: 6.5px;
-        height: 6.5px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        border: 1.4px solid rgba(148,163,184,0.4);
+        border: 1.5px solid rgba(148,163,184,0.42);
         background: transparent;
         flex-shrink: 0;
         transition: all 220ms ease;
@@ -4842,12 +4989,16 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .ap-pill.active .ap-dot {
         border-color: transparent;
         background: var(--accent);
-        box-shadow: 0 0 10px var(--accent);
+        box-shadow: 0 0 12px var(--accent);
       }
     `,
     js: `
       const card = document.getElementById('ap-card');
-      const stack = document.getElementById('ap-stack');
+      const lbls = [
+        document.getElementById('ap-l0'),
+        document.getElementById('ap-l1'),
+        document.getElementById('ap-l2'),
+      ];
       const arcs = [
         document.getElementById('ap-a1'),
         document.getElementById('ap-a2'),
@@ -4856,16 +5007,16 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const idle = FORMA.createIdleController(card, 3200);
 
       // 0: idle (Cast Device), 1: connecting, 2: connected (Studio Display)
-      let state = 0;
+      let state = 1;
       let phaseT = 0;
-      const spY = new FORMA.Spring(0, { stiffness: 170, damping: 21 });
+      const spS = new FORMA.Spring(1, { stiffness: 170, damping: 22 });
 
       function setState(s) {
         state = s;
-        spY.set(s * 22);
+        spS.set(s);
         card.classList.toggle('active', s > 0);
       }
-      setState(0);
+      setState(1);
 
       card.addEventListener('click', () => {
         idle.markInput();
@@ -4878,28 +5029,33 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         phaseT += dt * spd;
 
         if (idle.idle) {
-          if (state === 0 && phaseT > 0.85) { setState(1); phaseT = 0; }
-          else if (state === 1 && phaseT > 1.25) { setState(2); phaseT = 0; }
-          else if (state === 2 && phaseT > 1.85) { setState(0); phaseT = 0; }
+          if (state === 0 && phaseT > 1.0) { setState(1); phaseT = 0; }
+          else if (state === 1 && phaseT > 1.3) { setState(2); phaseT = 0; }
+          else if (state === 2 && phaseT > 1.8) { setState(0); phaseT = 0; }
         }
 
-        const ty = spY.step(dt);
-        stack.style.transform = 'translate3d(0,' + (-ty).toFixed(2) + 'px,0)';
+        const cur = spS.step(dt);
+        lbls.forEach((el, idx) => {
+          const diff = idx - cur;
+          const op = FORMA.clamp(1 - Math.abs(diff) * 1.25, 0, 1);
+          el.style.transform = 'translate3d(0,' + (diff * 15).toFixed(2) + 'px,0)';
+          el.style.opacity = op.toFixed(3);
+        });
 
         const accent = String(FORMA.params.accent || '#3b9eff');
         arcs.forEach((a, i) => {
           if (state === 0) {
-            a.style.opacity = (0.42 - i * 0.08).toFixed(2);
+            a.style.opacity = (0.45 - i * 0.08).toFixed(2);
             a.style.stroke = 'currentColor';
           } else if (state === 1) {
             const p = (elapsed * 2.6 * spd - i * 0.28) % 1;
             const wave = Math.sin(FORMA.clamp(p, 0, 1) * Math.PI);
-            a.style.opacity = (0.28 + wave * 0.72).toFixed(2);
-            a.style.stroke = accent;
+            a.style.opacity = (0.38 + wave * 0.62).toFixed(2);
+            a.style.stroke = i === 0 ? '#ffffff' : '#bae6fd';
           } else {
-            const breathe = 0.78 + 0.22 * Math.sin(elapsed * 2.8 - i * 0.45);
+            const breathe = 0.82 + 0.18 * Math.sin(elapsed * 2.8 - i * 0.45);
             a.style.opacity = breathe.toFixed(2);
-            a.style.stroke = i === 0 ? '#e0f2fe' : accent;
+            a.style.stroke = i === 0 ? '#ffffff' : i === 1 ? '#bae6fd' : accent;
           }
         });
       });
@@ -4926,13 +5082,14 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     ],
     html: `
       <button class="pm-btn" id="pm-btn" aria-label="Play Pause Morph">
-        <svg class="pm-ring" width="116" height="116" viewBox="0 0 116 116">
-          <circle cx="58" cy="58" r="49" fill="none" stroke="var(--pm-track)" stroke-width="2.5"/>
-          <circle id="pm-prog" cx="58" cy="58" r="49" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="307.88" stroke-dashoffset="307.88" transform="rotate(-90 58 58)"/>
-          <circle id="pm-tip" cx="58" cy="9" r="3" fill="var(--accent)" opacity="0"/>
+        <span class="pm-halo"></span>
+        <svg class="pm-ring" width="166" height="166" viewBox="0 0 166 166">
+          <circle cx="83" cy="83" r="68" fill="none" stroke="var(--pm-track)" stroke-width="2.6"/>
+          <circle id="pm-prog" cx="83" cy="83" r="68" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="427.26" transform="rotate(-90 83 83)"/>
+          <circle id="pm-tip" cx="83" cy="15" r="3.6" fill="var(--accent)" opacity="0"/>
         </svg>
         <span class="pm-disc">
-          <svg class="pm-glyph" width="42" height="42" viewBox="0 0 40 40">
+          <svg class="pm-glyph" width="56" height="56" viewBox="0 0 40 40">
             <polygon id="pm-p1" fill="#0f172a"/>
             <polygon id="pm-p2" fill="#0f172a"/>
           </svg>
@@ -4943,8 +5100,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .pm-btn {
         --pm-track: rgba(15,23,42,0.08);
         position: relative;
-        width: 116px;
-        height: 116px;
+        width: 166px;
+        height: 166px;
         border-radius: 50%;
         border: none;
         background: transparent;
@@ -4954,18 +5111,32 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         padding: 0;
       }
       [data-theme="dark"] .pm-btn { --pm-track: rgba(255,255,255,0.12); }
+      .pm-halo {
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.92) 45%, rgba(241,245,249,0.55) 100%);
+        border: 1px solid rgba(15,23,42,0.055);
+        box-shadow: 0 18px 44px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+        pointer-events: none;
+      }
+      [data-theme="dark"] .pm-halo {
+        background: radial-gradient(circle, rgba(23,27,36,0.9) 45%, rgba(15,18,26,0.5) 100%);
+        border-color: rgba(255,255,255,0.07);
+        box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+      }
       .pm-disc {
         position: relative;
         z-index: 2;
-        width: 82px;
-        height: 82px;
+        width: 112px;
+        height: 112px;
         border-radius: 50%;
         background: #ffffff;
         border: 1px solid rgba(15,23,42,0.06);
         box-shadow:
-          0 12px 28px rgba(15,23,42,0.1),
-          0 2px 6px rgba(15,23,42,0.05),
-          inset 0 1px 0 rgba(255,255,255,0.95);
+          0 14px 32px rgba(15,23,42,0.1),
+          0 2px 8px rgba(15,23,42,0.05),
+          inset 0 1px 0 rgba(255,255,255,0.96);
         display: grid;
         place-items: center;
         transition: transform 160ms cubic-bezier(0.34,1.5,0.64,1), box-shadow 220ms ease;
@@ -4977,11 +5148,11 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       .pm-btn.playing .pm-disc {
         box-shadow:
-          0 12px 30px color-mix(in srgb, var(--accent) 18%, rgba(15,23,42,0.08)),
+          0 14px 36px color-mix(in srgb, var(--accent) 22%, rgba(15,23,42,0.08)),
           0 2px 8px rgba(15,23,42,0.05);
       }
       .pm-btn:active .pm-disc { transform: scale(0.93); }
-      .pm-ring { position: absolute; inset: 0; pointer-events: none; }
+      .pm-ring { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
       .pm-glyph { display: block; }
     `,
     js: `
@@ -4996,11 +5167,11 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const pauseA = [[12.5, 10], [18, 10],     [18, 30],     [12.5, 30]];
       const pauseB = [[22, 10],   [27.5, 10],   [27.5, 30],   [22, 30]];
 
-      let playing = false;
-      const spM = new FORMA.Spring(0, { stiffness: 220, damping: 20 });
-      const spRingAlpha = new FORMA.Spring(0, { stiffness: 160, damping: 20 });
-      let ringProg = 0;
-      const C = 307.88;
+      let playing = true;
+      const spM = new FORMA.Spring(1, { stiffness: 220, damping: 20 });
+      const spRingAlpha = new FORMA.Spring(1, { stiffness: 160, damping: 20 });
+      let ringProg = 0.08;
+      const C = 427.26;
 
       function ptsStr(a, b, t) {
         return a.map((pt, i) =>
@@ -5015,6 +5186,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         spRingAlpha.set(p ? 1 : 0);
         if (p) ringProg = 0.08;
       }
+      setPlaying(true);
 
       btn.addEventListener('click', () => {
         idle.markInput();
@@ -5031,9 +5203,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         spM.stiffness = Number(FORMA.params.stiffness) || 220;
         if (idle.idle) {
-          // 0.0-0.85s Play -> 0.85-2.85s Playing (Pause bars + blue ring) -> 2.85s Morph back to Play
-          if (!playing && elapsed - last > 0.85) { last = elapsed; setPlaying(true); }
-          else if (playing && elapsed - last > 2.05) { last = elapsed; setPlaying(false); }
+          if (playing && elapsed - last > 2.25) { last = elapsed; setPlaying(false); }
+          else if (!playing && elapsed - last > 1.35) { last = elapsed; setPlaying(true); }
         }
         const m = FORMA.clamp(spM.step(dt), 0, 1);
         const ra = FORMA.clamp(spRingAlpha.step(dt), 0, 1);
@@ -5057,8 +5228,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         prog.setAttribute('opacity', ra.toFixed(2));
 
         const ang = -Math.PI / 2 + ringProg * Math.PI * 2;
-        tip.setAttribute('cx', (58 + Math.cos(ang) * 49).toFixed(1));
-        tip.setAttribute('cy', (58 + Math.sin(ang) * 49).toFixed(1));
+        tip.setAttribute('cx', (83 + Math.cos(ang) * 68).toFixed(1));
+        tip.setAttribute('cy', (83 + Math.sin(ang) * 68).toFixed(1));
         tip.setAttribute('opacity', (ra > 0.08 ? ra : 0).toFixed(2));
       });
     `,
@@ -5316,7 +5487,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     html: `
       <div class="zl-wrap" id="zl-frame">
         <div class="zl-arc-box">
-          <canvas id="zl-cv" width="276" height="106"></canvas>
+          <canvas id="zl-cv" width="368" height="138"></canvas>
           <span class="zl-tip mono" id="zl-tip">1.0×</span>
         </div>
         <div class="zl-dial">
@@ -5333,27 +5504,27 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 10px;
       }
       .zl-arc-box {
         position: relative;
-        width: 276px;
-        height: 106px;
+        width: 368px;
+        height: 138px;
         cursor: ew-resize;
         touch-action: none;
       }
-      #zl-cv { width: 276px; height: 106px; display: block; }
+      #zl-cv { width: 368px; height: 138px; display: block; }
       .zl-tip {
         position: absolute;
         transform: translate(-50%, -50%);
-        font-size: 9.5px;
+        font-size: 11px;
         font-weight: 800;
         color: #0f172a;
         background: #ffffff;
         border: 1px solid rgba(15,23,42,0.08);
-        padding: 3px 8px;
+        padding: 3.5px 9px;
         border-radius: 99px;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+        box-shadow: 0 5px 14px rgba(15,23,42,0.12);
         pointer-events: none;
         white-space: nowrap;
       }
@@ -5365,13 +5536,13 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .zl-dial {
         position: relative;
         display: grid;
-        grid-template-columns: repeat(4, 42px);
-        gap: 4px;
-        padding: 4px;
+        grid-template-columns: repeat(4, 48px);
+        gap: 6px;
+        padding: 5px;
         border-radius: 99px;
         background: #f8fafc;
         border: 1px solid rgba(15,23,42,0.07);
-        box-shadow: 0 10px 26px rgba(15,23,42,0.08), inset 0 1px 2px rgba(15,23,42,0.04);
+        box-shadow: 0 12px 28px rgba(15,23,42,0.08), inset 0 1px 2px rgba(15,23,42,0.04);
       }
       [data-theme="dark"] .zl-dial {
         background: #141720;
@@ -5379,14 +5550,14 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       }
       .zl-ring {
         position: absolute;
-        top: 4px;
-        left: 4px;
-        width: 42px;
-        height: 32px;
+        top: 5px;
+        left: 5px;
+        width: 48px;
+        height: 36px;
         border-radius: 99px;
         background: #ffffff;
-        border: 1.5px solid var(--accent);
-        box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 26%, transparent);
+        border: 1.6px solid var(--accent);
+        box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 28%, transparent);
         pointer-events: none;
         will-change: transform;
       }
@@ -5394,13 +5565,13 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       .zl-btn {
         position: relative;
         z-index: 2;
-        width: 42px;
-        height: 32px;
+        width: 48px;
+        height: 36px;
         border-radius: 99px;
         border: none;
         background: transparent;
         color: #64748b;
-        font-size: 10.5px;
+        font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
         transition: color 180ms ease;
@@ -5416,8 +5587,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const btns = Array.from(stage.querySelectorAll('.zl-btn'));
       const idle = FORMA.createIdleController(frame, 2500);
 
-      const W = 276, H = 106, CX = W / 2, CY = 152;
-      const R_OUT = 114, R_IN = 86;
+      const W = 368, H = 138, CX = W / 2, CY = 204;
+      const R_OUT = 158, R_IN = 122;
       const A_START = -Math.PI * 0.74;
       const A_END = -Math.PI * 0.26;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -5435,9 +5606,9 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       if (!stops.some((s) => s.k === cur)) cur = '1';
 
       const curStop = () => stops.find((s) => s.k === cur) || stops[1];
-      const spU = new FORMA.Spring(curStop().u, { stiffness: 200, damping: 21 });
-      const spVal = new FORMA.Spring(curStop().v, { stiffness: 200, damping: 21 });
-      const spIdx = new FORMA.Spring(curStop().idx, { stiffness: 280, damping: 24 });
+      const spU = new FORMA.Spring(curStop().u, { stiffness: 200, damping: 22 });
+      const spVal = new FORMA.Spring(curStop().v, { stiffness: 200, damping: 22 });
+      const spIdx = new FORMA.Spring(curStop().idx, { stiffness: 280, damping: 26 });
 
       function setZoom(z) {
         const st = stops.find((s) => s.k === z);
@@ -5474,11 +5645,11 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         }
         const u = FORMA.clamp(spU.step(dt), 0, 1);
         const val = Math.max(0.5, spVal.step(dt));
-        const idx = spIdx.step(dt);
+        const idx = FORMA.clamp(spIdx.step(dt), 0, 3);
         const accent = String(FORMA.params.accent || '#0a7aff');
         const dark = FORMA.theme === 'dark';
 
-        ring.style.transform = 'translate3d(' + (idx * 46).toFixed(2) + 'px,0,0)';
+        ring.style.transform = 'translate3d(' + (idx * 54).toFixed(2) + 'px,0,0)';
 
         ctx.clearRect(0, 0, W, H);
 
@@ -5491,29 +5662,29 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         ctx.fillStyle = dark ? '#141720' : '#f8fafc';
         ctx.fill();
         ctx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.08)';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.1;
         ctx.stroke();
 
         // Luminous blue arc progress along outer edge
         const curA = FORMA.lerp(A_START, A_END, u);
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 2.4;
+        ctx.globalAlpha = 0.56;
         ctx.beginPath();
-        ctx.arc(CX, CY, R_OUT - 1, A_START, curA);
+        ctx.arc(CX, CY, R_OUT - 1.2, A_START, curA);
         ctx.stroke();
         ctx.globalAlpha = 1;
 
         // Precision radial ticks
-        const totalTicks = 28;
+        const totalTicks = 32;
         for (let i = 0; i <= totalTicks; i++) {
           const tu = i / totalTicks;
           const a = FORMA.lerp(A_START, A_END, tu);
-          const major = i % 7 === 0;
-          const r1 = R_OUT - 3;
-          const r2 = major ? R_OUT - 12 : R_OUT - 7;
+          const major = i % 8 === 0;
+          const r1 = R_OUT - 4;
+          const r2 = major ? R_OUT - 15 : R_OUT - 9;
           ctx.strokeStyle = dark ? 'rgba(203,213,225,0.35)' : (major ? '#94a3b8' : '#cbd5e1');
-          ctx.lineWidth = major ? 1.2 : 0.9;
+          ctx.lineWidth = major ? 1.3 : 1;
           ctx.beginPath();
           ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
           ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
@@ -5522,28 +5693,28 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
 
         // Scale numbers along inner curve
         ctx.fillStyle = dark ? 'rgba(148,163,184,0.65)' : '#94a3b8';
-        ctx.font = '700 8px ui-monospace, monospace';
+        ctx.font = '700 9.5px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         stops.forEach((s) => {
           const a = FORMA.lerp(A_START, A_END, s.u);
-          const rt = R_IN + 9;
+          const rt = R_IN + 11;
           ctx.fillText(s.k, CX + Math.cos(a) * rt, CY + Math.sin(a) * rt);
         });
 
         // Glowing Apple-blue indicator needle
         const nx1 = CX + Math.cos(curA) * (R_IN + 2);
         const ny1 = CY + Math.sin(curA) * (R_IN + 2);
-        const nx2 = CX + Math.cos(curA) * (R_OUT + 2);
-        const ny2 = CY + Math.sin(curA) * (R_OUT + 2);
-        const ng = ctx.createRadialGradient((nx1 + nx2) / 2, (ny1 + ny2) / 2, 1, (nx1 + nx2) / 2, (ny1 + ny2) / 2, 16);
-        ng.addColorStop(0, 'rgba(10,122,255,0.34)');
+        const nx2 = CX + Math.cos(curA) * (R_OUT + 3);
+        const ny2 = CY + Math.sin(curA) * (R_OUT + 3);
+        const ng = ctx.createRadialGradient((nx1 + nx2) / 2, (ny1 + ny2) / 2, 1, (nx1 + nx2) / 2, (ny1 + ny2) / 2, 20);
+        ng.addColorStop(0, 'rgba(10,122,255,0.38)');
         ng.addColorStop(1, 'rgba(10,122,255,0)');
         ctx.fillStyle = ng;
-        ctx.beginPath(); ctx.arc((nx1 + nx2) / 2, (ny1 + ny2) / 2, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc((nx1 + nx2) / 2, (ny1 + ny2) / 2, 20, 0, Math.PI * 2); ctx.fill();
 
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(nx1, ny1);
@@ -5552,7 +5723,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         ctx.restore();
 
         // Position floating white readout badge orbiting cleanly above needle tip
-        const tipR = R_OUT + 15;
+        const tipR = R_OUT + 18;
         tip.style.left = (CX + Math.cos(curA) * tipR).toFixed(1) + 'px';
         tip.style.top = (CY + Math.sin(curA) * tipR).toFixed(1) + 'px';
         tip.textContent = val.toFixed(1) + '×';
@@ -5580,7 +5751,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     ],
     html: `
       <div class="tr-strip" id="tr-strip">
-        <canvas id="tr-cv" width="352" height="72"></canvas>
+        <canvas id="tr-cv" width="368" height="86"></canvas>
         <div class="tr-box" id="tr-box">
           <div class="tr-handle l" id="tr-hl"><i></i></div>
           <div class="tr-handle r" id="tr-hr"><i></i></div>
@@ -5591,12 +5762,12 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     css: `
       .tr-strip {
         position: relative;
-        width: 352px;
-        height: 72px;
-        border-radius: 14px;
+        width: 368px;
+        height: 86px;
+        border-radius: 15px;
         background: linear-gradient(180deg, #111520 0%, #090b10 100%);
         border: 1px solid rgba(255,255,255,0.09);
-        box-shadow: 0 22px 54px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.06);
+        box-shadow: 0 24px 58px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.07);
         touch-action: none;
       }
       [data-theme="light"] .tr-strip {
@@ -5605,9 +5776,9 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         box-shadow: 0 16px 38px rgba(15,23,42,0.18);
       }
       #tr-cv {
-        width: 352px;
-        height: 72px;
-        border-radius: 14px;
+        width: 368px;
+        height: 86px;
+        border-radius: 15px;
         display: block;
         pointer-events: none;
       }
@@ -5618,8 +5789,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         border-top: 2px solid var(--accent);
         border-bottom: 2px solid var(--accent);
         box-shadow:
-          0 0 24px color-mix(in srgb, var(--accent) 28%, transparent),
-          inset 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+          0 0 32px color-mix(in srgb, var(--accent) 34%, transparent),
+          inset 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
         border-radius: 8px;
         pointer-events: none;
       }
@@ -5664,16 +5835,16 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const ph = document.getElementById('tr-ph');
       const idle = FORMA.createIdleController(strip, 2600);
 
-      const W = 352, H = 72, N = 56;
+      const W = 368, H = 86, N = 58;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.scale(dpr, dpr);
 
       const heights = Array.from({ length: N }, (_, i) => {
         const u = i / (N - 1);
-        const env = 0.35 + 0.65 * Math.sin(u * Math.PI);
-        const raw = 0.28 + Math.abs(Math.sin(i * 0.48) * Math.cos(i * 0.19)) * 0.68 + (i % 3 === 0 ? 0.08 : 0);
-        return FORMA.clamp(raw * env, 0.16, 0.94);
+        const env = 0.56 + 0.44 * Math.sin(u * Math.PI);
+        const raw = 0.48 + Math.abs(Math.sin(i * 0.62) * 0.36 + Math.cos(i * 0.27) * 0.18) + (i % 3 === 0 ? 0.09 : 0);
+        return FORMA.clamp(raw * env, 0.28, 0.94);
       });
 
       const spL = new FORMA.Spring(0.20, { stiffness: 240, damping: 24 });
@@ -5895,14 +6066,14 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     ],
     html: `
       <div class="apb-stage" id="apb-card">
-        <canvas id="apb-cv" width="320" height="126"></canvas>
+        <canvas id="apb-cv" width="420" height="168"></canvas>
         <div class="apb-pill">
           <div class="apb-txt">
             <div class="apb-word">Clarity</div>
             <div class="apb-ipa mono" id="apb-ipa">/ˈklær.ə.ti/</div>
           </div>
           <button class="apb-btn" id="apb-btn" aria-label="Pronounce Clarity">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
               <path d="M12.5 5.8L8.2 9.2H4.8C4.1 9.2 3.5 9.8 3.5 10.5V13.5C3.5 14.2 4.1 14.8 4.8 14.8H8.2L12.5 18.2C13.2 18.7 14.2 18.2 14.2 17.3V6.7C14.2 5.8 13.2 5.3 12.5 5.8Z" fill="#ffffff"/>
               <path id="apb-iw" d="M16.8 9.2a4 4 0 0 1 0 5.6" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
             </svg>
@@ -5913,8 +6084,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
     css: `
       .apb-stage {
         position: relative;
-        width: 320px;
-        height: 126px;
+        width: 420px;
+        height: 168px;
         display: grid;
         place-items: center;
         cursor: pointer;
@@ -5922,46 +6093,46 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       #apb-cv {
         position: absolute;
         inset: 0;
-        width: 320px;
-        height: 126px;
+        width: 420px;
+        height: 168px;
         pointer-events: none;
       }
       .apb-pill {
         position: relative;
         z-index: 2;
-        width: 224px;
-        height: 60px;
-        padding: 0 9px 0 22px;
+        width: 292px;
+        height: 78px;
+        padding: 0 11px 0 28px;
         border-radius: 99px;
         background: #ffffff;
         border: 1px solid rgba(15,23,42,0.07);
-        box-shadow: 0 18px 42px rgba(15,23,42,0.09), 0 2px 8px rgba(15,23,42,0.04);
+        box-shadow: 0 20px 48px rgba(15,23,42,0.09), 0 2px 8px rgba(15,23,42,0.04);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        transform: translateX(-16px);
+        transform: translateX(-20px);
       }
       [data-theme="dark"] .apb-pill {
         background: #171b24;
         border-color: rgba(255,255,255,0.1);
         box-shadow: 0 20px 48px rgba(0,0,0,0.58);
       }
-      .apb-txt { display: flex; flex-direction: column; gap: 1px; }
+      .apb-txt { display: flex; flex-direction: column; gap: 2px; }
       .apb-word {
-        font-size: 16px;
+        font-size: 21px;
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #0f172a;
       }
       [data-theme="dark"] .apb-word { color: #f8fafc; }
       .apb-ipa {
-        font-size: 10px;
-        color: #94a3b8;
+        font-size: 13px;
+        color: #64748b;
         transition: opacity 180ms ease;
       }
       .apb-btn {
-        width: 44px;
-        height: 44px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
         border: none;
         background: radial-gradient(circle at 32% 28%, #60a5fa 0%, var(--accent) 52%, #1d4ed8 100%);
@@ -5970,8 +6141,8 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         place-items: center;
         cursor: pointer;
         box-shadow:
-          0 6px 18px color-mix(in srgb, var(--accent) 48%, transparent),
-          inset 0 1px 2px rgba(255,255,255,0.45);
+          0 8px 24px color-mix(in srgb, var(--accent) 52%, transparent),
+          inset 0 1px 2px rgba(255,255,255,0.48);
         flex-shrink: 0;
         will-change: transform;
       }
@@ -5985,7 +6156,7 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
       const ctx = cv.getContext('2d');
       const idle = FORMA.createIdleController(card, 2600);
 
-      const W = 320, H = 126;
+      const W = 420, H = 168;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.scale(dpr, dpr);
@@ -6008,45 +6179,46 @@ export const MOTION_GROUP_09B: ComponentItem[] = [
         const spd = Number(FORMA.params.waveSpeed) || 1;
         const accent = String(FORMA.params.accent || '#0a7aff');
 
-        if (idle.idle && elapsed - lastAuto > 1.75) {
+        if (idle.idle && elapsed - lastAuto > 1.25) {
           lastAuto = elapsed;
           speak();
         }
         if (speaking) {
           speakingT += dt * spd;
-          if (speakingT > 1.65) speaking = false;
+          if (speakingT > 1.45) speaking = false;
         }
         const sc = spScale.step(dt);
         btn.style.transform = 'scale(' + sc.toFixed(3) + ')';
-        iw.style.opacity = speaking ? (0.55 + 0.45 * Math.sin(speakingT * 9)).toFixed(2) : '0.8';
+        iw.style.opacity = speaking ? (0.55 + 0.45 * Math.sin(speakingT * 10)).toFixed(2) : '0.85';
 
         // Draw 3 sequential outward acoustic wave arcs radiating from the blue speaker orb center
-        // Pill is shifted -16px X, width 224px -> right edge at 160-16+112 = 256, orb center at 256-9-22 = 225
-        const ox = 225, oy = H / 2;
+        // Pill center = 210 - 20 = 190, right edge = 190 + 146 = 336, orb center = 336 - 11 - 28 = 297
+        const ox = 297, oy = H / 2;
         ctx.clearRect(0, 0, W, H);
 
         if (speaking) {
           // Soft blue ambient halo around speaker orb
-          const envAll = Math.sin(FORMA.clamp(speakingT / 1.75, 0, 1) * Math.PI);
-          const halo = ctx.createRadialGradient(ox, oy, 18, ox, oy, 62);
-          halo.addColorStop(0, 'rgba(10,122,255,' + (0.20 * envAll).toFixed(2) + ')');
+          const envAll = Math.sin(FORMA.clamp(speakingT / 1.45, 0, 1) * Math.PI);
+          const halo = ctx.createRadialGradient(ox, oy, 22, ox, oy, 82);
+          halo.addColorStop(0, 'rgba(10,122,255,' + (0.28 * envAll).toFixed(2) + ')');
+          halo.addColorStop(0.55, 'rgba(10,122,255,' + (0.10 * envAll).toFixed(2) + ')');
           halo.addColorStop(1, 'rgba(10,122,255,0)');
           ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(ox, oy, 62, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ox, oy, 82, 0, Math.PI * 2); ctx.fill();
 
           // 3 outward arcs
           for (let i = 0; i < 3; i++) {
-            const p = speakingT * 1.15 - i * 0.22;
+            const p = speakingT * 1.15 - i * 0.18;
             const t = FORMA.clamp(p, 0, 1);
-            if (p <= 0 || p >= 1.15) continue;
-            const alpha = Math.sin(FORMA.clamp(p / 1.15, 0, 1) * Math.PI) * (0.62 - i * 0.14);
-            const r = 27 + i * 9 + t * 14;
+            if (p <= 0 || p >= 1.18) continue;
+            const alpha = Math.sin(FORMA.clamp(p / 1.18, 0, 1) * Math.PI) * (0.72 - i * 0.16);
+            const r = 34 + i * 11 + t * 20;
             ctx.strokeStyle = accent;
             ctx.globalAlpha = Math.max(0, alpha);
-            ctx.lineWidth = 1.8 - i * 0.25;
+            ctx.lineWidth = 2.2 - i * 0.3;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.arc(ox, oy, r, -0.78, 0.78);
+            ctx.arc(ox, oy, r, -0.82, 0.82);
             ctx.stroke();
           }
           ctx.globalAlpha = 1;

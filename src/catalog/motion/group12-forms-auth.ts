@@ -45,11 +45,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .lo-ambient {
         position: absolute;
-        width: 340px;
-        height: 120px;
+        width: 380px;
+        height: 145px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 72%);
-        filter: blur(22px);
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 28%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 44%, transparent 74%);
+        filter: blur(26px);
         pointer-events: none;
         will-change: transform, opacity;
       }
@@ -75,34 +75,35 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         height: calc(100% + 4px);
         border-radius: 16px;
         border: 2px solid var(--accent);
-        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        background: color-mix(in srgb, var(--accent) 11%, transparent);
         box-shadow:
-          0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
-          0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+          0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent),
+          0 8px 24px color-mix(in srgb, var(--accent) 26%, transparent);
         pointer-events: none;
         z-index: 3;
+        transition: opacity 260ms ease;
         will-change: transform, width, opacity;
       }
       .lo-box {
         position: relative;
         z-index: 2;
-        width: 56px;
-        height: 62px;
-        border-radius: 15px;
+        width: 54px;
+        height: 60px;
+        border-radius: 14px;
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.08);
         box-shadow:
-          0 6px 18px rgba(15, 23, 42, 0.05),
+          0 6px 18px rgba(15, 23, 42, 0.055),
           0 1px 3px rgba(15, 23, 42, 0.04),
-          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          inset 0 1px 0 rgba(255, 255, 255, 0.94);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
+        font-size: 23px;
         font-weight: 700;
         color: #0f172a;
         cursor: pointer;
-        transition: border-color 240ms ease, box-shadow 240ms ease, background 240ms ease;
+        transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
         will-change: transform;
       }
       [data-theme="dark"] .lo-box {
@@ -113,15 +114,15 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .lo-box.empty::after {
         content: '';
-        width: 5px;
-        height: 5px;
+        width: 4.5px;
+        height: 4.5px;
         border-radius: 50%;
-        background: rgba(148, 163, 184, 0.48);
+        background: rgba(148, 163, 184, 0.45);
       }
       .lo-box.caret::after {
         content: '';
         width: 2px;
-        height: 24px;
+        height: 22px;
         border-radius: 2px;
         background: var(--accent);
         animation: loBlink 900ms ease-in-out infinite;
@@ -131,14 +132,16 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         55%, 100% { opacity: 0.15; }
       }
       .lo-box.verified {
-        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-        background: color-mix(in srgb, var(--accent) 6%, #ffffff);
+        border-color: rgba(15, 23, 42, 0.08);
+        background: #ffffff;
         box-shadow:
-          0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent),
-          0 8px 22px color-mix(in srgb, var(--accent) 20%, transparent);
+          0 6px 18px color-mix(in srgb, var(--accent) 12%, rgba(15, 23, 42, 0.05)),
+          0 1px 3px rgba(15, 23, 42, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.95);
       }
       [data-theme="dark"] .lo-box.verified {
-        background: color-mix(in srgb, var(--accent) 14%, rgba(28, 32, 42, 0.95));
+        background: rgba(28, 34, 46, 0.95);
+        border-color: rgba(255, 255, 255, 0.12);
       }
     `,
     js: `
@@ -152,10 +155,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       const vals = ['4', '', '', '', '', ''];
       let cursor = 0;
       let verified = false;
+      let verifiedAt = 0;
+      let lastElapsed = 0;
 
       const idle = FORMA.createIdleController(wrap, 2800);
       const haloX = new FORMA.Spring(0, { stiffness: 320, damping: 24 });
-      const haloW = new FORMA.Spring(60, { stiffness: 340, damping: 24 });
+      const haloW = new FORMA.Spring(58, { stiffness: 340, damping: 24 });
       const popSprings = boxes.map(() => new FORMA.Spring(1, { stiffness: 420, damping: 18 }));
 
       function getSlotRect(idx) {
@@ -164,13 +169,19 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
 
       function renderBoxes() {
+        const wasVerified = verified;
         verified = vals.every((v) => v !== '');
+        if (verified && !wasVerified) verifiedAt = lastElapsed;
         boxes.forEach((b, i) => {
           const v = vals[i];
           b.textContent = v;
           b.classList.toggle('empty', v === '' && i !== cursor);
           b.classList.toggle('caret', v === '' && i === cursor && !verified);
           b.classList.toggle('verified', verified);
+          if (!verified) {
+            b.style.background = '';
+            b.style.borderColor = '';
+          }
         });
         const st = Number(FORMA.params.haloStiffness) || 320;
         haloX.stiffness = st;
@@ -232,28 +243,29 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       let demoStep = -1;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
+        lastElapsed = t;
         const spd = Number(FORMA.params.typeSpeed) || 1.0;
 
         if (idle.idle) {
-          // 10-step loop: 0..5 fill 6 digits smoothly (~0.42s per digit), 6..8 hold verified glow, 9 reset
-          const tick = Math.floor(t * 2.3 * spd) % 10;
+          // 11-step loop: 0..4 fill digits 0..4 (~0.56s each), 5 show active caret in slot 5, 6..9 verified wave shimmer, 10 reset
+          const tick = Math.floor(t * 1.78 * spd) % 11;
           if (tick !== demoStep) {
             demoStep = tick;
-            if (tick === 0) {
-              for (let i = 0; i < 6; i++) vals[i] = i === 0 ? demoCode[0] : '';
-              cursor = 0;
-              popSprings[0].impulse(3.2);
-              renderBoxes();
-            } else if (tick >= 1 && tick <= 5) {
-              for (let i = 0; i <= tick; i++) vals[i] = demoCode[i];
+            if (tick >= 0 && tick <= 4) {
+              for (let i = 0; i < 6; i++) vals[i] = i <= tick ? demoCode[i] : '';
               cursor = tick;
               popSprings[tick].impulse(3.4);
+              renderBoxes();
+            } else if (tick === 5) {
+              for (let i = 0; i < 6; i++) vals[i] = i < 5 ? demoCode[i] : '';
+              cursor = 5;
               renderBoxes();
             } else if (tick === 6) {
               for (let i = 0; i < 6; i++) vals[i] = demoCode[i];
               cursor = 5;
+              popSprings[5].impulse(3.6);
               renderBoxes();
-            } else if (tick === 9) {
+            } else if (tick === 10) {
               clearAll();
             }
           }
@@ -261,20 +273,37 @@ export const MOTION_GROUP_12: ComponentItem[] = [
 
         const hx = haloX.step(dt);
         const hw = haloW.step(dt);
-        const stretch = FORMA.clamp(Math.abs(haloX.velocity) * 0.018, 0, 18);
+        const stretch = FORMA.clamp(Math.abs(haloX.velocity) * 0.022, 0, 22);
         const drawW = hw + stretch;
         const drawX = hx - stretch * 0.5;
         halo.style.width = drawW.toFixed(2) + 'px';
         halo.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px, 0, 0)';
-        halo.style.opacity = verified ? '0.92' : '1';
+        halo.style.opacity = verified ? '0' : '1';
 
-        const ambShift = (hx - 160) * 0.28;
-        ambient.style.transform = 'translate3d(' + ambShift.toFixed(1) + 'px, 0, 0) scale(' + (verified ? 1.15 : 1) + ')';
-        ambient.style.opacity = verified ? '0.95' : '0.68';
+        const ambShift = verified ? Math.sin((t - verifiedAt) * 2.6) * 45 : (hx - 155) * 0.36;
+        ambient.style.transform = 'translate3d(' + ambShift.toFixed(1) + 'px, 0, 0) scale(' + (verified ? 1.12 : 1) + ')';
+        ambient.style.opacity = verified ? '0.92' : '0.78';
 
+        const wavePos = ((t - verifiedAt) * 3.8) % 8.5 - 1.2;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         for (let i = 0; i < 6; i++) {
           const sc = popSprings[i].step(dt);
-          boxes[i].style.transform = 'scale(' + sc.toFixed(3) + ')';
+          if (verified) {
+            const dist = Math.abs(i - wavePos);
+            const w = FORMA.clamp(1 - dist * 0.62, 0, 1);
+            const lift = -w * 2.5;
+            boxes[i].style.transform = 'translate3d(0, ' + lift.toFixed(2) + 'px, 0) scale(' + (sc + w * 0.025).toFixed(3) + ')';
+            const tintPct = (w * (isDark ? 26 : 16)).toFixed(1);
+            const bdPct = (w * 42).toFixed(1);
+            boxes[i].style.background = isDark
+              ? 'color-mix(in srgb, var(--accent) ' + tintPct + '%, rgba(28, 34, 46, 0.95))'
+              : 'color-mix(in srgb, var(--accent) ' + tintPct + '%, #ffffff)';
+            boxes[i].style.borderColor = w > 0.08
+              ? 'color-mix(in srgb, var(--accent) ' + bdPct + '%, rgba(15, 23, 42, 0.08))'
+              : '';
+          } else {
+            boxes[i].style.transform = 'scale(' + sc.toFixed(3) + ')';
+          }
         }
       });
     `,
@@ -325,39 +354,40 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     css: `
       .pm-wrap {
         position: relative;
-        width: 420px;
+        width: 400px;
         max-width: calc(100vw - 48px);
         display: flex;
         flex-direction: column;
-        gap: 13px;
+        gap: 12px;
         cursor: text;
       }
       .pm-glow {
         position: absolute;
-        left: 10%;
-        right: 10%;
-        top: 6px;
-        bottom: -18px;
+        left: 2%;
+        right: 2%;
+        top: 12px;
+        bottom: -44px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 72%);
-        filter: blur(26px);
+        background: radial-gradient(ellipse at 50% 68%, color-mix(in srgb, var(--accent) 44%, transparent) 0%, rgba(37, 99, 235, 0.20) 42%, transparent 74%);
+        filter: blur(30px);
         pointer-events: none;
         will-change: opacity, transform;
       }
       .pm-bar {
         position: relative;
-        height: 58px;
-        padding: 0 14px 0 18px;
-        border-radius: 17px;
-        background: linear-gradient(180deg, rgba(28, 36, 48, 0.92), rgba(16, 20, 28, 0.96));
-        border: 1px solid rgba(148, 184, 224, 0.18);
+        height: 52px;
+        padding: 0 12px 0 16px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, rgba(28, 38, 52, 0.92), rgba(14, 19, 28, 0.96));
+        border: 1px solid rgba(148, 196, 240, 0.20);
         box-shadow:
-          0 16px 38px rgba(0, 0, 0, 0.55),
-          inset 0 1px 0 rgba(255, 255, 255, 0.11),
+          0 16px 38px rgba(0, 0, 0, 0.58),
+          0 0 24px color-mix(in srgb, var(--accent) 12%, transparent),
+          inset 0 1px 0 rgba(191, 224, 255, 0.16),
           inset 0 -1px 0 rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
-        gap: 13px;
+        gap: 12px;
         overflow: hidden;
       }
       [data-theme="light"] .pm-bar {
@@ -382,14 +412,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .pm-dots {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
       }
       .pm-dot {
-        width: 6.5px;
-        height: 6.5px;
+        width: 5.5px;
+        height: 5.5px;
         border-radius: 50%;
-        background: #e2f1ff;
-        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+        background: #eaf6ff;
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 75%, transparent);
         animation: pmPop 220ms cubic-bezier(0.22, 1.4, 0.36, 1);
       }
       [data-theme="light"] .pm-dot { background: #0f172a; box-shadow: none; }
@@ -399,10 +429,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .pm-caret {
         width: 1.5px;
-        height: 20px;
-        margin-left: 6px;
+        height: 18px;
+        margin-left: 5px;
         border-radius: 2px;
-        background: color-mix(in srgb, var(--accent) 85%, #ffffff);
+        background: color-mix(in srgb, var(--accent) 88%, #ffffff);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 65%, transparent);
         animation: pmBlink 900ms ease-in-out infinite;
         flex-shrink: 0;
       }
@@ -419,13 +450,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .pm-badge {
         position: relative;
         z-index: 2;
-        padding: 6px 13px;
+        padding: 5px 11px;
         border-radius: 999px;
-        font-size: 10.5px;
+        font-size: 9.5px;
         font-weight: 700;
-        letter-spacing: 0.1em;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(125, 211, 252, 0.28);
+        letter-spacing: 0.11em;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(125, 211, 252, 0.30);
         color: #93c5fd;
         flex-shrink: 0;
         transition: all 240ms ease;
@@ -433,14 +464,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .pm-segs {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
+        gap: 9px;
         padding: 0 2px;
       }
       .pm-seg {
-        height: 6px;
+        height: 6.5px;
         border-radius: 999px;
-        background: rgba(148, 163, 184, 0.14);
-        overflow: hidden;
+        background: rgba(148, 163, 184, 0.16);
+        overflow: visible;
         position: relative;
       }
       .pm-seg i {
@@ -449,7 +480,9 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 0%;
         border-radius: 999px;
         will-change: width;
-        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+        box-shadow:
+          0 0 12px color-mix(in srgb, var(--accent) 82%, transparent),
+          0 2px 20px color-mix(in srgb, var(--accent) 52%, transparent);
       }
     `,
     js: `
@@ -620,35 +653,36 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     css: `
       .et-stage {
         position: relative;
-        width: 444px;
+        width: 420px;
         max-width: calc(100vw - 44px);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 18px;
-        padding: 10px 0;
+        gap: 16px;
+        padding: 14px 0;
       }
       .et-ambient {
         position: absolute;
-        top: 6px;
-        width: 390px;
-        height: 150px;
+        top: 0px;
+        width: 410px;
+        height: 165px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
-        filter: blur(24px);
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 48%, transparent 76%);
+        filter: blur(28px);
         pointer-events: none;
       }
       .et-well {
         position: relative;
         width: 100%;
-        min-height: 92px;
-        padding: 13px 15px;
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.96);
-        border: 1.5px solid color-mix(in srgb, var(--accent) 68%, transparent);
+        min-height: 78px;
+        padding: 11px 13px;
+        border-radius: 17px;
+        background: rgba(255, 255, 255, 0.97);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 74%, transparent);
         box-shadow:
-          0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
-          0 12px 30px rgba(15, 23, 42, 0.06);
+          0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent),
+          0 14px 32px color-mix(in srgb, var(--accent) 10%, rgba(15, 23, 42, 0.06)),
+          inset 0 1px 0 #ffffff;
         transition: min-height 240ms ease;
       }
       [data-theme="dark"] .et-well {
@@ -658,14 +692,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .et-pool {
         position: relative;
         width: 100%;
-        min-height: 40px;
+        min-height: 36px;
         padding: 2px 8px;
       }
       .et-ghost-flow {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
         visibility: hidden;
         pointer-events: none;
       }
@@ -673,16 +707,16 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         justify-content: center;
       }
       .et-ghost {
-        padding: 6px 13px;
+        padding: 5px 11.5px;
         border-radius: 999px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         border: 1px solid transparent;
         white-space: nowrap;
       }
       .et-caret-ghost {
         width: 2px;
-        height: 22px;
+        height: 20px;
         margin-left: 2px;
       }
       .et-layer {
@@ -695,7 +729,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         top: 0;
         left: 0;
         width: 2px;
-        height: 22px;
+        height: 20px;
         border-radius: 2px;
         background: var(--accent);
         animation: etBlink 950ms ease-in-out infinite;
@@ -710,15 +744,15 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         top: 0;
         left: 0;
         pointer-events: auto;
-        padding: 6px 13px;
+        padding: 5px 11.5px;
         border-radius: 999px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         line-height: 1.25;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 5.5px;
         white-space: nowrap;
         background: #ffffff;
         color: #475569;
@@ -733,10 +767,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         border-color: rgba(255, 255, 255, 0.12);
       }
       .et-chip.sel {
-        background: color-mix(in srgb, var(--accent) 11%, #ffffff);
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
         color: #0f172a;
-        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 16%, transparent);
+        border-color: color-mix(in srgb, var(--accent) 64%, transparent);
+        box-shadow:
+          0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.88);
       }
       [data-theme="dark"] .et-chip.sel {
         background: color-mix(in srgb, var(--accent) 22%, rgba(24, 30, 42, 0.96));
@@ -961,12 +997,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       });
 
       const ridgeSpecs = [
-        { rx: 11, ry: 15, segs: [[-2.3, 0.9], [1.4, 2.8]] },
-        { rx: 18, ry: 23, segs: [[-2.7, -0.4], [0.1, 1.9], [2.4, 3.1]] },
-        { rx: 25, ry: 31, segs: [[-2.9, -1.1], [-0.6, 1.3], [1.8, 2.9]] },
-        { rx: 32, ry: 39, segs: [[-2.5, -0.2], [0.3, 2.2], [2.7, 3.2]] },
-        { rx: 39, ry: 47, segs: [[-2.8, -1.2], [-0.7, 0.8], [1.3, 2.7]] },
-        { rx: 46, ry: 54, segs: [[-2.2, -0.3], [0.4, 1.9]] }
+        { rx: 8, ry: 12, segs: [[-2.2, 0.8], [1.4, 2.7]] },
+        { rx: 14, ry: 19, segs: [[-2.6, -0.3], [0.2, 1.9], [2.4, 3.1]] },
+        { rx: 20, ry: 26, segs: [[-2.9, -1.0], [-0.5, 1.3], [1.8, 2.9]] },
+        { rx: 26, ry: 33, segs: [[-2.5, -0.1], [0.3, 2.1], [2.6, 3.2]] },
+        { rx: 32, ry: 40, segs: [[-2.8, -1.2], [-0.7, 0.9], [1.3, 2.7]] },
+        { rx: 38, ry: 47, segs: [[-2.4, -0.4], [0.2, 1.9], [2.4, 3.0]] },
+        { rx: 45, ry: 54, segs: [[-2.1, -0.3], [0.5, 1.8]] }
       ];
 
       FORMA.createLoop(({ dt }) => {
@@ -990,19 +1027,19 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const cy = SIZE * 0.5;
 
         // Atmospheric radial halo
-        const aura = ctx.createRadialGradient(cx, cy, 46, cx, cy, 118);
-        aura.addColorStop(0, done ? 'rgba(56, 189, 248, 0.20)' : 'rgba(56, 189, 248, 0.13)');
-        aura.addColorStop(0.65, 'rgba(30, 58, 138, 0.06)');
+        const aura = ctx.createRadialGradient(cx, cy, 42, cx, cy, 122);
+        aura.addColorStop(0, done ? 'rgba(56, 189, 248, 0.30)' : 'rgba(56, 189, 248, 0.22)');
+        aura.addColorStop(0.55, 'rgba(37, 99, 235, 0.11)');
         aura.addColorStop(1, 'transparent');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 122, 0, Math.PI * 2);
         ctx.fill();
 
         // Outer fine faint guide circle
         ctx.beginPath();
-        ctx.arc(cx, cy, 94, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(148, 184, 224, 0.08)';
+        ctx.arc(cx, cy, 95, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 184, 224, 0.11)';
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -1018,24 +1055,30 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
           ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
-          ctx.strokeStyle = isLit ? accent : 'rgba(148, 184, 224, 0.14)';
-          ctx.globalAlpha = isLit ? (isMajor ? 0.92 : 0.65) : 1;
-          ctx.lineWidth = isMajor ? 1.6 : 1.1;
+          ctx.strokeStyle = isLit ? (done ? '#bae6fd' : accent) : 'rgba(148, 184, 224, 0.18)';
+          ctx.globalAlpha = isLit ? (isMajor ? 0.96 : 0.72) : 1;
+          ctx.lineWidth = isMajor ? 1.6 : 1.15;
           ctx.lineCap = 'round';
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
 
-        // Inner obsidian glass disc
-        const discGrad = ctx.createRadialGradient(cx - 18, cy - 20, 8, cx, cy, 70);
-        discGrad.addColorStop(0, done ? 'rgba(30, 58, 88, 0.72)' : 'rgba(36, 44, 58, 0.72)');
-        discGrad.addColorStop(0.7, 'rgba(14, 18, 26, 0.94)');
-        discGrad.addColorStop(1, 'rgba(8, 11, 16, 0.98)');
+        // Inner obsidian glass disc with luminous verified core
+        const discGrad = ctx.createRadialGradient(cx - 12, cy - 16, 6, cx, cy, 68);
+        if (checkP > 0.01) {
+          discGrad.addColorStop(0, 'rgba(56, 189, 248, ' + (0.14 + 0.34 * checkP).toFixed(3) + ')');
+          discGrad.addColorStop(0.55, 'rgba(22, 58, 98, ' + (0.65 + 0.2 * checkP).toFixed(3) + ')');
+          discGrad.addColorStop(1, 'rgba(10, 18, 30, 0.98)');
+        } else {
+          discGrad.addColorStop(0, 'rgba(44, 56, 74, 0.78)');
+          discGrad.addColorStop(0.68, 'rgba(16, 22, 32, 0.95)');
+          discGrad.addColorStop(1, 'rgba(9, 13, 20, 0.99)');
+        }
         ctx.beginPath();
         ctx.arc(cx, cy, 67, 0, Math.PI * 2);
         ctx.fillStyle = discGrad;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.strokeStyle = done ? 'rgba(125, 211, 252, 0.35)' : 'rgba(255, 255, 255, 0.12)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
@@ -1044,7 +1087,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const endA = startA + Math.PI * 2 * scanP;
         ctx.save();
         ctx.shadowColor = accent;
-        ctx.shadowBlur = 14 * glow;
+        ctx.shadowBlur = 16 * glow;
         ctx.beginPath();
         ctx.arc(cx, cy, 67, startA, endA);
         ctx.strokeStyle = accent;
@@ -1055,8 +1098,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           const hx = cx + Math.cos(endA) * 67;
           const hy = cy + Math.sin(endA) * 67;
           ctx.beginPath();
-          ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#e0f2fe';
+          ctx.arc(hx, hy, 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = '#f0f9ff';
           ctx.fill();
         }
         ctx.restore();
@@ -1068,9 +1111,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           ctx.arc(cx, cy, 58, 0, Math.PI * 2);
           ctx.clip();
 
-          // Horizontal sweeping vertical laser X
-          const sweepOsc = Math.sin(scanP * Math.PI * 2.5 - Math.PI * 0.45);
-          const beamX = cx + sweepOsc * 48;
+          // Horizontal sweeping vertical laser X + travel direction
+          const sweepPhase = scanP * Math.PI * 2.4 - Math.PI * 0.45;
+          const sweepOsc = Math.sin(sweepPhase);
+          const sweepDir = Math.cos(sweepPhase) >= 0 ? 1 : -1;
+          const beamX = cx + sweepOsc * 46;
 
           // Base fingerprint ridges
           ctx.globalAlpha = fadeOutFP;
@@ -1078,8 +1123,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             for (const [a1, a2] of rd.segs) {
               ctx.beginPath();
               ctx.ellipse(cx, cy + 4, rd.rx, rd.ry, 0, a1, a2);
-              ctx.strokeStyle = 'rgba(148, 176, 206, 0.28)';
-              ctx.lineWidth = 2.1;
+              ctx.strokeStyle = 'rgba(148, 178, 210, 0.30)';
+              ctx.lineWidth = 1.9;
               ctx.lineCap = 'round';
               ctx.stroke();
             }
@@ -1088,34 +1133,38 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           // Illuminated ridges near the sweeping vertical laser
           ctx.save();
           ctx.beginPath();
-          ctx.rect(beamX - 26, cy - 64, 52, 128);
+          ctx.rect(beamX - 28, cy - 64, 56, 128);
           ctx.clip();
           for (const rd of ridgeSpecs) {
             for (const [a1, a2] of rd.segs) {
               ctx.beginPath();
               ctx.ellipse(cx, cy + 4, rd.rx, rd.ry, 0, a1, a2);
               ctx.strokeStyle = accent;
-              ctx.lineWidth = 2.2;
-              ctx.globalAlpha = fadeOutFP * 0.85;
+              ctx.lineWidth = 2.0;
+              ctx.globalAlpha = fadeOutFP * 0.88;
               ctx.stroke();
             }
           }
           ctx.restore();
 
-          // Vertical laser glow & bright core line
-          const bGrad = ctx.createLinearGradient(beamX - 24, 0, beamX + 24, 0);
+          // Trailing phosphor light-curtain gradient
+          const trailStart = beamX - sweepDir * 38;
+          const trailEnd = beamX + sweepDir * 10;
+          const bGrad = ctx.createLinearGradient(trailStart, 0, trailEnd, 0);
           bGrad.addColorStop(0, 'transparent');
-          bGrad.addColorStop(0.5, accent);
+          bGrad.addColorStop(0.74, 'rgba(56, 189, 248, 0.45)');
+          bGrad.addColorStop(0.84, 'rgba(186, 230, 253, 0.62)');
           bGrad.addColorStop(1, 'transparent');
-          ctx.globalAlpha = fadeOutFP * 0.28 * glow;
+          ctx.globalAlpha = fadeOutFP * 0.55 * glow;
           ctx.fillStyle = bGrad;
-          ctx.fillRect(beamX - 24, cy - 62, 48, 124);
+          ctx.fillRect(Math.min(trailStart, trailEnd), cy - 62, 48, 124);
 
-          ctx.globalAlpha = fadeOutFP * 0.95;
+          // Crisp vertical laser core line
+          ctx.globalAlpha = fadeOutFP * 0.96;
           ctx.shadowColor = accent;
-          ctx.shadowBlur = 12 * glow;
-          ctx.strokeStyle = '#bae6fd';
-          ctx.lineWidth = 1.8;
+          ctx.shadowBlur = 14 * glow;
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(beamX, cy - 58);
           ctx.lineTo(beamX, cy + 58);
@@ -1124,7 +1173,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           // Bright pinpoint node on laser
           const nodeY = cy + Math.cos(scanP * Math.PI * 5) * 18;
           ctx.beginPath();
-          ctx.arc(beamX, nodeY, 3, 0, Math.PI * 2);
+          ctx.arc(beamX, nodeY, 2.8, 0, Math.PI * 2);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
           ctx.restore();
@@ -1133,17 +1182,18 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         // Verified luminous checkmark
         if (checkP > 0.01) {
           ctx.save();
-          const cGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
-          cGlow.addColorStop(0, 'rgba(56, 189, 248, ' + (0.28 * checkP).toFixed(3) + ')');
+          const cGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 56);
+          cGlow.addColorStop(0, 'rgba(125, 211, 252, ' + (0.38 * checkP).toFixed(3) + ')');
+          cGlow.addColorStop(0.6, 'rgba(56, 189, 248, ' + (0.14 * checkP).toFixed(3) + ')');
           cGlow.addColorStop(1, 'transparent');
           ctx.fillStyle = cGlow;
           ctx.beginPath();
-          ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
           ctx.fill();
 
-          const x1 = cx - 22, y1 = cy + 2;
-          const x2 = cx - 5, y2 = cy + 18;
-          const x3 = cx + 25, y3 = cy - 16;
+          const x1 = cx - 16, y1 = cy + 1;
+          const x2 = cx - 4, y2 = cy + 13;
+          const x3 = cx + 19, y3 = cy - 12;
 
           ctx.shadowColor = accent;
           ctx.shadowBlur = 16 * glow;
@@ -1157,8 +1207,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             ctx.lineTo(x2, y2);
             ctx.lineTo(FORMA.lerp(x2, x3, u), FORMA.lerp(y2, y3, u));
           }
-          ctx.strokeStyle = '#bae6fd';
-          ctx.lineWidth = 4.2;
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3.4;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
@@ -1203,19 +1253,19 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     css: `
       .fw-card {
         position: relative;
-        width: 392px;
+        width: 376px;
         max-width: calc(100vw - 44px);
-        padding: 16px 18px 18px;
-        border-radius: 26px;
-        background: rgba(255, 255, 255, 0.96);
+        padding: 14px 16px 16px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.97);
         border: 1px solid rgba(15, 23, 42, 0.07);
         box-shadow:
-          0 20px 50px rgba(15, 23, 42, 0.07),
+          0 22px 54px color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.07)),
           0 2px 8px rgba(15, 23, 42, 0.03),
           inset 0 1px 0 #ffffff;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       [data-theme="dark"] .fw-card {
         background: rgba(24, 28, 38, 0.94);
@@ -1226,22 +1276,22 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         display: grid;
         grid-template-columns: 1fr 0.85fr 1fr;
         text-align: center;
-        font-size: 9.5px;
+        font-size: 9px;
         font-weight: 700;
-        letter-spacing: 0.14em;
-        color: rgba(148, 163, 184, 0.85);
-        padding: 2px 8px 4px;
+        letter-spacing: 0.15em;
+        color: rgba(148, 163, 184, 0.88);
+        padding: 2px 8px 3px;
       }
       .fw-wheel-box {
         position: relative;
-        height: 176px;
+        height: 158px;
         display: grid;
         grid-template-columns: 1fr 0.85fr 1fr;
-        border-radius: 16px;
+        border-radius: 15px;
         overflow: hidden;
-        mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
-        perspective: 460px;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+        perspective: 440px;
         touch-action: none;
       }
       .fw-lens {
@@ -1249,14 +1299,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         left: 6px;
         right: 6px;
         top: 50%;
-        height: 40px;
-        margin-top: -20px;
-        border-radius: 12px;
-        background: color-mix(in srgb, var(--accent) 9%, rgba(241, 245, 249, 0.55));
-        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        height: 36px;
+        margin-top: -18px;
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--accent) 11%, rgba(241, 245, 249, 0.62));
+        border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
         box-shadow:
-          0 4px 16px color-mix(in srgb, var(--accent) 12%, transparent),
-          inset 0 1px 0 rgba(255, 255, 255, 0.85);
+          0 4px 16px color-mix(in srgb, var(--accent) 14%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.92);
         pointer-events: none;
       }
       [data-theme="dark"] .fw-lens {
@@ -1273,12 +1323,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         left: 0;
         right: 0;
         top: 50%;
-        height: 36px;
-        margin-top: -18px;
+        height: 32px;
+        margin-top: -16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 17px;
+        font-size: 16.5px;
         font-weight: 700;
         letter-spacing: 0.02em;
         font-variant-numeric: tabular-nums;
@@ -1297,14 +1347,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       ];
 
       const lists = [
-        ['SEP', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR'],
-        ['01', '02', '03', '04', '05', '06', '07', '08', '09'],
-        ['2024', '2025', '2026', '2027', '2028']
+        ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+        Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')),
+        ['2022', '2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030']
       ];
       const springs = [
-        new FORMA.Spring(3, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(1, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(2, { stiffness: 220, damping: 24 })
+        new FORMA.Spring(11, { stiffness: 220, damping: 24 }),
+        new FORMA.Spring(0, { stiffness: 220, damping: 24 }),
+        new FORMA.Spring(4, { stiffness: 220, damping: 24 })
       ];
 
       const itemEls = lists.map((arr, ci) =>
@@ -1332,8 +1382,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         });
         col.addEventListener('pointermove', (e) => {
           if (dragCol !== ci) return;
-          const dy = (startY - e.clientY) / 34;
-          springs[ci].set(FORMA.clamp(startVal + dy, 0, lists[ci].length - 1));
+          const dy = (startY - e.clientY) / 31;
+          springs[ci].set(startVal + dy);
         });
         const end = () => {
           if (dragCol !== ci) return;
@@ -1347,17 +1397,17 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             idle.markInput();
             const r = col.getBoundingClientRect();
             const dir = e.clientY < r.top + r.height * 0.5 ? -1 : 1;
-            springs[ci].set(FORMA.clamp(Math.round(springs[ci].target) + dir, 0, lists[ci].length - 1));
+            springs[ci].set(Math.round(springs[ci].target) + dir);
           }
         });
       });
 
       const demoTargets = [
-        [3, 1, 2],
-        [3, 3, 2],
-        [3, 4, 2],
-        [3, 5, 2],
-        [4, 2, 3]
+        [11, 0, 4],
+        [11, 2, 4],
+        [11, 3, 4],
+        [11, 4, 4],
+        [12, 4, 5]
       ];
       let lastDemo = -1;
 
@@ -1377,18 +1427,22 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         for (let c = 0; c < 3; c++) {
           springs[c].stiffness = st;
           const pos = springs[c].step(dt);
-          for (let i = 0; i < lists[c].length; i++) {
-            const diff = i - pos;
+          const len = lists[c].length;
+          const wrappedPos = ((pos % len) + len) % len;
+          for (let i = 0; i < len; i++) {
+            let diff = i - wrappedPos;
+            if (diff > len * 0.5) diff -= len;
+            if (diff < -len * 0.5) diff += len;
             const el = itemEls[c][i];
-            if (Math.abs(diff) > 3.0) {
+            if (Math.abs(diff) > 2.8) {
               el.style.opacity = '0';
               continue;
             }
-            const y = diff * 35;
+            const y = diff * 31;
             const rx = -diff * depth;
-            const sc = 1 - Math.abs(diff) * 0.11;
+            const sc = 1 - Math.abs(diff) * 0.10;
             const absD = Math.abs(diff);
-            const op = absD < 0.35 ? 1 : FORMA.clamp(0.42 - (absD - 0.35) * 0.16, 0.08, 0.42);
+            const op = absD < 0.35 ? 1 : FORMA.clamp(0.46 - (absD - 0.35) * 0.18, 0.10, 0.46);
             el.style.opacity = op.toFixed(3);
             el.style.fontWeight = absD < 0.45 ? '700' : '500';
             el.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) rotateX(' + rx.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
@@ -1450,25 +1504,25 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .pc-ambient {
         position: absolute;
-        width: 390px;
-        height: 92px;
+        width: 420px;
+        height: 112px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 72%);
-        filter: blur(22px);
+        background: radial-gradient(ellipse at 32% 50%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, color-mix(in srgb, var(--accent) 10%, transparent) 48%, transparent 74%);
+        filter: blur(26px);
         pointer-events: none;
       }
       .pc-bar {
         position: relative;
-        width: 432px;
+        width: 420px;
         max-width: calc(100vw - 44px);
-        height: 62px;
-        padding: 8px 12px 8px 9px;
+        height: 60px;
+        padding: 7px 11px 7px 8px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.96);
-        border: 1.5px solid color-mix(in srgb, var(--accent) 42%, rgba(148, 163, 184, 0.25));
+        background: rgba(255, 255, 255, 0.97);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 46%, rgba(148, 163, 184, 0.24));
         box-shadow:
-          0 14px 36px rgba(15, 23, 42, 0.07),
-          0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent),
+          0 14px 36px color-mix(in srgb, var(--accent) 10%, rgba(15, 23, 42, 0.07)),
+          0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
           inset 0 1px 0 #ffffff;
         display: flex;
         align-items: center;
@@ -1482,21 +1536,23 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         height: 44px;
         padding: 0 12px 0 13px;
         border-radius: 999px;
-        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
-        background: color-mix(in srgb, var(--accent) 7%, #ffffff);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 68%, transparent);
+        background: color-mix(in srgb, var(--accent) 10%, #ffffff);
         color: #0f172a;
         display: inline-flex;
         align-items: center;
         gap: 8px;
         cursor: pointer;
         flex-shrink: 0;
-        box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 14%, transparent);
+        box-shadow:
+          0 4px 14px color-mix(in srgb, var(--accent) 20%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.92);
       }
       [data-theme="dark"] .pc-selector {
         background: color-mix(in srgb, var(--accent) 16%, rgba(28, 34, 46, 0.95));
         color: #f8fafc;
       }
-      .pc-globe { color: var(--accent); flex-shrink: 0; }
+      .pc-globe { color: color-mix(in srgb, var(--accent) 92%, #0284c7); flex-shrink: 0; }
       .pc-chev { color: rgba(100, 116, 139, 0.8); flex-shrink: 0; }
       .pc-code-reel {
         position: relative;
@@ -1547,20 +1603,21 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 1.5px;
         height: 18px;
         margin-left: 3px;
-        background: rgba(100, 116, 139, 0.55);
-        animation: pcBlink 950ms ease-in-out infinite;
+        background: color-mix(in srgb, var(--accent) 65%, #64748b);
+        animation: pcBlink 1100ms ease-in-out infinite;
       }
       @keyframes pcBlink {
-        0%, 45% { opacity: 0.9; }
-        55%, 100% { opacity: 0.15; }
+        0%, 60% { opacity: 0.92; }
+        70%, 100% { opacity: 0.18; }
       }
       .pc-check {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
-        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-        color: color-mix(in srgb, var(--accent) 90%, #0284c7);
+        background: color-mix(in srgb, var(--accent) 84%, #0284c7);
+        border: 1px solid color-mix(in srgb, var(--accent) 92%, #ffffff);
+        color: #ffffff;
+        box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 34%, transparent);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1576,9 +1633,9 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       const checkEl = document.getElementById('pcCheck');
 
       const regions = [
+        { code: 'US', dial: '+1', num: '(415) 890-2410' },
         { code: 'UK', dial: '+44', num: '7911 123456' },
         { code: 'JP', dial: '+81', num: '90-4120-8835' },
-        { code: 'US', dial: '+1', num: '(415) 890-4210' },
         { code: 'CN', dial: '+86', num: '138 0013 8000' }
       ];
 
@@ -1724,10 +1781,10 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .sc-ambient {
         position: absolute;
-        inset: -16px;
-        border-radius: 36px;
-        background: radial-gradient(circle at 68% 44%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%);
-        filter: blur(22px);
+        inset: -22px;
+        border-radius: 40px;
+        background: radial-gradient(circle at 68% 42%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, rgba(37, 99, 235, 0.16) 40%, transparent 66%);
+        filter: blur(26px);
         pointer-events: none;
         opacity: 0.2;
         will-change: opacity;
@@ -1829,9 +1886,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         will-change: transform;
       }
       .sc-knob.ok {
-        background: linear-gradient(180deg, #7dd3fc, var(--accent));
-        border-color: rgba(224, 242, 254, 0.85);
-        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 75%, transparent);
+        background: linear-gradient(180deg, #38bdf8, #2563eb);
+        border-color: rgba(186, 230, 253, 0.72);
+        box-shadow:
+          0 0 18px color-mix(in srgb, var(--accent) 72%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
       }
       .sc-grip {
         display: flex;
@@ -1860,7 +1919,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       const knobEl = document.getElementById('scKnob');
 
       const idle = FORMA.createIdleController(card, 2800);
-      const posSpring = new FORMA.Spring(0.12, { stiffness: 220, damping: 24 });
+      const posSpring = new FORMA.Spring(0.01, { stiffness: 220, damping: 24 });
       let dragging = false;
       let verified = false;
 
@@ -1890,7 +1949,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           posSpring.set(tgt);
           verified = true;
         } else {
-          posSpring.set(0.08);
+          posSpring.set(0.01);
           verified = false;
         }
       };
@@ -1902,17 +1961,20 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const tgt = getTarget();
 
         if (idle.idle && !dragging) {
-          // 4.4s loop: 0..2.3s glide smoothly to target, 2.3..3.9s hold verified, 3.9..4.4s reset
-          const cyc = t % 4.4;
-          if (cyc < 2.35) {
-            const u = FORMA.smoothstep(0.05, 2.25, cyc);
-            posSpring.set(0.08 + u * (tgt - 0.08));
+          // 4.6s loop: 0..0.55s rest at start, 0.55..2.5s glide smoothly to target, 2.5..4.15s hold verified, 4.15..4.6s reset
+          const cyc = t % 4.6;
+          if (cyc < 0.55) {
+            posSpring.set(0.01);
+            verified = false;
+          } else if (cyc < 2.5) {
+            const u = FORMA.smoothstep(0.55, 2.42, cyc);
+            posSpring.set(0.01 + u * (tgt - 0.01));
             verified = u > 0.96;
-          } else if (cyc < 3.95) {
+          } else if (cyc < 4.15) {
             posSpring.set(tgt);
             verified = true;
           } else {
-            posSpring.set(0.08);
+            posSpring.set(0.01);
             verified = false;
           }
         }
@@ -1926,12 +1988,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         targetEl.style.left = (10 + tgt * maxPieceX).toFixed(2) + 'px';
         pieceEl.style.transform = 'translate3d(' + (10 + p * maxPieceX).toFixed(2) + 'px, 0, 0)';
         knobEl.style.transform = 'translate3d(' + (p * maxKnobX).toFixed(2) + 'px, 0, 0)';
-        fillEl.style.width = (32 + p * maxKnobX).toFixed(2) + 'px';
+        fillEl.style.width = (26 + p * maxKnobX).toFixed(2) + 'px';
+        fillEl.style.opacity = FORMA.clamp((p - 0.015) * 14, 0, 1).toFixed(3);
 
         pieceEl.classList.toggle('ok', verified);
         knobEl.classList.toggle('ok', verified);
         chevronsEl.style.opacity = verified || p > 0.35 ? '0' : '1';
-        ambientEl.style.opacity = verified ? '0.92' : (0.18 + p * 0.35).toFixed(3);
+        ambientEl.style.opacity = verified ? '1' : (0.16 + p * 0.38).toFixed(3);
       });
     `,
   },
@@ -1980,9 +2043,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             </svg>
           </button>
           <div class="ml-flyer" id="mlFlyer" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M21 3 10.5 13.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M21 3 14.5 21 10.5 13.5 3 9.5 21 3Z" fill="var(--accent)" />
+            <svg width="42" height="36" viewBox="0 0 42 36" fill="none">
+              <path d="M2 31 L14 23" stroke="color-mix(in srgb, var(--accent) 45%, #7dd3fc)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M8 33 L18 26.5" stroke="color-mix(in srgb, var(--accent) 30%, #bae6fd)" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M38 4 L15 16.5 L21.5 20 L25 27.5 L38 4Z" fill="color-mix(in srgb, var(--accent) 85%, #38bdf8)" />
+              <path d="M38 4 L21.5 20" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.85" />
             </svg>
           </div>
         </div>
@@ -1994,34 +2059,36 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 36px 28px;
+        padding: 40px 36px;
       }
       .ml-ambient {
         position: absolute;
-        width: 390px;
-        height: 92px;
+        width: 400px;
+        height: 112px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
-        filter: blur(22px);
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, #38bdf8) 0%, transparent 72%);
+        filter: blur(28px);
         pointer-events: none;
+        opacity: 0;
         will-change: opacity;
       }
       .ml-bar {
         position: relative;
-        width: 424px;
+        width: 410px;
         max-width: calc(100vw - 44px);
-        height: 60px;
-        padding: 7px 7px 7px 20px;
+        height: 58px;
+        padding: 7px 7px 7px 19px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.96);
-        border: 1.5px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 255, 255, 0.97);
+        border: 1px solid rgba(15, 23, 42, 0.08);
         box-shadow:
-          0 14px 36px rgba(15, 23, 42, 0.07),
+          0 12px 32px rgba(15, 23, 42, 0.06),
+          0 1px 3px rgba(15, 23, 42, 0.04),
           inset 0 1px 0 #ffffff;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        transition: border-color 300ms ease, box-shadow 300ms ease;
+        transition: border-color 320ms ease, box-shadow 320ms ease, background 320ms ease;
         cursor: pointer;
       }
       [data-theme="dark"] .ml-bar {
@@ -2030,21 +2097,24 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
       }
       .ml-bar.sent {
-        border-color: color-mix(in srgb, var(--accent) 55%, #60a5fa);
+        background: color-mix(in srgb, #38bdf8 8%, #ffffff);
+        border-color: color-mix(in srgb, #38bdf8 62%, var(--accent));
         box-shadow:
-          0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
-          0 14px 36px color-mix(in srgb, var(--accent) 14%, transparent);
+          0 0 0 4px color-mix(in srgb, #38bdf8 12%, transparent),
+          0 14px 36px color-mix(in srgb, #38bdf8 18%, rgba(15, 23, 42, 0.05)),
+          inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      }
+      [data-theme="dark"] .ml-bar.sent {
+        background: color-mix(in srgb, var(--accent) 18%, rgba(24, 28, 38, 0.96));
       }
       .ml-sweep {
         position: absolute;
-        top: 6px;
-        bottom: 6px;
-        right: 6px;
+        inset: 0;
         border-radius: 999px;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 62%, #60a5fa), var(--accent));
+        background: radial-gradient(circle at 85% 50%, color-mix(in srgb, #38bdf8 22%, transparent), transparent 70%);
         pointer-events: none;
         opacity: 0;
-        will-change: width, opacity;
+        will-change: opacity;
       }
       .ml-left {
         position: relative;
@@ -2085,7 +2155,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 21px;
         height: 21px;
         border-radius: 50%;
-        background: var(--accent);
+        background: linear-gradient(180deg, #3b82f6, var(--accent));
         color: #ffffff;
         display: inline-flex;
         align-items: center;
@@ -2095,11 +2165,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .ml-btn {
         position: relative;
         z-index: 2;
-        height: 44px;
-        padding: 0 20px;
+        height: 42px;
+        padding: 0 18px;
         border-radius: 999px;
         border: 0;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #60a5fa), var(--accent));
+        background: linear-gradient(180deg, #3b82f6, var(--accent));
         color: #ffffff;
         font-size: 13.5px;
         font-weight: 700;
@@ -2107,17 +2177,17 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         align-items: center;
         gap: 7px;
         cursor: pointer;
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 34%, transparent);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 34%, transparent);
         will-change: opacity, transform;
       }
       .ml-flyer {
         position: absolute;
-        right: 16px;
-        top: 16px;
+        right: 12px;
+        top: 6px;
         z-index: 6;
         pointer-events: none;
         opacity: 0;
-        filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent) 45%, transparent));
+        filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--accent) 38%, transparent));
         will-change: transform, opacity;
       }
     `,
@@ -2138,7 +2208,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
 
       function triggerSend() {
         launching = true;
-        phase = 0.19;
+        if (phase >= 0.65) phase = 0.25;
+        else phase = Math.max(phase, 0.25);
       }
 
       bar.addEventListener('click', () => {
@@ -2155,66 +2226,55 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         if (idle.idle && !launching) launching = true;
 
         if (launching) {
-          phase += dt * spd * 0.30;
-          if (phase > 1.32) {
+          phase += dt * spd * 0.25;
+          if (phase > 1.38) {
             if (idle.idle) phase = 0;
             else { launching = false; phase = 1.0; }
           }
         }
 
-        const barW = (bar.clientWidth || 424) - 12;
-
-        if (phase < 0.18) {
-          // Idle email + Send pill
+        if (phase < 0.24) {
+          // Idle email + crisp Send pill (~0.95s so t=0.45s captures clean input state)
           bar.classList.remove('sent');
           leftEl.style.opacity = '1';
           leftEl.style.transform = 'translate3d(0, 0, 0)';
           btn.style.opacity = '1';
           btn.style.transform = 'scale(1)';
           sweep.style.opacity = '0';
-          sweep.style.width = '104px';
           sentLabel.style.opacity = '0';
           flyer.style.opacity = '0';
-          ambientEl.style.opacity = '0.35';
-        } else if (phase < 0.56) {
-          // Sweep expansion + paper plane launching out top-right
-          const u = FORMA.smoothstep(0.18, 0.56, phase);
+          ambientEl.style.opacity = '0';
+        } else if (phase < 0.72) {
+          // Paper plane launching diagonally up-right + pill morphs into ice-blue sent glass
+          const u = FORMA.smoothstep(0.24, 0.72, phase);
           bar.classList.add('sent');
-          leftEl.style.opacity = FORMA.clamp(1 - u * 1.6, 0, 1).toFixed(3);
-          btn.style.opacity = FORMA.clamp(1 - u * 3.0, 0, 1).toFixed(3);
+          leftEl.style.opacity = FORMA.clamp(1 - u * 3.2, 0, 1).toFixed(3);
+          leftEl.style.transform = 'translate3d(' + (-u * 12).toFixed(1) + 'px, 0, 0)';
+          btn.style.opacity = FORMA.clamp(1 - u * 4.2, 0, 1).toFixed(3);
+          btn.style.transform = 'scale(' + (1 - Math.min(u * 0.25, 0.25)).toFixed(3) + ')';
 
-          const swW = FORMA.lerp(106, barW, FORMA.smoothstep(0, 0.65, u));
-          const swOp = u < 0.55 ? FORMA.lerp(0.85, 0.55, u / 0.55) : FORMA.lerp(0.55, 0, (u - 0.55) / 0.45);
-          sweep.style.width = swW.toFixed(1) + 'px';
-          sweep.style.opacity = FORMA.clamp(swOp, 0, 1).toFixed(3);
+          sweep.style.opacity = (Math.sin(u * Math.PI) * 0.85).toFixed(3);
 
-          const lblOp = FORMA.smoothstep(0.35, 0.95, u);
+          const lblOp = FORMA.smoothstep(0.18, 0.56, u);
           sentLabel.style.opacity = lblOp.toFixed(3);
           sentLabel.style.transform = 'translate3d(0, ' + ((1 - lblOp) * 6).toFixed(2) + 'px, 0)';
 
-          const fx = u * 86;
-          const fy = -u * 62 - Math.sin(u * Math.PI) * 14;
-          flyer.style.opacity = FORMA.clamp(1.2 - u * 0.85, 0, 1).toFixed(3);
-          flyer.style.transform = 'translate3d(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px, 0) rotate(' + (-12 - u * 10).toFixed(1) + 'deg) scale(' + (1 - u * 0.12).toFixed(2) + ')';
-          ambientEl.style.opacity = (0.45 + u * 0.45).toFixed(3);
+          const fx = 6 + u * 64;
+          const fy = -8 - u * 48 - Math.sin(u * Math.PI) * 10;
+          const fOp = u < 0.12 ? u / 0.12 : FORMA.clamp(1 - Math.max(0, u - 0.58) / 0.42, 0, 1);
+          flyer.style.opacity = fOp.toFixed(3);
+          flyer.style.transform = 'translate3d(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px, 0) rotate(' + (-4 - u * 8).toFixed(1) + 'deg) scale(' + (0.96 - u * 0.14).toFixed(2) + ')';
+          ambientEl.style.opacity = (0.28 + u * 0.42).toFixed(3);
         } else {
           // Confirmed Magic link sent state
-          const tailU = FORMA.clamp((phase - 0.56) / 0.24, 0, 1);
           bar.classList.add('sent');
           leftEl.style.opacity = '0';
           btn.style.opacity = '0';
           sweep.style.opacity = '0';
           sentLabel.style.opacity = '1';
           sentLabel.style.transform = 'translate3d(0, 0, 0)';
-          if (tailU < 1) {
-            const fx = 86 + tailU * 48;
-            const fy = -62 - tailU * 38;
-            flyer.style.opacity = (1 - tailU).toFixed(3);
-            flyer.style.transform = 'translate3d(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px, 0) rotate(-22deg) scale(' + (0.88 - tailU * 0.25).toFixed(2) + ')';
-          } else {
-            flyer.style.opacity = '0';
-          }
-          ambientEl.style.opacity = '0.82';
+          flyer.style.opacity = '0';
+          ambientEl.style.opacity = '0.62';
         }
       });
     `,
@@ -2293,10 +2353,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         padding: 16px 18px 18px;
         border-radius: 24px;
         background: linear-gradient(180deg, rgba(22, 27, 38, 0.94), rgba(12, 15, 22, 0.98));
-        border: 1px solid rgba(148, 184, 224, 0.14);
+        border: 1px solid rgba(148, 184, 224, 0.16);
         box-shadow:
           0 24px 56px rgba(0, 0, 0, 0.62),
-          inset 0 1px 0 rgba(255, 255, 255, 0.09);
+          0 0 42px color-mix(in srgb, var(--accent) 16%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.10);
         display: flex;
         flex-direction: column;
         gap: 16px;
@@ -2441,13 +2502,21 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
 
       roleBtns.forEach((b, i) => b.addEventListener('click', () => { idle.markInput(); applyRole(i); }));
-      swBtns.forEach((b, i) => b.addEventListener('click', () => {
+      swBtns.forEach((b, i) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        idle.markInput();
+        states[i] = !states[i];
+        syncSw(i);
+      }));
+      rows.forEach((r, i) => r.addEventListener('click', () => {
         idle.markInput();
         states[i] = !states[i];
         syncSw(i);
       }));
 
       applyRole(0);
+      roleSpring.snap(0);
+      springs.forEach((s, i) => s.snap(presets[0][i] ? 1 : 0));
 
       let lastCycle = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -2455,9 +2524,9 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
 
         if (idle.idle) {
-          // 0..1.05s Viewer, 1.05..1.95s Editor, 1.95..3.45s Admin, then back to Viewer
-          const mod = (t * spd) % 4.2;
-          const cyc = mod < 0.95 ? 0 : mod < 1.85 ? 1 : mod < 3.45 ? 2 : 0;
+          // 4.6s cycle: 0..0.82s Viewer, 0.82..1.95s Editor, 1.95..3.65s Admin, 3.65..4.6s Viewer
+          const mod = (t * spd) % 4.6;
+          const cyc = mod < 0.82 ? 0 : mod < 1.95 ? 1 : mod < 3.65 ? 2 : 0;
           if (cyc !== lastCycle) {
             lastCycle = cyc;
             applyRole(cyc);
@@ -2651,23 +2720,37 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
 
       canvas.addEventListener('pointerdown', (e) => {
-        userMode = true;
         idle.markInput();
         canvas.setPointerCapture(e.pointerId);
         const r = canvas.getBoundingClientRect();
         currentStroke = [{ x: (e.clientX - r.left) * (W / (r.width || W)), y: (e.clientY - r.top) * (H / (r.height || H)) }];
-        userStrokes.push(currentStroke);
-        signedBtn.classList.remove('show');
       });
       canvas.addEventListener('pointermove', (e) => {
         if (!currentStroke) return;
         const r = canvas.getBoundingClientRect();
-        currentStroke.push({ x: (e.clientX - r.left) * (W / (r.width || W)), y: (e.clientY - r.top) * (H / (r.height || H)) });
+        const pt = { x: (e.clientX - r.left) * (W / (r.width || W)), y: (e.clientY - r.top) * (H / (r.height || H)) };
+        currentStroke.push(pt);
+        if (!userMode && currentStroke.length >= 4) {
+          let minY = Infinity, maxY = -Infinity;
+          for (let i = 0; i < currentStroke.length; i++) {
+            if (currentStroke[i].y < minY) minY = currentStroke[i].y;
+            if (currentStroke[i].y > maxY) maxY = currentStroke[i].y;
+          }
+          if (maxY - minY > 10) {
+            userMode = true;
+            userStrokes.push(currentStroke);
+            signedBtn.classList.remove('show');
+          }
+        }
       });
       const endStroke = () => {
         if (!currentStroke) return;
+        const finished = currentStroke;
         currentStroke = null;
-        signedBtn.classList.add('show');
+        if (userMode) {
+          if (!userStrokes.includes(finished)) userStrokes.push(finished);
+          signedBtn.classList.add('show');
+        }
       };
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
@@ -2759,59 +2842,63 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .pl-aura {
         position: absolute;
-        width: 310px;
-        height: 150px;
+        width: 340px;
+        height: 165px;
         border-radius: 999px;
-        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 70%);
-        filter: blur(26px);
+        background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.44) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 38%, transparent 72%);
+        filter: blur(28px);
         pointer-events: none;
-        opacity: 0.4;
+        opacity: 0.55;
         will-change: opacity, transform;
       }
       .pl-ripple {
         position: absolute;
-        width: 332px;
-        height: 108px;
-        border-radius: 26px;
-        border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+        width: 320px;
+        height: 92px;
+        border-radius: 24px;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, #3b82f6);
         pointer-events: none;
         opacity: 0;
         will-change: transform, opacity;
       }
       .pl-capsule {
         position: relative;
-        width: 332px;
+        width: 320px;
         max-width: calc(100vw - 48px);
-        height: 108px;
-        border-radius: 24px;
-        background: linear-gradient(180deg, rgba(28, 36, 48, 0.94), rgba(11, 15, 22, 0.98));
-        border: 1px solid rgba(148, 184, 224, 0.17);
+        height: 92px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(28, 36, 50, 0.95), rgba(11, 15, 23, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.18);
         box-shadow:
           0 24px 56px rgba(0, 0, 0, 0.68),
-          inset 0 1px 0 rgba(255, 255, 255, 0.13),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14),
           inset 0 -1px 0 rgba(0, 0, 0, 0.4);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 16px;
-        transition: border-color 260ms ease, box-shadow 260ms ease;
+        gap: 13px;
+        transition: border-color 260ms ease, box-shadow 260ms ease, background 260ms ease;
         will-change: transform;
       }
       .pl-capsule.unlocked {
-        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+        background:
+          radial-gradient(ellipse at 50% 62%, rgba(37, 99, 235, 0.34) 0%, rgba(56, 189, 248, 0.10) 48%, transparent 78%),
+          linear-gradient(180deg, rgba(28, 40, 62, 0.96), rgba(11, 17, 28, 0.98));
+        border-color: color-mix(in srgb, var(--accent) 68%, #3b82f6);
         box-shadow:
           0 24px 56px rgba(0, 0, 0, 0.68),
-          0 0 28px color-mix(in srgb, var(--accent) 22%, transparent),
-          inset 0 1px 0 rgba(224, 242, 254, 0.25);
+          0 0 34px rgba(37, 99, 235, 0.42),
+          0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
+          inset 0 1px 0 rgba(224, 242, 254, 0.32);
       }
       .pl-lock-icon {
-        color: rgba(148, 163, 184, 0.6);
+        color: rgba(148, 163, 184, 0.62);
         transition: color 260ms ease, filter 260ms ease;
       }
       .pl-capsule.unlocked .pl-lock-icon {
-        color: #e0f2fe;
-        filter: drop-shadow(0 0 10px var(--accent));
+        color: #bae6fd;
+        filter: drop-shadow(0 0 12px #38bdf8);
       }
       .pl-shackle {
         transform-origin: 16px 11px;
@@ -2826,8 +2913,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         align-items: center;
       }
       .pl-dot {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
         border-radius: 50%;
         border: 1.5px solid rgba(148, 184, 224, 0.22);
         background: rgba(15, 23, 42, 0.6);
@@ -2835,15 +2922,16 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         transition: background 180ms ease, border-color 180ms ease, box-shadow 200ms ease;
       }
       .pl-dot.active {
-        border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+        border-color: color-mix(in srgb, var(--accent) 68%, transparent);
         box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
       }
       .pl-dot.filled {
-        background: radial-gradient(circle at 38% 35%, #ffffff 0%, #bae6fd 48%, var(--accent) 100%);
-        border-color: #e0f2fe;
+        background: radial-gradient(circle at 38% 35%, #f0f9ff 0%, #7dd3fc 42%, #2563eb 100%);
+        border-color: #bae6fd;
         box-shadow:
-          0 0 14px var(--accent),
-          0 0 28px color-mix(in srgb, var(--accent) 55%, transparent);
+          0 0 10px #38bdf8,
+          0 0 24px rgba(37, 99, 235, 0.85),
+          0 0 42px rgba(56, 189, 248, 0.45);
       }
       .pl-dot.err {
         background: radial-gradient(circle at 38% 35%, #fecaca 0%, #ff453a 100%);
@@ -2862,7 +2950,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       const dotSprings = dots.map(() => new FORMA.Spring(1, { stiffness: 420, damping: 16 }));
       const shakeSpring = new FORMA.Spring(0, { stiffness: 620, damping: 14 });
 
-      let phase = 0.72; // Start near 4 dots lit -> unlock -> reset -> re-fill
+      let phase = 0.25; // Start at 2->3 dots, unlock near 1.3s, reset near 2.2s, refill near 3.0s
       let lastFilled = 0;
       let manualCount = 0;
       let manualState = 'fill'; // 'fill' | 'ok' | 'err'
@@ -2903,22 +2991,22 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
 
         if (idle.idle) {
-          // 3.3s cycle: 0..0.95 fill 4 dots, 0.95..1.95 unlock glow + ripple, 1.95..2.35 clear, 2.35..3.3 fill 4 dots
-          phase = (phase + dt * spd) % 3.4;
+          // 3.8s cycle: 0..1.05 fill 4 dots, 1.05..2.15 unlock glow + ripple, 2.15..2.65 clear, 2.65..3.8 refill
+          phase = (phase + dt * spd) % 3.8;
           let filled = 0;
           let unlocked = false;
           let rippleP = 0;
 
-          if (phase < 1.0) {
-            filled = Math.min(4, Math.floor(phase / 0.22) + 1);
-          } else if (phase < 2.05) {
+          if (phase < 1.05) {
+            filled = Math.min(4, Math.floor(phase / 0.25) + 1);
+          } else if (phase < 2.15) {
             filled = 4;
             unlocked = true;
-            rippleP = FORMA.clamp((phase - 1.0) / 0.85, 0, 1);
-          } else if (phase < 2.35) {
+            rippleP = FORMA.clamp((phase - 1.05) / 0.85, 0, 1);
+          } else if (phase < 2.65) {
             filled = 0;
           } else {
-            filled = Math.min(4, Math.floor((phase - 2.35) / 0.24) + 1);
+            filled = Math.min(4, Math.floor((phase - 2.65) / 0.28) + 1);
           }
 
           if (filled > lastFilled) {
@@ -3070,9 +3158,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         border-radius: 2px;
         background: var(--accent);
         opacity: 0;
+      }
+      .fl-box.focused .fl-caret {
+        opacity: 1;
         animation: flBlink 900ms ease-in-out infinite;
       }
-      .fl-box.focused .fl-caret { opacity: 1; }
       @keyframes flBlink {
         0%, 45% { opacity: 1; }
         55%, 100% { opacity: 0.12; }
@@ -3091,9 +3181,10 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
-        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        background: color-mix(in srgb, var(--accent) 16%, #e0f2fe);
+        border: 1px solid color-mix(in srgb, var(--accent) 44%, transparent);
         color: var(--accent);
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 18%, transparent);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -3119,7 +3210,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       let focused = false;
 
       function isValidEmail(v) {
-        return v.includes('@') && v.includes('.') && v.length >= 10;
+        return v.includes('@') && /\.[a-z]{4,}$/i.test(v);
       }
 
       function updateFloat() {
@@ -3146,14 +3237,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle && document.activeElement !== input) {
-          // 4.6s loop: 0..0.7s unfocused idle, 0.7..2.0s focus & type email, 2.0..4.0s hold valid, 4.0..4.6s reset
-          const mod = t % 4.6;
-          if (mod < 0.72) {
+          // 5.2s loop: 0..1.15s unfocused idle, 1.15..2.45s focus & type email, 2.45..4.55s hold valid, 4.55..5.2s reset
+          const mod = t % 5.2;
+          if (mod < 1.15) {
             focused = false;
             input.value = '';
-          } else if (mod < 3.95) {
+          } else if (mod < 4.55) {
             focused = true;
-            const chars = Math.floor(FORMA.clamp((mod - 0.85) / 1.15, 0, 1) * demoEmail.length);
+            const chars = Math.floor(FORMA.clamp((mod - 1.25) / 1.2, 0, 1) * demoEmail.length);
             input.value = demoEmail.slice(0, chars);
           } else {
             focused = false;
@@ -3209,11 +3300,14 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 276px;
         height: 236px;
         border-radius: 26px;
-        background: linear-gradient(180deg, rgba(22, 27, 38, 0.94), rgba(11, 14, 21, 0.98));
-        border: 1px solid rgba(148, 184, 224, 0.14);
+        background:
+          radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.16) 0%, transparent 62%),
+          linear-gradient(180deg, rgba(22, 28, 42, 0.95), rgba(10, 14, 22, 0.99));
+        border: 1px solid rgba(148, 184, 224, 0.16);
         box-shadow:
           0 26px 60px rgba(0, 0, 0, 0.65),
-          inset 0 1px 0 rgba(255, 255, 255, 0.09);
+          0 0 38px rgba(56, 189, 248, 0.12),
+          inset 0 1px 0 rgba(255, 255, 255, 0.10);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3307,8 +3401,9 @@ export const MOTION_GROUP_12: ComponentItem[] = [
 
         const isIdle = phase < 0.18;
         const isDone = phase >= 0.78;
-        const scanP = FORMA.clamp((phase - 0.18) / 0.60, 0, 1);
-        const doneP = FORMA.smoothstep(0.78, 0.92, phase);
+        const scanP = FORMA.clamp((phase - 0.18) / 0.56, 0, 1);
+        const fpAlpha = 1 - FORMA.smoothstep(0.73, 0.79, phase);
+        const doneP = FORMA.smoothstep(0.79, 0.87, phase);
 
         labelEl.textContent = isDone ? 'Verified' : (isIdle ? 'Passkey' : 'Verifying Passkey');
         labelEl.className = 'pk-label' + (isDone ? ' ok' : (!isIdle ? ' active' : ''));
@@ -3321,12 +3416,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const cy = SIZE * 0.5;
 
         // Ambient sapphire glow
-        const aura = ctx.createRadialGradient(cx, cy, 12, cx, cy, 70);
-        aura.addColorStop(0, isDone ? 'rgba(56, 189, 248, 0.30)' : (isIdle ? 'rgba(56, 189, 248, 0.12)' : 'rgba(56, 189, 248, 0.24)'));
+        const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, 72);
+        aura.addColorStop(0, isDone ? 'rgba(56, 189, 248, 0.42)' : (isIdle ? 'rgba(56, 189, 248, 0.15)' : 'rgba(56, 189, 248, 0.30)'));
+        aura.addColorStop(0.55, 'rgba(37, 99, 235, 0.14)');
         aura.addColorStop(1, 'transparent');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 72, 0, Math.PI * 2);
         ctx.fill();
 
         // Concentric pulse waves
@@ -3337,7 +3433,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.strokeStyle = accent;
-            ctx.globalAlpha = (1 - p) * (isDone ? 0.32 : 0.42);
+            ctx.globalAlpha = (1 - p) * (isDone ? 0.36 : 0.45);
             ctx.lineWidth = 1.2;
             ctx.stroke();
           }
@@ -3347,14 +3443,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         // Recessed scanner circle
         ctx.beginPath();
         ctx.arc(cx, cy, 44, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(10, 14, 22, 0.85)';
+        ctx.fillStyle = 'rgba(10, 14, 22, 0.86)';
         ctx.fill();
-        ctx.strokeStyle = isDone ? 'rgba(125, 211, 252, 0.55)' : 'rgba(148, 184, 224, 0.16)';
+        ctx.strokeStyle = isDone ? 'rgba(125, 211, 252, 0.58)' : 'rgba(148, 184, 224, 0.16)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Fingerprint with upward liquid scan fill
-        const fpAlpha = 1 - doneP;
+        // Fingerprint with upward liquid scan fill (fades cleanly BEFORE checkmark appears)
         if (fpAlpha > 0.01) {
           ctx.save();
           ctx.beginPath();
@@ -3613,9 +3708,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         background: var(--accent);
         vertical-align: middle;
         opacity: 0;
+      }
+      .ci-caret.on {
+        opacity: 1;
         animation: ciBlink 900ms ease-in-out infinite;
       }
-      .ci-caret.on { opacity: 1; }
       @keyframes ciBlink {
         0%, 45% { opacity: 1; }
         55%, 100% { opacity: 0.12; }
@@ -3753,13 +3850,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .tf-aura {
         position: absolute;
-        right: 26px;
-        top: 20px;
-        width: 140px;
-        height: 110px;
+        right: 12px;
+        top: 10px;
+        width: 185px;
+        height: 132px;
         border-radius: 999px;
-        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 70%);
-        filter: blur(24px);
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 44%, transparent) 0%, rgba(37, 99, 235, 0.22) 44%, transparent 72%);
+        filter: blur(26px);
         pointer-events: none;
       }
       .tf-pill {
@@ -3769,10 +3866,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         height: 92px;
         padding: 0 22px 0 24px;
         border-radius: 22px;
-        background: linear-gradient(180deg, rgba(24, 30, 42, 0.94), rgba(11, 14, 21, 0.98));
-        border: 1px solid rgba(148, 184, 224, 0.15);
+        background:
+          radial-gradient(circle at 86% 50%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 56%),
+          linear-gradient(180deg, rgba(24, 30, 44, 0.95), rgba(11, 14, 22, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.16);
         box-shadow:
           0 24px 56px rgba(0, 0, 0, 0.66),
+          0 0 28px color-mix(in srgb, var(--accent) 14%, transparent),
           inset 0 1px 0 rgba(255, 255, 255, 0.11);
         display: flex;
         align-items: center;
@@ -3783,7 +3883,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .tf-left {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
       .tf-kicker {
         display: flex;
@@ -3803,15 +3903,15 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       .tf-digits {
         display: flex;
         align-items: center;
-        height: 34px;
+        height: 38px;
         overflow: hidden;
-        mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
       }
       .tf-col {
         position: relative;
         width: 19px;
-        height: 34px;
+        height: 38px;
       }
       .tf-col.gap { margin-right: 12px; }
       .tf-d {
@@ -3835,7 +3935,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         justify-content: center;
       }
       .tf-ring-box svg {
-        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent));
+        filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 72%, transparent));
       }
       .tf-sec {
         position: absolute;
@@ -3915,11 +4015,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         arc.setAttribute('stroke', remRatio < warn ? '#7dd3fc' : accent);
 
         for (let i = 0; i < 6; i++) {
-          const local = FORMA.clamp((rollElapsed - i * 0.055) / 0.36, 0, 1);
+          const local = FORMA.clamp((rollElapsed - i * 0.05) / 0.32, 0, 1);
           const e = 1 - Math.pow(1 - local, 3);
-          cols[i].oldEl.style.transform = 'translate3d(0, ' + (-e * 32).toFixed(2) + 'px, 0)';
+          cols[i].oldEl.style.transform = 'translate3d(0, ' + (-e * 38).toFixed(2) + 'px, 0)';
           cols[i].oldEl.style.opacity = (1 - e).toFixed(3);
-          cols[i].newEl.style.transform = 'translate3d(0, ' + ((1 - e) * 32).toFixed(2) + 'px, 0)';
+          cols[i].newEl.style.transform = 'translate3d(0, ' + ((1 - e) * 38).toFixed(2) + 'px, 0)';
           cols[i].newEl.style.opacity = e.toFixed(3);
         }
       });
@@ -4271,9 +4371,11 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         top: 7px;
         height: 38px;
         border-radius: 10px;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, rgba(30, 58, 138, 0.45)), color-mix(in srgb, var(--accent) 12%, rgba(15, 23, 42, 0.7)));
-        border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
+        background: linear-gradient(90deg, rgba(37, 99, 235, 0.24), rgba(15, 28, 52, 0.46));
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        box-shadow:
+          0 0 14px color-mix(in srgb, var(--accent) 14%, transparent),
+          inset 0 1px 0 rgba(186, 230, 253, 0.12);
         pointer-events: none;
         will-change: transform;
       }
@@ -4397,9 +4499,9 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
 
         if (idle.idle) {
-          // 4.4s loop: 0..0.75 closed, 0.75..1.85 open on Starter, 1.85..2.65 glide to Pro Studio, 2.65..3.95 confirmed Pro Studio ✓
-          const mod = (t * spd) % 4.5;
-          const phase = mod < 0.75 ? 0 : mod < 1.8 ? 1 : mod < 2.6 ? 2 : mod < 3.95 ? 3 : 4;
+          // 5.0s loop: 0..1.15 closed, 1.15..2.25 open on Starter, 2.25..3.05 glide to Pro Studio, 3.05..4.5 confirmed Pro Studio ✓
+          const mod = (t * spd) % 5.0;
+          const phase = mod < 1.15 ? 0 : mod < 2.25 ? 1 : mod < 3.05 ? 2 : mod < 4.5 ? 3 : 4;
           if (phase !== lastPhase) {
             lastPhase = phase;
             if (phase === 0) { setOpen(false); select(0, false); }
@@ -4879,21 +4981,22 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       }
       .fc-chip.on {
         padding: 0 18px 0 13px;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, rgba(30, 64, 175, 0.72)), color-mix(in srgb, var(--accent) 20%, rgba(23, 37, 84, 0.92)));
-        border-color: color-mix(in srgb, var(--accent) 68%, #93c5fd);
-        color: #f8fafc;
+        background: linear-gradient(180deg, rgba(30, 58, 128, 0.50), rgba(13, 23, 46, 0.90));
+        border-color: color-mix(in srgb, var(--accent) 56%, rgba(147, 197, 253, 0.36));
+        color: #f0f9ff;
         box-shadow:
-          0 0 22px color-mix(in srgb, var(--accent) 34%, transparent),
-          inset 0 1px 0 rgba(224, 242, 254, 0.32);
+          0 0 26px rgba(37, 99, 235, 0.38),
+          0 0 14px color-mix(in srgb, var(--accent) 26%, transparent),
+          inset 0 1px 0 rgba(186, 230, 253, 0.30);
       }
       .fc-chk {
         width: 0;
-        height: 17px;
+        height: 15px;
         margin-right: 0;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--accent) 26%, rgba(15, 23, 42, 0.45));
-        border: 1px solid color-mix(in srgb, var(--accent) 70%, #e0f2fe);
-        color: #e0f2fe;
+        background: color-mix(in srgb, var(--accent) 16%, rgba(15, 23, 42, 0.55));
+        border: 1px solid color-mix(in srgb, var(--accent) 58%, #bae6fd);
+        color: #7dd3fc;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -4903,8 +5006,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         transition: width 220ms cubic-bezier(0.22, 1.3, 0.36, 1), margin-right 220ms ease, opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1.3, 0.36, 1);
       }
       .fc-chip.on .fc-chk {
-        width: 17px;
-        margin-right: 8px;
+        width: 15px;
+        margin-right: 7px;
         opacity: 1;
         transform: scale(1);
       }
@@ -4960,8 +5063,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
         if (idle.idle) {
-          const mod = (t * spd) % 4.6;
-          const step = mod < 0.72 ? 0 : mod < 1.65 ? 1 : mod < 2.55 ? 2 : mod < 3.55 ? 3 : 4;
+          const mod = (t * spd) % 5.4;
+          const step = mod < 1.15 ? 0 : mod < 2.25 ? 1 : mod < 3.45 ? 2 : mod < 4.55 ? 3 : 4;
           if (step !== lastStep) {
             lastStep = step;
             applyMask(states[step]);

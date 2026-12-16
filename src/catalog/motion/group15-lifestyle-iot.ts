@@ -34,27 +34,28 @@ export const MOTION_GROUP_15: ComponentItem[] = [
     <svg class="sfs-svg" viewBox="0 0 260 260" width="248" height="248">
       <defs>
         <linearGradient id="sfsBodyGrad" x1="0.5" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stop-color="#1e293b" />
-          <stop offset="48%" stop-color="#0f1726" />
-          <stop offset="100%" stop-color="#070a11" />
+          <stop offset="0%" stop-color="#283a55" />
+          <stop offset="46%" stop-color="#132035" />
+          <stop offset="100%" stop-color="#080d17" />
         </linearGradient>
         <linearGradient id="sfsEdgeGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="rgba(186,230,253,0.75)" />
-          <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="rgba(147,197,253,0.22)" />
+          <stop offset="0%" stop-color="rgba(224,242,254,0.88)" />
+          <stop offset="48%" stop-color="var(--accent)" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="rgba(147,197,253,0.34)" />
         </linearGradient>
         <linearGradient id="sfsSweep" x1="0" y1="0" x2="1" y2="0.35">
           <stop offset="0%" stop-color="rgba(255,255,255,0)" />
-          <stop offset="50%" stop-color="rgba(186,230,253,0.26)" />
+          <stop offset="50%" stop-color="rgba(224,242,254,0.32)" />
           <stop offset="100%" stop-color="rgba(255,255,255,0)" />
         </linearGradient>
         <linearGradient id="sfsHexGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#7dd3fc" />
-          <stop offset="100%" stop-color="#2563eb" />
+          <stop offset="0%" stop-color="#bae6fd" />
+          <stop offset="100%" stop-color="#3b82f6" />
         </linearGradient>
         <radialGradient id="sfsSparkGrad" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="32%" stop-color="#93c5fd" stop-opacity="0.85" />
+          <stop offset="30%" stop-color="#bae6fd" stop-opacity="0.92" />
+          <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.36" />
           <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
         </radialGradient>
         <clipPath id="sfsShieldClip">
@@ -63,28 +64,28 @@ export const MOTION_GROUP_15: ComponentItem[] = [
       </defs>
 
       <!-- Outer concentric orbit rings -->
-      <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(148,197,255,0.11)" stroke-width="1" stroke-dasharray="2 6" />
-      <circle id="sfsOrbitRing" cx="130" cy="130" r="102" fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="1" />
-      <circle cx="130" cy="130" r="90" fill="none" stroke="rgba(125,211,252,0.08)" stroke-width="1" />
+      <circle cx="130" cy="130" r="120" fill="none" stroke="rgba(148,197,255,0.22)" stroke-width="1" stroke-dasharray="2 5" />
+      <circle id="sfsOrbitRing" cx="130" cy="130" r="106" fill="none" stroke="rgba(125,211,252,0.34)" stroke-width="1.15" />
+      <circle cx="130" cy="130" r="93" fill="none" stroke="rgba(125,211,252,0.16)" stroke-width="1" />
 
       <!-- Shield main body -->
       <path d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" fill="url(#sfsBodyGrad)" />
 
       <!-- Subtle facets + animated shimmer -->
       <g clip-path="url(#sfsShieldClip)">
-        <polygon points="130,34 211,84 130,126" fill="rgba(186,230,253,0.06)" />
-        <polygon points="130,34 49,84 130,126" fill="rgba(255,255,255,0.025)" />
-        <polygon points="130,126 211,158 130,226" fill="rgba(0,0,0,0.28)" />
+        <polygon points="130,34 211,84 130,126" fill="rgba(186,230,253,0.11)" />
+        <polygon points="130,34 49,84 130,126" fill="rgba(224,242,254,0.055)" />
+        <polygon points="130,126 211,158 130,226" fill="rgba(0,0,0,0.26)" />
         <rect id="sfsShimmer" x="-90" y="20" width="90" height="220" fill="url(#sfsSweep)" transform="skewX(-24)" />
       </g>
 
       <!-- Inner bevel border & outer rim stroke -->
-      <path d="M130 43 C133 43 136 44 139 46 L194 77 C199 80 202 85 202 91 L202 151 C202 159 198 166 192 171 L139 211 C134 215 126 215 121 211 L68 171 C62 166 58 159 58 151 L58 91 C58 85 61 80 66 77 L121 46 C124 44 127 43 130 43 Z" fill="none" stroke="rgba(147,197,253,0.16)" stroke-width="1" />
-      <path id="sfsPerimeter" d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" fill="none" stroke="url(#sfsEdgeGrad)" stroke-width="1.6" />
+      <path d="M130 43 C133 43 136 44 139 46 L194 77 C199 80 202 85 202 91 L202 151 C202 159 198 166 192 171 L139 211 C134 215 126 215 121 211 L68 171 C62 166 58 159 58 151 L58 91 C58 85 61 80 66 77 L121 46 C124 44 127 43 130 43 Z" fill="none" stroke="rgba(186,230,253,0.24)" stroke-width="1" />
+      <path id="sfsPerimeter" d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" fill="none" stroke="url(#sfsEdgeGrad)" stroke-width="1.8" />
 
       <!-- Center hexagon snowflake crest -->
       <g id="sfsCrest" transform="translate(130, 102)">
-        <polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="url(#sfsHexGrad)" fill-opacity="0.28" stroke="rgba(186,230,253,0.75)" stroke-width="1.2" />
+        <polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="url(#sfsHexGrad)" fill-opacity="0.34" stroke="rgba(224,242,254,0.85)" stroke-width="1.3" />
         <g stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round">
           <line x1="0" y1="-9.5" x2="0" y2="9.5" />
           <line x1="-8.2" y1="-4.75" x2="8.2" y2="4.75" />
@@ -101,12 +102,12 @@ export const MOTION_GROUP_15: ComponentItem[] = [
 
       <!-- Twin orbiting crystalline glints along shield edge -->
       <g id="sfsGlintA">
-        <circle cx="0" cy="0" r="13" fill="url(#sfsSparkGrad)" />
-        <circle cx="0" cy="0" r="2.2" fill="#ffffff" />
+        <circle cx="0" cy="0" r="17" fill="url(#sfsSparkGrad)" />
+        <circle cx="0" cy="0" r="2.6" fill="#ffffff" />
       </g>
       <g id="sfsGlintB">
-        <circle cx="0" cy="0" r="11" fill="url(#sfsSparkGrad)" />
-        <circle cx="0" cy="0" r="1.9" fill="#e0f2fe" />
+        <circle cx="0" cy="0" r="14" fill="url(#sfsSparkGrad)" />
+        <circle cx="0" cy="0" r="2.1" fill="#e0f2fe" />
       </g>
     </svg>
 
@@ -129,12 +130,12 @@ export const MOTION_GROUP_15: ComponentItem[] = [
 }
 .sfs-ambient {
   position: absolute;
-  width: 210px;
-  height: 210px;
+  width: 242px;
+  height: 242px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0%, rgba(37,99,235,0.16) 45%, transparent 72%);
-  opacity: 0.24;
-  filter: blur(26px);
+  background: radial-gradient(circle, rgba(125,211,252,0.52) 0%, color-mix(in srgb, var(--accent) 32%, transparent) 44%, transparent 74%);
+  opacity: 0.38;
+  filter: blur(28px);
   pointer-events: none;
 }
 .sfs-shock {
@@ -641,13 +642,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .srs-glow {
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 6px;
-  height: calc(100% + 20px);
-  border-radius: 20px;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  opacity: 0.42;
-  filter: blur(18px);
+  height: calc(100% + 24px);
+  border-radius: 24px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 78%, #38bdf8 22%) 0%, transparent 72%);
+  opacity: 0.34;
+  filter: blur(22px);
   pointer-events: none;
   will-change: transform;
 }
@@ -657,9 +658,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   left: 6px;
   height: calc(100% - 12px);
   border-radius: 13px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff 12%), color-mix(in srgb, var(--accent) 62%, #09142b 38%));
-  border: 1px solid rgba(191,219,254,0.65);
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 62%, rgba(96,165,250,0.45)), color-mix(in srgb, var(--accent) 38%, rgba(12,24,52,0.88)));
+  border: 1px solid rgba(147,197,253,0.52);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(224,242,254,0.42);
   pointer-events: none;
   will-change: transform;
 }
@@ -732,7 +733,7 @@ const btns = Array.from(bar.querySelectorAll('.srs-btn'));
 const idle = FORMA.createIdleController(card, 2400);
 
 let active = 0;
-const posSp = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+const posSp = new FORMA.Spring(0, { stiffness: 170, damping: 20 });
 const btnSprings = btns.map(() => new FORMA.Spring(1, { stiffness: 360, damping: 18 }));
 
 function formatInterval(idx) {
@@ -782,11 +783,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
     }
   }
   const x = posSp.step(dt);
+  const stretch = 1 + Math.min(0.14, Math.abs(posSp.velocity) * 0.025);
   const bw = (bar.clientWidth - 12 - 18) / 4;
   slider.style.width = bw.toFixed(1) + 'px';
   glow.style.width = bw.toFixed(1) + 'px';
   const tx = x * (bw + 6);
-  slider.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
+  slider.style.transform = 'translateX(' + tx.toFixed(2) + 'px) scaleX(' + stretch.toFixed(3) + ')';
   glow.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
 
   for (let i = 0; i < btns.length; i++) {
@@ -867,14 +869,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .xp-ambient {
   position: absolute;
-  left: 24px;
+  left: 14px;
   top: 50%;
-  width: 240px;
-  height: 110px;
+  width: 340px;
+  height: 150px;
   transform: translateY(-50%);
-  background: radial-gradient(ellipse, var(--accent) 0%, transparent 72%);
-  opacity: 0.24;
-  filter: blur(26px);
+  background: radial-gradient(ellipse at 32% 50%, color-mix(in srgb, var(--accent) 82%, #38bdf8 18%) 0%, color-mix(in srgb, var(--accent) 32%, transparent) 44%, transparent 74%);
+  opacity: 0.4;
+  filter: blur(32px);
   pointer-events: none;
 }
 .xp-capsule {
@@ -906,8 +908,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  border: 1.2px solid color-mix(in srgb, var(--accent) 62%, #93c5fd 38%);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .xp-diamond {
   position: absolute;
@@ -915,9 +917,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   height: 40px;
   border-radius: 10px;
   transform: rotate(45deg);
-  background: linear-gradient(145deg, #172136, #0b101b);
-  border: 1.4px solid color-mix(in srgb, var(--accent) 75%, #bfdbfe 25%);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 1px 0 rgba(255,255,255,0.22);
+  background: linear-gradient(145deg, #1b2842, #0b101b);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 75%, #e0f2fe 25%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 52%, transparent), inset 0 1px 0 rgba(255,255,255,0.28);
   will-change: transform;
 }
 .xp-lv-inner {
@@ -1003,19 +1005,19 @@ FORMA.createLoop(({ dt, elapsed }) => {
   height: 100%;
   width: 55%;
   border-radius: 99px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 72%, #1d4ed8), #60a5fa);
-  box-shadow: 0 0 14px var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, #1d4ed8), #7dd3fc);
+  box-shadow: 0 0 18px var(--accent), 0 0 8px rgba(125,211,252,0.55);
 }
 .xp-comet {
   position: absolute;
-  right: -4px;
+  right: -5px;
   top: 50%;
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   transform: translateY(-50%);
-  background: radial-gradient(circle, #ffffff 0%, #93c5fd 45%, transparent 72%);
-  box-shadow: 0 0 14px var(--accent);
+  background: radial-gradient(circle, #ffffff 0%, #bae6fd 42%, transparent 72%);
+  box-shadow: 0 0 18px var(--accent), 0 0 10px rgba(186,230,253,0.7);
 }
 .xp-flash {
   position: absolute;
@@ -1159,7 +1161,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   diamond.style.transform = 'rotate(' + (45 + rollProgress * 90).toFixed(1) + 'deg)';
   reel.style.transform = 'translateY(' + (-rollProgress * 18).toFixed(2) + 'px)';
   flash.style.opacity = (flashVal * 0.55).toFixed(3);
-  ambient.style.opacity = (0.22 + flashVal * 0.35 + p * 0.1).toFixed(3);
+  ambient.style.opacity = (0.36 + flashVal * 0.34 + p * 0.14).toFixed(3);
 });
 `,
   },
@@ -1250,10 +1252,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   inset: 0;
   border-radius: 20px;
-  background: rgba(255,255,255,0.72);
-  border: 1px solid rgba(37,99,235,0.1);
-  box-shadow: 0 18px 40px rgba(37,99,235,0.06);
-  transform: translateY(6px) scale(0.97);
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 14px 28px rgba(15,23,42,0.06);
+  transform: translateY(7px) scale(0.965);
   pointer-events: none;
 }
 [data-theme="dark"] .fc-back-ghost {
@@ -1273,8 +1275,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
   border-radius: 20px;
   padding: 16px 20px 14px;
   background: #ffffff;
-  border: 1px solid rgba(15,23,42,0.08);
-  box-shadow: 0 22px 44px rgba(15,23,42,0.1), 0 4px 12px rgba(37,99,235,0.06);
+  border: 1px solid rgba(15,23,42,0.075);
+  box-shadow: 0 18px 36px rgba(15,23,42,0.085), 0 2px 6px rgba(15,23,42,0.04);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -1288,9 +1290,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .fc-back {
   transform: rotateY(180deg);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  background: linear-gradient(180deg, #f8fbff, #ffffff);
-  box-shadow: 0 22px 46px color-mix(in srgb, var(--accent) 16%, rgba(15,23,42,0.08)), inset 0 1px 0 rgba(255,255,255,0.9);
+  border: 1px solid rgba(15,23,42,0.075);
+  border-top: 2.5px solid color-mix(in srgb, var(--accent) 78%, #60a5fa);
+  background: #ffffff;
+  box-shadow: 0 18px 36px rgba(15,23,42,0.085), 0 2px 6px rgba(15,23,42,0.04);
 }
 [data-theme="dark"] .fc-back {
   background: linear-gradient(180deg, #161d2e, #101520);
@@ -1458,10 +1461,10 @@ scene.addEventListener('pointerleave', () => rotX.set(0));
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const ph = t % 4.6;
-    flipped = ph >= 0.72 && ph < 3.25;
+    const ph = t % 4.8;
+    flipped = ph >= 1.25 && ph < 3.65;
     rotY.set(flipped ? 180 : 0);
-    rotX.set(Math.sin(t * 1.4) * 2.5);
+    rotX.set(Math.sin(t * 1.4) * 2.2);
   }
   const ry = rotY.step(dt);
   const rx = rotX.step(dt);
@@ -1630,9 +1633,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
 .qz-row.is-right {
   opacity: 1;
   color: #ffffff;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, rgba(15,23,42,0.8)), color-mix(in srgb, var(--accent) 16%, rgba(15,23,42,0.75)));
-  border-color: color-mix(in srgb, var(--accent) 72%, #93c5fd 28%);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 rgba(191,219,254,0.28);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, rgba(15,23,42,0.92)), color-mix(in srgb, var(--accent) 10%, rgba(13,18,30,0.9)));
+  border-color: color-mix(in srgb, var(--accent) 68%, #93c5fd 32%);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 1px 0 rgba(191,219,254,0.22);
 }
 [data-theme="light"] .qz-row.is-right {
   color: #0f172a;
@@ -1730,7 +1733,7 @@ function pick(idx) {
     icoSp[idx].impulse(4.2);
     statusEl.textContent = 'VERIFIED';
     statusEl.classList.add('is-verified');
-    ambient.style.opacity = '0.28';
+    ambient.style.opacity = '0.38';
   } else {
     row.classList.add('is-wrong');
     shakeSp[idx].snap(0);
@@ -1762,8 +1765,8 @@ let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const cyc = t % 4.0;
-    const phase = cyc < 0.85 ? 0 : 1;
+    const cyc = t % 4.8;
+    const phase = cyc < 1.15 ? 0 : 1;
     if (phase !== lastPhase) {
       lastPhase = phase;
       const correct = Number(FORMA.params.correctIndex ?? 1);
@@ -2652,25 +2655,26 @@ FORMA.createLoop(({ dt, elapsed }) => {
           <stop offset="100%" stop-color="#080b11" />
         </radialGradient>
         <linearGradient id="pmArcGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#60a5fa" />
+          <stop offset="0%" stop-color="#bae6fd" />
+          <stop offset="45%" stop-color="#60a5fa" />
           <stop offset="100%" stop-color="var(--accent)" />
         </linearGradient>
       </defs>
       <!-- Outer bezel body -->
-      <circle cx="120" cy="120" r="108" fill="url(#pmBezelGrad)" stroke="rgba(255,255,255,0.09)" stroke-width="1.2" />
-      <circle cx="120" cy="120" r="95" fill="none" stroke="rgba(148,163,184,0.1)" stroke-width="1" />
+      <circle cx="120" cy="120" r="108" fill="url(#pmBezelGrad)" stroke="rgba(147,197,253,0.16)" stroke-width="1.2" />
+      <circle cx="120" cy="120" r="95" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
       <!-- 60 bezel ticks -->
       <g id="pmTicks"></g>
       <!-- Bezel quarter labels -->
-      <text x="120" y="34" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">60</text>
-      <text x="208" y="123" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">15</text>
-      <text x="120" y="212" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">30</text>
-      <text x="32" y="123" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">45</text>
+      <text x="120" y="42" text-anchor="middle" fill="rgba(186,230,253,0.72)" font-size="8.5" font-weight="650" font-family="ui-monospace,monospace">60</text>
+      <text x="200" y="123" text-anchor="middle" fill="rgba(186,230,253,0.72)" font-size="8.5" font-weight="650" font-family="ui-monospace,monospace">15</text>
+      <text x="120" y="204" text-anchor="middle" fill="rgba(186,230,253,0.72)" font-size="8.5" font-weight="650" font-family="ui-monospace,monospace">30</text>
+      <text x="40" y="123" text-anchor="middle" fill="rgba(186,230,253,0.72)" font-size="8.5" font-weight="650" font-family="ui-monospace,monospace">45</text>
 
       <!-- Recessed inner face & track -->
-      <circle cx="120" cy="120" r="70" fill="#0a0e16" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-      <circle cx="120" cy="120" r="59" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5.5" />
-      <circle id="pmArc" cx="120" cy="120" r="59" fill="none" stroke="url(#pmArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="370.7" stroke-dashoffset="140" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 8px rgba(59,130,246,0.7));" />
+      <circle cx="120" cy="120" r="69" fill="#0a0e16" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+      <circle cx="120" cy="120" r="58" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5.5" />
+      <circle id="pmArc" cx="120" cy="120" r="58" fill="none" stroke="url(#pmArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="140" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 10px rgba(96,165,250,0.82));" />
 
       <!-- Orbiting thumb knob on outer ring -->
       <g id="pmThumb" transform="translate(120 25)">
@@ -2698,12 +2702,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .pm-ambient {
   position: absolute;
-  width: 204px;
-  height: 204px;
+  width: 248px;
+  height: 248px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
-  opacity: 0.2;
-  filter: blur(26px);
+  background: radial-gradient(circle, rgba(96,165,250,0.48) 0%, color-mix(in srgb, var(--accent) 28%, transparent) 48%, transparent 74%);
+  opacity: 0.36;
+  filter: blur(28px);
   pointer-events: none;
 }
 .pm-dial {
@@ -2778,20 +2782,20 @@ for (let i = 0; i < 60; i++) {
   const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
   const quarter = i % 15 === 0;
   const five = i % 5 === 0;
-  const r1 = quarter ? 76 : five ? 79 : 82;
-  const r2 = 86;
+  const r1 = quarter ? 92 : five ? 95 : 97;
+  const r2 = 103;
   const l = document.createElementNS(NS, 'line');
   l.setAttribute('x1', (120 + Math.cos(ang) * r1).toFixed(1));
   l.setAttribute('y1', (120 + Math.sin(ang) * r1).toFixed(1));
   l.setAttribute('x2', (120 + Math.cos(ang) * r2).toFixed(1));
   l.setAttribute('y2', (120 + Math.sin(ang) * r2).toFixed(1));
-  l.setAttribute('stroke', quarter ? 'rgba(96,165,250,0.85)' : five ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.18)');
+  l.setAttribute('stroke', quarter ? 'rgba(125,211,252,0.92)' : five ? 'rgba(148,163,184,0.52)' : 'rgba(148,163,184,0.22)');
   l.setAttribute('stroke-width', quarter ? '1.8' : five ? '1.2' : '0.9');
   l.setAttribute('stroke-linecap', 'round');
   ticksG.appendChild(l);
 }
 
-const CIRC = 2 * Math.PI * 59;
+const CIRC = 2 * Math.PI * 58;
 const minSp = new FORMA.Spring(Number(FORMA.params.minutes) || 38, { stiffness: 170, damping: 22 });
 let dragging = false;
 
@@ -2855,7 +2859,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
     defaultStageTheme: 'light',
     params: [
       { key: 'accent', labelZh: '航司主色', labelEn: 'Airline Accent', type: 'color', defaultValue: '#2563eb' },
-      { key: 'flight', labelZh: '航班编号', labelEn: 'Flight Code', type: 'text', defaultValue: 'JL 045' },
+      { key: 'flight', labelZh: '航班编号', labelEn: 'Flight Code', type: 'text', defaultValue: 'JL 005' },
       { key: 'tearTilt', labelZh: '撕离倾角', labelEn: 'Tear Angle', type: 'range', defaultValue: 3.5, min: 1, max: 9, step: 0.5 },
     ],
     designNotes: {
@@ -2871,7 +2875,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="bp-main">
     <div class="bp-top">
       <span class="bp-route-pill"><span class="bp-pdot"></span>SFO → NRT · Gate B12</span>
-      <span class="bp-flight mono" id="bpFlight">JL 045</span>
+      <span class="bp-flight mono" id="bpFlight">JL 005</span>
     </div>
     <div class="bp-route">
       <div class="bp-port">
@@ -2880,12 +2884,23 @@ FORMA.createLoop(({ dt, elapsed }) => {
       </div>
       <div class="bp-arc-wrap">
         <svg viewBox="0 0 156 42" width="156" height="42">
+          <defs>
+            <linearGradient id="bpArcGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="var(--accent)" />
+            </linearGradient>
+            <radialGradient id="bpPlaneHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0" />
+            </radialGradient>
+          </defs>
           <path d="M12 28 Q78 2 144 28" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.4" stroke-dasharray="3 3" />
-          <path id="bpArcProg" d="M12 28 Q78 2 144 28" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+          <path id="bpArcProg" d="M12 28 Q78 2 144 28" fill="none" stroke="url(#bpArcGrad)" stroke-width="2" stroke-linecap="round" />
           <circle cx="12" cy="28" r="2.6" fill="var(--accent)" />
           <circle cx="144" cy="28" r="2.6" fill="#cbd5e1" id="bpDestDot" />
           <g id="bpPlane" transform="translate(78 15)">
-            <path d="M7.5 0 L1 -1.8 L-2.4 -6.4 L-4.2 -6.4 L-2.1 -1.4 L-5.6 -1.1 L-7 -3 L-8.2 -3 L-7.2 0 L-8.2 3 L-7 3 L-5.6 1.1 L-2.1 1.4 L-4.2 6.4 L-2.4 6.4 L1 1.8 Z" fill="var(--accent)" />
+            <circle r="11" fill="url(#bpPlaneHalo)" />
+            <path d="M8.5 0 L1.2 -2 L-2.8 -7.2 L-4.8 -7.2 L-2.4 -1.6 L-6.4 -1.2 L-8 -3.4 L-9.3 -3.4 L-8.2 0 L-9.3 3.4 L-8 3.4 L-6.4 1.2 L-2.4 1.6 L-4.8 7.2 L-2.8 7.2 L1.2 2 Z" fill="var(--accent)" />
           </g>
         </svg>
       </div>
@@ -3072,14 +3087,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   height: 100%;
   background: repeating-linear-gradient(
     90deg,
-    #1e293b 0 2px,
+    #94a3b8 0 2px,
     transparent 2px 4px,
-    #1e293b 4px 5px,
-    transparent 5px 8px,
-    #1e293b 8px 11px,
-    transparent 11px 13px
+    #64748b 4px 5.5px,
+    transparent 5.5px 8px,
+    #94a3b8 8px 10.5px,
+    transparent 10.5px 13px
   );
-  opacity: 0.85;
+  opacity: 0.78;
 }
 [data-theme="dark"] .bp-barcode {
   background: repeating-linear-gradient(
@@ -3116,7 +3131,7 @@ const tearSp = new FORMA.Spring(0, { stiffness: 200, damping: 18 });
 let torn = false;
 
 function syncParams() {
-  flightEl.textContent = String(FORMA.params.flight || 'JL 045');
+  flightEl.textContent = String(FORMA.params.flight || 'JL 005');
 }
 syncParams();
 FORMA.onUpdate(syncParams);
@@ -4352,13 +4367,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .rms-glow {
   position: absolute;
-  top: -12px;
+  top: -14px;
   left: 4px;
-  height: calc(100% + 24px);
+  height: calc(100% + 28px);
   border-radius: 99px;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
-  opacity: 0.45;
-  filter: blur(18px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 75%, #38bdf8 25%) 0%, transparent 72%);
+  opacity: 0.38;
+  filter: blur(22px);
   pointer-events: none;
   will-change: transform;
 }
@@ -4368,9 +4383,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   left: 4px;
   height: calc(100% - 8px);
   border-radius: 99px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #60a5fa 8%), color-mix(in srgb, var(--accent) 68%, #0a1838 32%));
-  border: 1px solid rgba(147,197,253,0.52);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 48%, transparent), inset 0 1px 0 rgba(255,255,255,0.32);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 66%, rgba(96,165,250,0.42)), color-mix(in srgb, var(--accent) 42%, rgba(10,20,44,0.9)));
+  border: 1px solid rgba(147,197,253,0.48);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 36%, transparent), inset 0 1px 0 rgba(224,242,254,0.36);
   pointer-events: none;
   will-change: transform;
 }
@@ -5345,22 +5360,22 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="vra-gauge" id="vraGauge">
     <svg viewBox="0 0 216 216" width="216" height="216">
       <defs>
-        <linearGradient id="vraGrad" x1="0" y1="1" x2="1" y2="0">
+        <linearGradient id="vraGrad" gradientUnits="userSpaceOnUse" x1="56" y1="168" x2="176" y2="52">
           <stop offset="0%" stop-color="#1d4ed8" />
-          <stop offset="52%" stop-color="var(--accent)" />
-          <stop offset="88%" stop-color="#7dd3fc" />
-          <stop offset="100%" stop-color="#f0f9ff" />
+          <stop offset="38%" stop-color="var(--accent)" />
+          <stop offset="76%" stop-color="#7dd3fc" />
+          <stop offset="100%" stop-color="#f8fafc" />
         </linearGradient>
         <radialGradient id="vraTipGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-          <stop offset="40%" stop-color="#7dd3fc" stop-opacity="0.65" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+          <stop offset="42%" stop-color="#7dd3fc" stop-opacity="0.55" />
           <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
         </radialGradient>
       </defs>
       <g id="vraTicks"></g>
-      <circle cx="108" cy="108" r="68" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" />
-      <circle id="vraArc" cx="108" cy="108" r="68" fill="none" stroke="url(#vraGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="320.4 427.3" stroke-dashoffset="48" transform="rotate(135 108 108)" style="filter:drop-shadow(0 0 10px rgba(59,130,246,0.65));" />
-      <circle id="vraGlow" cx="164" cy="144" r="14" fill="url(#vraTipGlow)" />
+      <circle cx="108" cy="108" r="68" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" />
+      <circle id="vraArc" cx="108" cy="108" r="68" fill="none" stroke="url(#vraGrad)" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="320.4 427.3" stroke-dashoffset="48" transform="rotate(135 108 108)" style="filter:drop-shadow(0 0 11px rgba(96,165,250,0.72));" />
+      <circle id="vraGlow" cx="164" cy="144" r="10.5" fill="url(#vraTipGlow)" />
     </svg>
     <div class="vra-center">
       <span class="vra-kicker">READINESS</span>
@@ -5378,9 +5393,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   width: 226px;
   height: 226px;
   border-radius: 26px;
-  background: radial-gradient(circle at 50% 42%, rgba(59,130,246,0.12), transparent 64%), linear-gradient(180deg, #111622, #080b12);
-  border: 1px solid rgba(255,255,255,0.09);
-  box-shadow: 0 24px 52px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+  background: radial-gradient(circle at 50% 42%, rgba(59,130,246,0.12), transparent 64%), linear-gradient(180deg, #101520, #070a10);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.06);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6027,9 +6042,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   border-color: rgba(255,255,255,0.08);
 }
 .smt-tile.is-on {
-  background: linear-gradient(155deg, rgba(59,130,246,0.11) 0%, #ffffff 78%);
-  border-color: rgba(59,130,246,0.72);
-  box-shadow: 0 12px 28px rgba(59,130,246,0.22), 0 0 0 1px rgba(59,130,246,0.12);
+  background: linear-gradient(145deg, rgba(59,130,246,0.15) 0%, rgba(239,246,255,0.72) 48%, #ffffff 100%);
+  border-color: rgba(59,130,246,0.82);
+  box-shadow: 0 10px 30px rgba(59,130,246,0.32), 0 0 18px rgba(59,130,246,0.18), 0 0 0 1px rgba(59,130,246,0.16);
 }
 [data-theme="dark"] .smt-tile.is-on {
   background: linear-gradient(155deg, rgba(59,130,246,0.22), #141822);
@@ -8176,13 +8191,18 @@ FORMA.createLoop(({ dt, elapsed }) => {
     <svg viewBox="0 0 244 102" width="100%" height="102">
       <defs>
         <linearGradient id="aldBeamGrad" x1="0.5" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.55" />
-          <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#bfdbfe" stop-opacity="0.02" />
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.68" />
+          <stop offset="52%" stop-color="#7dd3fc" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.08" />
         </linearGradient>
+        <radialGradient id="aldRoomGrad" cx="50%" cy="42%" r="64%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.46" />
+          <stop offset="58%" stop-color="#bae6fd" stop-opacity="0.2" />
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.02" />
+        </radialGradient>
         <radialGradient id="aldFloorGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
-          <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.16" />
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58" />
+          <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.24" />
           <stop offset="100%" stop-color="#93c5fd" stop-opacity="0" />
         </radialGradient>
         <linearGradient id="aldDomeGrad" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -8190,12 +8210,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
           <stop offset="100%" stop-color="#0f172a" />
         </linearGradient>
       </defs>
+      <!-- Ambient sky room wash -->
+      <rect id="aldWash" x="0" y="0" width="244" height="102" fill="url(#aldRoomGrad)" />
       <!-- Subtle perspective floor horizon -->
       <line x1="8" y1="84" x2="236" y2="84" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
       <!-- Volumetric conical light beam -->
-      <polygon id="aldBeam" points="92,33 152,33 206,92 38,92" fill="url(#aldBeamGrad)" />
+      <polygon id="aldBeam" points="88,33 156,33 232,100 12,100" fill="url(#aldBeamGrad)" />
       <!-- Soft floor pool -->
-      <ellipse id="aldPool" cx="122" cy="87" rx="68" ry="11" fill="url(#aldFloorGrad)" />
+      <ellipse id="aldPool" cx="122" cy="87" rx="76" ry="13" fill="url(#aldFloorGrad)" />
       <!-- Hanging cord & dome shade -->
       <line x1="122" y1="0" x2="122" y2="13" stroke="#334155" stroke-width="1.8" />
       <path d="M90 33 C90 17, 105 11, 122 11 C139 11, 154 17, 154 33 Z" fill="url(#aldDomeGrad)" />
@@ -8265,7 +8287,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .ald-slider {
   position: relative;
-  height: 22px;
+  height: 26px;
   border-radius: 99px;
   background: #f1f5f9;
   border: 1px solid rgba(15,23,42,0.06);
@@ -8304,14 +8326,14 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   top: 50%;
   left: 34%;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
-  margin-left: -9px;
+  width: 21px;
+  height: 21px;
+  margin-top: -10.5px;
+  margin-left: -10.5px;
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid var(--accent);
-  box-shadow: 0 2px 8px rgba(37,99,235,0.34);
+  box-shadow: 0 2px 10px rgba(37,99,235,0.38);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8333,6 +8355,7 @@ const fill = document.getElementById('aldFill');
 const thumb = document.getElementById('aldThumb');
 const pctEl = document.getElementById('aldPct');
 const beam = document.getElementById('aldBeam');
+const wash = document.getElementById('aldWash');
 const pool = document.getElementById('aldPool');
 const bulb = document.getElementById('aldBulb');
 const idle = FORMA.createIdleController(card, 2500);
@@ -8369,9 +8392,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const tx = FORMA.clamp(b * w, 10, w - 10);
   thumb.style.left = tx.toFixed(1) + 'px';
 
-  beam.setAttribute('opacity', (0.22 + b * 0.85).toFixed(2));
-  pool.setAttribute('opacity', (0.14 + b * 0.9).toFixed(2));
-  pool.setAttribute('rx', (48 + b * 36).toFixed(1));
+  beam.setAttribute('opacity', (0.28 + b * 0.85).toFixed(2));
+  wash.setAttribute('opacity', (0.12 + b * 0.92).toFixed(2));
+  pool.setAttribute('opacity', (0.2 + b * 0.92).toFixed(2));
+  pool.setAttribute('rx', (54 + b * 40).toFixed(1));
   bulb.setAttribute('opacity', (0.45 + b * 0.55).toFixed(2));
 });
 `,
@@ -8907,16 +8931,16 @@ FORMA.createLoop(({ dt, elapsed }) => {
     css: `
 .csp-pill {
   position: relative;
-  width: 232px;
-  height: 70px;
+  width: 262px;
+  height: 82px;
   border-radius: 999px;
-  padding: 0 32px 0 12px;
+  padding: 0 38px 0 14px;
   background: linear-gradient(180deg, #131823, #080b12);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 22px 48px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.11);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.1);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -8926,28 +8950,28 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .csp-ambient {
   position: absolute;
-  left: 4px;
+  left: 0;
   top: 50%;
-  width: 96px;
-  height: 96px;
+  width: 122px;
+  height: 122px;
   transform: translateY(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  opacity: 0.22;
-  filter: blur(22px);
+  background: radial-gradient(circle, rgba(56,189,248,0.55) 0%, color-mix(in srgb, var(--accent) 30%, transparent) 46%, transparent 72%);
+  opacity: 0.36;
+  filter: blur(26px);
   pointer-events: none;
 }
 .csp-lens {
   position: relative;
   z-index: 2;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 50%;
-  padding: 4px;
-  background: radial-gradient(circle at 32% 28%, #283347, #090d16 74%);
-  border: 1px solid rgba(148,163,184,0.22);
-  box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 0 16px rgba(56,189,248,0.18);
+  padding: 4.5px;
+  background: radial-gradient(circle at 32% 28%, #2d3a52, #090d16 74%);
+  border: 1px solid rgba(148,163,184,0.26);
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 0 22px rgba(56,189,248,0.28);
   will-change: transform;
 }
 .csp-barrel {
@@ -8956,7 +8980,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   height: 100%;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 50%, #0b162c, #03060c 82%);
-  border: 1px solid rgba(96,165,250,0.28);
+  border: 1px solid rgba(96,165,250,0.34);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -8964,32 +8988,32 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .csp-iris {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, #93c5fd 0%, #2563eb 48%, #0b1428 84%);
-  border: 1.4px solid rgba(147,197,253,0.75);
-  box-shadow: 0 0 12px var(--accent);
+  background: radial-gradient(circle at 38% 35%, #bae6fd 0%, #3b82f6 48%, #0b1428 84%);
+  border: 1.5px solid rgba(186,230,253,0.82);
+  box-shadow: 0 0 16px var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: transform;
 }
 .csp-pupil {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: #030712;
-  border: 1px solid rgba(56,189,248,0.55);
+  border: 1px solid rgba(56,189,248,0.62);
 }
 .csp-glint {
   position: absolute;
-  top: 4px;
-  left: 5px;
-  width: 5px;
-  height: 3.2px;
+  top: 4.5px;
+  left: 5.5px;
+  width: 6px;
+  height: 3.6px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.95);
   transform: rotate(-28deg);
 }
 .csp-status {
@@ -8997,20 +9021,20 @@ FORMA.createLoop(({ dt, elapsed }) => {
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 .csp-dot {
-  width: 5.5px;
-  height: 5.5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #7dd3fc;
-  box-shadow: 0 0 10px var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 .csp-txt {
-  font-size: 13px;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #f1f5f9;
+  letter-spacing: -0.015em;
+  color: #f8fafc;
 }
 `,
     js: `
@@ -9096,9 +9120,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   <div class="tad-dial" id="tadDial">
     <svg viewBox="0 0 216 216" width="206" height="206">
       <defs>
-        <linearGradient id="tadArcGrad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stop-color="#93c5fd" />
-          <stop offset="55%" stop-color="#3b82f6" />
+        <linearGradient id="tadArcGrad" gradientUnits="userSpaceOnUse" x1="48" y1="168" x2="168" y2="56">
+          <stop offset="0%" stop-color="#bae6fd" />
+          <stop offset="48%" stop-color="#38bdf8" />
           <stop offset="100%" stop-color="#2563eb" />
         </linearGradient>
       </defs>
@@ -9108,8 +9132,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <!-- 40 radial ticks -->
       <g id="tadTicks"></g>
       <!-- 270° arc track & active cobalt arc -->
-      <circle cx="108" cy="108" r="68" fill="none" stroke="#e4ecf6" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" id="tadTrack" />
-      <circle id="tadArc" cx="108" cy="108" r="68" fill="none" stroke="url(#tadArcGrad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="180 427.3" transform="rotate(135 108 108)" />
+      <circle cx="108" cy="108" r="68" fill="none" stroke="#e4ecf6" stroke-width="6.2" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" id="tadTrack" />
+      <circle id="tadArc" cx="108" cy="108" r="68" fill="none" stroke="url(#tadArcGrad)" stroke-width="6.2" stroke-linecap="round" stroke-dasharray="180 427.3" transform="rotate(135 108 108)" style="filter:drop-shadow(0 0 6px rgba(56,189,248,0.48));" />
       <!-- Raised center dial face -->
       <circle cx="108" cy="108" r="54" fill="#ffffff" stroke="rgba(15,23,42,0.05)" stroke-width="1" id="tadFace" style="filter:drop-shadow(0 6px 14px rgba(15,23,42,0.08));" />
       <!-- Min / Max gap labels -->
@@ -9117,9 +9141,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
       <text x="152" y="176" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="600" font-family="ui-monospace,monospace">28°</text>
       <!-- Orbiting thumb knob -->
       <g id="tadKnob" transform="translate(108 40)">
-        <circle r="7.5" fill="rgba(59,130,246,0.16)" />
-        <circle r="5.2" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
-        <circle r="1.5" fill="#2563eb" />
+        <circle r="9" fill="rgba(56,189,248,0.22)" />
+        <circle r="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.1" />
+        <circle r="1.8" fill="#2563eb" />
       </g>
     </svg>
     <div class="tad-center">
@@ -9321,17 +9345,17 @@ FORMA.createLoop(({ dt, elapsed }) => {
     css: `
 .slb-pill {
   position: relative;
-  width: 280px;
-  height: 76px;
+  width: 306px;
+  height: 82px;
   border-radius: 999px;
-  padding: 0 18px 0 24px;
+  padding: 0 20px 0 26px;
   background: linear-gradient(180deg, #131823, #080b12);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 24px 52px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.11);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   cursor: pointer;
   touch-action: none;
   user-select: none;
@@ -9341,15 +9365,15 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .slb-glow {
   position: absolute;
-  right: 8px;
+  right: 4px;
   top: 50%;
-  width: 112px;
-  height: 98px;
+  width: 148px;
+  height: 120px;
   transform: translateY(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(59,130,246,0.52) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(56,189,248,0.65) 0%, rgba(37,99,235,0.28) 46%, transparent 72%);
   opacity: 0;
-  filter: blur(22px);
+  filter: blur(26px);
   pointer-events: none;
   transition: opacity 280ms ease;
 }
@@ -9359,33 +9383,33 @@ FORMA.createLoop(({ dt, elapsed }) => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 72px;
+  min-width: 80px;
 }
 .slb-led {
-  width: 5.5px;
-  height: 5.5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: rgba(148,163,184,0.38);
   transition: background-color 220ms ease, box-shadow 220ms ease;
 }
 .slb-led.is-locked {
   background: #7dd3fc;
-  box-shadow: 0 0 10px #38bdf8;
+  box-shadow: 0 0 12px #38bdf8;
 }
 .slb-state {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: rgba(148,163,184,0.68);
+  color: rgba(148,163,184,0.62);
   transition: color 220ms ease;
 }
 .slb-state.is-locked {
-  color: #f1f5f9;
+  color: #f8fafc;
 }
 .slb-mech {
   position: relative;
   z-index: 2;
-  width: 128px;
-  height: 36px;
+  width: 138px;
+  height: 40px;
   border-radius: 99px;
   background: linear-gradient(180deg, #05070c, #0c111b);
   border: 1px solid rgba(255,255,255,0.08);
@@ -9400,9 +9424,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   right: 5px;
   top: 50%;
-  width: 24px;
-  height: 24px;
-  margin-top: -12px;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
   border-radius: 50%;
   background: rgba(15,23,42,0.85);
   border: 1.5px solid rgba(148,163,184,0.18);
@@ -9410,22 +9434,22 @@ FORMA.createLoop(({ dt, elapsed }) => {
   transition: border-color 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
 }
 .slb-socket.is-locked {
-  background: rgba(37,99,235,0.28);
-  border-color: #7dd3fc;
-  box-shadow: 0 0 18px rgba(56,189,248,0.85), inset 0 0 8px rgba(186,230,253,0.55);
+  background: rgba(37,99,235,0.36);
+  border-color: #bae6fd;
+  box-shadow: 0 0 24px rgba(56,189,248,0.95), inset 0 0 10px rgba(186,230,253,0.7);
 }
 .slb-bolt {
   position: relative;
   z-index: 3;
-  width: 74px;
-  height: 22px;
+  width: 80px;
+  height: 24px;
   border-radius: 99px;
   background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 44%, #64748b 56%, #dbe4f0 100%);
   border: 1px solid rgba(255,255,255,0.78);
   box-shadow: 0 5px 14px rgba(0,0,0,0.6), inset 0 1px 1px #ffffff;
   display: flex;
   align-items: center;
-  padding-left: 11px;
+  padding-left: 12px;
   overflow: hidden;
   will-change: transform;
 }
@@ -9494,8 +9518,8 @@ window.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   idle.markInput();
   const dx = e.clientX - startX;
-  if (Math.abs(dx) > 5) moved = true;
-  boltSp.set(FORMA.clamp(startVal + dx / 42, 0, 1));
+  if (Math.abs(dx) > 14) moved = true;
+  boltSp.set(FORMA.clamp(startVal + dx / 44, 0, 1));
 });
 window.addEventListener('pointerup', () => {
   if (!dragging) return;
@@ -9503,7 +9527,8 @@ window.addEventListener('pointerup', () => {
   if (!moved) {
     setLocked(!locked);
   } else {
-    setLocked(boltSp.target >= 0.5);
+    const crossed = locked ? boltSp.target < 0.72 : boltSp.target > 0.28;
+    setLocked(locked ? !crossed : crossed);
   }
 });
 
@@ -9511,8 +9536,8 @@ let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const cyc = t % 4.2;
-    const phase = cyc < 0.85 ? 0 : 1;
+    const cyc = t % 4.8;
+    const phase = cyc < 1.15 ? 0 : 1;
     if (phase !== lastPhase) {
       lastPhase = phase;
       setLocked(phase === 1);
@@ -9520,7 +9545,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
 
   const p = FORMA.clamp(boltSp.step(dt), -0.05, 1.05);
-  const travel = 38;
+  const travel = 42;
   bolt.style.transform = 'translateX(' + (p * travel).toFixed(2) + 'px)';
 
   const isEngaged = p > 0.55;

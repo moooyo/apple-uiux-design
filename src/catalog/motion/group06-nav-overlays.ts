@@ -259,10 +259,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
             <div class="scf-lines"><i class="scf-l1"></i><i class="scf-l2"></i></div>
           </div>
           <div class="scf-bars">
-            <span style="height:44%"></span>
-            <span style="height:72%"></span>
-            <span class="is-hi" style="height:56%"></span>
             <span style="height:38%"></span>
+            <span style="height:64%"></span>
+            <span class="is-hi" style="height:56%"></span>
+            <span style="height:46%"></span>
+            <span style="height:32%"></span>
           </div>
         </div>
         <div class="scf-card is-focus" data-card="1">
@@ -271,10 +272,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
             <div class="scf-lines"><i class="scf-l1"></i><i class="scf-l2"></i></div>
           </div>
           <div class="scf-bars">
-            <span style="height:36%"></span>
-            <span style="height:54%"></span>
-            <span class="is-hi" style="height:82%"></span>
+            <span style="height:30%"></span>
             <span style="height:48%"></span>
+            <span class="is-hi" style="height:82%"></span>
+            <span style="height:42%"></span>
+            <span style="height:62%"></span>
           </div>
         </div>
         <div class="scf-card" data-card="2">
@@ -283,10 +285,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
             <div class="scf-lines"><i class="scf-l1"></i><i class="scf-l2"></i></div>
           </div>
           <div class="scf-bars">
-            <span class="is-hi" style="height:68%"></span>
             <span style="height:42%"></span>
-            <span style="height:58%"></span>
-            <span style="height:34%"></span>
+            <span class="is-hi" style="height:66%"></span>
+            <span style="height:52%"></span>
+            <span style="height:36%"></span>
+            <span style="height:48%"></span>
           </div>
         </div>
       </div>
@@ -335,19 +338,19 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         box-shadow: 0 22px 44px -14px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       }
       .scf-card.is-focus {
-        border-color: color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.18));
+        border-color: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.16));
         box-shadow:
           0 28px 54px -12px rgba(0, 0, 0, 0.9),
-          0 0 34px -8px color-mix(in srgb, var(--accent) 32%, transparent),
-          inset 0 1px 0 color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, 0.28));
+          0 0 36px -10px color-mix(in srgb, var(--accent) 28%, transparent),
+          inset 0 1px 0 color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.32));
       }
       .scf-card::before {
         content: "";
         position: absolute;
         inset: 0;
         border-radius: 17px;
-        background: radial-gradient(140px circle at 24% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
-        opacity: 0.45;
+        background: radial-gradient(155px circle at 28% -8%, color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.08)), transparent 68%);
+        opacity: 0.4;
         pointer-events: none;
         transition: opacity 260ms ease;
       }
@@ -399,16 +402,16 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       [data-theme="light"] .scf-l2 { background: rgba(15, 23, 42, 0.18); }
       .scf-bars {
         position: relative;
-        height: 46px;
+        height: 44px;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         align-items: end;
-        gap: 8px;
+        gap: 7px;
       }
       .scf-bars span {
         display: block;
-        border-radius: 5px;
-        background: rgba(255, 255, 255, 0.08);
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.09);
         transition: background 260ms ease, box-shadow 260ms ease, height 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       [data-theme="light"] .scf-bars span {
@@ -844,12 +847,12 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         position: absolute;
         top: 0;
         left: 50%;
-        width: 58px;
-        height: 58px;
-        margin-left: -29px;
-        margin-top: -29px;
+        width: 56px;
+        height: 56px;
+        margin-left: -28px;
+        margin-top: -28px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, transparent) 0%, transparent 68%);
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, transparent 66%);
         pointer-events: none;
         will-change: transform, opacity;
       }
@@ -857,16 +860,16 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         position: absolute;
         top: 0;
         left: 50%;
-        width: 3.5px;
-        height: 18px;
-        margin-left: -1.75px;
-        margin-top: -9px;
+        width: 2.5px;
+        height: 16px;
+        margin-left: -1.25px;
+        margin-top: -8px;
         border-radius: 99px;
-        background: #f4fbff;
+        background: #f6fcff;
         box-shadow:
-          0 0 8px #ffffff,
-          0 0 16px var(--accent),
-          0 0 28px color-mix(in srgb, var(--accent) 85%, transparent);
+          0 0 6px #ffffff,
+          0 0 14px color-mix(in srgb, var(--accent) 92%, transparent),
+          0 0 26px color-mix(in srgb, var(--accent) 62%, transparent);
         pointer-events: none;
         will-change: transform;
       }
@@ -1195,8 +1198,8 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       const tiles = stage.querySelector('.sd-tiles');
       const idle = FORMA.createIdleController(stage, 2400);
 
-      // Y offsets from top of 256px viewport: Peek=136, Half=82, Full=30
-      const DETENTS = [136, 82, 30];
+      // Y offsets from top of 256px viewport: Peek=118, Half=72, Full=26
+      const DETENTS = [118, 72, 26];
       let detentIdx = 0;
       let dragging = false;
       let startY = 0;
@@ -1282,8 +1285,9 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         bgCard.style.transform = 'scale(' + (1 - p * 0.075).toFixed(4) + ') translateY(' + (-p * 5).toFixed(2) + 'px)';
         bgCard.style.opacity = (1 - p * 0.32).toFixed(3);
         scrim.style.opacity = (p * 0.72).toFixed(3);
-        hero.style.opacity = (0.42 + FORMA.smoothstep(0, 0.48, p) * 0.58).toFixed(3);
-        tiles.style.opacity = FORMA.smoothstep(0.32, 0.88, p).toFixed(3);
+        hero.style.opacity = '1';
+        hero.style.transform = 'scale(' + (0.985 + p * 0.015).toFixed(4) + ')';
+        tiles.style.opacity = FORMA.smoothstep(0.22, 0.82, p).toFixed(3);
         tiles.style.transform = 'translateY(' + ((1 - FORMA.smoothstep(0.32, 0.88, p)) * 10).toFixed(2) + 'px)';
       });
     `,
@@ -1785,10 +1789,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           body.style.opacity = FORMA.smoothstep(0.22, 0.88, tc).toFixed(3);
           body.style.transform = 'translateY(' + ((1 - tc) * -6).toFixed(2) + 'px)';
           if (tc > 0.1) {
-            const p1 = 22 + Math.sin(elapsed * 2.2 + i) * 6;
-            const p2 = 22 + Math.cos(elapsed * 2.0 + i * 1.4) * 8;
-            const p3 = 22 + Math.sin(elapsed * 2.4 + i * 2.1 + 1.2) * 7;
-            const dStroke = 'M4 25 C 44 ' + p1.toFixed(1) + ', 80 ' + (42 - p2).toFixed(1) + ', 124 ' + p2.toFixed(1) + ' C 168 ' + (44 - p3).toFixed(1) + ', 200 ' + p3.toFixed(1) + ', 236 22';
+            const w1 = 10 + Math.sin(elapsed * 2.1 + i * 1.1) * 6;
+            const w2 = 34 + Math.cos(elapsed * 1.9 + i * 1.4) * 5;
+            const w3 = 11 + Math.sin(elapsed * 2.3 + i * 1.8 + 1.0) * 6;
+            const w4 = 33 + Math.cos(elapsed * 2.0 + i * 0.9 + 0.6) * 5;
+            const dStroke = 'M4 28 C 36 ' + w1.toFixed(1) + ', 68 ' + w1.toFixed(1) + ', 102 ' + ((w1 + w2) * 0.5).toFixed(1) + ' C 134 ' + w2.toFixed(1) + ', 166 ' + w3.toFixed(1) + ', 198 ' + ((w3 + w4) * 0.48).toFixed(1) + ' C 216 ' + w4.toFixed(1) + ', 228 24, 236 20';
             const strokeEl = card.querySelector('.ea-stroke');
             const areaEl = card.querySelector('.ea-area');
             if (strokeEl) strokeEl.setAttribute('d', dStroke);
@@ -3364,21 +3369,16 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       setRestored(false);
       FORMA.onUpdate(syncParams);
 
-      let clock = 1.2;
+      let clock = 1.35;
       FORMA.createLoop(({ dt }) => {
         const dur = Number(FORMA.params.duration) || 4.5;
         if (idle.idle && !dragging) {
           clock += dt;
           const cyc = clock % 4.0;
-          if (cyc < 1.45) {
+          if (cyc < 2.1) {
             if (isRestored) setRestored(false);
-            progress = FORMA.clamp(1 - cyc / 2.2, 0.12, 1);
+            progress = FORMA.clamp(1 - cyc / 2.3, 0.08, 1);
             xSpring.set(0);
-          } else if (cyc < 2.25) {
-            if (isRestored) setRestored(false);
-            progress = FORMA.clamp(1 - cyc / 2.2, 0.12, 1);
-            // Elastic swipe preview nudge
-            xSpring.set(34 * Math.sin(((cyc - 1.45) / 0.8) * Math.PI));
           } else {
             if (!isRestored) setRestored(true);
             xSpring.set(0);
@@ -3697,11 +3697,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
       .scb-ring {
         position: absolute;
-        width: 162px;
-        height: 82px;
-        border-radius: 24px;
-        border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.2));
-        box-shadow: 0 0 18px -4px color-mix(in srgb, var(--accent) 40%, transparent);
+        width: 184px;
+        height: 94px;
+        border-radius: 26px;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 68%, rgba(255, 255, 255, 0.26));
+        box-shadow: 0 0 22px -3px color-mix(in srgb, var(--accent) 48%, transparent);
         pointer-events: none;
         opacity: 0;
         will-change: transform, opacity;
@@ -3711,30 +3711,30 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         z-index: 2;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
       }
       .scb-plus {
-        font-size: 12px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.28);
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.34);
       }
-      [data-theme="light"] .scb-plus { color: rgba(15, 23, 42, 0.3); }
+      [data-theme="light"] .scb-plus { color: rgba(15, 23, 42, 0.34); }
       .scb-cap {
-        width: 66px;
-        height: 66px;
-        border-radius: 16px;
-        background: linear-gradient(180deg, #1f2532 0%, #12161f 100%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        color: rgba(241, 245, 249, 0.88);
-        font-size: 21px;
+        width: 74px;
+        height: 74px;
+        border-radius: 17px;
+        background: linear-gradient(180deg, #232a38 0%, #121620 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: rgba(244, 248, 255, 0.92);
+        font-size: 24px;
         font-weight: 500;
         display: flex;
         align-items: center;
         justify-content: center;
         box-shadow:
-          0 5px 0 #06080d,
-          0 12px 24px -6px rgba(0, 0, 0, 0.72),
-          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+          0 6px 0 #06080d,
+          0 14px 26px -6px rgba(0, 0, 0, 0.78),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
         will-change: transform, box-shadow;
         transition: border-color 140ms ease, color 140ms ease;
       }
@@ -3759,7 +3759,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       const idle = FORMA.createIdleController(stage, 2200);
 
       const springs = caps.map(() => new FORMA.Spring(0, { stiffness: 400, damping: 24 }));
-      let chordElapsed = -1;
+      let chordElapsed = 0.02;
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#38bdf8'));
@@ -3786,11 +3786,11 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       syncParams();
       FORMA.onUpdate(syncParams);
 
-      let idleTimer = 0.85;
+      let idleTimer = 0;
       FORMA.createLoop(({ dt }) => {
         if (idle.idle && chordElapsed < 0) {
           idleTimer += dt;
-          if (idleTimer >= 1.7) {
+          if (idleTimer >= 0.45) {
             idleTimer = 0;
             fireChord();
           }
@@ -3798,16 +3798,16 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         let pulseT = 0;
         if (chordElapsed >= 0) {
           chordElapsed += dt;
-          const aDown = chordElapsed >= 0 && chordElapsed < 0.56;
-          const bDown = chordElapsed >= 0.09 && chordElapsed < 0.56;
+          const aDown = chordElapsed >= 0 && chordElapsed < 0.62;
+          const bDown = chordElapsed >= 0.08 && chordElapsed < 0.62;
           springs[0].set(aDown ? 1 : 0);
           springs[1].set(bDown ? 1 : 0);
           caps[0].classList.toggle('is-lit', aDown);
           caps[1].classList.toggle('is-lit', bDown);
-          if (chordElapsed >= 0.08) {
-            pulseT = FORMA.clamp((chordElapsed - 0.08) / 0.85, 0, 1);
+          if (chordElapsed >= 0.06) {
+            pulseT = FORMA.clamp((chordElapsed - 0.06) / 1.05, 0, 1);
           }
-          if (chordElapsed >= 1.05) {
+          if (chordElapsed >= 1.15) {
             chordElapsed = -1;
             springs[0].set(0);
             springs[1].set(0);
@@ -3823,23 +3823,23 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           const t = FORMA.clamp(springs[i].step(dt), 0, 1.15);
           sum += t;
           const y = t * travel;
-          const sh = Math.max(0.8, (1 - t) * 5);
+          const sh = Math.max(0.8, (1 - t) * 6);
           const rimSh = isLight ? 'rgba(15,23,42,0.14)' : '#06080d';
           const litGlow = t > 0.04
-            ? ', 0 0 ' + (20 * t).toFixed(1) + 'px color-mix(in srgb, var(--accent) ' + Math.round(t * 56) + '%, transparent)'
+            ? ', 0 0 ' + (24 * t).toFixed(1) + 'px color-mix(in srgb, var(--accent) ' + Math.round(t * 64) + '%, transparent)'
             : '';
           caps[i].style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scale(' + (1 - t * 0.03).toFixed(4) + ')';
-          caps[i].style.boxShadow = '0 ' + sh.toFixed(2) + 'px 0 ' + rimSh + ', 0 10px 22px -6px rgba(0,0,0,' + (isLight ? '0.16' : '0.72') + ')' + litGlow;
+          caps[i].style.boxShadow = '0 ' + sh.toFixed(2) + 'px 0 ' + rimSh + ', 0 12px 24px -6px rgba(0,0,0,' + (isLight ? '0.16' : '0.78') + ')' + litGlow;
         }
 
-        glow.style.opacity = (0.14 + (sum / 2) * 0.68).toFixed(3);
-        const rOpA = pulseT > 0 && pulseT < 1 ? Math.sin(pulseT * Math.PI) * 0.65 : 0;
-        const rScA = 1 + pulseT * 0.28;
+        glow.style.opacity = (0.18 + (sum / 2) * 0.72).toFixed(3);
+        const rOpA = pulseT > 0 && pulseT < 1 ? Math.sin(pulseT * Math.PI) * 0.85 : 0;
+        const rScA = 1 + pulseT * 0.26;
         ringA.style.opacity = rOpA.toFixed(3);
         ringA.style.transform = 'scale(' + rScA.toFixed(4) + ')';
 
-        const pB = FORMA.clamp((pulseT - 0.14) / 0.86, 0, 1);
-        const rOpB = pB > 0 && pB < 1 ? Math.sin(pB * Math.PI) * 0.35 : 0;
+        const pB = FORMA.clamp((pulseT - 0.16) / 0.84, 0, 1);
+        const rOpB = pB > 0 && pB < 1 ? Math.sin(pB * Math.PI) * 0.52 : 0;
         const rScB = 1 + pB * 0.44;
         ringB.style.opacity = rOpB.toFixed(3);
         ringB.style.transform = 'scale(' + rScB.toFixed(4) + ')';
@@ -4136,16 +4136,17 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         }
         order.forEach((idx, slot) => {
           if (dragCard !== idx) {
-            xs[idx].set(slot === 0 ? 0 : slot * 4);
-            ys[idx].set(slot * 5);
-            rs[idx].set(slot === 0 ? 0 : (slot % 2 === 1 ? 2.4 : -2.0));
-            ss[idx].set(1 - slot * 0.045);
+            const sign = slot === 0 ? 0 : (slot % 2 === 1 ? 1 : -1);
+            xs[idx].set(sign * (slot * 8));
+            ys[idx].set(slot * 8);
+            rs[idx].set(sign * (slot * 2.6 + 1.4));
+            ss[idx].set(1 - slot * 0.048);
           }
           const x = dragCard === idx ? xs[idx].value : xs[idx].step(dt);
           const y = dragCard === idx ? ys[idx].value : ys[idx].step(dt);
           const r = dragCard === idx ? rs[idx].value : rs[idx].step(dt);
           const s = ss[idx].step(dt);
-          const op = FORMA.clamp(1 - Math.abs(x) / 240, 0.18, 1) * (1 - slot * 0.14);
+          const op = FORMA.clamp(1 - Math.abs(x) / 250, 0.22, 1) * (1 - slot * 0.09);
 
           const el = cards[idx];
           el.style.zIndex = String(10 - slot);
@@ -4367,44 +4368,63 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         const lx = W * (0.5 + ty * 0.42);
         const ly = H * (0.5 - tx * 0.38);
 
-        // Background contour waves
-        ctx.lineWidth = 0.7;
-        for (let row = 0; row < 28; row++) {
-          const baseY = 12 + row * 8;
+        // Background contour waves (fine engraved guilloche field)
+        ctx.lineWidth = 0.72;
+        for (let row = 0; row < 34; row++) {
+          const baseY = 8 + row * 6.6;
           ctx.beginPath();
-          for (let x = 0; x <= W; x += 14) {
-            const dy = Math.sin(x * 0.022 + row * 0.25 + ty * 1.4) * 5.5;
+          for (let x = 0; x <= W; x += 10) {
+            const dy = Math.sin(x * 0.024 + row * 0.22 + ty * 1.4) * 5.2 + Math.cos(x * 0.011 - row * 0.15) * 2.2;
             if (x === 0) ctx.moveTo(x, baseY + dy);
             else ctx.lineTo(x, baseY + dy);
           }
           const d = Math.abs(baseY - ly) / H;
-          const alpha = (0.045 + Math.max(0, 0.14 - d * 0.22)) * foilStr;
-          ctx.strokeStyle = 'rgba(' + ar + ',' + ag + ',' + ab + ',' + alpha.toFixed(3) + ')';
+          const alpha = (0.065 + Math.max(0, 0.22 - d * 0.30)) * foilStr;
+          const cr = Math.round(FORMA.lerp(ar, 224, Math.max(0, 0.7 - d)));
+          const cg = Math.round(FORMA.lerp(ag, 240, Math.max(0, 0.7 - d)));
+          const cb = Math.round(FORMA.lerp(ab, 255, Math.max(0, 0.8 - d)));
+          ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + Math.min(0.42, alpha).toFixed(3) + ')';
           ctx.stroke();
         }
 
-        // Center iridescent guilloche rosette
+        // Center iridescent dense guilloche rosette
         const cx = W * 0.5;
         const cy = H * 0.5;
-        const lightFocus = Math.max(0.28, 1 - Math.hypot(lx - cx, ly - cy) / 195);
-        const petals = 18;
-        const rotOffset = ty * 0.55 + elapsed * 0.18;
+        const lightFocus = Math.max(0.32, 1 - Math.hypot(lx - cx, ly - cy) / 195);
+        const rotOffset = ty * 0.55 + elapsed * 0.16;
 
+        // Outer dense guilloche ring (30 petals)
+        const petals = 30;
         for (let p = 0; p < petals; p++) {
           const ang = (p / petals) * Math.PI * 2 + rotOffset;
-          const px = cx + Math.cos(ang) * 28;
-          const py = cy + Math.sin(ang) * 28;
+          const px = cx + Math.cos(ang) * 32;
+          const py = cy + Math.sin(ang) * 32;
           const distLight = Math.hypot(px - lx, py - ly);
-          const lit = Math.max(0.14, 1 - distLight / 145) * foilStr;
-          const hueMix = 0.5 + 0.5 * Math.sin(ang * 2 + ty * 4);
-          const rr = Math.round(FORMA.lerp(ar, 235, lit * 0.65 + hueMix * 0.2));
-          const gg = Math.round(FORMA.lerp(ag, 245, lit * 0.7));
-          const bb = Math.round(FORMA.lerp(ab, 255, lit * 0.85));
+          const lit = Math.max(0.18, 1 - distLight / 150) * foilStr;
+          const hueMix = 0.5 + 0.5 * Math.sin(ang * 3 + ty * 4.2);
+          const rr = Math.round(FORMA.lerp(ar, 246, lit * 0.72 + hueMix * 0.18));
+          const gg = Math.round(FORMA.lerp(ag, 250, lit * 0.75));
+          const bb = Math.round(FORMA.lerp(ab, 255, lit * 0.9));
 
           ctx.beginPath();
-          ctx.ellipse(px, py, 34, 15, ang + 0.52, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + Math.min(0.92, lit * 0.75).toFixed(3) + ')';
-          ctx.lineWidth = 0.85 + lit * 0.65;
+          ctx.ellipse(px, py, 37, 13.5, ang + 0.58, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + Math.min(0.95, lit * 0.72).toFixed(3) + ')';
+          ctx.lineWidth = 0.75 + lit * 0.55;
+          ctx.stroke();
+        }
+
+        // Inner counter-rotated filigree ring (24 petals)
+        const innerPetals = 24;
+        for (let p = 0; p < innerPetals; p++) {
+          const ang = (p / innerPetals) * Math.PI * 2 - rotOffset * 0.7;
+          const px = cx + Math.cos(ang) * 20;
+          const py = cy + Math.sin(ang) * 20;
+          const distLight = Math.hypot(px - lx, py - ly);
+          const lit = Math.max(0.16, 1 - distLight / 135) * foilStr;
+          ctx.beginPath();
+          ctx.ellipse(px, py, 23, 9, ang - 0.52, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(226, 244, 255, ' + Math.min(0.85, lit * 0.58).toFixed(3) + ')';
+          ctx.lineWidth = 0.65 + lit * 0.4;
           ctx.stroke();
         }
 
@@ -4763,7 +4783,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
       .pw-back-wall {
         inset: -24px;
-        background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 20%, #ffffff) 0%, #dce4f0 74%);
+        background: radial-gradient(circle at 50% 42%, #f9fafc 0%, #e4e9f0 74%);
       }
       [data-theme="dark"] .pw-back-wall {
         background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 26%, #131c2e) 0%, #0b0f18 76%);
@@ -4775,8 +4795,8 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         height: 158px;
         margin-left: -56px;
         border-radius: 999px 999px 0 0;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, #ffffff) 0%, #e4edf7 100%);
-        box-shadow: inset 0 12px 24px rgba(15, 23, 42, 0.11);
+        background: linear-gradient(180deg, #dde4ee 0%, #edf1f6 52%, #f6f8fb 100%);
+        box-shadow: inset 0 14px 26px rgba(15, 23, 42, 0.14), inset 0 2px 6px rgba(15, 23, 42, 0.08);
       }
       [data-theme="dark"] .pw-arch-deep {
         background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, #182336) 0%, #0f1624 100%);
@@ -4788,8 +4808,8 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         height: 52px;
         margin-left: -41px;
         border-radius: 16px 16px 0 0;
-        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 44%, #bae6fd) 0%, color-mix(in srgb, var(--accent) 18%, #e0f2fe) 100%);
-        box-shadow: 0 -6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, #d6ecfc) 0%, color-mix(in srgb, var(--accent) 14%, #eef5fb) 100%);
+        box-shadow: 0 -6px 18px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       }
       .pw-orb {
         left: 50%;
@@ -4827,9 +4847,9 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         height: 174px;
         margin-left: -72px;
         border-radius: 999px 999px 0 0;
-        border: 14px solid rgba(236, 241, 248, 0.92);
+        border: 15px solid #f4f6f9;
         border-bottom: 0;
-        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), inset 0 8px 18px rgba(15, 23, 42, 0.1);
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), inset 0 10px 20px rgba(15, 23, 42, 0.11);
         pointer-events: none;
       }
       [data-theme="dark"] .pw-arch-mid {
@@ -4839,7 +4859,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       .pw-arch-front {
         inset: -20px;
         pointer-events: none;
-        box-shadow: inset 0 0 0 44px rgba(244, 247, 251, 0.36);
+        box-shadow: inset 0 0 0 46px rgba(246, 248, 251, 0.62);
       }
       [data-theme="dark"] .pw-arch-front {
         box-shadow: inset 0 0 0 44px rgba(12, 16, 24, 0.36);
@@ -6143,16 +6163,20 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         overflow: visible;
       }
       .rm-tick {
-        stroke: rgba(255, 255, 255, 0.1);
-        stroke-width: 1;
+        stroke: rgba(255, 255, 255, 0.18);
+        stroke-width: 1.1;
         transition: stroke 180ms ease;
       }
       .rm-tick.is-lit {
-        stroke: color-mix(in srgb, var(--accent) 88%, #ffffff);
+        stroke: color-mix(in srgb, var(--accent) 92%, #ffffff);
+        filter: drop-shadow(0 0 5px var(--accent));
       }
       .rm-wedge-g {
         cursor: pointer;
         will-change: transform;
+      }
+      .rm-wedge-g.is-active {
+        filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 44%, transparent));
       }
       .rm-wedge {
         fill: #0f141e;
@@ -6364,6 +6388,16 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       }
 
       centerBtn.addEventListener('click', () => {
+        idle.markInput();
+        if (!isOpen) {
+          isOpen = true;
+          openSpring.set(1);
+        } else {
+          openSpring.impulse(1.6);
+          setActive((activeIdx + 1) % ITEMS.length);
+        }
+      });
+      centerBtn.addEventListener('dblclick', () => {
         idle.markInput();
         isOpen = !isOpen;
         openSpring.set(isOpen ? 1 : 0);
@@ -7435,18 +7469,18 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: 13px;
         color: #94a3b8;
       }
       .pjp-cur-badge {
         position: relative;
-        height: 22px;
-        min-width: 30px;
+        height: 24px;
+        min-width: 32px;
         padding: 0 7px;
         border-radius: 7px;
-        background: color-mix(in srgb, var(--accent) 11%, #eff6ff);
-        color: color-mix(in srgb, var(--accent) 72%, #0f172a);
-        font-weight: 700;
+        background: color-mix(in srgb, var(--accent) 10%, #f1f5f9);
+        color: #0f172a;
+        font-weight: 800;
         overflow: hidden;
         display: inline-flex;
         align-items: center;
@@ -7505,7 +7539,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       let curPage = 2;
       let dragging = false;
       const tSpring = new FORMA.Spring(1 / 11, { stiffness: 320, damping: 26 });
-      const rollSpring = new FORMA.Spring(0, { stiffness: 360, damping: 24 });
+      const rollSpring = new FORMA.Spring(0, { stiffness: 580, damping: 34 });
 
       function syncParams() {
         stage.style.setProperty('--accent', String(FORMA.params.accent || '#1d74f5'));
@@ -7523,7 +7557,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           const dir = next > curPage ? 1 : -1;
           curPage = next;
           reel.textContent = String(curPage).padStart(2, '0');
-          rollSpring.snap(dir * 12);
+          rollSpring.snap(dir * 7);
           rollSpring.set(0);
           stepBtns.forEach((b) => {
             const match = Number(b.dataset.dir) === dir;
@@ -7590,7 +7624,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         fill.style.width = px.toFixed(2) + 'px';
         thumb.style.transform = 'translate3d(' + px.toFixed(2) + 'px,0,0) scale(' + (dragging ? 1.08 : 1) + ')';
         reel.style.transform = 'translate3d(0,' + ry.toFixed(2) + 'px,0)';
-        reel.style.opacity = FORMA.clamp(1 - Math.abs(ry) / 15, 0.25, 1).toFixed(3);
+        reel.style.opacity = FORMA.clamp(1 - Math.abs(ry) / 18, 0.72, 1).toFixed(3);
       });
     `,
   },
@@ -8221,17 +8255,18 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           <svg class="fbt-svg" viewBox="0 0 120 120">
             <defs>
               <linearGradient id="fbtArcG" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="0%" stop-color="#1d74f5"/>
+                <stop offset="60%" stop-color="var(--accent)"/>
                 <stop offset="100%" stop-color="#e0f2fe"/>
               </linearGradient>
             </defs>
-            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-            <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.2"/>
-            <circle class="fbt-arc" cx="60" cy="60" r="46" fill="none" stroke="url(#fbtArcG)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" transform="rotate(-90 60 60)"/>
-            <circle class="fbt-tip" cx="60" cy="14" r="3.8" fill="#ffffff"/>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4.0"/>
+            <circle class="fbt-arc" cx="60" cy="60" r="46" fill="none" stroke="url(#fbtArcG)" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" transform="rotate(-90 60 60)"/>
+            <circle class="fbt-tip" cx="60" cy="14" r="4.2" fill="#ffffff"/>
           </svg>
           <div class="fbt-core">
-            <svg class="fbt-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="18" x2="12" y2="6"/><polyline points="6.5 11.5 12 6 17.5 11.5"/></svg>
+            <svg class="fbt-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="18" x2="12" y2="6"/><polyline points="6.5 11.5 12 6 17.5 11.5"/></svg>
             <span class="fbt-pct mono">0%</span>
           </div>
         </button>
@@ -8240,33 +8275,33 @@ export const MOTION_GROUP_06: ComponentItem[] = [
     css: `
       .fbt-stage {
         position: relative;
-        width: 210px;
-        height: 210px;
+        width: 230px;
+        height: 230px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
       .fbt-aura {
         position: absolute;
-        width: 176px;
-        height: 176px;
+        width: 206px;
+        height: 206px;
         border-radius: 50%;
-        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 0%, transparent 72%);
-        filter: blur(26px);
-        opacity: 0.48;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 50%, #1d74f5) 0%, transparent 70%);
+        filter: blur(28px);
+        opacity: 0.56;
         pointer-events: none;
         will-change: opacity, transform;
       }
       .fbt-btn {
         position: relative;
-        width: 142px;
-        height: 142px;
+        width: 164px;
+        height: 164px;
         border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        background: radial-gradient(circle at 50% 26%, #181e2b 0%, #0b0e15 74%, #07090e 100%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        background: radial-gradient(circle at 50% 26%, #1a2130 0%, #0b0f17 74%, #07090f 100%);
         box-shadow:
-          0 24px 52px -12px rgba(0, 0, 0, 0.9),
-          inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+          0 26px 56px -12px rgba(0, 0, 0, 0.92),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -8303,15 +8338,15 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         gap: 6px;
       }
       .fbt-arrow {
-        width: 22px;
-        height: 22px;
+        width: 26px;
+        height: 26px;
         will-change: transform;
       }
       .fbt-pct {
-        font-size: 10.5px;
+        font-size: 11.5px;
         font-weight: 600;
         letter-spacing: 0.04em;
-        color: rgba(226, 232, 240, 0.62);
+        color: rgba(226, 232, 240, 0.78);
       }
       [data-theme="light"] .fbt-pct { color: #64748b; }
     `,
@@ -9299,13 +9334,14 @@ export const MOTION_GROUP_06: ComponentItem[] = [
         padding: 12px;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 220ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-        transform: translateX(8px);
+        transition: opacity 75ms ease, transform 120ms ease;
+        transform: translateX(6px);
       }
       .mmm-pane.is-active {
         opacity: 1;
         pointer-events: auto;
         transform: translateX(0);
+        transition: opacity 150ms ease 55ms, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 40ms;
       }
       .mmm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .mmm-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -9409,7 +9445,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
       FORMA.onUpdate(syncParams);
 
       const pane0Tiles = Array.from(stage.querySelectorAll('.mmm-pane[data-p="0"] .mmm-tile'));
-      let clock = 0.45;
+      let clock = 0.0;
       let tileClock = 0;
       let hiTile = 0;
       FORMA.createLoop(({ dt }) => {
