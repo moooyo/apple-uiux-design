@@ -5439,36 +5439,23 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         ctx.restore();
       }
 
-      function drawCleanGalleryBackdrop(ctx, w, h, S, dark, t) {
-        // Pure minimal Apple gallery stage (no distracting app cards or media clutter)
-        ctx.fillStyle = dark ? '#050507' : '#f5f5f7';
+      function drawCleanGalleryBackdrop(ctx, w, h, S, dark, pillCx, barY, accentHex, sOpen, searchCx) {
+        // Pure gallery stage matching apple-glass-dock & apple-glass-share-sheet (zero dot grid clutter)
+        ctx.fillStyle = dark ? '#050507' : '#ffffff';
         ctx.fillRect(0, 0, w, h);
 
-        // Whisper-subtle architectural dot grid so WebGL2 convex edge refraction reads crisply
-        const step = 20 * S;
-        const ox = ((w % step) * 0.5);
-        const oy = ((h % step) * 0.5);
-        ctx.fillStyle = dark ? 'rgba(255, 255, 255, 0.055)' : 'rgba(0, 0, 0, 0.055)';
-        for (let x = ox; x < w; x += step) {
-          for (let y = oy; y < h; y += step) {
-            ctx.beginPath();
-            ctx.arc(x, y, 0.9 * S, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
+        // Tight, restrained localized ambient glow strictly beneath the active selection pill / search bar
+        const rgbA = FORMA.hexToRgbNorm(accentHex);
+        const r8 = Math.round(rgbA[0] * 255);
+        const g8 = Math.round(rgbA[1] * 255);
+        const b8 = Math.round(rgbA[2] * 255);
 
-        // Ultra-soft neutral radial studio light directly behind the floating glass capsule
-        const driftX = Math.sin(t * 0.45) * 28 * S;
-        const glow = ctx.createRadialGradient(w * 0.5 + driftX, h * 0.5, 10 * S, w * 0.5 + driftX, h * 0.5, 220 * S);
-        if (dark) {
-          glow.addColorStop(0, 'rgba(255, 255, 255, 0.065)');
-          glow.addColorStop(0.55, 'rgba(255, 255, 255, 0.018)');
-          glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        } else {
-          glow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          glow.addColorStop(0.6, 'rgba(235, 236, 242, 0.45)');
-          glow.addColorStop(1, 'rgba(245, 245, 247, 0)');
-        }
+        const glowX = FORMA.lerp(pillCx, searchCx, sOpen);
+        const glowR = FORMA.lerp(76, 118, sOpen) * S;
+        const glow = ctx.createRadialGradient(glowX, barY + 8 * S, 4 * S, glowX, barY + 8 * S, glowR);
+        glow.addColorStop(0, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.22 : 0.12) + ')');
+        glow.addColorStop(0.6, 'rgba(' + r8 + ',' + g8 + ',' + b8 + ',' + (dark ? 0.06 : 0.03) + ')');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, w, h);
       }
@@ -5518,10 +5505,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         const lay = getLayout(w, h);
         const S = lay.S;
+        const visCountForGlow = getVisibleTabCount(mode);
+        const glowSlotW = (lay.mainW - 14 * S) / Math.max(1, visCountForGlow);
+        const activePillCx = lay.mainCx - lay.mainW * 0.5 + 7 * S + glowSlotW * (FORMA.clamp(indVal, 0, visCountForGlow - 1) + 0.5);
 
         // 1) Bake minimal pure gallery stage behind the Liquid Glass Tab Bar
         surface.bakeBackground((ctx, bw, bh) => {
-          drawCleanGalleryBackdrop(ctx, bw, bh, S, dark, safeElapsed);
+          drawCleanGalleryBackdrop(ctx, bw, bh, S, dark, activePillCx, lay.barY, accent, lay.sOpen, lay.searchCx);
         });
 
         // 2) Assemble SDF primitives (Main Tab Bar + Detached Trailing Search Orb)
