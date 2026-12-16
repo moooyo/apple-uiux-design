@@ -136,7 +136,7 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
           {/* Instant WebP Cover Poster */}
           {!coverFailed && (
             <img
-              src={`/covers/${item.slug}.webp`}
+              src={`${import.meta.env.BASE_URL}covers/${item.slug}.webp`}
               alt={title}
               decoding="async"
               onError={() => setCoverFailed(true)}

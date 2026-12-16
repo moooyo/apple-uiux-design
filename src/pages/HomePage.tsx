@@ -70,7 +70,7 @@ const HeroMosaicTile: React.FC<HeroMosaicTileProps> = ({ item }) => {
     >
       {!imgFailed ? (
         <img
-          src={`/covers/${item.slug}.webp`}
+          src={`${import.meta.env.BASE_URL}covers/${item.slug}.webp`}
           alt=""
           loading="lazy"
           decoding="async"
@@ -778,7 +778,7 @@ export const HomePage: React.FC = () => {
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
                         <img
-                          src={`/covers/${activeWbItem.slug}.webp`}
+                          src={`${import.meta.env.BASE_URL}covers/${activeWbItem.slug}.webp`}
                           alt={activeWbItem.titleEn}
                           className="h-full w-full object-cover opacity-80"
                         />

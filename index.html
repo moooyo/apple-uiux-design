@@ -19,6 +19,18 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var redirect = params.get('__spa');
+        if (redirect) {
+          params.delete('__spa');
+          var rest = params.toString();
+          var target = redirect + (rest ? (redirect.indexOf('?') >= 0 ? '&' : '?') + rest : '') + window.location.hash;
+          window.history.replaceState(null, '', target);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
