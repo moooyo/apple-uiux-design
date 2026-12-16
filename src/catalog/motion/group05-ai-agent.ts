@@ -5380,10 +5380,10 @@ FORMA.createLoop(({ dt }) => {
   height: 100%;
   display: grid;
   place-items: center;
-  cursor: pointer;
 }
 .ca-board {
   position: relative;
+  cursor: pointer;
   width: 396px;
   max-width: 92vw;
   height: 226px;

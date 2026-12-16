@@ -241,12 +241,93 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       this.isWebGL = Boolean(this.gl);
       this.primitives = [];
       this.uniforms = {};
+      this._lenses = [];
+      this._hitBoxes = null;
+      this._hitPad = opts.hitPad ?? 12;
+      this._allowFullStageClick = Boolean(opts.fullStageInteractive);
+      this._dragging = false;
+
+      // Capture the component's intended interactive cursor, then default blank stage to arrow
+      const computedCursor = (window.getComputedStyle && window.getComputedStyle(canvas).cursor) || 'pointer';
+      this._activeCursor = (computedCursor && computedCursor !== 'auto' && computedCursor !== 'default' && computedCursor !== 'none')
+        ? computedCursor
+        : 'pointer';
+      canvas.style.cursor = 'default';
+      this._bindPrecisionHitTest();
+
       if (this.isWebGL) {
         this._initGL();
       } else {
         this.ctx2d = canvas.getContext('2d');
       }
       this.resize();
+    }
+
+    hitTest(clientX, clientY, extraPad) {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const pad = extraPad ?? this._hitPad;
+
+      if (this._hitBoxes && this._hitBoxes.length) {
+        for (let i = 0; i < this._hitBoxes.length; i++) {
+          const b = this._hitBoxes[i];
+          if (px >= b.x - pad && px <= b.x + b.w + pad && py >= b.y - pad && py <= b.y + b.h + pad) {
+            return true;
+          }
+        }
+      }
+
+      const list = this._lenses;
+      if (!list || !list.length) return false;
+      for (let i = 0; i < list.length; i++) {
+        const l = list[i];
+        if (l.circle) {
+          const r = (l.r || 20) + pad;
+          const dx = px - l.x;
+          const dy = py - l.y;
+          if (dx * dx + dy * dy <= r * r) return true;
+        } else {
+          const hw = (l.w || (l.r || 20) * 2) * 0.5 + pad;
+          const hh = (l.h || (l.r || 20) * 2) * 0.5 + pad;
+          if (Math.abs(px - l.x) <= hw && Math.abs(py - l.y) <= hh) return true;
+        }
+      }
+      return false;
+    }
+
+    _bindPrecisionHitTest() {
+      const cv = this.canvas;
+      const onMove = (e) => {
+        if (this._dragging || this._allowFullStageClick) return;
+        const hit = this.hitTest(e.clientX, e.clientY);
+        const desired = hit ? this._activeCursor : 'default';
+        if (cv.style.cursor !== desired) {
+          cv.style.cursor = desired;
+        }
+      };
+      const onDown = (e) => {
+        if (this._allowFullStageClick) return;
+        if (this._lenses.length > 0 && !this.hitTest(e.clientX, e.clientY)) {
+          e.stopImmediatePropagation();
+          return;
+        }
+        this._dragging = true;
+        if (this._activeCursor === 'grab') {
+          cv.style.cursor = 'grabbing';
+        }
+      };
+      const onUp = () => {
+        this._dragging = false;
+      };
+      const onLeave = () => {
+        if (!this._dragging) cv.style.cursor = 'default';
+      };
+      cv.addEventListener('pointermove', onMove, true);
+      cv.addEventListener('pointerdown', onDown, true);
+      cv.addEventListener('pointerleave', onLeave);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
     _compile(type, src) {
@@ -331,6 +412,9 @@ export const LIQUID_GLASS_RUNTIME_JS = `
     }
 
     render(lenses, config = {}) {
+      this._lenses = Array.isArray(lenses) ? lenses : [];
+      if (config.hitBoxes) this._hitBoxes = config.hitBoxes;
+      if (typeof config.hitPad === 'number') this._hitPad = config.hitPad;
       const w = this.width;
       const h = this.height;
       const aspect = w / Math.max(h, 1);

@@ -158,10 +158,18 @@ export const APPLE_COMMS: ComponentItem[] = [
       canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + lay.padX)) / lay.slotW), 0, ACTIONS.length - 1);
+        const inTray = Math.abs(py - lay.cy) <= lay.trayH * 0.56 && Math.abs(px - lay.cx) <= lay.trayW * 0.52;
+        const inToast = Math.abs(py - lay.toastY) <= lay.toastH * 0.6 && Math.abs(px - lay.cx) <= lay.toastW * 0.54;
+        if (!inTray && !inToast) return;
         idle.markInput();
-        selectIndex(idx === selected ? (selected + 1) % ACTIONS.length : idx);
+        if (inTray) {
+          const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + lay.padX)) / lay.slotW), 0, ACTIONS.length - 1);
+          selectIndex(idx);
+        } else {
+          selectIndex((selected + 1) % ACTIONS.length);
+        }
       });
 
       let inited = false;

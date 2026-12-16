@@ -3456,6 +3456,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           {
             time: elapsed,
             dark,
+            hitBoxes: [{ x: lay.cx - lay.dockW * 0.5, y: lay.cy - lay.dockH * 0.5 - 38 * S, w: lay.dockW, h: lay.dockH + 40 * S }],
             refract,
             smoothK: 0.022,
             bevelWidth: 0.032,
@@ -4875,6 +4876,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           {
             time: elapsed,
             dark,
+            hitBoxes: [{ x: cx - capW * 0.5, y: capY - capH * 0.5, w: capW, h: capH }],
             refract,
             smoothK: 0.012,
             bevelWidth: 0.028,

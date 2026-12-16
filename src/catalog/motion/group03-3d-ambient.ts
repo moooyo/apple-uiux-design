@@ -1119,12 +1119,12 @@ FORMA.createLoop(({ dt, elapsed }) => {
   justify-content: center;
   background: #ffffff;
   user-select: none;
-  cursor: pointer;
 }
 [data-theme="dark"] .ori-stage {
   background: #06070a;
 }
 .ori-grid {
+  cursor: pointer;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
@@ -4478,7 +4478,6 @@ FORMA.createLoop(({ dt, elapsed }) => {
   background: radial-gradient(circle at 50% 44%, #091325 0%, #04060b 55%, #020306 100%);
   perspective: 960px;
   overflow: hidden;
-  cursor: pointer;
 }
 [data-theme="light"] .mono-stage {
   background: radial-gradient(circle at 50% 44%, #e9f1fc 0%, #dce6f5 60%, #d1ddef 100%);

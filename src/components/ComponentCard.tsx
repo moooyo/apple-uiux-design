@@ -22,7 +22,6 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
   const hoverTimerRef = useRef<number | null>(null);
 
   const [coverFailed, setCoverFailed] = useState(false);
-  const [coverLoaded, setCoverLoaded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [liveMounted, setLiveMounted] = useState(false);
@@ -34,14 +33,14 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
   const bookmarked = isBookmarked(item.slug);
   const isDarkStage = item.defaultStageTheme === 'dark';
 
-  // Reset cover & lazy item state if slug changes
+  // Reset cover & lazy item state only when slug actually changes
   useEffect(() => {
     setCoverFailed(false);
-    setCoverLoaded(false);
     setIsHovered(false);
     setLiveMounted(false);
     setLoadedFullItem(isFullItem(item) ? item : getCachedItemBySlug(item.slug));
-  }, [item]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.slug]);
 
   // IntersectionObserver for graceful live fallback when cover image is missing
   useEffect(() => {
@@ -139,19 +138,14 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
             <img
               src={`/covers/${item.slug}.webp`}
               alt={title}
-              loading="lazy"
               decoding="async"
-              onLoad={() => setCoverLoaded(true)}
               onError={() => setCoverFailed(true)}
-              className={[
-                'absolute inset-0 w-full h-full object-cover transition-opacity duration-300',
-                coverLoaded ? 'opacity-100' : 'opacity-0',
-              ].join(' ')}
+              className="absolute inset-0 w-full h-full object-cover"
             />
           )}
 
-          {/* Subtle shimmer placeholder while loading cover or live fallback */}
-          {!coverLoaded && !shouldRenderSandbox && (
+          {/* Fallback shimmer only when cover failed and sandbox hasn't mounted yet */}
+          {coverFailed && !shouldRenderSandbox && (
             <div
               className={[
                 'absolute inset-0',

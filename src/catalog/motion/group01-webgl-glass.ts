@@ -217,7 +217,57 @@ function createCrystalGlass(canvas) {
     }
   }
 
-  const state = { width: 1, height: 1, dpr };
+  const state = { width: 1, height: 1, dpr, _lenses: [], _hitBoxes: null, _hitPad: 12, _dragging: false };
+  const _compCursor = (window.getComputedStyle && window.getComputedStyle(canvas).cursor) || 'pointer';
+  const _activeCursor = (_compCursor && _compCursor !== 'auto' && _compCursor !== 'default' && _compCursor !== 'none')
+    ? _compCursor
+    : 'pointer';
+  canvas.style.cursor = 'default';
+
+  state.hitTest = function(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const pad = state._hitPad;
+    if (state._hitBoxes && state._hitBoxes.length) {
+      for (let i = 0; i < state._hitBoxes.length; i++) {
+        const b = state._hitBoxes[i];
+        if (px >= b.x - pad && px <= b.x + b.w + pad && py >= b.y - pad && py <= b.y + b.h + pad) return true;
+      }
+    }
+    const list = state._lenses;
+    for (let i = 0; i < list.length; i++) {
+      const l = list[i];
+      if (l.circle) {
+        const r = (l.r || 20) + pad;
+        const dx = px - l.x, dy = py - l.y;
+        if (dx * dx + dy * dy <= r * r) return true;
+      } else {
+        const hw = (l.w || (l.r || 20) * 2) * 0.5 + pad;
+        const hh = (l.h || (l.r || 20) * 2) * 0.5 + pad;
+        if (Math.abs(px - l.x) <= hw && Math.abs(py - l.y) <= hh) return true;
+      }
+    }
+    return false;
+  };
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state._dragging) return;
+    const desired = state.hitTest(e.clientX, e.clientY) ? _activeCursor : 'default';
+    if (canvas.style.cursor !== desired) canvas.style.cursor = desired;
+  }, true);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state._lenses.length > 0 && !state.hitTest(e.clientX, e.clientY)) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    state._dragging = true;
+    if (_activeCursor === 'grab') canvas.style.cursor = 'grabbing';
+  }, true);
+  canvas.addEventListener('pointerleave', () => { if (!state._dragging) canvas.style.cursor = 'default'; });
+  window.addEventListener('pointerup', () => { state._dragging = false; });
+  window.addEventListener('pointercancel', () => { state._dragging = false; });
+
   state.resize = function() {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width * dpr));
@@ -244,6 +294,9 @@ function createCrystalGlass(canvas) {
   };
 
   state.render = function(lenses, cfg = {}) {
+    state._lenses = Array.isArray(lenses) ? lenses : [];
+    if (cfg.hitBoxes) state._hitBoxes = cfg.hitBoxes;
+    if (typeof cfg.hitPad === 'number') state._hitPad = cfg.hitPad;
     const w = state.width, h = state.height, aspect = w / Math.max(h, 1);
     if (!prog) {
       if (!ctx2d) return;
@@ -511,6 +564,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           [{ x: lensX, y: cy, r: lensR, stretchX: stretch, circle: true }],
           {
             dark,
+            hitBoxes: [{ x: left, y: cy - dockH * 0.5, w: dockW, h: dockH }],
             domeDepth: (lensR / Math.max(h, 1)) * 0.68,
             refract: Number(FORMA.params.refract) || 0.052,
             dispersion: Number(FORMA.params.dispersion) || 0.16,
@@ -643,6 +697,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           [{ x: lensX, y: cy, w: segW - 2 * s, h: pillH, r: pillH * 0.5, stretchX: stretch, circle: false }],
           {
             dark,
+            hitBoxes: [{ x: left, y: cy - barH * 0.5, w: barW, h: barH }],
             domeDepth: (pillH * 0.24) / Math.max(h, 1),
             refract: Number(FORMA.params.refract) || 0.036,
             dispersion: Number(FORMA.params.dispersion) || 0.16,
@@ -1200,6 +1255,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           [{ x: thumbX, y: cy, r: thumbR, stretchX: stretch, circle: true }],
           {
             dark,
+            hitBoxes: [{ x: cx - trackW * 0.5, y: cy - trackH * 0.5, w: trackW, h: trackH }],
             domeDepth: (thumbR / Math.max(h, 1)) * 1.05,
             refract: Number(FORMA.params.refract) || 0.082,
             dispersion: 0.26,
@@ -2697,6 +2753,7 @@ export const MOTION_GROUP_01: ComponentItem[] = [
           [{ x: thumbX, y: cy, w: 66 * s, h: thumbH, r: thumbH * 0.5, stretchX: stretch, circle: false }],
           {
             dark,
+            hitBoxes: [{ x: left, y: cy - 22 * s, w: trackW, h: 44 * s }],
             domeDepth: (thumbH * 0.42) / Math.max(h, 1),
             refract: Number(FORMA.params.refract) || 0.058,
             dispersion: 0.18,
