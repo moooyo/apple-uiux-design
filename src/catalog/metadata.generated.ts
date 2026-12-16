@@ -929,6 +929,27 @@ export const CATALOG_META: CatalogMeta[] = [
     "usesWebGL": true
   },
   {
+    "slug": "apple-glass-tab-bar",
+    "section": "apple",
+    "group": "apple-hardware",
+    "titleZh": "液态玻璃底部导航栏",
+    "titleEn": "iOS 26 Liquid Glass Tab Bar",
+    "summaryZh": "遵循 iOS 26 SwiftUI TabView 与 Tab(role: .search) 规范的悬浮液态玻璃底部导航栏：实时折射底层彩色滚动媒体流，支持按住拖拽放大液滴连续选切、搜索按钮在右侧独立成圆或融回主胶囊、点击展开搜索输入框以及可切换底部迷你播放条。",
+    "summaryEn": "iOS 26 SwiftUI Liquid Glass floating Tab Bar with real-time WebGL2 SDF refraction over scrollable media cards, continuous drag-to-scrub magnifying lens, toggleable detached trailing search orb (Tab role .search), live search bar expansion, and optional bottom MiniPlayer accessory.",
+    "tags": [
+      "液态玻璃",
+      "苹果风",
+      "导航栏",
+      "SwiftUI",
+      "WebGL2"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "dark",
+    "moduleKey": "./apple/apple-hardware.ts",
+    "isNew": true,
+    "usesWebGL": true
+  },
+  {
     "slug": "apple-glass-uv-index",
     "section": "apple",
     "group": "apple-widgets",

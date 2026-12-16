@@ -4998,4 +4998,1206 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       });
     `,
   },
+
+  // 27. iOS 26 SwiftUI Liquid Glass Tab Bar (with Detachable Search Orb & Bottom Accessory)
+  {
+    slug: 'apple-glass-tab-bar',
+    section: 'apple',
+    group: 'apple-hardware',
+    titleZh: '液态玻璃底部导航栏',
+    titleEn: 'iOS 26 Liquid Glass Tab Bar',
+    summaryZh: '遵循 iOS 26 SwiftUI TabView 与 Tab(role: .search) 规范的悬浮液态玻璃底部导航栏：实时折射底层彩色滚动媒体流，支持按住拖拽放大液滴连续选切、搜索按钮在右侧独立成圆或融回主胶囊、点击展开搜索输入框以及可切换底部迷你播放条。',
+    summaryEn: 'iOS 26 SwiftUI Liquid Glass floating Tab Bar with real-time WebGL2 SDF refraction over scrollable media cards, continuous drag-to-scrub magnifying lens, toggleable detached trailing search orb (Tab role .search), live search bar expansion, and optional bottom MiniPlayer accessory.',
+    tags: ['液态玻璃', '苹果风', '导航栏', 'SwiftUI', 'WebGL2'],
+    isNew: true,
+    dateAdded: '2026-12-17',
+    defaultStageTheme: 'dark',
+    usesWebGL: true,
+    params: [
+      { key: 'detachSearch', labelZh: '搜索独立单列', labelEn: 'Detached Search Orb', type: 'toggle', defaultValue: true },
+      { key: 'showMiniPlayer', labelZh: '底部迷你播放条', labelEn: 'MiniPlayer Accessory', type: 'toggle', defaultValue: true },
+      { key: 'accent', labelZh: '选中强调色', labelEn: 'Selection Tint', type: 'color', defaultValue: '#0091ff' },
+      { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.068, step: 0.002 },
+    ],
+    designNotes: {
+      intentZh: '严格参照 Apple iOS 26 HIG Tab Bars 与 SwiftUI Tab(role: .search) 规范，复刻悬浮于彩色内容流之上的无色液态玻璃底部导航栏、独立/合并可切换的右侧搜索圆形液滴、按住拖拽连续放大透镜选切与搜索栏液态展开交互。',
+      intentEn: 'Follows Apple iOS 26 HIG Tab Bars and SwiftUI Tab(role: .search): floating uncolored Liquid Glass navigation over scrolling colorful media, toggleable detached trailing search orb with Smooth-Min fusion, continuous press-and-drag magnifying lens scrubbing, and fluid search field expansion.',
+      useCasesZh: [
+        'iOS 26 音乐、播客、内容社区等顶层主导航 TabView',
+        '需要突出全局搜索入口（Tab role .search）的移动端底部导航栏',
+        '带悬浮播放控制条（tabViewBottomAccessory）的富媒体 App',
+      ],
+      useCasesEn: [
+        'Top-level iOS 26 TabView navigation for music, podcasts, and editorial apps',
+        'Mobile navigation bars with a dedicated trailing Search orb (Tab role .search)',
+        'Rich-media apps pairing a floating tab bar with a compact MiniPlayer accessory',
+      ],
+      engineeringZh: [
+        '单 Pass WebGL2 SDF 实时折射底层可滚动彩色专辑卡片流，边缘呈现物理凸透镜弯曲与克制三通道色散',
+        'detachSearch 开关通过阻尼弹簧与 SDF Smooth-Min 将搜索按钮在右侧独立圆钮与主胶囊内嵌 Tab 之间丝滑融合/分裂',
+        '完整分离 Hover 微预览与 Click/Drag 选中态；支持按住水平拖拽放大透镜连续选切与点击展开搜索输入框',
+      ],
+      engineeringEn: [
+        'Single-pass WebGL2 SDF refracts a live scrollable media canvas with convex bevel bending and restrained RGB edge dispersion',
+        'detachSearch toggles smoothly between a detached trailing circular search orb and a unified 5-tab capsule using spring physics and SDF Smooth-Min',
+        'Strictly separates hover highlight from click/scrub selection, with continuous press-drag lens magnification and expandable search bar',
+      ],
+    },
+    html: '<div id="lg-tabbar-wrap" class="lg-tb-wrap"><canvas id="lg-tabbar" class="lg-canvas"></canvas><canvas id="lg-tabbar-fg" class="lg-fg"></canvas></div>',
+    css: `
+      .lg-tb-wrap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+      .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    `,
+    js: `
+      const canvas = document.getElementById('lg-tabbar');
+      const fgCanvas = document.getElementById('lg-tabbar-fg');
+      const fgCtx = fgCanvas.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas, { hitPad: 6 });
+      const idle = FORMA.createIdleController(canvas, 3400);
+
+      const CORE_TABS = [
+        { id: 'home', label: '主页', en: 'Home' },
+        { id: 'discover', label: '新发现', en: 'New' },
+        { id: 'radio', label: '广播', en: 'Radio' },
+        { id: 'library', label: '资料库', en: 'Library' },
+      ];
+      const SEARCH_TAB = { id: 'search', label: '搜索', en: 'Search' };
+
+      const TRACKS = [
+        { title: '花一匁', artist: 'ZUTOMAYO', c1: '#38bdf8', c2: '#0f766e', c3: '#bae6fd' },
+        { title: 'Shabadaba', artist: 'RADWIMPS', c1: '#ef4444', c2: '#facc15', c3: '#991b1b' },
+        { title: 'Midnight Glass', artist: 'Forma Radio', c1: '#6155f5', c2: '#cb30e0', c3: '#c7d2fe' },
+      ];
+
+      const TAB_FEEDS = [
+        {
+          heading: '主页',
+          sub: '专属精选推荐',
+          cards: [
+            { tag: '推荐', title: 'A Guide to', sub: 'Justin Timberlake', topBg: '#f3f4f6', botBg: '#7c7e82', art1: '#d8b48c', art2: '#8a6240', accent: '#b47a44' },
+            { tag: '最新发行', title: 'Shabadaba', sub: 'RADWIMPS', topBg: '#dc2626', botBg: '#7f1d1d', art1: '#facc15', art2: '#ef4444', accent: '#fde047' },
+          ],
+          recent: [
+            { title: '花一匁', sub: 'ZUTOMAYO', c1: '#67e8f9', c2: '#0e7490', c3: '#fef08a' },
+            { title: '代表作', sub: 'Apple Music J-Pop', c1: '#c084fc', c2: '#581c87', c3: '#f472b6' },
+            { title: '星光巡航', sub: 'Spatial Mix', c1: '#3b82f6', c2: '#1e3a8a', c3: '#93c5fd' },
+          ],
+        },
+        {
+          heading: '新发现',
+          sub: '编辑精选 · 空间音频',
+          cards: [
+            { tag: '空间音频', title: 'Liquid', sub: 'Horizons EP', topBg: '#0ea5e9', botBg: '#1e3a8a', art1: '#38bdf8', art2: '#6366f1', accent: '#7dd3fc' },
+            { tag: '新锐艺人', title: 'Neon Pulse', sub: 'Tokyo Night', topBg: '#db2777', botBg: '#500724', art1: '#fb7185', art2: '#a855f7', accent: '#fda4af' },
+          ],
+          recent: [
+            { title: 'Glass Echo', sub: 'Synthwave', c1: '#f472b6', c2: '#9d174d', c3: '#fde68a' },
+            { title: 'Morning Mist', sub: 'Ambient', c1: '#34d399', c2: '#065f46', c3: '#a7f3d0' },
+            { title: 'Velocity', sub: 'Electronic', c1: '#fb923c', c2: '#9a3412', c3: '#fed7aa' },
+          ],
+        },
+        {
+          heading: '广播',
+          sub: '正在直播 · 无损电台',
+          cards: [
+            { tag: 'LIVE', title: 'Music 1', sub: 'Zane Lowe Show', topBg: '#ff383c', botBg: '#450a0a', art1: '#fb7185', art2: '#f97316', accent: '#fecaca' },
+            { tag: '电台', title: 'Chill Hits', sub: 'Lo-Fi Beats', topBg: '#6155f5', botBg: '#1e1b4b', art1: '#818cf8', art2: '#22d3ee', accent: '#c7d2fe' },
+          ],
+          recent: [
+            { title: '深夜声波', sub: '24/7 Live', c1: '#818cf8', c2: '#312e81', c3: '#38bdf8' },
+            { title: '午后爵士', sub: 'Tokyo FM', c1: '#fbbf24', c2: '#78350f', c3: '#fef3c7' },
+            { title: '独立精选', sub: 'Indie Wave', c1: '#2dd4bf', c2: '#134e4a', c3: '#ccfbf1' },
+          ],
+        },
+        {
+          heading: '资料库',
+          sub: '最近添加与收藏',
+          cards: [
+            { tag: '收藏歌单', title: 'Favorites', sub: '128 首无损曲目', topBg: '#ec4899', botBg: '#4a044e', art1: '#f472b6', art2: '#f43f5e', accent: '#fbcfe8' },
+            { tag: '专注模式', title: 'Deep Work', sub: '纯音乐合集', topBg: '#0d9488', botBg: '#042f2e', art1: '#2dd4bf', art2: '#0284c7', accent: '#99f6e4' },
+          ],
+          recent: [
+            { title: '胶片回忆', sub: 'Playlist · 42', c1: '#f97316', c2: '#7c2d12', c3: '#fde047' },
+            { title: '雨夜白噪', sub: 'Album · 12', c1: '#60a5fa', c2: '#1e3a8a', c3: '#e0f2fe' },
+            { title: '晨跑节奏', sub: 'Workout · 36', c1: '#4ade80', c2: '#14532d', c3: '#bbf7d0' },
+          ],
+        },
+      ];
+
+      let activeTab = 0; // 0..3 (or 4 when inline search is selected)
+      let hoverTarget = null; // { kind: 'tab'|'search'|'play'|'next'|'mode'|'close'|'back', idx?: number }
+      let searchOpen = false;
+      let isPlaying = true;
+      let trackIdx = 0;
+      let scrollOffset = 0;
+      let scrollTarget = 0;
+      let draggingBar = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragTabFloat = 0;
+      let draggingBg = false;
+      let bgDragLastY = 0;
+
+      const indicatorSpring = new FORMA.Spring(0, { stiffness: 310, damping: 24 });
+      const detachSpring = new FORMA.Spring(1, { stiffness: 250, damping: 24 });
+      const searchSpring = new FORMA.Spring(0, { stiffness: 280, damping: 25 });
+      const scrubSpring = new FORMA.Spring(0, { stiffness: 360, damping: 24 });
+      const miniSpring = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
+      const playBounce = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
+      const tabBounces = [0, 1, 2, 3, 4].map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
+
+      let lastScrollY = 0;
+      let minimized = false;
+      const minSpring = new FORMA.Spring(0, { stiffness: 240, damping: 24 });
+
+      function getDetachParam() {
+        return FORMA.params.detachSearch !== false;
+      }
+      function getMiniParam() {
+        return FORMA.params.showMiniPlayer !== false;
+      }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          activeTab = 0;
+          searchOpen = false;
+          minimized = false;
+          scrollTarget = 0;
+          indicatorSpring.set(0);
+          searchSpring.set(0);
+          minSpring.set(0);
+        }
+        if (getDetachParam() && activeTab === 4) {
+          activeTab = 0;
+          indicatorSpring.set(0);
+        }
+      });
+
+      function getLayout(w, h) {
+        const S = Math.min(w / 430, h / 380);
+        const cx = w * 0.5;
+        const barH = 54 * S;
+        const totalW = Math.min(w - 28 * S, 356 * S);
+        const det = detachSpring.value;
+        const sOpen = searchSpring.value;
+        const minV = minSpring.value;
+
+        const barY = h - 42 * S + minV * 6 * S;
+        const gap = 10 * S * det;
+        const orbD = barH;
+
+        // Normal (non-search-open) geometry interpolated by detachSpring
+        const normalMainW = totalW - (orbD + gap) * det;
+        const normalMainLeft = cx - totalW * 0.5;
+        const normalMainCx = normalMainLeft + normalMainW * 0.5;
+        const normalOrbCx = normalMainLeft + normalMainW + gap + orbD * 0.5;
+
+        // Expanded search geometry (left back orb + right expanded search capsule)
+        const openBackD = barH * 0.96;
+        const openGap = 10 * S;
+        const openBackCx = cx - totalW * 0.5 + openBackD * 0.5;
+        const openSearchW = totalW - openBackD - openGap;
+        const openSearchCx = cx + totalW * 0.5 - openSearchW * 0.5;
+
+        // Final interpolated Tab Bar & Search Orb boxes
+        const mainW = FORMA.lerp(normalMainW, openBackD, sOpen);
+        const mainCx = FORMA.lerp(normalMainCx, openBackCx, sOpen);
+        const mainH = FORMA.lerp(barH, openBackD, sOpen) * (1 - minV * 0.05);
+
+        const searchW = FORMA.lerp(orbD, openSearchW, sOpen);
+        const searchCx = FORMA.lerp(normalOrbCx, openSearchCx, sOpen);
+        const searchH = barH * (1 - minV * 0.05);
+
+        // Compact MiniPlayer accessory sitting gracefully above Tab Bar (10% sleeker height)
+        const miniW = totalW * (1 - minV * 0.06);
+        const miniH = 39 * S;
+        const miniY = barY - barH * 0.5 - 9 * S - miniH * 0.5 + (1 - miniSpring.value) * 18 * S;
+
+        // Top-right quick mode toggle chip aligned cleanly with Header Title row (never overlaps cards)
+        const chipW = 108 * S;
+        const chipH = 24 * S;
+        const chipX = cx + totalW * 0.5 - chipW;
+        const chipY = 16 * S;
+
+        return {
+          S, cx, totalW, barH, barY, det, sOpen, minV,
+          mainW, mainCx, mainH,
+          searchW, searchCx, searchH,
+          miniW, miniH, miniY,
+          chipX, chipY, chipW, chipH,
+        };
+      }
+
+      function getVisibleTabCount(detachFlag) {
+        return detachFlag ? 4 : 5;
+      }
+
+      function getTabSlotCenter(lay, idx, count) {
+        const pad = 7 * lay.S;
+        const innerW = lay.mainW - pad * 2;
+        const slotW = innerW / count;
+        return lay.mainCx - lay.mainW * 0.5 + pad + slotW * (idx + 0.5);
+      }
+
+      function hitInspect(px, py, lay) {
+        // 1) Top-right quick mode toggle chip (Detached / Inline Search)
+        if (px >= lay.chipX && px <= lay.chipX + lay.chipW && py >= lay.chipY && py <= lay.chipY + lay.chipH) {
+          return { kind: 'mode' };
+        }
+
+        // 2) Expanded search mode hit regions
+        if (searchOpen || lay.sOpen > 0.55) {
+          // Left collapsed back-to-tab orb
+          if (Math.hypot(px - lay.mainCx, py - lay.barY) <= lay.mainH * 0.55) {
+            return { kind: 'back' };
+          }
+          // Right expanded search bar & close button
+          const sLeft = lay.searchCx - lay.searchW * 0.5;
+          const sRight = lay.searchCx + lay.searchW * 0.5;
+          if (px >= sLeft && px <= sRight && Math.abs(py - lay.barY) <= lay.searchH * 0.56) {
+            const closeCx = sRight - 22 * lay.S;
+            if (Math.hypot(px - closeCx, py - lay.barY) <= 18 * lay.S) {
+              return { kind: 'close' };
+            }
+            return { kind: 'searchbar' };
+          }
+        } else {
+          // 3) Detached trailing Search Orb
+          if (getDetachParam() && Math.hypot(px - lay.searchCx, py - lay.barY) <= lay.searchH * 0.56) {
+            return { kind: 'search' };
+          }
+          // 4) Main Tab Bar capsule
+          const mLeft = lay.mainCx - lay.mainW * 0.5;
+          const mRight = lay.mainCx + lay.mainW * 0.5;
+          if (px >= mLeft && px <= mRight && Math.abs(py - lay.barY) <= lay.mainH * 0.56) {
+            const count = getVisibleTabCount(getDetachParam());
+            const pad = 7 * lay.S;
+            const rel = (px - (mLeft + pad)) / Math.max(1, lay.mainW - pad * 2);
+            const idx = FORMA.clamp(Math.floor(rel * count), 0, count - 1);
+            return { kind: 'tab', idx };
+          }
+        }
+
+        // 5) MiniPlayer Bottom Accessory
+        if (getMiniParam() && miniSpring.value > 0.45 && lay.sOpen < 0.4) {
+          const pLeft = lay.cx - lay.miniW * 0.5;
+          const pRight = lay.cx + lay.miniW * 0.5;
+          if (px >= pLeft && px <= pRight && Math.abs(py - lay.miniY) <= lay.miniH * 0.56) {
+            const nextX = pRight - 24 * lay.S;
+            const playX = pRight - 56 * lay.S;
+            if (Math.abs(px - nextX) <= 16 * lay.S) return { kind: 'next' };
+            if (Math.abs(px - playX) <= 18 * lay.S) return { kind: 'play' };
+            return { kind: 'mini' };
+          }
+        }
+
+        return null;
+      }
+
+      function computeTabFloatFromX(px, lay) {
+        const count = getVisibleTabCount(getDetachParam());
+        const pad = 7 * lay.S;
+        const mLeft = lay.mainCx - lay.mainW * 0.5 + pad;
+        const innerW = Math.max(1, lay.mainW - pad * 2);
+        const slotW = innerW / count;
+        return FORMA.clamp((px - mLeft) / slotW - 0.5, 0, count - 1);
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        const lay = getLayout(r.width, r.height);
+
+        if (draggingBar) {
+          idle.markInput();
+          if (Math.abs(px - dragStartX) > 5) dragMoved = true;
+          dragTabFloat = computeTabFloatFromX(px, lay);
+          indicatorSpring.set(dragTabFloat);
+          return;
+        }
+        if (draggingBg) {
+          idle.markInput();
+          const dy = py - bgDragLastY;
+          bgDragLastY = py;
+          scrollTarget = FORMA.clamp(scrollTarget - dy * 1.15, 0, 140);
+          minimized = scrollTarget > 56;
+          return;
+        }
+
+        // Hover-only subtle preview (never mutates activeTab)
+        hoverTarget = hitInspect(px, py, lay);
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        if (!draggingBar && !draggingBg) hoverTarget = null;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        const lay = getLayout(r.width, r.height);
+        const hit = hitInspect(px, py, lay);
+        idle.markInput();
+
+        if (!hit) {
+          // Allow vertical drag on media canvas to demonstrate refraction + onScrollDown minimize
+          draggingBg = true;
+          bgDragLastY = py;
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        if (hit.kind === 'mode') {
+          FORMA.params.detachSearch = !getDetachParam();
+          if (FORMA.params.detachSearch && activeTab === 4) {
+            activeTab = 0;
+            indicatorSpring.set(0);
+          }
+          return;
+        }
+        if (hit.kind === 'search') {
+          searchOpen = true;
+          minimized = false;
+          return;
+        }
+        if (hit.kind === 'back' || hit.kind === 'close') {
+          searchOpen = false;
+          if (!getDetachParam() && activeTab === 4) {
+            activeTab = 0;
+            indicatorSpring.set(0);
+          }
+          return;
+        }
+        if (hit.kind === 'play' || hit.kind === 'mini') {
+          isPlaying = !isPlaying;
+          playBounce.impulse(-4.5);
+          return;
+        }
+        if (hit.kind === 'next') {
+          trackIdx = (trackIdx + 1) % TRACKS.length;
+          playBounce.impulse(-5.2);
+          return;
+        }
+        if (hit.kind === 'tab') {
+          draggingBar = true;
+          dragMoved = false;
+          dragStartX = px;
+          dragTabFloat = hit.idx;
+          scrubSpring.set(1);
+          canvas.setPointerCapture(e.pointerId);
+          if (minimized) minimized = false;
+        }
+      });
+
+      function finishDrag() {
+        if (draggingBar) {
+          const count = getVisibleTabCount(getDetachParam());
+          const snapped = FORMA.clamp(Math.round(dragTabFloat), 0, count - 1);
+          draggingBar = false;
+          scrubSpring.set(0);
+
+          if (!getDetachParam() && snapped === 4) {
+            activeTab = 4;
+            indicatorSpring.set(4);
+            tabBounces[4].impulse(-5.2);
+            searchOpen = true;
+          } else {
+            activeTab = snapped;
+            indicatorSpring.set(snapped);
+            tabBounces[snapped].impulse(-5.2);
+          }
+        }
+        draggingBg = false;
+      }
+
+      canvas.addEventListener('pointerup', finishDrag);
+      canvas.addEventListener('pointercancel', finishDrag);
+
+      canvas.addEventListener('wheel', (e) => {
+        idle.markInput();
+        scrollTarget = FORMA.clamp(scrollTarget + e.deltaY * 0.45, 0, 140);
+        if (e.deltaY > 4 && scrollTarget > 48) minimized = true;
+        if (e.deltaY < -4 || scrollTarget < 18) minimized = false;
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchOpen) {
+          searchOpen = false;
+          if (!getDetachParam() && activeTab === 4) {
+            activeTab = 0;
+            indicatorSpring.set(0);
+          }
+        }
+      });
+
+      // Handcrafted filled SF Symbol style vector glyphs (Apple HIG recommends filled icons in iOS Tab Bars)
+      function drawTabGlyph(ctx, id, x, y, size, color, filled) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const r = size * 0.5;
+
+        if (id === 'home') {
+          // Apple Music Home house silhouette
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.94);
+          ctx.lineTo(r * 0.96, -r * 0.1);
+          ctx.lineTo(r * 0.74, -r * 0.1);
+          ctx.lineTo(r * 0.74, r * 0.88);
+          ctx.quadraticCurveTo(r * 0.74, r * 0.96, r * 0.64, r * 0.96);
+          ctx.lineTo(r * 0.24, r * 0.96);
+          ctx.lineTo(r * 0.24, r * 0.36);
+          ctx.quadraticCurveTo(r * 0.24, r * 0.22, 0, r * 0.22);
+          ctx.quadraticCurveTo(-r * 0.24, r * 0.22, -r * 0.24, r * 0.36);
+          ctx.lineTo(-r * 0.24, r * 0.96);
+          ctx.lineTo(-r * 0.64, r * 0.96);
+          ctx.quadraticCurveTo(-r * 0.74, r * 0.96, -r * 0.74, r * 0.88);
+          ctx.lineTo(-r * 0.74, -r * 0.1);
+          ctx.lineTo(-r * 0.96, -r * 0.1);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'discover') {
+          // 2x2 rounded grid (New / Browse)
+          const g = r * 0.14;
+          const b = r * 0.74;
+          const cr = r * 0.22;
+          const coords = [
+            [-g - b, -g - b],
+            [g, -g - b],
+            [-g - b, g],
+            [g, g],
+          ];
+          for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.roundRect(coords[i][0], coords[i][1], b, b, cr);
+            ctx.fill();
+          }
+        } else if (id === 'radio') {
+          // Broadcast waves + center dot
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.4, size * 0.1);
+          const radii = [r * 0.56, r * 0.92];
+          for (let i = 0; i < radii.length; i++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radii[i], -0.78, 0.78);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, radii[i], Math.PI - 0.78, Math.PI + 0.78);
+            ctx.stroke();
+          }
+        } else if (id === 'library') {
+          // Stacked album card with music note cutout
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.62, -r * 0.92, r * 1.24, r * 0.2, r * 0.1);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.82, -r * 0.56, r * 1.64, r * 1.5, r * 0.28);
+          if (filled) {
+            ctx.fill();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(-r * 0.16, r * 0.52, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.5, size * 0.11);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.04, r * 0.5);
+            ctx.lineTo(r * 0.04, -r * 0.18);
+            ctx.lineTo(r * 0.42, -r * 0.28);
+            ctx.stroke();
+            ctx.globalCompositeOperation = 'source-over';
+          } else {
+            ctx.lineWidth = Math.max(1.5, size * 0.1);
+            ctx.stroke();
+          }
+        } else if (id === 'search') {
+          // Magnifying glass
+          ctx.lineWidth = Math.max(1.7, size * 0.115);
+          ctx.beginPath();
+          ctx.arc(-r * 0.14, -r * 0.14, r * 0.58, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(r * 0.28, r * 0.28);
+          ctx.lineTo(r * 0.84, r * 0.84);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRichMediaBackground(ctx, w, h, S, dark, feed, scrollY) {
+        // Pure OLED Dark or Gallery Light backdrop
+        ctx.fillStyle = dark ? '#020204' : '#f2f2f7';
+        ctx.fillRect(0, 0, w, h);
+
+        const contentW = Math.min(w - 28 * S, 356 * S);
+        const left = (w - contentW) * 0.5;
+        const headerH = 48 * S;
+        const yOff = -scrollY * S;
+
+        // Scrollable media feed strictly clipped below the dedicated Header safe area
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, headerH, w, h - headerH);
+        ctx.clip();
+
+        // Section Subtitle ("专属精选推荐" ...) moving cohesively with cards (zero overlap)
+        const subY = headerH + 6 * S + yOff;
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.88)' : 'rgba(17,17,17,0.82)';
+        ctx.font = '700 ' + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(feed.sub, left + 2 * S, subY);
+
+        // Editorial Featured Hero Cards Row (clean breathing room below subtitle)
+        const cardY = subY + 22 * S;
+        const cardW = 184 * S;
+        const cardH = 136 * S;
+        const cardGap = 11 * S;
+
+        for (let i = 0; i < feed.cards.length; i++) {
+          const c = feed.cards[i];
+          const cx0 = left + i * (cardW + cardGap);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(cx0, cardY, cardW, cardH, 15 * S);
+          ctx.clip();
+
+          // Upper + lower split like Apple Music featured cards
+          ctx.fillStyle = c.topBg;
+          ctx.fillRect(cx0, cardY, cardW, cardH * 0.58);
+          ctx.fillStyle = c.botBg;
+          ctx.fillRect(cx0, cardY + cardH * 0.58, cardW, cardH * 0.42);
+
+          // Vibrant inner artwork block
+          const artGrad = ctx.createLinearGradient(cx0 + 12 * S, cardY + 34 * S, cx0 + cardW - 12 * S, cardY + cardH * 0.72);
+          artGrad.addColorStop(0, c.art1);
+          artGrad.addColorStop(1, c.art2);
+          ctx.fillStyle = artGrad;
+          ctx.beginPath();
+          ctx.roundRect(cx0 + 11 * S, cardY + 34 * S, cardW - 22 * S, 54 * S, 10 * S);
+          ctx.fill();
+
+          // Geometric pixel mosaic accent on 2nd card (echoing screenshot red/yellow squares)
+          if (i === 1) {
+            const sq = 13 * S;
+            for (let gx = 0; gx < 5; gx++) {
+              for (let gy = 0; gy < 3; gy++) {
+                ctx.fillStyle = (gx + gy) % 3 === 0 ? '#facc15' : ((gx + gy) % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)');
+                ctx.fillRect(cx0 + 15 * S + gx * sq * 1.45, cardY + 37 * S + gy * sq * 1.22, sq, sq);
+              }
+            }
+          } else {
+            const pg = ctx.createRadialGradient(cx0 + cardW * 0.42, cardY + 60 * S, 4 * S, cx0 + cardW * 0.42, cardY + 60 * S, 40 * S);
+            pg.addColorStop(0, 'rgba(255,255,255,0.34)');
+            pg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = pg;
+            ctx.fillRect(cx0 + 11 * S, cardY + 34 * S, cardW - 22 * S, 54 * S);
+          }
+
+          // Top editorial title inside card
+          const isLightCard = c.topBg === '#f3f4f6';
+          ctx.fillStyle = isLightCard ? '#1d1d1f' : '#ffffff';
+          ctx.font = '700 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(c.title, cx0 + 11 * S, cardY + 9 * S);
+          ctx.fillStyle = c.accent;
+          ctx.font = '700 ' + (10 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(c.sub, cx0 + 11 * S, cardY + 21 * S);
+
+          // Bottom tag & label
+          ctx.fillStyle = 'rgba(255,255,255,0.74)';
+          ctx.font = '500 ' + (9 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(c.tag, cx0 + 11 * S, cardY + cardH - 30 * S);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 ' + (10.5 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(c.title + ' · ' + c.sub, cx0 + 11 * S, cardY + cardH - 16 * S);
+          ctx.restore();
+        }
+
+        // "最近播放 >" Section + Vibrant Album Covers cleanly positioned under MiniPlayer & Tab Bar
+        const secY = cardY + cardH + 14 * S;
+        ctx.fillStyle = dark ? '#ffffff' : '#111111';
+        ctx.font = '700 ' + (12.5 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('最近播放  ›', left + 2 * S, secY);
+
+        const sqY = secY + 20 * S;
+        const sqSize = 112 * S;
+        const sqGap = 10 * S;
+        for (let i = 0; i < feed.recent.length; i++) {
+          const item = feed.recent[i];
+          const sx = left + i * (sqSize + sqGap);
+          const ag = ctx.createLinearGradient(sx, sqY, sx + sqSize, sqY + sqSize);
+          ag.addColorStop(0, item.c1);
+          ag.addColorStop(0.55, item.c2);
+          ag.addColorStop(1, item.c3);
+          ctx.fillStyle = ag;
+          ctx.beginPath();
+          ctx.roundRect(sx, sqY, sqSize, sqSize, 13 * S);
+          ctx.fill();
+
+          // Bold graphic circles inside album artwork so optical refraction bends vividly without clipped text clutter
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(sx, sqY, sqSize, sqSize, 13 * S);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath();
+          ctx.arc(sx + sqSize * 0.72, sqY + sqSize * 0.34, sqSize * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          ctx.beginPath();
+          ctx.arc(sx + sqSize * 0.28, sqY + sqSize * 0.76, sqSize * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 ' + (12 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(item.title, sx + 10 * S, sqY + 11 * S);
+          ctx.restore();
+        }
+
+        // Extra vibrant chromatic album row beneath so Tab Bar glass refracts lush colors cleanly
+        const row2Y = sqY + sqSize + 10 * S;
+        const rowColors = [
+          ['#ff383c', '#ff8d28'],
+          ['#6155f5', '#cb30e0'],
+          ['#00c8b3', '#0088ff'],
+        ];
+        for (let i = 0; i < 3; i++) {
+          const rx = left + i * (sqSize + sqGap);
+          const rg = ctx.createLinearGradient(rx, row2Y, rx + sqSize, row2Y + 92 * S);
+          rg.addColorStop(0, rowColors[i][0]);
+          rg.addColorStop(1, rowColors[i][1]);
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.roundRect(rx, row2Y, sqSize, 92 * S, 13 * S);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Dedicated Fixed Header Safe Area (cleanly frames Large Title + Mode Chip with zero clipping)
+        ctx.fillStyle = dark ? '#020204' : '#f2f2f7';
+        ctx.fillRect(0, 0, w, headerH);
+
+        ctx.fillStyle = dark ? '#ffffff' : '#111111';
+        ctx.font = '700 ' + (22 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(feed.heading, left + 2 * S, 28 * S);
+      }
+
+      FORMA.createLoop(({ dt, elapsed }) => {
+        const { width: w, height: h, dpr } = surface.resize();
+        if (fgCanvas.width !== Math.round(w * dpr) || fgCanvas.height !== Math.round(h * dpr)) {
+          fgCanvas.width = Math.round(w * dpr);
+          fgCanvas.height = Math.round(h * dpr);
+        }
+
+        const dark = FORMA.theme === 'dark';
+        const detachFlag = getDetachParam();
+        const miniFlag = getMiniParam();
+        const sysHC = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-contrast: more)').matches;
+        const sysRT = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        const defaultBlue = sysHC ? (dark ? '#5cb8ff' : '#1e6ef4') : (dark ? '#0091ff' : '#0088ff');
+        const accent = String(FORMA.params.accent || defaultBlue);
+        const refract = Number(FORMA.params.refract ?? 0.032);
+
+        const safeElapsed = Math.max(0, elapsed || 0);
+        // Gentle autonomous showcase when idle (keeps header clean while gently drifting cards under glass)
+        if (idle.idle && !searchOpen && !draggingBar && !draggingBg) {
+          const wave = Math.sin(safeElapsed * 0.55) * 0.5 + 0.5;
+          scrollTarget = 2 + wave * 18;
+          const cycleIdx = FORMA.clamp(Math.floor((safeElapsed * 0.32) % 4), 0, 3);
+          if (cycleIdx !== activeTab && !draggingBar) {
+            activeTab = cycleIdx;
+            indicatorSpring.set(activeTab);
+            if (tabBounces[activeTab]) tabBounces[activeTab].impulse(-3.2);
+          }
+        }
+
+        // Step physical springs
+        detachSpring.set(detachFlag ? 1 : 0);
+        searchSpring.set(searchOpen ? 1 : 0);
+        miniSpring.set(miniFlag && !searchOpen ? 1 : 0);
+        minSpring.set(minimized && !searchOpen ? 1 : 0);
+
+        const indVal = indicatorSpring.step(dt);
+        detachSpring.step(dt);
+        searchSpring.step(dt);
+        const scrubVal = scrubSpring.step(dt);
+        miniSpring.step(dt);
+        minSpring.step(dt);
+        const playScale = playBounce.step(dt);
+        for (let i = 0; i < tabBounces.length; i++) tabBounces[i].step(dt);
+
+        scrollOffset = FORMA.lerp(scrollOffset, scrollTarget, Math.min(1, dt * 8));
+        lastScrollY = scrollOffset;
+
+        const lay = getLayout(w, h);
+        const S = lay.S;
+        const feed = TAB_FEEDS[FORMA.clamp(activeTab, 0, TAB_FEEDS.length - 1)];
+
+        // 1) Bake vibrant scrollable music feed behind the WebGL2 SDF Liquid Glass layer
+        surface.bakeBackground((ctx, bw, bh) => {
+          drawRichMediaBackground(ctx, bw, bh, S, dark, feed, scrollOffset);
+        });
+
+        // 2) Assemble SDF Liquid Glass primitives (Main Tab Bar + Detached Search Orb + Optional MiniPlayer)
+        const lenses = [];
+        const hitBoxes = [];
+
+        // Main Tab Bar (or collapsed Back Orb in search-open state)
+        lenses.push({
+          x: lay.mainCx,
+          y: lay.barY,
+          w: lay.mainW,
+          h: lay.mainH,
+          r: lay.mainH * 0.5,
+          circle: lay.sOpen > 0.92,
+        });
+        hitBoxes.push({
+          x: lay.mainCx - lay.mainW * 0.5,
+          y: lay.barY - lay.mainH * 0.5,
+          w: lay.mainW,
+          h: lay.mainH,
+        });
+
+        // Detached Trailing Search Orb (or Expanded Search Input Capsule)
+        if (lay.det > 0.02 || lay.sOpen > 0.02) {
+          const orbScale = Math.max(lay.det, lay.sOpen);
+          const sw = Math.max(lay.searchH * 0.6, lay.searchW * (0.4 + 0.6 * orbScale));
+          const sh = lay.searchH * (0.6 + 0.4 * orbScale);
+          lenses.push({
+            x: lay.searchCx,
+            y: lay.barY,
+            w: sw,
+            h: sh,
+            r: sh * 0.5,
+            circle: lay.sOpen < 0.04,
+          });
+          hitBoxes.push({
+            x: lay.searchCx - sw * 0.5,
+            y: lay.barY - sh * 0.5,
+            w: sw,
+            h: sh,
+          });
+        }
+
+        // Optional Floating MiniPlayer Accessory above Tab Bar
+        if (miniSpring.value > 0.04) {
+          const mh = lay.miniH * miniSpring.value;
+          lenses.push({
+            x: lay.cx,
+            y: lay.miniY,
+            w: lay.miniW,
+            h: mh,
+            r: mh * 0.5,
+            circle: false,
+          });
+          hitBoxes.push({
+            x: lay.cx - lay.miniW * 0.5,
+            y: lay.miniY - mh * 0.5,
+            w: lay.miniW,
+            h: mh,
+          });
+        }
+
+        // Quick mode toggle chip hitbox at top-right
+        hitBoxes.push({
+          x: lay.chipX,
+          y: lay.chipY,
+          w: lay.chipW,
+          h: lay.chipH,
+        });
+
+        // Smooth-Min activates liquid bridge while splitting/fusing the Search Orb!
+        // Low rimStrength (0.14) removes wide foggy inner glow while preserving authentic convex refraction & dispersion
+        const transitionK = Math.sin(Math.min(1, lay.det) * Math.PI) * 0.030 + Math.sin(Math.min(1, lay.sOpen) * Math.PI) * 0.020;
+        surface.render(lenses, {
+          time: safeElapsed,
+          dark,
+          variant: 'regular',
+          refract: refract + scrubVal * 0.014,
+          dispersion: 0.0046,
+          smoothK: 0.006 + transitionK,
+          bevelWidth: 0.011,
+          blurRadius: 2.9,
+          tintAlpha: dark ? 0.12 : 0.20,
+          rimStrength: 0.04,
+          accent,
+          glowColor: accent,
+          glowStrength: 0.0,
+          hitBoxes,
+        });
+
+        // 3) Render Smoked Dark / Airy Light Optical Absorption + Directional 0.85px Specular Hairline + 2x DPR Icons
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Helper: paint authentic iOS 26 Liquid Glass absorption coat + crisp diagonal-lit hairline rim (no foggy band)
+        function drawGlassCoat(ctx, x, y, gw, gh, gr) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, gw, gh, gr);
+
+          // Grounded ambient elevation shadow (crucial in Light mode over pale gaps between cards)
+          ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.44)' : 'rgba(15, 23, 42, 0.11)';
+          ctx.shadowBlur = (dark ? 18 : 16) * S;
+          ctx.shadowOffsetY = (dark ? 6 : 5) * S;
+
+          if (sysRT) {
+            ctx.fillStyle = dark ? '#1c1c1e' : '#ffffff';
+          } else if (dark) {
+            const bg = ctx.createLinearGradient(x, y, x, y + gh);
+            bg.addColorStop(0, 'rgba(28, 28, 34, 0.56)');
+            bg.addColorStop(1, 'rgba(14, 14, 18, 0.68)');
+            ctx.fillStyle = bg;
+          } else {
+            const bg = ctx.createLinearGradient(x, y, x, y + gh);
+            bg.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+            bg.addColorStop(1, 'rgba(246, 246, 250, 0.64)');
+            ctx.fillStyle = bg;
+          }
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          // Light mode ultra-fine dark outer contour prevents white edge from disappearing on light canvas gaps
+          if (!dark && !sysHC) {
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.085)';
+            ctx.lineWidth = 0.9 * S;
+            ctx.stroke();
+          }
+
+          // Diagonal directional specular hairline (bright top-left & bottom-right corners, quiet horizontal center)
+          ctx.beginPath();
+          ctx.roundRect(x + 0.45 * S, y + 0.45 * S, gw - 0.9 * S, gh - 0.9 * S, Math.max(2, gr - 0.45 * S));
+          const rim = ctx.createLinearGradient(x, y, x + gw, y + gh);
+          if (sysHC) {
+            rim.addColorStop(0, dark ? 'rgba(255,255,255,0.68)' : 'rgba(0,0,0,0.48)');
+            rim.addColorStop(1, dark ? 'rgba(255,255,255,0.48)' : 'rgba(0,0,0,0.36)');
+          } else if (dark) {
+            rim.addColorStop(0.0, 'rgba(255,255,255,0.38)');
+            rim.addColorStop(0.28, 'rgba(255,255,255,0.12)');
+            rim.addColorStop(0.72, 'rgba(255,255,255,0.09)');
+            rim.addColorStop(1.0, 'rgba(255,255,255,0.28)');
+          } else {
+            rim.addColorStop(0.0, 'rgba(255,255,255,0.94)');
+            rim.addColorStop(0.35, 'rgba(255,255,255,0.36)');
+            rim.addColorStop(0.7, 'rgba(255,255,255,0.30)');
+            rim.addColorStop(1.0, 'rgba(255,255,255,0.82)');
+          }
+          ctx.strokeStyle = rim;
+          ctx.lineWidth = (sysHC ? 1.4 : 0.85) * S;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // --- Top-right floating SwiftUI Search Mode Toggle Pill (cleanly aligned in Header row) ---
+        const chipHover = hoverTarget && hoverTarget.kind === 'mode';
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.chipX, lay.chipY, lay.chipW, lay.chipH, lay.chipH * 0.5);
+        fgCtx.fillStyle = sysRT
+          ? (dark ? '#1c1c1e' : '#ffffff')
+          : (dark
+            ? (chipHover ? 'rgba(46,46,54,0.92)' : 'rgba(28,28,34,0.84)')
+            : (chipHover ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.86)'));
+        fgCtx.fill();
+        fgCtx.strokeStyle = sysHC
+          ? (dark ? 'rgba(255,255,255,0.52)' : 'rgba(0,0,0,0.38)')
+          : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.09)');
+        fgCtx.lineWidth = (sysHC ? 1.3 : 0.9) * S;
+        fgCtx.stroke();
+
+        // Status dot + mode text
+        fgCtx.fillStyle = detachFlag ? accent : (dark ? 'rgba(255,255,255,0.45)' : 'rgba(17,17,17,0.4)');
+        fgCtx.beginPath();
+        fgCtx.arc(lay.chipX + 12 * S, lay.chipY + lay.chipH * 0.5, 2.8 * S, 0, Math.PI * 2);
+        fgCtx.fill();
+
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#1d1d1f';
+        fgCtx.font = '600 ' + (9.5 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(detachFlag ? '搜索: 独立单列' : '搜索: 内嵌胶囊', lay.chipX + 20 * S, lay.chipY + lay.chipH * 0.5 + 0.5 * S);
+        fgCtx.restore();
+
+        // --- Optional MiniPlayer Bottom Accessory ---
+        if (miniSpring.value > 0.08) {
+          const track = TRACKS[trackIdx];
+          const pLeft = lay.cx - lay.miniW * 0.5;
+          const pRight = lay.cx + lay.miniW * 0.5;
+          const pTop = lay.miniY - lay.miniH * 0.5;
+
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(miniSpring.value, 0, 1);
+
+          drawGlassCoat(fgCtx, pLeft + 0.5 * S, pTop + 0.5 * S, lay.miniW - 1 * S, lay.miniH - 1 * S, lay.miniH * 0.5);
+
+          // Mini album art square (tight balanced margins matching iOS 26 MiniPlayer)
+          const artSz = 28 * S;
+          const artX = pLeft + 7.5 * S;
+          const artY = lay.miniY - artSz * 0.5;
+          const mg = fgCtx.createLinearGradient(artX, artY, artX + artSz, artY + artSz);
+          mg.addColorStop(0, track.c1);
+          mg.addColorStop(0.6, track.c2);
+          mg.addColorStop(1, track.c3);
+          fgCtx.fillStyle = mg;
+          fgCtx.beginPath();
+          fgCtx.roundRect(artX, artY, artSz, artSz, 7 * S);
+          fgCtx.fill();
+
+          // Track title + artist
+          fgCtx.fillStyle = dark ? '#ffffff' : '#111111';
+          fgCtx.font = '600 ' + (11 * S).toFixed(1) + 'px -apple-system, "PingFang SC", sans-serif';
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(track.title, artX + artSz + 10 * S, lay.miniY - 5.5 * S);
+
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.68)' : 'rgba(17,17,17,0.62)';
+          fgCtx.font = '500 ' + (9.5 * S).toFixed(1) + 'px -apple-system, sans-serif';
+          fgCtx.fillText(track.artist, artX + artSz + 10 * S, lay.miniY + 6.5 * S);
+
+          // Play / Pause monochrome button (Uncolored by Default)
+          const playX = pRight - 54 * S;
+          const playHov = hoverTarget && hoverTarget.kind === 'play';
+          fgCtx.save();
+          fgCtx.translate(playX, lay.miniY);
+          const ps = playScale * (playHov ? 1.08 : 1);
+          fgCtx.scale(ps, ps);
+          fgCtx.fillStyle = dark ? '#ffffff' : '#111111';
+          if (isPlaying) {
+            fgCtx.beginPath();
+            fgCtx.roundRect(-4.5 * S, -6.5 * S, 3.2 * S, 13 * S, 1.4 * S);
+            fgCtx.roundRect(1.5 * S, -6.5 * S, 3.2 * S, 13 * S, 1.4 * S);
+            fgCtx.fill();
+          } else {
+            fgCtx.beginPath();
+            fgCtx.moveTo(-4 * S, -6.5 * S);
+            fgCtx.lineTo(6.5 * S, 0);
+            fgCtx.lineTo(-4 * S, 6.5 * S);
+            fgCtx.closePath();
+            fgCtx.fill();
+          }
+          fgCtx.restore();
+
+          // Fast-forward / Next monochrome button
+          const nextX = pRight - 24 * S;
+          const nextHov = hoverTarget && hoverTarget.kind === 'next';
+          fgCtx.save();
+          fgCtx.translate(nextX, lay.miniY);
+          if (nextHov) fgCtx.scale(1.08, 1.08);
+          fgCtx.fillStyle = dark ? '#ffffff' : '#111111';
+          for (let k = -1; k <= 0; k++) {
+            const ox = k * 7.2 * S;
+            fgCtx.beginPath();
+            fgCtx.moveTo(ox, -5.5 * S);
+            fgCtx.lineTo(ox + 7.5 * S, 0);
+            fgCtx.lineTo(ox, 5.5 * S);
+            fgCtx.closePath();
+            fgCtx.fill();
+          }
+          fgCtx.restore();
+
+          fgCtx.restore();
+        }
+
+        // --- Main Tab Bar Smoked/Airy Glass Coat + Crisp 0.9px Specular Rim ---
+        const mLeft = lay.mainCx - lay.mainW * 0.5;
+        const mTop = lay.barY - lay.mainH * 0.5;
+        drawGlassCoat(fgCtx, mLeft + 0.5 * S, mTop + 0.5 * S, lay.mainW - 1 * S, lay.mainH - 1 * S, lay.mainH * 0.5);
+
+        // --- Selection Liquid Glass Lens Pill inside Main Tab Bar (when not search-expanded) ---
+        const tabUiAlpha = FORMA.clamp(1 - lay.sOpen * 2.1, 0, 1);
+        if (tabUiAlpha > 0.02) {
+          const visibleTabs = detachFlag ? CORE_TABS : [...CORE_TABS, SEARCH_TAB];
+          const count = visibleTabs.length;
+          const pad = 6 * S;
+          const innerW = lay.mainW - pad * 2;
+          const slotW = innerW / count;
+          const clampedInd = FORMA.clamp(indVal, 0, count - 1);
+          const pillCx = mLeft + pad + slotW * (clampedInd + 0.5);
+          const stretchX = 1 + Math.min(0.20, Math.abs(indicatorSpring.velocity) * 0.016) + scrubVal * 0.11;
+          // Generous horizontal capsule aspect (~1.42:1) with clean 4.5px top/bottom breathing margin
+          const basePillH = lay.mainH - 9.5 * S;
+          const basePillW = Math.max(basePillH * 1.42, Math.min(slotW + 2 * S, 68 * S));
+          const maxPillW = Math.min(lay.mainW - 10 * S, basePillW * stretchX);
+          const pillW = maxPillW;
+          const pillH = basePillH + scrubVal * 11 * S;
+
+          fgCtx.save();
+          fgCtx.globalAlpha = tabUiAlpha;
+
+          fgCtx.beginPath();
+          fgCtx.roundRect(pillCx - pillW * 0.5, lay.barY - pillH * 0.5, pillW, pillH, pillH * 0.5);
+          const pg = fgCtx.createLinearGradient(pillCx, lay.barY - pillH * 0.5, pillCx, lay.barY + pillH * 0.5);
+          if (dark) {
+            pg.addColorStop(0, scrubVal > 0.1 ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.13)');
+            pg.addColorStop(1, scrubVal > 0.1 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.06)');
+          } else {
+            pg.addColorStop(0, scrubVal > 0.1 ? 'rgba(255,255,255,0.88)' : 'rgba(0,0,0,0.065)');
+            pg.addColorStop(1, scrubVal > 0.1 ? 'rgba(255,255,255,0.68)' : 'rgba(0,0,0,0.045)');
+          }
+          if (scrubVal > 0.08) {
+            fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.14)';
+            fgCtx.shadowBlur = 12 * S * scrubVal;
+            fgCtx.shadowOffsetY = 3 * S * scrubVal;
+          }
+          fgCtx.fillStyle = pg;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+
+          // Subtle directional specular edge (crisp overhead sheen when dragging, whisper-soft when resting)
+          const pRim = fgCtx.createLinearGradient(pillCx - pillW * 0.5, lay.barY - pillH * 0.5, pillCx + pillW * 0.5, lay.barY + pillH * 0.5);
+          if (dark) {
+            pRim.addColorStop(0, 'rgba(255,255,255,' + (0.18 + scrubVal * 0.34).toFixed(2) + ')');
+            pRim.addColorStop(0.5, 'rgba(255,255,255,0.03)');
+            pRim.addColorStop(1, 'rgba(255,255,255,' + (0.10 + scrubVal * 0.22).toFixed(2) + ')');
+          } else {
+            pRim.addColorStop(0, 'rgba(255,255,255,' + (0.55 + scrubVal * 0.40).toFixed(2) + ')');
+            pRim.addColorStop(1, 'rgba(0,0,0,' + (0.05 + scrubVal * 0.03).toFixed(2) + ')');
+          }
+          fgCtx.strokeStyle = pRim;
+          fgCtx.lineWidth = (0.7 + scrubVal * 0.35) * S;
+          fgCtx.stroke();
+
+          // Draw each Tab Icon + Compact Label (vertically centered inside capsule with generous bottom margin)
+          for (let i = 0; i < count; i++) {
+            const tab = visibleTabs[i];
+            const tx = getTabSlotCenter(lay, i, count);
+            const distToPill = Math.abs(clampedInd - i);
+            const isSelected = distToPill < 0.45;
+            const isHovered = !draggingBar && hoverTarget && hoverTarget.kind === 'tab' && hoverTarget.idx === i;
+
+            // Apple HIG Uncolored by Default: active tab uses iOS 26 Blue accent; inactive tabs pure monochrome!
+            const col = isSelected
+              ? accent
+              : (dark
+                ? (isHovered ? '#ffffff' : 'rgba(245,245,247,0.92)')
+                : (isHovered ? '#000000' : 'rgba(29,29,31,0.82)'));
+
+            const iconScale = tabBounces[i].value * (1 + (isSelected && scrubVal > 0.05 ? scrubVal * 0.14 : 0));
+            fgCtx.save();
+            fgCtx.translate(tx, lay.barY - 6 * S);
+            fgCtx.scale(iconScale, iconScale);
+            drawTabGlyph(fgCtx, tab.id, 0, 0, 18.5 * S, col, true);
+            fgCtx.restore();
+
+            fgCtx.fillStyle = col;
+            fgCtx.font = (isSelected ? '600 ' : '500 ') + (9.2 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+            fgCtx.textAlign = 'center';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText(tab.label, tx, lay.barY + 12.2 * S);
+          }
+
+          fgCtx.restore();
+        }
+
+        // --- Collapsed Back-to-Tab Orb Icon (when Search is Expanded) ---
+        if (lay.sOpen > 0.25) {
+          const backAlpha = FORMA.clamp((lay.sOpen - 0.25) / 0.75, 0, 1);
+          const curCore = CORE_TABS[FORMA.clamp(activeTab, 0, CORE_TABS.length - 1)];
+          const backHov = hoverTarget && hoverTarget.kind === 'back';
+          fgCtx.save();
+          fgCtx.globalAlpha = backAlpha;
+          if (backHov) {
+            fgCtx.beginPath();
+            fgCtx.arc(lay.mainCx, lay.barY, lay.mainH * 0.42, 0, Math.PI * 2);
+            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.06)';
+            fgCtx.fill();
+          }
+          drawTabGlyph(fgCtx, curCore.id, lay.mainCx, lay.barY, 20.5 * S, dark ? '#ffffff' : '#1d1d1f', true);
+          fgCtx.restore();
+        }
+
+        // --- Detached Trailing Search Orb / Expanded Search Input Capsule ---
+        if (lay.det > 0.08 || lay.sOpen > 0.08) {
+          const sAlpha = FORMA.clamp(Math.max(lay.det, lay.sOpen), 0, 1);
+          const sLeft = lay.searchCx - lay.searchW * 0.5;
+          const sTop = lay.barY - lay.searchH * 0.5;
+          const orbHover = hoverTarget && hoverTarget.kind === 'search';
+
+          fgCtx.save();
+          fgCtx.globalAlpha = sAlpha;
+
+          drawGlassCoat(fgCtx, sLeft + 0.5 * S, sTop + 0.5 * S, lay.searchW - 1 * S, lay.searchH - 1 * S, lay.searchH * 0.5);
+
+          if (orbHover && lay.sOpen < 0.1) {
+            fgCtx.beginPath();
+            fgCtx.arc(lay.searchCx, lay.barY, lay.searchH * 0.42, 0, Math.PI * 2);
+            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.05)';
+            fgCtx.fill();
+          }
+
+          // Search icon moves smoothly from orb center -> leading edge of expanded search bar
+          const iconX = FORMA.lerp(lay.searchCx, sLeft + 22 * S, lay.sOpen);
+          const iconCol = lay.sOpen > 0.35
+            ? (dark ? 'rgba(255,255,255,0.74)' : 'rgba(17,17,17,0.62)')
+            : (dark ? '#ffffff' : '#1d1d1f');
+          drawTabGlyph(fgCtx, 'search', iconX, lay.barY, 19.5 * S, iconCol, false);
+
+          // Expanded search bar placeholder + blinking caret + crisp close button
+          if (lay.sOpen > 0.32) {
+            const fieldAlpha = FORMA.clamp((lay.sOpen - 0.32) / 0.68, 0, 1);
+            fgCtx.save();
+            fgCtx.globalAlpha = fieldAlpha;
+
+            // Luminous iOS 26 Blue focus caret (bright, vivid, gentle pulse)
+            const blink = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(safeElapsed * 4.6));
+            fgCtx.fillStyle = dark ? '#0a9dff' : accent;
+            fgCtx.globalAlpha = fieldAlpha * blink;
+            fgCtx.beginPath();
+            fgCtx.roundRect(sLeft + 40.5 * S, lay.barY - 9.5 * S, 2.4 * S, 19 * S, 1.2 * S);
+            fgCtx.fill();
+
+            fgCtx.globalAlpha = fieldAlpha;
+            fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.76)' : 'rgba(17,17,17,0.64)';
+            fgCtx.font = '500 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+            fgCtx.textAlign = 'left';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText('艺人、歌曲、歌词与专辑', sLeft + 49 * S, lay.barY + 0.5 * S);
+
+            // Trailing Close (×) circular button
+            const closeCx = sLeft + lay.searchW - 22 * S;
+            const closeHov = hoverTarget && hoverTarget.kind === 'close';
+            fgCtx.beginPath();
+            fgCtx.arc(closeCx, lay.barY, 12 * S, 0, Math.PI * 2);
+            fgCtx.fillStyle = dark
+              ? (closeHov ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.22)')
+              : (closeHov ? 'rgba(0,0,0,0.22)' : 'rgba(0,0,0,0.12)');
+            fgCtx.fill();
+
+            fgCtx.strokeStyle = dark ? '#ffffff' : '#1d1d1f';
+            fgCtx.lineWidth = 1.6 * S;
+            fgCtx.lineCap = 'round';
+            const xr = 4.2 * S;
+            fgCtx.beginPath();
+            fgCtx.moveTo(closeCx - xr, lay.barY - xr);
+            fgCtx.lineTo(closeCx + xr, lay.barY + xr);
+            fgCtx.moveTo(closeCx + xr, lay.barY - xr);
+            fgCtx.lineTo(closeCx - xr, lay.barY + xr);
+            fgCtx.stroke();
+
+            fgCtx.restore();
+          }
+
+          fgCtx.restore();
+        }
+
+        // --- Bottom iOS Home Indicator ---
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.34)' : 'rgba(0,0,0,0.24)';
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - 48 * S, h - 10 * S, 96 * S, 3.8 * S, 2 * S);
+        fgCtx.fill();
+
+        fgCtx.restore();
+      });
+    `,
+  },
 ];

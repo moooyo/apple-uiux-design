@@ -40,6 +40,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
   uniform float uDimAlpha;
   uniform float uProminent;
   uniform float uHighContrast;
+  uniform float uRimStrength;
   uniform vec3 uAccent;
   uniform vec3 uGlowColor;
   uniform float uGlowStrength;
@@ -203,8 +204,8 @@ export const LIQUID_GLASS_RUNTIME_JS = `
         float specB = pow(max(dot(n, lightB), 0.0), 3.4) * rimBand * 0.45;
         float innerWhiteRim = smoothstep(0.008, 0.001, -d) * 0.72;
 
-        refracted += vec3(1.0) * (specA * 0.76 + specB * 0.34 + innerWhiteRim * 0.42);
-        refracted += uAccent * pow(edgeT, 4.8) * mix(0.03, 0.12, uProminent);
+        refracted += vec3(1.0) * (specA * 0.76 + specB * 0.34 + innerWhiteRim * 0.42) * uRimStrength;
+        refracted += uAccent * pow(edgeT, 4.8) * mix(0.03, 0.12, uProminent) * uRimStrength;
 
         // Ultra-delicate outer physical contour (strengthened automatically in Increased Contrast mode)
         float outerRing = smoothstep(mix(0.0038, 0.0062, uHighContrast), 0.0, abs(d));
@@ -382,7 +383,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       const names = [
         'uBgTex', 'uResolution', 'uTime', 'uDark', 'uGlassDark',
         'uSmoothK', 'uBevelWidth', 'uRefract', 'uDispersion', 'uBlurRadius',
-        'uTintAlpha', 'uDimAlpha', 'uProminent', 'uHighContrast',
+        'uTintAlpha', 'uDimAlpha', 'uProminent', 'uHighContrast', 'uRimStrength',
         'uAccent', 'uGlowColor', 'uGlowStrength',
         'uCount', 'uPosSize', 'uMeta'
       ];
@@ -532,6 +533,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       gl.uniform1f(this.uniforms.uDimAlpha, effectiveDim);
       gl.uniform1f(this.uniforms.uProminent, isProminent ? 1.0 : 0.0);
       gl.uniform1f(this.uniforms.uHighContrast, highContrast ? 1.0 : 0.0);
+      gl.uniform1f(this.uniforms.uRimStrength, config.rimStrength ?? 1.0);
 
       const rgb = hexToRgbNorm(resolvedAccent);
       gl.uniform3f(this.uniforms.uAccent, rgb[0], rgb[1], rgb[2]);
