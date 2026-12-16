@@ -5006,8 +5006,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     group: 'apple-hardware',
     titleZh: '液态玻璃底部导航栏',
     titleEn: 'iOS 26 Liquid Glass Tab Bar',
-    summaryZh: '纯粹独立的 iOS 26 SwiftUI Liquid Glass 底部导航栏控件：支持右侧搜索按钮独立成圆（Tab role .search）或融回 5 栏主胶囊、按住左右拖拽悬浮放大透镜连续选切，以及点击搜索平滑展开全宽搜索输入栏。',
-    summaryEn: 'Pure standalone iOS 26 SwiftUI Liquid Glass Tab Bar control: toggleable detached trailing Search orb (Tab role .search) vs unified 5-tab capsule with Smooth-Min fusion, continuous press-and-drag magnifying lens scrubbing, and fluid search bar expansion.',
+    summaryZh: '纯粹独立的 iOS 26 SwiftUI Liquid Glass 底部导航栏控件：支持自定义 2–5 个主标签数量（胶囊弹簧自适应伸缩）、右侧搜索按钮独立成圆（Tab role .search）或融回主胶囊、按住左右拖拽悬浮放大透镜连续选切，以及点击搜索平滑展开全宽搜索输入栏。',
+    summaryEn: 'Pure standalone iOS 26 SwiftUI Liquid Glass Tab Bar control: customizable 2-5 core tab count with spring-driven capsule sizing, toggleable detached trailing Search orb (Tab role .search) vs unified inline search with Smooth-Min fusion, continuous drag-to-scrub magnifying lens, and expandable keyboard-ready search field.',
     tags: ['液态玻璃', '苹果风', '导航栏', 'SwiftUI', 'WebGL2'],
     isNew: true,
     dateAdded: '2026-12-17',
@@ -5015,6 +5015,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'detachSearch', labelZh: '搜索独立单列', labelEn: 'Detached Search Orb', type: 'toggle', defaultValue: true },
+      { key: 'tabCount', labelZh: '主标签数量', labelEn: 'Tab Count', type: 'range', defaultValue: 4, min: 2, max: 5, step: 1 },
       { key: 'accent', labelZh: '选中强调色', labelEn: 'Selection Tint', type: 'color', defaultValue: '#0091ff' },
       { key: 'refract', labelZh: '玻璃折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.012, max: 0.068, step: 0.002 },
     ],
@@ -5053,11 +5054,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const surface = new FORMA.LiquidGlassSurface(canvas, { hitPad: 6 });
       const idle = FORMA.createIdleController(canvas, 3400);
 
-      const CORE_TABS = [
+      const ALL_CORE_TABS = [
         { id: 'home', label: '主页' },
         { id: 'discover', label: '新发现' },
         { id: 'radio', label: '广播' },
         { id: 'library', label: '资料库' },
+        { id: 'profile', label: '我的' },
       ];
       const SEARCH_TAB = { id: 'search', label: '搜索' };
 
@@ -5072,10 +5074,33 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       const detachSpring = new FORMA.Spring(1, { stiffness: 250, damping: 24 });
       const searchSpring = new FORMA.Spring(0, { stiffness: 280, damping: 25 });
       const scrubSpring = new FORMA.Spring(0, { stiffness: 360, damping: 24 });
-      const tabBounces = [0, 1, 2, 3, 4].map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
+      const countSpring = new FORMA.Spring(4, { stiffness: 250, damping: 24 });
+      const tabBounces = [0, 1, 2, 3, 4, 5].map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
 
       function getDetachParam() {
         return FORMA.params.detachSearch !== false;
+      }
+
+      function getCoreTabCount() {
+        return FORMA.clamp(Math.round(Number(FORMA.params.tabCount ?? 4)), 2, 5);
+      }
+
+      function getCoreTabs() {
+        return ALL_CORE_TABS.slice(0, getCoreTabCount());
+      }
+
+      function getVisibleTabCount(detachFlag) {
+        const coreCount = getCoreTabCount();
+        return detachFlag ? coreCount : coreCount + 1;
+      }
+
+      function clampActiveTab() {
+        const coreCount = getCoreTabCount();
+        const maxIdx = getDetachParam() ? coreCount - 1 : coreCount;
+        if (activeTab > maxIdx) {
+          activeTab = maxIdx;
+          indicatorSpring.set(activeTab);
+        }
       }
 
       FORMA.onUpdate(({ reason }) => {
@@ -5086,36 +5111,46 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           indicatorSpring.set(0);
           searchSpring.set(0);
         }
-        if (getDetachParam() && activeTab === 4) {
-          activeTab = 0;
-          indicatorSpring.set(0);
-        }
+        clampActiveTab();
       });
 
       function getLayout(w, h) {
-        const S = Math.min(w / 460, h / 280);
+        const S = Math.min(w / 490, h / 280);
         const cx = w * 0.5;
         const barY = h * 0.5;
         const barH = 62 * S;
-        const totalW = Math.min(w - 36 * S, 396 * S);
         const det = detachSpring.value;
         const sOpen = searchSpring.value;
+        const cVal = FORMA.clamp(countSpring.value, 2, 5);
 
         const gap = 12 * S * det;
         const orbD = barH;
 
-        // Normal geometry interpolated by detachSpring (0 = inline 5 tabs, 1 = 4 tabs + trailing search orb)
-        const normalMainW = totalW - (orbD + gap) * det;
-        const normalMainLeft = cx - totalW * 0.5;
+        // Smooth spring-driven capsule width that adapts cleanly from 2 to 5 core tabs in both detached & inline modes
+        const slotIdeal = FORMA.lerp(82, 72, (cVal - 2) / 3) * S;
+        const detachedMainIdeal = cVal * slotIdeal + 16 * S;
+        const inlineMainIdeal = (cVal + 1) * slotIdeal + 16 * S;
+        const maxStageW = w - 28 * S;
+
+        const detachedTotalW = Math.min(maxStageW, detachedMainIdeal + gap + orbD);
+        const inlineTotalW = Math.min(maxStageW, inlineMainIdeal);
+        const normalTotalW = FORMA.lerp(inlineTotalW, detachedTotalW, det);
+
+        // When search expands, guarantee a comfortable minimum search width even for 2-tab bars
+        const openTotalW = Math.min(maxStageW, Math.max(normalTotalW, 344 * S));
+        const totalW = FORMA.lerp(normalTotalW, openTotalW, sOpen);
+
+        const normalMainW = Math.max(barH * 1.6, normalTotalW - (orbD + gap) * det);
+        const normalMainLeft = cx - normalTotalW * 0.5;
         const normalMainCx = normalMainLeft + normalMainW * 0.5;
         const normalOrbCx = normalMainLeft + normalMainW + gap + orbD * 0.5;
 
         // Expanded search geometry (leading collapsed back-to-tab orb + trailing expanded search bar)
         const openBackD = barH;
         const openGap = 12 * S;
-        const openBackCx = cx - totalW * 0.5 + openBackD * 0.5;
-        const openSearchW = totalW - openBackD - openGap;
-        const openSearchCx = cx + totalW * 0.5 - openSearchW * 0.5;
+        const openBackCx = cx - openTotalW * 0.5 + openBackD * 0.5;
+        const openSearchW = openTotalW - openBackD - openGap;
+        const openSearchCx = cx + openTotalW * 0.5 - openSearchW * 0.5;
 
         const mainW = FORMA.lerp(normalMainW, openBackD, sOpen);
         const mainCx = FORMA.lerp(normalMainCx, openBackCx, sOpen);
@@ -5130,10 +5165,6 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           mainW, mainCx, mainH,
           searchW, searchCx, searchH,
         };
-      }
-
-      function getVisibleTabCount(detachFlag) {
-        return detachFlag ? 4 : 5;
       }
 
       function getTabSlotCenter(lay, idx, count) {
@@ -5224,7 +5255,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           }
           searchOpen = false;
           searchText = '';
-          if (!getDetachParam() && activeTab === 4) {
+          const inlineSearchIdx = getCoreTabCount();
+          if (!getDetachParam() && activeTab >= inlineSearchIdx) {
             activeTab = 0;
             indicatorSpring.set(0);
           }
@@ -5240,15 +5272,17 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
       function finishDrag() {
         if (!draggingBar) return;
-        const count = getVisibleTabCount(getDetachParam());
+        const detachFlag = getDetachParam();
+        const coreCount = getCoreTabCount();
+        const count = getVisibleTabCount(detachFlag);
         const snapped = FORMA.clamp(Math.round(dragTabFloat), 0, count - 1);
         draggingBar = false;
         scrubSpring.set(0);
 
-        if (!getDetachParam() && snapped === 4) {
-          activeTab = 4;
-          indicatorSpring.set(4);
-          if (tabBounces[4]) tabBounces[4].impulse(-5.2);
+        if (!detachFlag && snapped === coreCount) {
+          activeTab = coreCount;
+          indicatorSpring.set(coreCount);
+          if (tabBounces[coreCount]) tabBounces[coreCount].impulse(-5.2);
           searchOpen = true;
         } else {
           activeTab = snapped;
@@ -5266,7 +5300,8 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         if (e.key === 'Escape') {
           searchOpen = false;
           searchText = '';
-          if (!getDetachParam() && activeTab === 4) {
+          const inlineSearchIdx = getCoreTabCount();
+          if (!getDetachParam() && activeTab >= inlineSearchIdx) {
             activeTab = 0;
             indicatorSpring.set(0);
           }
@@ -5357,6 +5392,20 @@ export const APPLE_HARDWARE: ComponentItem[] = [
             ctx.lineWidth = Math.max(1.5, size * 0.1);
             ctx.stroke();
           }
+        } else if (id === 'profile') {
+          // Filled person.fill SF Symbol silhouette
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.42, r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.86, r * 0.88);
+          ctx.quadraticCurveTo(-r * 0.84, r * 0.14, 0, r * 0.14);
+          ctx.quadraticCurveTo(r * 0.84, r * 0.14, r * 0.86, r * 0.88);
+          ctx.quadraticCurveTo(r * 0.86, r * 0.96, r * 0.74, r * 0.96);
+          ctx.lineTo(-r * 0.74, r * 0.96);
+          ctx.quadraticCurveTo(-r * 0.86, r * 0.96, -r * 0.86, r * 0.88);
+          ctx.closePath();
+          ctx.fill();
         } else if (id === 'search') {
           ctx.lineWidth = Math.max(1.8, size * 0.115);
           ctx.beginPath();
@@ -5420,9 +5469,13 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         const accent = String(FORMA.params.accent || defaultBlue);
         const refract = Number(FORMA.params.refract ?? 0.032);
 
-        // Gentle autonomous tab selection demo while idle
+        const coreCount = getCoreTabCount();
+        const coreTabs = getCoreTabs();
+        clampActiveTab();
+
+        // Gentle autonomous tab selection demo while idle (adapts to current custom tabCount)
         if (idle.idle && !searchOpen && !draggingBar) {
-          const cycleIdx = FORMA.clamp(Math.floor((safeElapsed * 0.42) % 4), 0, 3);
+          const cycleIdx = FORMA.clamp(Math.floor((safeElapsed * 0.42) % coreCount), 0, coreCount - 1);
           if (cycleIdx !== activeTab) {
             activeTab = cycleIdx;
             indicatorSpring.set(activeTab);
@@ -5432,10 +5485,12 @@ export const APPLE_HARDWARE: ComponentItem[] = [
 
         detachSpring.set(detachFlag ? 1 : 0);
         searchSpring.set(searchOpen ? 1 : 0);
+        countSpring.set(coreCount);
 
         const indVal = indicatorSpring.step(dt);
         detachSpring.step(dt);
         searchSpring.step(dt);
+        countSpring.step(dt);
         const scrubVal = scrubSpring.step(dt);
         for (let i = 0; i < tabBounces.length; i++) tabBounces[i].step(dt);
 
@@ -5573,7 +5628,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // --- Selection Liquid Glass Lens Pill inside Main Tab Bar ---
         const tabUiAlpha = FORMA.clamp(1 - lay.sOpen * 2.1, 0, 1);
         if (tabUiAlpha > 0.02) {
-          const visibleTabs = detachFlag ? CORE_TABS : [...CORE_TABS, SEARCH_TAB];
+          const visibleTabs = detachFlag ? coreTabs : [...coreTabs, SEARCH_TAB];
           const count = visibleTabs.length;
           const pad = 7 * S;
           const innerW = lay.mainW - pad * 2;
@@ -5582,7 +5637,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
           const pillCx = mLeft + pad + slotW * (clampedInd + 0.5);
           const stretchX = 1 + Math.min(0.20, Math.abs(indicatorSpring.velocity) * 0.016) + scrubVal * 0.10;
           const basePillH = lay.mainH - 10 * S;
-          const basePillW = Math.max(basePillH * 1.42, Math.min(slotW + 2 * S, 76 * S));
+          const basePillW = Math.min(slotW + 2 * S, Math.max(basePillH * 1.38, Math.min(slotW, 78 * S)));
           const pillW = Math.min(lay.mainW - 10 * S, basePillW * stretchX);
           const pillH = basePillH + scrubVal * 12 * S;
 
@@ -5636,14 +5691,16 @@ export const APPLE_HARDWARE: ComponentItem[] = [
                 : (isHovered ? '#000000' : 'rgba(29,29,31,0.78)'));
 
             const iconScale = tabBounces[i].value * (1 + (isSelected && scrubVal > 0.05 ? scrubVal * 0.14 : 0));
+            const iconSz = (count >= 6 ? 19.5 : 21) * S;
+            const fontSz = (count >= 6 ? 9.4 : 10) * S;
             fgCtx.save();
             fgCtx.translate(tx, lay.barY - 7 * S);
             fgCtx.scale(iconScale, iconScale);
-            drawTabGlyph(fgCtx, tab.id, 0, 0, 21 * S, col, true);
+            drawTabGlyph(fgCtx, tab.id, 0, 0, iconSz, col, true);
             fgCtx.restore();
 
             fgCtx.fillStyle = col;
-            fgCtx.font = (isSelected ? '600 ' : '500 ') + (10 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+            fgCtx.font = (isSelected ? '600 ' : '500 ') + fontSz.toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
             fgCtx.textAlign = 'center';
             fgCtx.textBaseline = 'middle';
             fgCtx.fillText(tab.label, tx, lay.barY + 14.5 * S);
@@ -5655,7 +5712,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
         // --- Collapsed Leading Back-to-Tab Orb (when Search is Expanded) ---
         if (lay.sOpen > 0.25) {
           const backAlpha = FORMA.clamp((lay.sOpen - 0.25) / 0.75, 0, 1);
-          const curCore = CORE_TABS[FORMA.clamp(activeTab, 0, CORE_TABS.length - 1)];
+          const curCore = coreTabs[FORMA.clamp(activeTab, 0, coreTabs.length - 1)];
           const backHov = hoverTarget && hoverTarget.kind === 'back';
           fgCtx.save();
           fgCtx.globalAlpha = backAlpha;
