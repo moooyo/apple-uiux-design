@@ -369,7 +369,7 @@ export const LiquidGlassPage: React.FC = () => {
           <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
             {lang === 'zh'
               ? '标准 CSS backdrop-filter 只能制造平坦的磨砂遮罩。Forma 从零构建了零依赖单 Pass WebGL2 有向距离场（SDF）玻璃渲染器——在浏览器内以 60fps 实时计算凸透镜折射、1.12/1.00/0.88 三通道色散、液滴融合与双方向 Fresnel 镜面高光。'
-              : 'Standard CSS backdrop-filter produces only flat uniform haze. Forma ships a clean-room single-pass WebGL2 SDF optical engine computing convex bevel refraction, restrained RGB dispersion, smooth-min droplet fusion, and dual Fresnel specular rims at 60fps.'}
+              : 'Standard CSS backdrop-filter produces only flat uniform haze. Forma ships a zero-dependency single-pass WebGL2 SDF optical engine computing convex bevel refraction, restrained RGB dispersion, smooth-min droplet fusion, and dual Fresnel specular rims at 60fps.'}
           </p>
         </section>
 

@@ -1392,7 +1392,7 @@ export const MOTION_GROUP_09A: ComponentItem[] = [
         ctx.font = '800 ' + (39 * scale).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('D', -8 * scale, 1.5 * scale);
+        ctx.fillText('F', -8 * scale, 1.5 * scale);
 
         const dotX = 19 * scale, dotY = 9.5 * scale, dotR = 4.4 * scale;
         const dg = ctx.createRadialGradient(dotX, dotY, 0.5, dotX, dotY, dotR * 2.0);

@@ -150,8 +150,8 @@ const TECHNICAL_FAQS: FaqItem[] = [
   {
     qZh: '组件库是否有任何运行时依赖、权限限制或使用门槛？',
     qEn: 'Are there any runtime dependencies, accounts, or usage restrictions?',
-    aZh: '完全没有。Forma Studio 是 100% 开放的 Clean-Room 开源设计工程库，所有组件、4 屏 App 套系、实时调参工作台与场景套件均可直接浏览、调试和导出，无需登录且零外部第三方运行时依赖。',
-    aEn: 'None at all. Forma Studio is a 100% open clean-room design engineering library. Every component, 4-screen App suite, live parameter workbench, and scene kit is completely unlocked with zero external runtime dependencies.',
+    aZh: '完全没有。Forma Studio 是 100% 开放的开源设计工程库，所有组件、4 屏 App 套系、实时调参工作台与场景套件均可直接浏览、调试和导出，无需登录且零外部第三方运行时依赖。',
+    aEn: 'None at all. Forma Studio is a 100% open-source design engineering library. Every component, 4-screen App suite, live parameter workbench, and scene kit is freely accessible with zero external runtime dependencies.',
   },
   {
     qZh: '动效如何保证 60fps 流畅度与低端设备兼容性？',

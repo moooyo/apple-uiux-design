@@ -3402,7 +3402,7 @@ FORMA.createLoop(({ dt }) => {
     <span class="sc-inner">
       <span class="sc-sheen" id="scSheen"></span>
       <svg class="sc-spark" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z" fill="currentColor"/></svg>
-      <span class="sc-txt">Get Pro Access</span>
+      <span class="sc-txt">Start Building</span>
       <span class="sc-arrow">→</span>
     </span>
     <svg class="sc-svg" viewBox="0 0 264 60" width="264" height="60">

@@ -1,5 +1,5 @@
 /**
- * Clean-room Single-Pass WebGL2 SDF Physical Liquid Glass Optical Engine (v2 Museum-Grade).
+ * Single-Pass WebGL2 SDF Physical Liquid Glass Optical Engine (v2).
  * Upgrades:
  * - Decoupled stage theme (uDark) vs glass body material (uGlassDark: crystal light or obsidian dark)
  * - Gravity-offset 3-layer physical shadows (tight contact + soft drop + reactive colored ambient aura)

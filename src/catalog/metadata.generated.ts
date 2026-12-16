@@ -2644,7 +2644,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "moduleKey": "./motion/group03-3d-ambient.ts"
   },
   {
-    "slug": "motion-dinggao-monolith",
+    "slug": "motion-forma-monolith",
     "section": "motion",
     "group": "3d-ambient",
     "titleZh": "Forma 3D 光学晶碑纪念徽章",
@@ -2804,10 +2804,10 @@ export const CATALOG_META: CatalogMeta[] = [
     "slug": "motion-titanium-card",
     "section": "motion",
     "group": "flagship",
-    "titleZh": "拉丝钛金属 3D 会员卡",
+    "titleZh": "拉丝钛金属 3D 通行卡",
     "titleEn": "Brushed Titanium 3D Card",
-    "summaryZh": "浅色纯净工作台上的银白拉丝钛金属 Founding Member 3D 会员卡，随视角倾转呈现丝滑各向异性斜向金属扫光与激光蚀刻芯片。",
-    "summaryEn": "Silver-alabaster horizontally brushed titanium 3D Founding Member card with anisotropic specular sweep and etched EMV chip.",
+    "summaryZh": "浅色纯净工作台上的银白拉丝钛金属 3D 通行卡，随视角倾转呈现丝滑各向异性斜向金属扫光与激光蚀刻芯片。",
+    "summaryEn": "Silver-alabaster horizontally brushed titanium 3D studio pass with anisotropic specular sweep and etched EMV chip.",
     "tags": [
       "旗舰压轴",
       "3D 动效",
@@ -3453,7 +3453,7 @@ export const CATALOG_META: CatalogMeta[] = [
     "slug": "motion-holographic-pass",
     "section": "motion",
     "group": "nav-overlays",
-    "titleZh": "全息偏振光会员卡",
+    "titleZh": "全息偏振光通行卡",
     "titleEn": "Holographic Polarized Pass",
     "summaryZh": "钛黑精密防伪全息偏振卡，随 3D 倾斜实时驱动中心光学扭索花纹衍射与流动虹彩偏振光带。",
     "summaryEn": "Obsidian titanium collector pass with a live tilt-reactive holographic guilloche interference rosette and polarized foil sheen.",
@@ -6236,8 +6236,8 @@ export const CATALOG_META: CatalogMeta[] = [
     "group": "finance-ecom",
     "titleZh": "限量名额递减进度胶囊",
     "titleEn": "Limited Slot Countdown Bar",
-    "summaryZh": "暗黑限量通行证名额稀缺进度胶囊，发光冰蓝进度条随剩余名额滚动递减并伴随斜向流光扫过。",
-    "summaryEn": "Dark obsidian Founding Pass scarcity pill decrementing rolling remaining slots with a glowing cobalt-cyan progress bar and diagonal sheen.",
+    "summaryZh": "暗黑限量席位稀缺进度胶囊，发光冰蓝进度条随剩余名额滚动递减并伴随斜向流光扫过。",
+    "summaryEn": "Dark obsidian Limited Drop scarcity pill decrementing rolling remaining slots with a glowing cobalt-cyan progress bar and diagonal sheen.",
     "tags": [
       "微交互",
       "暗黑质感",

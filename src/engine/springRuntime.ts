@@ -1,5 +1,5 @@
 /**
- * Clean-room Spring Physics, Pointer Velocity, Rubber-Band & Autonomous Showcase Loop Runtime.
+ * Spring Physics, Pointer Velocity, Rubber-Band & Autonomous Showcase Loop Runtime.
  * Exported as zero-dependency vanilla JS string for inline single-file HTML sandboxes.
  */
 export const SPRING_RUNTIME_JS = `

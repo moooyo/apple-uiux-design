@@ -1,6 +1,6 @@
 # Forma Studio — Apple-Grade Liquid Glass & 60fps UI Motion Library
 
-An open, clean-room component library and interactive preview studio featuring **480 handcrafted UI components** across Apple-style Liquid Glass optics, 60fps micro-interactions, and multi-screen mobile design systems — completely unlocked with zero membership or paywall gates.
+An open-source component library and interactive preview studio featuring **480 handcrafted UI components** across Apple-style Liquid Glass optics, 60fps micro-interactions, and multi-screen mobile design systems.
 
 ## Catalog Overview (480 Components)
 

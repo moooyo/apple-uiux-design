@@ -1,6 +1,6 @@
 import type { ComponentItem } from '../../engine/types';
 
-// Clean-room WebGL2 spherical-dome optical liquid glass helper (5-band spectral dispersion,
+// Zero-dependency WebGL2 spherical-dome optical liquid glass helper (5-band spectral dispersion,
 // zero muddy drop shadows on crystal light glass, razor-sharp cyan Fresnel rim on obsidian glass).
 const CRYSTAL_GLASS_GL_HELPER = `
 function createCrystalGlass(canvas) {

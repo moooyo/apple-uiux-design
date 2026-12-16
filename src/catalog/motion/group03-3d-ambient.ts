@@ -4414,9 +4414,9 @@ FORMA.createLoop(({ dt, elapsed }) => {
 `,
   },
 
-  // 79. motion-dinggao-monolith
+  // 79. motion-forma-monolith
   {
-    slug: 'motion-dinggao-monolith',
+    slug: 'motion-forma-monolith',
     section: 'motion',
     group: '3d-ambient',
     titleZh: 'Forma 3D 光学晶碑纪念徽章',
@@ -4458,8 +4458,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
               </feMerge>
             </filter>
           </defs>
-          <path d="M32 24 H60 C83 24 94 39 94 60 C94 81 83 96 60 96 H32 Z" stroke="#f0f9ff" stroke-width="5.8" stroke-linejoin="miter" filter="url(#monoGlow)" />
-          <rect x="54" y="55" width="10" height="10" rx="1.2" fill="#ffffff" filter="url(#monoGlow)" />
+          <path d="M36 96 V26 H86 M36 60 H74" stroke="#f0f9ff" stroke-width="6.2" stroke-linecap="square" stroke-linejoin="miter" filter="url(#monoGlow)" />
+          <rect x="76" y="84" width="11" height="11" rx="1.6" fill="#ffffff" filter="url(#monoGlow)" />
         </svg>
         <div class="mono-spec" id="mono-spec"></div>
       </div>

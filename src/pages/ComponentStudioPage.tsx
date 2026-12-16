@@ -728,7 +728,7 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
               </section>
             )}
 
-            {/* 4-Tab Inspector (100% Unlocked, Zero Paywall/Blur) */}
+            {/* 4-Tab Inspector */}
             <section className="space-y-3">
               <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--hairline)]">
                 {(

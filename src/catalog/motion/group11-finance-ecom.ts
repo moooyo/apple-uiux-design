@@ -5950,8 +5950,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '限量名额递减进度胶囊',
     titleEn: 'Limited Slot Countdown Bar',
-    summaryZh: '暗黑限量通行证名额稀缺进度胶囊，发光冰蓝进度条随剩余名额滚动递减并伴随斜向流光扫过。',
-    summaryEn: 'Dark obsidian Founding Pass scarcity pill decrementing rolling remaining slots with a glowing cobalt-cyan progress bar and diagonal sheen.',
+    summaryZh: '暗黑限量席位稀缺进度胶囊，发光冰蓝进度条随剩余名额滚动递减并伴随斜向流光扫过。',
+    summaryEn: 'Dark obsidian Limited Drop scarcity pill decrementing rolling remaining slots with a glowing cobalt-cyan progress bar and diagonal sheen.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
@@ -5965,7 +5965,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         <div class="fd-top">
           <div class="fd-badge">
             <span class="fd-dot" id="fdDot"></span>
-            <span>Founding Pass</span>
+            <span>Limited Drop</span>
           </div>
           <div class="fd-left tabular">
             <span class="fd-roll-box">

@@ -4155,7 +4155,7 @@ export const APPLE_HARDWARE: ComponentItem[] = [
       { key: 'glassBlur', labelZh: '毛玻璃模糊', labelEn: 'Glass Blur', type: 'range', defaultValue: 20, min: 6, max: 32, step: 2, unit: 'px' },
     ],
     designNotes: {
-      intentZh: '复刻 macOS 26 液态玻璃双层浮岛分栏窗口：独立悬浮的侧边栏与主画布、居中竖直玻璃拖拽柄及响应折叠的三列重排网格。',
+      intentZh: '构建 macOS 26 液态玻璃双层浮岛分栏窗口：独立悬浮的侧边栏与主画布、居中竖直玻璃拖拽柄及响应折叠的三列重排网格。',
       intentEn: 'Captures the macOS 26 floating double-pane Liquid Glass split window with an independent vertical pill handle and adaptive 2/3-column grid reflow.',
       useCasesZh: ['桌面端多栏工作台与设计资源库', 'IDE/设计工具侧边检查器拖拽分隔线'],
       useCasesEn: ['Desktop split-view workspace and design library', 'IDE and design inspector resizable divider'],

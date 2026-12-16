@@ -3377,10 +3377,10 @@ FORMA.createLoop(({ dt, elapsed }) => {
     slug: 'motion-titanium-card',
     section: 'motion',
     group: 'flagship',
-    titleZh: '拉丝钛金属 3D 会员卡',
+    titleZh: '拉丝钛金属 3D 通行卡',
     titleEn: 'Brushed Titanium 3D Card',
-    summaryZh: '浅色纯净工作台上的银白拉丝钛金属 Founding Member 3D 会员卡，随视角倾转呈现丝滑各向异性斜向金属扫光与激光蚀刻芯片。',
-    summaryEn: 'Silver-alabaster horizontally brushed titanium 3D Founding Member card with anisotropic specular sweep and etched EMV chip.',
+    summaryZh: '浅色纯净工作台上的银白拉丝钛金属 3D 通行卡，随视角倾转呈现丝滑各向异性斜向金属扫光与激光蚀刻芯片。',
+    summaryEn: 'Silver-alabaster horizontally brushed titanium 3D studio pass with anisotropic specular sweep and etched EMV chip.',
     tags: ['旗舰压轴', '3D 动效', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
@@ -3392,8 +3392,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
     designNotes: {
       intentZh: '以极简银白水平拉丝钛金属、精细蚀刻排版与柔和漫反射阴影还原 Apple Card 级工业金属质感。',
       intentEn: 'Reproduces Apple-Card grade silver brushed titanium with horizontal micro-grain, laser-etched typography, and tilt-coupled sheen.',
-      useCasesZh: ['高端创始会员通行证', '硬件序列号保修卡', '数字藏品 3D 展台'],
-      useCasesEn: ['Founding membership passes', 'Hardware serial badges', '3D collectible showcases'],
+      useCasesZh: ['工业设计数字通行证', '硬件序列号保修卡', '数字藏品 3D 展台'],
+      useCasesEn: ['Digital studio passes', 'Hardware serial badges', '3D collectible showcases'],
       engineeringZh: ['双轴 Spring 同步驱动卡片 3D 倾角、各向异性斜向高光带与地面柔影偏移。'],
       engineeringEn: ['Dual-axis Springs couple 3D rotation, anisotropic diagonal sheen band, and soft ground shadow parallax.'],
     },
@@ -3413,7 +3413,7 @@ FORMA.createLoop(({ dt, elapsed }) => {
         </span>
         <span class="ti-word">forma.</span>
       </div>
-      <span class="ti-grade mono">TITANIUM · PRO</span>
+      <span class="ti-grade mono">TITANIUM · GRADE 5</span>
     </div>
 
     <div class="ti-mid">
@@ -3433,8 +3433,8 @@ FORMA.createLoop(({ dt, elapsed }) => {
 
     <div class="ti-foot">
       <div>
-        <strong class="ti-member mono">FOUNDING MEMBER</strong>
-        <span class="ti-serial mono">NO. 042 / 100 · LIFETIME LOCK</span>
+        <strong class="ti-member mono">TITANIUM EDITION</strong>
+        <span class="ti-serial mono">NO. 042 / 100 · STUDIO SERIES</span>
       </div>
       <span class="ti-year mono">2026</span>
     </div>

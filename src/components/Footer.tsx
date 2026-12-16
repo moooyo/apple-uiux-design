@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
     >
       <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Column 1: Brand & Clean-Room Philosophy */}
+          {/* Column 1: Brand & Craft Philosophy */}
           <div className="md:col-span-5 space-y-4">
             <Link to="/" className="inline-flex items-center" style={{ color: 'var(--ink)' }}>
               <FormaWordmark />
@@ -187,8 +187,8 @@ export const Footer: React.FC = () => {
         >
           <p>
             {lang === 'zh'
-              ? 'Forma Studio · Clean-Room 开源设计工程画廊 · 遵循 90/8/2 光学与阻尼弹簧规范'
-              : 'Forma Studio · Clean-Room Open Design Engineering Gallery · 90/8/2 Optical & Damped-Spring Craft'}
+              ? 'Forma Studio · 开源设计工程画廊 · 遵循 90/8/2 光学与阻尼弹簧规范'
+              : 'Forma Studio · Open Design Engineering Gallery · 90/8/2 Optical & Damped-Spring Craft'}
           </p>
           <p className="tabular-nums">
             {lang === 'zh' ? '完全开放 · 无需登录' : '100% Open Source · No Account Required'}

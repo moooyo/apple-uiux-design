@@ -2966,7 +2966,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
       { key: 'dispersion', labelZh: '边缘色散', labelEn: 'Dispersion', type: 'range', defaultValue: 0.007, min: 0.001, max: 0.018, step: 0.001 },
     ],
     designNotes: {
-      intentZh: '复刻极简 iOS 系统取色放大镜卡片：顶部一行清爽 HEX / RGB 信息栏，下方全光谱区域悬浮真实凸面球形折射镜。',
+      intentZh: '构建极简 iOS 系统取色放大镜卡片：顶部一行清爽 HEX / RGB 信息栏，下方全光谱区域悬浮真实凸面球形折射镜。',
       intentEn: 'Emulates a refined iOS spectrum eyedropper card with top HEX/RGB telemetry bar and a true convex spherical WebGL2 glass loupe.',
       useCasesZh: ['设计工具取色面板', '主题配色选择器', '智能灯光色彩控制'],
       useCasesEn: ['Design tool eyedroppers', 'Theme palette pickers', 'Smart lighting color wheels'],
@@ -3746,7 +3746,7 @@ export const APPLE_DESIGN: ComponentItem[] = [
       { key: 'stackSpread', labelZh: '堆叠露边', labelEn: 'Stack Peek', type: 'range', defaultValue: 4, min: 2, max: 10, step: 1, unit: 'px' },
     ],
     designNotes: {
-      intentZh: '复刻苹果壁纸与相册卡栈标志性的滑出旋角与丝滑回插栈底物理节奏，每张卡自带晶莹内发光玻璃边与毛玻璃标题胶囊。',
+      intentZh: '构建苹果壁纸与相册卡栈标志性的滑出旋角与丝滑回插栈底物理节奏，每张卡自带晶莹内发光玻璃边与毛玻璃标题胶囊。',
       intentEn: 'Recreates the signature Apple wallpaper deck slide-out, slight clockwise fan rotation, and smooth behind-stack tuck choreography.',
       useCasesZh: ['壁纸与主题画廊', '推荐卡片滑动浏览', '作品集焦点卡片栈'],
       useCasesEn: ['Wallpaper and theme galleries', 'Swipeable featured decks', 'Portfolio highlight stacks'],

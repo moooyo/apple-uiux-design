@@ -729,7 +729,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.003, min: 0.001, max: 0.012, step: 0.001 },
     ],
     designNotes: {
-      intentZh: '复刻极简画廊风苹果智能温控卡，将主卡体、左右双侧实体玻璃加减球与底部三段式模式切换融为一体。',
+      intentZh: '构建极简画廊风苹果智能温控卡，将主卡体、左右双侧实体玻璃加减球与底部三段式模式切换融为一体。',
       intentEn: 'Crafted as a museum-grade HomeKit climate widget combining a central glass tile, flanking +/- glass spheres, and a sliding mode selector.',
       useCasesZh: ['智能家居温控面板', '空调与地暖 App 控件', '车载气候控制卡'],
       useCasesEn: ['Smart home climate dashboards', 'HVAC mobile widgets', 'Automotive climate controls'],
@@ -2415,7 +2415,7 @@ export const APPLE_WIDGETS: ComponentItem[] = [
       { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.006, min: 0.001, max: 0.014, step: 0.001 },
     ],
     designNotes: {
-      intentZh: '复刻极简画廊风苹果天气逐时卡，用物理 WebGL2 凸镜珠在暖橙到天蓝的温度趋势线上滑行并实时放大焦点节点。',
+      intentZh: '构建极简画廊风苹果天气逐时卡，用物理 WebGL2 凸镜珠在暖橙到天蓝的温度趋势线上滑行并实时放大焦点节点。',
       intentEn: 'Pairs a gallery-grade Apple Weather hourly curve with a sliding WebGL2 convex loupe bead magnifying each hour datum along the spline.',
       useCasesZh: ['天气逐时预报组件', '金融与健康折线图放大探针', '交互式时间轴图表'],
       useCasesEn: ['Hourly weather forecast widgets', 'Interactive line-chart magnifier probes', 'Timeline telemetry cards'],

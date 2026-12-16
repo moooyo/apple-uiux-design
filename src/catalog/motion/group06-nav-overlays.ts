@@ -4239,7 +4239,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
     slug: 'motion-holographic-pass',
     section: 'motion',
     group: 'nav-overlays',
-    titleZh: '全息偏振光会员卡',
+    titleZh: '全息偏振光通行卡',
     titleEn: 'Holographic Polarized Pass',
     summaryZh: '钛黑精密防伪全息偏振卡，随 3D 倾斜实时驱动中心光学扭索花纹衍射与流动虹彩偏振光带。',
     summaryEn: 'Obsidian titanium collector pass with a live tilt-reactive holographic guilloche interference rosette and polarized foil sheen.',
@@ -4259,7 +4259,7 @@ export const MOTION_GROUP_06: ComponentItem[] = [
           <div class="hp-top">
             <div class="hp-brand-wrap">
               <span class="hp-mark">F</span>
-              <span class="hp-brand">FORMA PRO</span>
+              <span class="hp-brand">FORMA STUDIO</span>
             </div>
             <span class="hp-tier mono">POLARIZED FOIL</span>
           </div>
