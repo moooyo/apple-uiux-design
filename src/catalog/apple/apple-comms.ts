@@ -8,8 +8,8 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃快捷分享栏',
     titleEn: 'Quick Share Sheet',
-    summaryZh: 'WebGL2 SDF 水平液态玻璃托盘与 4 枚矢量分享图标，阻尼弹簧驱动速度拉伸凸面透镜平滑掠过，并弹出磨砂苹果绿确认胶囊。',
-    summaryEn: 'WebGL2 SDF horizontal glass tray with 4 crisp vector action icons; a velocity-stretched convex lens glides with damped spring physics and pops a frosted Apple-green confirmation pill.',
+    summaryZh: 'WebGL2 SDF 水平液态玻璃分享托盘与 4 枚 SF 风格矢量图标，阻尼弹簧驱动速度拉伸凸面透镜平滑掠过，并联动弹出下方磨砂确认胶囊。',
+    summaryEn: 'WebGL2 SDF horizontal glass tray with 4 crisp SF-grade action icons; a velocity-stretched convex lens glides with damped spring physics and syncs with a floating frosted confirmation pill.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', '光学透镜'],
     isNew: true,
     dateAdded: '2026-12-16',
@@ -17,150 +17,183 @@ export const APPLE_COMMS: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '主色调', labelEn: 'Accent', type: 'color', defaultValue: '#34c759' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'smoothK', labelZh: '液态融合度', labelEn: 'Metaball Blend', type: 'range', defaultValue: 0.024, min: 0.005, max: 0.05, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.014, max: 0.07, step: 0.002 },
+      { key: 'smoothK', labelZh: '液态融合度', labelEn: 'Metaball Blend', type: 'range', defaultValue: 0.022, min: 0.004, max: 0.05, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '以单 Pass WebGL2 SDF 光学透镜重现 iOS 26 快捷分享栏的折射放大与速度拉伸质感。',
-      intentEn: 'Recreates the iOS 26 quick share sheet with single-pass WebGL2 SDF edge refraction and velocity-coupled lens stretch.',
+      intentZh: '以单 Pass WebGL2 SDF 光学透镜与前景矢量分离层重现 iOS 26 快捷分享栏的纯净通透与速度形变质感。',
+      intentEn: 'Recreates the iOS 26 quick share sheet with single-pass WebGL2 SDF edge refraction, reactive colored aura, and razor-sharp foreground vector iconography.',
       useCasesZh: ['内容详情页悬浮分享条', '媒体预览快速分发工具栏'],
       useCasesEn: ['Floating share tray on media cards', 'Quick action dock for content previews'],
-      engineeringZh: ['Canvas2D 高 DPR 烘焙矢量图标层', '弹簧速度驱动透镜水平形变与确认胶囊弹跳'],
-      engineeringEn: ['DPR-aware Canvas2D vector baking', 'Spring velocity modulates lens stretchX and confirmation pill pop'],
+      engineeringZh: ['WebGL2 光学玻璃底座与 DPR2 前景 2D 矢量层解耦', '弹簧速度驱动透镜水平拉伸与下方确认胶囊同步弹跳'],
+      engineeringEn: ['Decoupled WebGL2 Liquid Glass substrate and crisp 2D foreground overlay', 'Spring velocity modulates lens stretchX and confirmation pill spring pop'],
     },
-    html: '<canvas id="lg-share" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-share" class="lg-canvas"></canvas><canvas id="lg-share-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-share');
+      const fgCanvas = document.getElementById('lg-share-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const ACTIONS = [
-        { id: 'copy', label: 'Copy Link', toast: 'Link Copied to Clipboard', color: '#007aff' },
-        { id: 'airdrop', label: 'AirDrop', toast: 'AirDrop Ready · Nearby', color: '#0a84ff' },
-        { id: 'messages', label: 'Messages', toast: 'Shared via Messages', color: '#34c759' },
-        { id: 'mail', label: 'Mail', toast: 'Draft Opened in Mail', color: '#5856d6' },
+        { id: 'copy', label: 'Copy', toast: 'Link Copied', check: true, color: '#22c55e' },
+        { id: 'airdrop', label: 'AirDrop', toast: 'AirDrop Ready', check: false, color: '#007aff' },
+        { id: 'messages', label: 'Messages', toast: 'Sent via Messages', check: true, color: '#34c759' },
+        { id: 'mail', label: 'Mail', toast: 'Mail Draft Ready', check: false, color: '#5856d6' },
       ];
 
-      let selected = 1;
+      let selected = 0;
       let hovered = -1;
-      let toastTimer = 1.6;
-      let toastText = ACTIONS[selected].toast;
       let idleStep = 0;
 
-      const lensX = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
-      const lensScale = new FORMA.Spring(1, { stiffness: 360, damping: 22 });
-      const toastSpring = new FORMA.Spring(1, { stiffness: 280, damping: 22 });
+      const lensX = new FORMA.Spring(0, { stiffness: 300, damping: 23 });
+      const lensScale = new FORMA.Spring(1, { stiffness: 380, damping: 20 });
+      const toastPop = new FORMA.Spring(1, { stiffness: 300, damping: 20 });
 
       function getLayout(w, h) {
-        const trayW = Math.min(352, w - 44);
-        const trayH = 74;
+        const S = Math.min(w / 580, h / 380);
+        const trayW = 394 * S;
+        const trayH = 86 * S;
         const cx = w * 0.5;
-        const cy = h * 0.45;
-        const slotW = (trayW - 20) / ACTIONS.length;
-        const startX = cx - (trayW - 20) * 0.5 + slotW * 0.5;
-        return { trayW, trayH, cx, cy, slotW, startX };
+        const cy = h * 0.42;
+        const padX = 12 * S;
+        const slotW = (trayW - padX * 2) / ACTIONS.length;
+        const startX = cx - trayW * 0.5 + padX + slotW * 0.5;
+        const toastW = 194 * S;
+        const toastH = 44 * S;
+        const toastY = cy + trayH * 0.5 + 50 * S;
+        return { S, trayW, trayH, cx, cy, padX, slotW, startX, toastW, toastH, toastY };
       }
 
-      function drawIcon(ctx, id, x, y, color, active) {
+      function drawShareIcon(ctx, id, x, y, S, color, active) {
         ctx.save();
         ctx.translate(x, y);
-        const s = active ? 1.08 : 1.0;
-        ctx.scale(s, s);
+        const sc = (active ? 1.07 : 1.0) * S;
+        ctx.scale(sc, sc);
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+
         if (id === 'copy') {
+          ctx.rotate(-Math.PI * 0.25);
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.roundRect(-9, -6, 12, 14, 3);
+          ctx.roundRect(-12, -4.5, 13.5, 9, 4.5);
           ctx.stroke();
           ctx.beginPath();
-          ctx.roundRect(-3, -11, 12, 14, 3);
+          ctx.roundRect(-1.5, -4.5, 13.5, 9, 4.5);
           ctx.stroke();
         } else if (id === 'airdrop') {
+          ctx.lineWidth = 2.0;
           for (let r = 1; r <= 3; r++) {
             ctx.beginPath();
-            ctx.arc(0, 1, r * 3.8, Math.PI * 0.78, Math.PI * 2.22);
+            ctx.arc(0, 1.5, 3.2 + r * 3.1, Math.PI * 0.78, Math.PI * 2.22);
             ctx.stroke();
           }
           ctx.beginPath();
-          ctx.arc(0, 1, 2, 0, Math.PI * 2);
+          ctx.moveTo(0, 1.5);
+          ctx.lineTo(-4.8, 10.5);
+          ctx.lineTo(4.8, 10.5);
+          ctx.closePath();
           ctx.fill();
         } else if (id === 'messages') {
           ctx.beginPath();
-          ctx.ellipse(0, -1, 11, 8.5, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.ellipse(0, -1.5, 11.8, 9.2, 0, 0, Math.PI * 2);
+          ctx.fill();
           ctx.beginPath();
-          ctx.moveTo(-4, 6.5);
-          ctx.lineTo(-9, 10.5);
-          ctx.lineTo(-1, 7.5);
-          ctx.stroke();
+          ctx.moveTo(-4, 6.2);
+          ctx.quadraticCurveTo(-8.5, 9.8, -11.5, 10.5);
+          ctx.quadraticCurveTo(-7.2, 6.2, -7.2, 3.5);
+          ctx.closePath();
+          ctx.fill();
         } else {
           ctx.beginPath();
-          ctx.roundRect(-11, -7.5, 22, 15, 3.5);
-          ctx.stroke();
+          ctx.roundRect(-12, -8.5, 24, 17, 3.5);
+          ctx.fill();
+          ctx.strokeStyle = FORMA.theme === 'dark' ? '#18181d' : '#ffffff';
+          ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.moveTo(-10, -6.5);
+          ctx.moveTo(-10.5, -7);
           ctx.lineTo(0, 1.5);
-          ctx.lineTo(10, -6.5);
+          ctx.lineTo(10.5, -7);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      function triggerAction(idx) {
-        selected = FORMA.clamp(idx, 0, ACTIONS.length - 1);
-        toastText = ACTIONS[selected].toast;
-        toastTimer = 2.0;
-        lensScale.impulse(1.8);
-        toastSpring.snap(0.4);
-        toastSpring.set(1);
+      function selectIndex(idx) {
+        const next = FORMA.clamp(idx, 0, ACTIONS.length - 1);
+        selected = next;
+        lensScale.impulse(1.6);
+        toastPop.snap(0.76);
+        toastPop.set(1);
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          selected = 0;
+          hovered = -1;
+          idleStep = 0;
+        }
+      });
 
       canvas.addEventListener('pointermove', (e) => {
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        if (Math.abs(py - lay.cy) < 52 && Math.abs(px - lay.cx) < lay.trayW * 0.55) {
-          const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + 10)) / lay.slotW), 0, ACTIONS.length - 1);
-          hovered = idx;
+        if (Math.abs(py - lay.cy) < lay.trayH * 0.65 && Math.abs(px - lay.cx) < lay.trayW * 0.54) {
+          hovered = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + lay.padX)) / lay.slotW), 0, ACTIONS.length - 1);
           idle.markInput();
         } else {
           hovered = -1;
         }
       });
 
+      canvas.addEventListener('pointerleave', () => { hovered = -1; });
+
       canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
         const lay = getLayout(rect.width, rect.height);
-        const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + 10)) / lay.slotW), 0, ACTIONS.length - 1);
+        const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.trayW * 0.5 + lay.padX)) / lay.slotW), 0, ACTIONS.length - 1);
         idle.markInput();
-        triggerAction(idx);
+        selectIndex(idx === selected ? (selected + 1) % ACTIONS.length : idx);
       });
 
       let inited = false;
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#34c759');
-        const refract = Number(FORMA.params.refract ?? 0.048);
-        const smoothK = Number(FORMA.params.smoothK ?? 0.024);
+        const refract = Number(FORMA.params.refract ?? 0.032);
+        const smoothK = Number(FORMA.params.smoothK ?? 0.022);
         const lay = getLayout(w, h);
+        const S = lay.S;
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.55) % ACTIONS.length;
+          const step = Math.floor(Math.max(0, elapsed) / 1.15) % ACTIONS.length;
           if (step !== idleStep) {
             idleStep = step;
-            triggerAction(step);
+            selectIndex(step);
           }
         }
 
         const activeIdx = hovered >= 0 ? hovered : selected;
+        const activeAction = ACTIONS[activeIdx];
+        const activeCol = activeIdx === 0 ? accent : activeAction.color;
+
         const targetX = lay.startX + activeIdx * lay.slotW;
         if (!inited) {
           lensX.snap(targetX);
@@ -171,128 +204,141 @@ export const APPLE_COMMS: ComponentItem[] = [
         lensX.step(dt);
         lensScale.set(1);
         lensScale.step(dt);
+        toastPop.set(1);
+        toastPop.step(dt);
 
-        toastTimer = Math.max(0, toastTimer - dt);
-        toastSpring.set(toastTimer > 0 ? 1 : 0);
-        toastSpring.step(dt);
+        const speedRatio = Math.min(0.28, Math.abs(lensX.velocity) * 0.00042 / Math.max(S, 0.5));
+        const stretchX = 1 + speedRatio;
+        const lw = (lay.slotW + 4 * S) * FORMA.clamp(lensScale.value, 0.95, 1.09);
+        const lh = (lay.trayH - 12 * S) / Math.sqrt(stretchX);
+        const tp = FORMA.clamp(toastPop.value, 0.72, 1.08);
+        const tw = lay.toastW * (0.94 + 0.06 * tp);
+        const th = lay.toastH * (0.94 + 0.06 * tp);
 
+        // Background texture for WebGL2 refraction (pure gallery stage + faint icons for subtle bevel refraction)
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient optical wallpaper blobs for rich glass refraction
-          const g1 = ctx.createRadialGradient(bw * 0.28, bh * 0.34, 10, bw * 0.28, bh * 0.34, bw * 0.42);
-          g1.addColorStop(0, dark ? 'rgba(56,189,248,0.22)' : 'rgba(0,122,255,0.16)');
-          g1.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g1;
-          ctx.fillRect(0, 0, bw, bh);
-
-          const g2 = ctx.createRadialGradient(bw * 0.74, bh * 0.62, 10, bw * 0.74, bh * 0.62, bw * 0.42);
-          g2.addColorStop(0, dark ? 'rgba(48,209,88,0.20)' : 'rgba(52,199,89,0.16)');
-          g2.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g2;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Subtle micro optical dot grid
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(17,17,17,0.05)';
-          const step = 22;
-          for (let gx = (bw % step) * 0.5; gx < bw; gx += step) {
-            for (let gy = (bh % step) * 0.5; gy < bh; gy += step) {
-              ctx.beginPath();
-              ctx.arc(gx, gy, 1, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-
-          // Top subtle title caption
-          ctx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : 'rgba(17,17,17,0.45)';
-          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('QUICK SHARE', lay.cx, lay.cy - lay.trayH * 0.5 - 22);
-
-          // Tray base surface
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.trayW * 0.5, lay.cy - lay.trayH * 0.5, lay.trayW, lay.trayH, lay.trayH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(28,28,34,0.72)' : 'rgba(255,255,255,0.72)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-          ctx.restore();
-
-          // 4 action icons + captions
-          for (let i = 0; i < ACTIONS.length; i++) {
-            const ax = lay.startX + i * lay.slotW;
-            const isActive = i === activeIdx;
-            const col = isActive ? ACTIONS[i].color : (dark ? 'rgba(245,245,247,0.74)' : 'rgba(28,28,30,0.68)');
-            drawIcon(ctx, ACTIONS[i].id, ax, lay.cy - 6, col, isActive);
-            ctx.fillStyle = isActive ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.55)' : 'rgba(60,60,67,0.62)');
-            ctx.font = (isActive ? '600' : '500') + ' 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(ACTIONS[i].label, ax, lay.cy + 19);
-          }
-
-          // Frosted Apple-green confirmation pill below
-          const tp = FORMA.clamp(toastSpring.value, 0, 1.2);
-          if (tp > 0.02) {
-            const pillW = 204;
-            const pillH = 34;
-            const py = lay.cy + lay.trayH * 0.5 + 32 + (1 - tp) * 10;
+          // Faint icon refraction ghosts strictly while lens is moving
+          if (speedRatio > 0.015) {
             ctx.save();
-            ctx.globalAlpha = FORMA.clamp(tp, 0, 1);
-            ctx.translate(lay.cx, py);
-            const sc = 0.92 + 0.08 * tp;
-            ctx.scale(sc, sc);
-            ctx.beginPath();
-            ctx.roundRect(-pillW * 0.5, -pillH * 0.5, pillW, pillH, pillH * 0.5);
-            ctx.fillStyle = dark ? 'rgba(24,38,28,0.82)' : 'rgba(255,255,255,0.86)';
-            ctx.fill();
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = accent;
-            ctx.stroke();
-
-            // Check badge
-            ctx.beginPath();
-            ctx.arc(-pillW * 0.5 + 19, 0, 8.5, 0, Math.PI * 2);
-            ctx.fillStyle = accent;
-            ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(-pillW * 0.5 + 15.5, 0.5);
-            ctx.lineTo(-pillW * 0.5 + 18, 3);
-            ctx.lineTo(-pillW * 0.5 + 22.8, -2.5);
-            ctx.stroke();
-
-            ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-            ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(toastText, -pillW * 0.5 + 35, 0.5);
+            ctx.globalAlpha = Math.min(0.24, speedRatio * 1.1);
+            for (let i = 0; i < ACTIONS.length; i++) {
+              const ax = lay.startX + i * lay.slotW;
+              const col = i === activeIdx ? activeCol : (dark ? '#94a3b8' : '#64748b');
+              drawShareIcon(ctx, ACTIONS[i].id, ax, lay.cy - 10 * S, S, col, i === activeIdx);
+            }
             ctx.restore();
           }
         });
 
-        const stretchX = 1 + Math.min(0.26, Math.abs(lensX.velocity) * 0.00055);
-        const lw = (lay.slotW - 6) * lensScale.value;
-        const lh = (lay.trayH - 12) * (1 / Math.sqrt(stretchX));
-
         surface.render(
           [
+            { x: lay.cx, y: lay.cy, w: lay.trayW, h: lay.trayH, r: lay.trayH * 0.5 },
             { x: lensX.value, y: lay.cy, w: lw, h: lh, r: lh * 0.5, stretchX },
+            { x: lay.cx, y: lay.toastY, w: tw, h: th, r: th * 0.5 },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.0095,
-            tintAlpha: dark ? 0.13 : 0.14,
-            accent,
+            bevelWidth: 0.028,
+            dispersion: 0.0042,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.32,
+            accent: activeCol,
+            glowColor: activeCol,
+            glowStrength: 0.62,
           }
         );
+
+        // Crisp foreground 2D overlay (zero bevel smearing)
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Elevated sliding glass lens pill rim & soft interior sheen
+        const lDrawW = lw * stretchX;
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX.value - lDrawW * 0.5, lay.cy - lh * 0.5, lDrawW, lh, lh * 0.5);
+        const lg = fgCtx.createLinearGradient(lensX.value, lay.cy - lh * 0.5, lensX.value, lay.cy + lh * 0.5);
+        if (dark) {
+          lg.addColorStop(0, 'rgba(255,255,255,0.16)');
+          lg.addColorStop(1, 'rgba(255,255,255,0.05)');
+        } else {
+          lg.addColorStop(0, 'rgba(255,255,255,0.92)');
+          lg.addColorStop(1, 'rgba(248,250,252,0.58)');
+        }
+        fgCtx.fillStyle = lg;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.09)';
+        fgCtx.shadowBlur = 12 * S;
+        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 1.2;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // 4 crisp action icons + captions
+        for (let i = 0; i < ACTIONS.length; i++) {
+          const ax = lay.startX + i * lay.slotW;
+          const isAct = i === activeIdx;
+          const iconCol = isAct ? activeCol : (dark ? 'rgba(245,245,247,0.68)' : '#6e6e73');
+          drawShareIcon(fgCtx, ACTIONS[i].id, ax, lay.cy - 10 * S, S, iconCol, isAct);
+
+          fgCtx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.58)' : '#6e6e73');
+          fgCtx.font = (isAct ? '600 ' : '500 ') + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(ACTIONS[i].label, ax, lay.cy + 20 * S);
+        }
+
+        // Crisp confirmation toast pill contents
+        fgCtx.save();
+        fgCtx.translate(lay.cx, lay.toastY);
+        fgCtx.scale(0.94 + 0.06 * tp, 0.94 + 0.06 * tp);
+        fgCtx.font = '600 ' + (13.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const textW = fgCtx.measureText(activeAction.toast).width;
+        const badgeSize = activeAction.check ? 18 * S : 8 * S;
+        const gap = 9 * S;
+        const totalW = badgeSize + gap + textW;
+        const startBx = -totalW * 0.5;
+
+        if (activeAction.check) {
+          const bx = startBx + 9 * S;
+          fgCtx.beginPath();
+          fgCtx.arc(bx, 0, 9.5 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = activeCol;
+          fgCtx.fill();
+          fgCtx.strokeStyle = '#ffffff';
+          fgCtx.lineWidth = 2.1 * S;
+          fgCtx.lineCap = 'round';
+          fgCtx.lineJoin = 'round';
+          fgCtx.beginPath();
+          fgCtx.moveTo(bx - 4.0 * S, 0.4 * S);
+          fgCtx.lineTo(bx - 1.1 * S, 3.3 * S);
+          fgCtx.lineTo(bx + 4.3 * S, -3.0 * S);
+          fgCtx.stroke();
+        } else {
+          fgCtx.beginPath();
+          fgCtx.arc(startBx + 4 * S, 0, 4.2 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = activeCol;
+          fgCtx.fill();
+        }
+
+        fgCtx.fillStyle = activeAction.check
+          ? (dark ? '#4ade80' : '#15803d')
+          : (dark ? '#f5f5f7' : '#111111');
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(activeAction.toast, startBx + badgeSize + gap, 0.5 * S);
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -304,196 +350,276 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果智能液态玻璃共鸣球胶囊',
     titleEn: 'Apple Intelligence Resonance Orb Pill',
-    summaryZh: '磨砂玻璃胶囊内嵌流体虹彩共鸣晶球，随语音指令节奏呼吸、荡漾与扩张，点击即可触发声波共鸣脉冲。',
-    summaryEn: 'Frosted glass capsule housing a glowing fluid iridescent orb that breathes, ripples, and expands with voice prompt cadence; click to trigger a prompt pulse.',
+    summaryZh: '纯净液态玻璃胶囊左嵌虹彩流体等离子晶球，随 Listening 与 Thinking 语音语义状态自然切换，右侧五段虹彩声波柱实时跳动。',
+    summaryEn: 'Crystal Liquid Glass capsule housing a swirling iridescent plasma orb that shifts smoothly across Listening, Thinking, and Responding states with a 5-bar chromatic voice cadence meter.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', '光学晶球'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '虹彩主色', labelEn: 'Orb Accent', type: 'color', defaultValue: '#a855f7' },
-      { key: 'refract', labelZh: '晶球折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.052, min: 0.02, max: 0.085, step: 0.002 },
-      { key: 'promptText', labelZh: '提示文案', labelEn: 'Prompt Text', type: 'text', defaultValue: 'Summarize unread mail' },
+      { key: 'accent', labelZh: '虹彩主色', labelEn: 'Orb Accent', type: 'color', defaultValue: '#8b5cf6' },
+      { key: 'refract', labelZh: '晶球折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.075, step: 0.002 },
+      { key: 'promptText', labelZh: '标题文案', labelEn: 'Status Title', type: 'text', defaultValue: 'Listening...' },
     ],
     designNotes: {
-      intentZh: '以多叶虹彩梯度与圆形 SDF 光学晶球演绎 Apple Intelligence 的语音呼吸与声场共鸣。',
-      intentEn: 'Combines multi-lobe iridescent fluid gradients with a circular SDF optical orb for Apple Intelligence voice presence.',
-      useCasesZh: ['系统级 AI 语音助手入口', '智能摘要与写作浮层胶囊'],
-      useCasesEn: ['System-wide AI assistant capsule', 'Smart summary and writing overlay pill'],
-      engineeringZh: ['双 SDF 实体（胶囊 + 晶球）平滑融合', '点击触发冲击波弹簧脉冲与语料切换'],
-      engineeringEn: ['Dual SDF primitives (capsule + crystal orb) blended via smooth-min', 'Click triggers damped shockwave impulse and cadence boost'],
+      intentZh: '以多轨椭圆等离子光丝与圆形 SDF 晶球呈现 Apple Intelligence 的声场呼吸与虹彩聚焦。',
+      intentEn: 'Pairs multi-orbit chromatic plasma ribbons inside a circular SDF crystal lens for Apple Intelligence voice presence.',
+      useCasesZh: ['系统级 AI 语音助手入口', '智能摘要与上下文思考浮层胶囊'],
+      useCasesEn: ['System-wide AI assistant capsule', 'Smart summary and context synthesis overlay pill'],
+      engineeringZh: ['胶囊主体与左侧光学晶球双 SDF 融合', '五色渐变声波条与点击冲击波弹簧联动'],
+      engineeringEn: ['Dual SDF primitives (capsule + crystal orb) blended via smooth-min', '5-bar rainbow equalizer coupled to damped pulse spring'],
     },
-    html: '<canvas id="lg-ai-orb" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-ai-orb" class="lg-canvas"></canvas><canvas id="lg-ai-orb-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-ai-orb');
+      const fgCanvas = document.getElementById('lg-ai-orb-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2500);
+      const idle = FORMA.createIdleController(canvas, 2600);
 
-      const PHRASES = [
-        'Summarize unread mail',
-        'Schedule sync at 3:30 PM',
-        'Draft polite follow-up',
-        'Compare flight options',
+      const STATES = [
+        { title: 'Listening...', sub: 'Voice input active', dot: '#3b82f6', glow: '#6366f1' },
+        { title: 'Thinking...', sub: 'Synthesizing context', dot: '#8b5cf6', glow: '#8b5cf6' },
+        { title: 'Responding...', sub: 'Drafting reply', dot: '#ec4899', glow: '#ec4899' },
       ];
-      let phraseIdx = 0;
-      let ripplePhase = 0;
-      let lastAutoPulse = 0;
+      const BAR_COLORS = ['#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#f59e0b'];
 
-      const pulseSpring = new FORMA.Spring(0, { stiffness: 210, damping: 14 });
-      const pillExpand = new FORMA.Spring(0, { stiffness: 240, damping: 20 });
+      let stateIdx = 0;
+      let ripple = 0;
+      let lastAutoSwitch = 0;
 
-      function triggerPulse() {
-        pulseSpring.impulse(7.5);
-        pillExpand.impulse(3.5);
-        ripplePhase = 1.0;
-        phraseIdx = (phraseIdx + 1) % PHRASES.length;
+      const pulseSpring = new FORMA.Spring(0, { stiffness: 220, damping: 14 });
+      const textFade = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
+
+      function nextState() {
+        stateIdx = (stateIdx + 1) % STATES.length;
+        pulseSpring.impulse(6.5);
+        ripple = 1.0;
+        textFade.snap(0.25);
+        textFade.set(1);
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          stateIdx = 0;
+          ripple = 0;
+          lastAutoSwitch = 0;
+        }
+      });
 
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
-        triggerPulse();
+        nextState();
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
-        const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#a855f7');
-        const refract = Number(FORMA.params.refract ?? 0.052);
-        const customPrompt = String(FORMA.params.promptText || '');
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
 
-        if (idle.idle && elapsed - lastAutoPulse > 2.4) {
-          lastAutoPulse = elapsed;
-          triggerPulse();
+        const dark = FORMA.theme === 'dark';
+        const accent = String(FORMA.params.accent || '#8b5cf6');
+        const refract = Number(FORMA.params.refract ?? 0.036);
+        const customTitle = String(FORMA.params.promptText || '');
+
+        if (idle.idle && elapsed - lastAutoSwitch > 1.75) {
+          lastAutoSwitch = elapsed;
+          nextState();
         }
 
         pulseSpring.set(0);
         pulseSpring.step(dt);
-        pillExpand.set(0);
-        pillExpand.step(dt);
-        ripplePhase = Math.max(0, ripplePhase - Math.max(0, dt) * 1.15);
+        textFade.set(1);
+        textFade.step(dt);
+        ripple = Math.max(0, ripple - dt * 1.25);
 
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const breathe = Math.sin(elapsed * 2.4) * 0.5 + 0.5;
-        const energy = FORMA.clamp(0.28 + breathe * 0.25 + Math.abs(pulseSpring.value) * 0.9, 0, 1.4);
-        const pillW = Math.min(344, w - 48) + pillExpand.value * 14;
-        const pillH = 74 + Math.abs(pulseSpring.value) * 5;
-        const orbX = cx - pillW * 0.5 + 39;
+        const breathe = Math.sin(elapsed * 2.6) * 0.5 + 0.5;
+        const energy = FORMA.clamp(0.32 + breathe * 0.25 + Math.abs(pulseSpring.value) * 0.85, 0, 1.4);
+
+        const pillW = (368 + pulseSpring.value * 5) * S;
+        const pillH = (86 + Math.abs(pulseSpring.value) * 2.2) * S;
+        const orbX = cx - pillW * 0.5 + 45 * S;
         const orbY = cy;
-        const orbR = 23 + breathe * 2.2 + Math.max(0, pulseSpring.value) * 6;
+        const orbR = (28 + breathe * 1.8 + Math.max(0, pulseSpring.value) * 2.8) * S;
+        const st = STATES[stateIdx];
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Iridescent ambient aura behind capsule
-          const auraR = 135 + energy * 35;
-          const ag = ctx.createRadialGradient(orbX + 26, orbY, 8, cx, cy, auraR);
-          ag.addColorStop(0, dark ? 'rgba(168,85,247,0.34)' : 'rgba(168,85,247,0.22)');
-          ag.addColorStop(0.5, dark ? 'rgba(56,189,248,0.18)' : 'rgba(56,189,248,0.14)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
+          // Multi-chromatic Apple Intelligence aura strictly behind left orb end
+          const gBlue = ctx.createRadialGradient(orbX - 8 * S, orbY - 12 * S, 4 * S, orbX, orbY, 108 * S);
+          gBlue.addColorStop(0, dark ? 'rgba(56,189,248,0.44)' : 'rgba(56,189,248,0.34)');
+          gBlue.addColorStop(0.5, dark ? 'rgba(139,92,246,0.22)' : 'rgba(139,92,246,0.16)');
+          gBlue.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gBlue;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Expanding resonance ripple ring
-          if (ripplePhase > 0.01) {
-            const rr = orbR + (1 - ripplePhase) * 95;
+          const gWarm = ctx.createRadialGradient(orbX + 12 * S, orbY + 18 * S, 4 * S, orbX + 14 * S, orbY + 16 * S, 96 * S);
+          gWarm.addColorStop(0, dark ? 'rgba(251,146,60,0.30)' : 'rgba(251,146,60,0.26)');
+          gWarm.addColorStop(0.55, dark ? 'rgba(236,72,153,0.16)' : 'rgba(236,72,153,0.12)');
+          gWarm.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gWarm;
+          ctx.fillRect(0, 0, bw, bh);
+
+          if (ripple > 0.01) {
             ctx.save();
             ctx.beginPath();
-            ctx.arc(orbX, orbY, rr, 0, Math.PI * 2);
+            ctx.arc(orbX, orbY, orbR + (1 - ripple) * 70 * S, 0, Math.PI * 2);
             ctx.strokeStyle = accent;
-            ctx.globalAlpha = ripplePhase * 0.42;
-            ctx.lineWidth = 2;
+            ctx.globalAlpha = ripple * 0.32;
+            ctx.lineWidth = 2 * S;
             ctx.stroke();
             ctx.restore();
-          }
-
-          // Capsule backdrop
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(22,22,28,0.78)' : 'rgba(255,255,255,0.78)';
-          ctx.fill();
-          ctx.lineWidth = 1.1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-          ctx.restore();
-
-          // Fluid iridescent orb inside capsule
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-          ctx.clip();
-
-          const baseGrad = ctx.createRadialGradient(orbX - 6, orbY - 7, 2, orbX, orbY, orbR * 1.15);
-          baseGrad.addColorStop(0, '#ffffff');
-          baseGrad.addColorStop(0.32, '#38bdf8');
-          baseGrad.addColorStop(0.68, accent);
-          baseGrad.addColorStop(1, '#fb7185');
-          ctx.fillStyle = baseGrad;
-          ctx.fillRect(orbX - orbR - 2, orbY - orbR - 2, orbR * 2 + 4, orbR * 2 + 4);
-
-          const lobes = [
-            { col: 'rgba(56,189,248,0.85)', ang: elapsed * 1.7, dist: 7, r: 15 },
-            { col: 'rgba(251,113,133,0.82)', ang: -elapsed * 1.35 + 2.1, dist: 8, r: 14 },
-            { col: 'rgba(250,204,21,0.65)', ang: elapsed * 2.1 + 4.0, dist: 6, r: 11 },
-          ];
-          for (let i = 0; i < lobes.length; i++) {
-            const lb = lobes[i];
-            const lx = orbX + Math.cos(lb.ang) * lb.dist;
-            const ly = orbY + Math.sin(lb.ang) * lb.dist;
-            const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, lb.r);
-            lg.addColorStop(0, lb.col);
-            lg.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = lg;
-            ctx.beginPath();
-            ctx.arc(lx, ly, lb.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-
-          // Prompt text + live voice cadence bars
-          const textX = orbX + 36;
-          const displayText = phraseIdx === 0 && customPrompt ? customPrompt : PHRASES[phraseIdx];
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(displayText.slice(0, 24), textX, cy - 8);
-
-          ctx.fillStyle = dark ? 'rgba(245,245,247,0.56)' : 'rgba(60,60,67,0.62)';
-          ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText('Apple Intelligence · Listening', textX, cy + 12);
-
-          // Cadence bars on right edge
-          const barsX = cx + pillW * 0.5 - 56;
-          for (let b = 0; b < 5; b++) {
-            const wave = Math.sin(elapsed * 6.5 + b * 1.15) * 0.5 + 0.5;
-            const bhBar = 6 + wave * (14 + energy * 10);
-            ctx.fillStyle = b % 2 === 0 ? accent : '#38bdf8';
-            ctx.beginPath();
-            ctx.roundRect(barsX + b * 7, cy - bhBar * 0.5, 3.6, bhBar, 2);
-            ctx.fill();
           }
         });
 
         surface.render(
           [
             { x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 },
-            { x: orbX, y: orbY, r: orbR + 3, circle: true },
+            { x: orbX, y: orbY, r: orbR + 4 * S, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK: 0.028,
-            dispersion: 0.011,
-            tintAlpha: dark ? 0.11 : 0.12,
+            smoothK: 0.024,
+            bevelWidth: 0.03,
+            dispersion: 0.0055,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.14 : 0.30,
             accent,
+            glowColor: stateIdx === 0 ? accent : st.glow,
+            glowStrength: 0.38,
           }
         );
+
+        // Foreground crisp swirling crystal orb + typography + 5-bar chromatic equalizer
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Glowing fluid Siri / Apple Intelligence Orb
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+        fgCtx.clip();
+
+        const coreBg = fgCtx.createRadialGradient(orbX - 5 * S, orbY - 6 * S, 2 * S, orbX, orbY, orbR * 1.05);
+        coreBg.addColorStop(0, '#eef2ff');
+        coreBg.addColorStop(0.35, '#818cf8');
+        coreBg.addColorStop(0.72, '#4f46e5');
+        coreBg.addColorStop(1, '#312e81');
+        fgCtx.fillStyle = coreBg;
+        fgCtx.fillRect(orbX - orbR, orbY - orbR, orbR * 2, orbR * 2);
+
+        // Soft moving plasma lobes
+        const lobes = [
+          { col: 'rgba(56,189,248,0.92)', ang: elapsed * 1.9, dist: 9 * S, r: 19 * S },
+          { col: 'rgba(236,72,153,0.88)', ang: -elapsed * 1.45 + 2.0, dist: 10 * S, r: 18 * S },
+          { col: 'rgba(251,146,60,0.82)', ang: elapsed * 1.25 + 4.2, dist: 11 * S, r: 16 * S },
+          { col: 'rgba(167,139,250,0.85)', ang: -elapsed * 2.1 + 0.8, dist: 7 * S, r: 15 * S },
+        ];
+        fgCtx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < lobes.length; i++) {
+          const lb = lobes[i];
+          const lx = orbX + Math.cos(lb.ang) * lb.dist;
+          const ly = orbY + Math.sin(lb.ang) * lb.dist;
+          const lg = fgCtx.createRadialGradient(lx, ly, 1, lx, ly, lb.r);
+          lg.addColorStop(0, lb.col);
+          lg.addColorStop(1, 'rgba(0,0,0,0)');
+          fgCtx.fillStyle = lg;
+          fgCtx.beginPath();
+          fgCtx.arc(lx, ly, lb.r, 0, Math.PI * 2);
+          fgCtx.fill();
+        }
+
+        // 3 interlocking luminous plasma ribbon rings inside the orb
+        const ribbons = [
+          { rot: elapsed * 1.35, rx: orbR * 0.86, ry: orbR * 0.44, col: 'rgba(125,211,252,0.92)', lw: 2.6 * S },
+          { rot: -elapsed * 1.1 + 1.05, rx: orbR * 0.82, ry: orbR * 0.48, col: 'rgba(244,114,182,0.92)', lw: 2.4 * S },
+          { rot: elapsed * 0.85 + 2.15, rx: orbR * 0.78, ry: orbR * 0.40, col: 'rgba(253,186,116,0.88)', lw: 2.2 * S },
+        ];
+        for (let i = 0; i < ribbons.length; i++) {
+          const rb = ribbons[i];
+          fgCtx.save();
+          fgCtx.translate(orbX, orbY);
+          fgCtx.rotate(rb.rot);
+          fgCtx.beginPath();
+          fgCtx.ellipse(0, 0, rb.rx, rb.ry, 0, 0, Math.PI * 2);
+          fgCtx.strokeStyle = rb.col;
+          fgCtx.lineWidth = rb.lw;
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        // Inner bright crystal specular highlight
+        fgCtx.globalCompositeOperation = 'source-over';
+        const spec = fgCtx.createRadialGradient(orbX - orbR * 0.34, orbY - orbR * 0.38, 1 * S, orbX - orbR * 0.25, orbY - orbR * 0.28, orbR * 0.62);
+        spec.addColorStop(0, 'rgba(255,255,255,0.92)');
+        spec.addColorStop(0.45, 'rgba(255,255,255,0.28)');
+        spec.addColorStop(1, 'rgba(255,255,255,0)');
+        fgCtx.fillStyle = spec;
+        fgCtx.beginPath();
+        fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+        fgCtx.fill();
+        fgCtx.restore();
+
+        // Outer glass rim on orb
+        fgCtx.beginPath();
+        fgCtx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.92)';
+        fgCtx.lineWidth = 1.6 * S;
+        fgCtx.stroke();
+
+        // Text stack
+        const tx = orbX + orbR + 18 * S;
+        const tf = FORMA.clamp(textFade.value, 0, 1);
+        fgCtx.save();
+        fgCtx.globalAlpha = tf;
+        const titleStr = stateIdx === 0 && customTitle && customTitle !== 'Listening...' ? customTitle : st.title;
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (16.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(titleStr.slice(0, 20), tx, cy - 9 * S);
+
+        // Pulsing small dot + subtitle
+        fgCtx.beginPath();
+        fgCtx.arc(tx + 3.5 * S, cy + 12 * S, 2.8 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = st.dot;
+        fgCtx.fill();
+
+        fgCtx.fillStyle = dark ? 'rgba(245,245,247,0.58)' : '#6e6e73';
+        fgCtx.font = '500 ' + (11.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(st.sub, tx + 11 * S, cy + 12 * S);
+        fgCtx.restore();
+
+        // 5-bar chromatic voice equalizer on right
+        const barsRight = cx + pillW * 0.5 - 24 * S;
+        const barStep = 7.2 * S;
+        const barsStart = barsRight - 4 * barStep;
+        const barSpeed = stateIdx === 1 ? 4.8 : 7.4;
+        for (let b = 0; b < 5; b++) {
+          const wave = Math.sin(elapsed * barSpeed + b * 1.15) * 0.5 + 0.5;
+          const secondary = Math.cos(elapsed * (barSpeed * 0.58) - b * 0.8) * 0.5 + 0.5;
+          const bhBar = (6 + (wave * 0.65 + secondary * 0.35) * (15 + energy * 9)) * S;
+          fgCtx.fillStyle = BAR_COLORS[b];
+          fgCtx.beginPath();
+          fgCtx.roundRect(barsStart + b * barStep - 1.8 * S, cy - bhBar * 0.5, 3.6 * S, bhBar, 1.8 * S);
+          fgCtx.fill();
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -505,225 +631,281 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃来电接听胶囊',
     titleEn: 'Incoming Call Answer Pill',
-    summaryZh: '紧凑磨砂来电胶囊内置实时语音波形与可交互绿/红液态玻璃接听挂断按钮，点击平滑变形为通话计时态。',
-    summaryEn: 'Compact frosted incoming call pill with animated caller waveform and interactive Accept (green) / Decline (red) liquid glass buttons that morph into an active call timer.',
+    summaryZh: '悬浮磨砂来电胶囊两侧配猩红挂断与苹果绿接听晶球按钮，绿侧伴随脉冲声波环与红绿双色环境光晕，点击平滑变形为通话计时态。',
+    summaryEn: 'Floating crystal call pill with glossy crimson Decline and Apple-green Accept orb buttons, dual-tone ambient halos, pulsing answer sonar rings, and smooth morph into an active call timer.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'iOS 交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '接听高光', labelEn: 'Accept Accent', type: 'color', defaultValue: '#34c759' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.044, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'caller', labelZh: '来电人', labelEn: 'Caller Name', type: 'text', defaultValue: 'Elena Lin' },
+      { key: 'accent', labelZh: '接听绿色', labelEn: 'Accept Accent', type: 'color', defaultValue: '#34c759' },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'caller', labelZh: '来电人', labelEn: 'Caller Name', type: 'text', defaultValue: 'Maya Lin' },
     ],
     designNotes: {
-      intentZh: '将来电提醒与通话中状态收束于一枚连续变形的液态玻璃胶囊，避免页面跳跃。',
-      intentEn: 'Unifies incoming alert and active call controls inside one continuously morphing Liquid Glass pill.',
+      intentZh: '将来电双侧对称操作与通话计时状态收束于同一枚纯净液态玻璃胶囊。',
+      intentEn: 'Unifies symmetrical Decline/Accept incoming alert and active call timer inside one morphing Liquid Glass pill.',
       useCasesZh: ['桌面/移动顶部悬浮来电条', 'VoIP 与协作语音通话胶囊'],
       useCasesEn: ['Floating top incoming call banner', 'VoIP and team voice call pill'],
-      engineeringZh: ['弹簧插值驱动胶囊宽度与按钮位移', '等宽数字通话计时器与实时声波可视化'],
-      engineeringEn: ['Spring-interpolated pill width and button choreography', 'Tabular-nums live call timer with animated audio waveform'],
+      engineeringZh: ['红绿双极环境光晕与同心接听声波脉冲环', '点击或自动演示平滑变形为通话计时与实时声波态'],
+      engineeringEn: ['Dual-pole red/green ambient auras with concentric sonar rings', 'Click or idle showcase morphs smoothly into live timer and audio bars'],
     },
-    html: '<canvas id="lg-call" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-call" class="lg-canvas"></canvas><canvas id="lg-call-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-call');
+      const fgCanvas = document.getElementById('lg-call-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2600);
+      const idle = FORMA.createIdleController(canvas, 2800);
 
       let inCall = false;
       let callSec = 0;
-      let idleCycleT = 0;
-      const morph = new FORMA.Spring(0, { stiffness: 250, damping: 23 });
-      const ringPulse = new FORMA.Spring(0, { stiffness: 220, damping: 14 });
+      let idleT = 0;
+      const morph = new FORMA.Spring(0, { stiffness: 240, damping: 23 });
+      const bump = new FORMA.Spring(0, { stiffness: 260, damping: 16 });
 
-      function getButtons(w, h, m) {
+      function getLayout(w, h, m) {
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = FORMA.lerp(Math.min(362, w - 38), Math.min(324, w - 50), m);
-        const pillH = 76;
-        const rightX = cx + pillW * 0.5 - 36;
-        const declineX = FORMA.lerp(rightX - 52, rightX, m);
-        const acceptX = rightX;
-        return { cx, cy, pillW, pillH, declineX, acceptX };
+        const pillW = FORMA.lerp(378, 344, m) * S;
+        const pillH = 78 * S;
+        const btnR = 24 * S;
+        const declineX = cx - pillW * 0.5 + 39 * S;
+        const acceptX = cx + pillW * 0.5 - 39 * S;
+        return { S, cx, cy, pillW, pillH, btnR, declineX, acceptX };
       }
+
+      function drawHandset(ctx, x, y, S, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(S, S);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-10.5, 1.5);
+        ctx.bezierCurveTo(-11.2, -3.6, -5.2, -6.2, 0, -6.2);
+        ctx.bezierCurveTo(5.2, -6.2, 11.2, -3.6, 10.5, 1.5);
+        ctx.bezierCurveTo(10.2, 3.6, 8.2, 4.3, 6.2, 3.6);
+        ctx.lineTo(4.2, 2.8);
+        ctx.bezierCurveTo(3.2, 2.4, 3.0, 1.0, 2.8, 0.2);
+        ctx.bezierCurveTo(1.2, -0.4, -1.2, -0.4, -2.8, 0.2);
+        ctx.bezierCurveTo(-3.0, 1.0, -3.2, 2.4, -4.2, 2.8);
+        ctx.lineTo(-6.2, 3.6);
+        ctx.bezierCurveTo(-8.2, 4.3, -10.2, 3.6, -10.5, 1.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function formatTime(sec) {
+        const mm = Math.floor(sec / 60);
+        const ss = Math.floor(sec % 60);
+        return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+      }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          inCall = false;
+          callSec = 0;
+          idleT = 0;
+        }
+      });
 
       canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
-        const lay = getButtons(rect.width, rect.height, morph.value);
+        const lay = getLayout(rect.width, rect.height, morph.value);
         idle.markInput();
         if (!inCall) {
-          if (Math.hypot(px - lay.acceptX, py - lay.cy) < 28) {
-            inCall = true;
-            callSec = 0;
-            ringPulse.impulse(4);
-          } else if (Math.hypot(px - lay.declineX, py - lay.cy) < 28) {
-            ringPulse.impulse(-5);
+          if (Math.hypot(px - lay.declineX, py - lay.cy) < lay.btnR * 1.3) {
+            bump.impulse(-6);
           } else {
             inCall = true;
-            callSec = 0;
+            callSec = 1;
+            bump.impulse(5);
           }
         } else {
           inCall = false;
           callSec = 0;
-          ringPulse.impulse(-3);
+          bump.impulse(-4);
         }
       });
 
-      function formatTime(sec) {
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
-        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-      }
-
-      function drawPhoneGlyph(ctx, x, y, rot) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, 4, 8, Math.PI * 1.18, Math.PI * 1.82);
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(-9.5, -1.5, 4.5, 5, 1.8);
-        ctx.roundRect(5, -1.5, 4.5, 5, 1.8);
-        ctx.fill();
-        ctx.restore();
-      }
-
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#34c759');
-        const refract = Number(FORMA.params.refract ?? 0.044);
-        const caller = String(FORMA.params.caller || 'Elena Lin');
+        const refract = Number(FORMA.params.refract ?? 0.032);
+        const caller = String(FORMA.params.caller || 'Maya Lin');
 
         if (idle.idle) {
-          idleCycleT += dt;
-          const phase = idleCycleT % 6.0;
-          const wantCall = phase >= 2.3 && phase < 5.3;
+          idleT += dt;
+          const phase = idleT % 5.4;
+          const wantCall = phase >= 2.4 && phase < 4.6;
           if (wantCall !== inCall) {
             inCall = wantCall;
-            if (inCall) callSec = 12;
+            if (inCall) callSec = 4;
           }
         }
 
         if (inCall) callSec += dt;
         morph.set(inCall ? 1 : 0);
         const m = morph.step(dt);
-        ringPulse.set(0);
-        ringPulse.step(dt);
+        bump.set(0);
+        const bVal = bump.step(dt);
 
-        const lay = getButtons(w, h, m);
-        const ringWave = !inCall ? (Math.sin(elapsed * 5.2) * 0.5 + 0.5) : 0;
+        const lay = getLayout(w, h, m);
+        const S = lay.S;
+        const ringPulse = !inCall ? (Math.sin(elapsed * 5.2) * 0.5 + 0.5) : 0;
+        const acceptR = lay.btnR + ringPulse * 1.8 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Ambient soft glow
-          const glowCol = inCall
-            ? (dark ? 'rgba(48,209,88,0.22)' : 'rgba(52,199,89,0.18)')
-            : (dark ? 'rgba(10,132,255,0.20)' : 'rgba(0,122,255,0.14)');
-          const ag = ctx.createRadialGradient(lay.cx, lay.cy, 12, lay.cx, lay.cy, 180);
-          ag.addColorStop(0, glowCol);
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
+          // Left crimson ambient aura behind Decline button
+          const gRed = ctx.createRadialGradient(lay.declineX, lay.cy, 6 * S, lay.declineX, lay.cy, 96 * S);
+          gRed.addColorStop(0, dark ? 'rgba(255,59,48,0.34)' : 'rgba(255,59,48,0.26)');
+          gRed.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gRed;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Pill shell
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.pillW * 0.5, lay.cy - lay.pillH * 0.5, lay.pillW, lay.pillH, lay.pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(26,26,32,0.82)' : 'rgba(255,255,255,0.82)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-          ctx.restore();
+          // Right emerald ambient aura behind Accept button / active call
+          const gGreen = ctx.createRadialGradient(lay.acceptX, lay.cy, 6 * S, lay.acceptX, lay.cy, (108 + ringPulse * 14) * S);
+          gGreen.addColorStop(0, dark ? 'rgba(52,199,89,0.36)' : 'rgba(52,199,89,0.28)');
+          gGreen.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gGreen;
+          ctx.fillRect(0, 0, bw, bh);
 
-          // Avatar badge
-          const avX = lay.cx - lay.pillW * 0.5 + 38;
-          const avGrad = ctx.createLinearGradient(avX - 20, lay.cy - 20, avX + 20, lay.cy + 20);
-          avGrad.addColorStop(0, '#38bdf8');
-          avGrad.addColorStop(1, '#6366f1');
-          ctx.beginPath();
-          ctx.arc(avX, lay.cy, 22, 0, Math.PI * 2);
-          ctx.fillStyle = avGrad;
-          ctx.fill();
-
-          const initials = caller.split(' ').map((s) => s[0] || '').join('').slice(0, 2).toUpperCase() || 'EL';
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(initials, avX, lay.cy + 0.5);
-
-          // Caller text & live status
-          const infoX = avX + 34;
-          ctx.textAlign = 'left';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(caller.slice(0, 14), infoX, lay.cy - 9);
-
-          ctx.fillStyle = inCall ? accent : (dark ? 'rgba(245,245,247,0.58)' : 'rgba(60,60,67,0.65)');
-          ctx.font = '600 11.5px "SF Mono", ui-monospace, monospace';
-          ctx.fillText(inCall ? ('HD · ' + formatTime(callSec)) : 'iPhone Audio', infoX, lay.cy + 11);
-
-          // Waveform bars
-          const wfX = lay.cx + 12;
-          for (let i = 0; i < 6; i++) {
-            const amp = inCall ? (0.3 + 0.7 * (Math.sin(elapsed * 8 + i * 1.1) * 0.5 + 0.5)) : (0.2 + 0.45 * (Math.sin(elapsed * 4 + i * 0.9) * 0.5 + 0.5));
-            const bhBar = 5 + amp * 16;
-            ctx.fillStyle = inCall ? accent : (dark ? 'rgba(255,255,255,0.34)' : 'rgba(17,17,17,0.24)');
-            ctx.beginPath();
-            ctx.roundRect(wfX + i * 6, lay.cy - bhBar * 0.5, 3, bhBar, 1.5);
-            ctx.fill();
-          }
-
-          // Decline / End Call button (red)
-          ctx.beginPath();
-          ctx.arc(lay.declineX, lay.cy, 21, 0, Math.PI * 2);
-          ctx.fillStyle = '#ff3b30';
-          ctx.fill();
-          drawPhoneGlyph(ctx, lay.declineX, lay.cy + 1, Math.PI);
-
-          // Accept button (green) fades out smoothly as morph -> 1
-          if (1 - m > 0.04) {
-            ctx.save();
-            ctx.globalAlpha = FORMA.clamp(1 - m * 1.2, 0, 1);
-            const ar = 21 + ringWave * 2.2;
-            ctx.beginPath();
-            ctx.arc(lay.acceptX, lay.cy, ar, 0, Math.PI * 2);
-            ctx.fillStyle = accent;
-            ctx.fill();
-            drawPhoneGlyph(ctx, lay.acceptX, lay.cy - 1, -0.45);
-            ctx.restore();
+          // Expanding concentric sonar rings around green accept button while ringing
+          if (1 - m > 0.05) {
+            for (let k = 0; k < 2; k++) {
+              const p = (elapsed * 0.72 + k * 0.5) % 1;
+              const rr = lay.btnR + (6 + p * 36) * S;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(lay.acceptX, lay.cy, rr, 0, Math.PI * 2);
+              ctx.strokeStyle = accent;
+              ctx.globalAlpha = (1 - p) * (1 - m) * 0.34;
+              ctx.lineWidth = 2.0 * S;
+              ctx.stroke();
+              ctx.restore();
+            }
           }
         });
 
         const lenses = [
-          { x: lay.cx, y: lay.cy, w: lay.pillW, h: lay.pillH, r: lay.pillH * 0.5 },
-          { x: lay.declineX, y: lay.cy, r: 22, circle: true },
+          { x: lay.cx + bVal * S, y: lay.cy, w: lay.pillW, h: lay.pillH, r: lay.pillH * 0.5 },
+          { x: lay.declineX + bVal * S, y: lay.cy, r: lay.btnR + 5 * S, circle: true },
         ];
-        if (1 - m > 0.15) {
-          lenses.push({ x: lay.acceptX, y: lay.cy, r: 22 + ringWave * 2, circle: true });
+        if (1 - m > 0.1) {
+          lenses.push({ x: lay.acceptX + bVal * S, y: lay.cy, r: acceptR + 5 * S, circle: true });
         }
 
         surface.render(lenses, {
           time: elapsed,
           dark,
           refract,
-          smoothK: 0.018,
-          dispersion: 0.0085,
-          tintAlpha: dark ? 0.12 : 0.13,
-          accent: inCall ? accent : '#007aff',
+          smoothK: 0.02,
+          bevelWidth: 0.028,
+          dispersion: 0.0042,
+          blurRadius: 2.2,
+          tintAlpha: dark ? 0.16 : 0.30,
+          accent: inCall ? accent : '#ff3b30',
+          glowColor: inCall ? accent : '#94a3b8',
+          glowStrength: inCall ? 0.42 : 0.12,
         });
+
+        // Foreground crisp buttons & caller identity
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const ox = bVal * S;
+
+        // Red Decline / Hang-up button
+        const redGrad = fgCtx.createLinearGradient(lay.declineX + ox, lay.cy - lay.btnR, lay.declineX + ox, lay.cy + lay.btnR);
+        redGrad.addColorStop(0, '#ff5b52');
+        redGrad.addColorStop(1, '#e12d24');
+        fgCtx.beginPath();
+        fgCtx.arc(lay.declineX + ox, lay.cy, lay.btnR, 0, Math.PI * 2);
+        fgCtx.fillStyle = redGrad;
+        fgCtx.shadowColor = 'rgba(255,59,48,0.34)';
+        fgCtx.shadowBlur = 12 * S;
+        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        drawHandset(fgCtx, lay.declineX + ox, lay.cy + 1 * S, S * 0.96, 0);
+
+        // Green Accept button (fades smoothly during active call morph)
+        if (1 - m > 0.04) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(1 - m * 1.15, 0, 1);
+          const greenGrad = fgCtx.createLinearGradient(lay.acceptX + ox, lay.cy - acceptR, lay.acceptX + ox, lay.cy + acceptR);
+          greenGrad.addColorStop(0, '#4ade80');
+          greenGrad.addColorStop(1, accent);
+          fgCtx.beginPath();
+          fgCtx.arc(lay.acceptX + ox, lay.cy, acceptR, 0, Math.PI * 2);
+          fgCtx.fillStyle = greenGrad;
+          fgCtx.shadowColor = 'rgba(52,199,89,0.38)';
+          fgCtx.shadowBlur = 14 * S;
+          fgCtx.shadowOffsetY = 4 * S;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+          const wiggle = Math.sin(elapsed * 14) * 0.12 * ringPulse;
+          drawHandset(fgCtx, lay.acceptX + ox, lay.cy - 0.5 * S, S * 0.96, -2.35 + wiggle);
+          fgCtx.restore();
+        }
+
+        // Center caller info
+        const initials = caller.split(' ').map((p) => p[0] || '').join('').slice(0, 2).toUpperCase() || 'ML';
+        const centerTextX = FORMA.lerp(lay.cx + ox, lay.cx + 12 * S + ox, m);
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (15.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.fillText(initials + ' · ' + caller.slice(0, 14), centerTextX, lay.cy - 9 * S);
+
+        // Status subtitle row
+        const subText = inCall ? ('Connected · ' + formatTime(callSec)) : 'Incoming Call';
+        fgCtx.font = (inCall ? '600 ' : '500 ') + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const subW = fgCtx.measureText(subText).width;
+        const dotX = centerTextX - subW * 0.5 - 8 * S;
+        fgCtx.beginPath();
+        fgCtx.arc(dotX, lay.cy + 11 * S, (3.1 + ringPulse * 0.8) * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = accent;
+        fgCtx.fill();
+
+        fgCtx.fillStyle = inCall ? accent : (dark ? 'rgba(245,245,247,0.60)' : '#6e6e73');
+        fgCtx.fillText(subText, centerTextX + 4 * S, lay.cy + 11 * S);
+
+        // Live audio bars on the right when call is active
+        if (m > 0.15) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.smoothstep(0.15, 0.85, m);
+          const wfRight = lay.cx + lay.pillW * 0.5 - 26 * S + ox;
+          for (let i = 0; i < 5; i++) {
+            const amp = Math.sin(elapsed * 8.5 + i * 1.1) * 0.5 + 0.5;
+            const bhBar = (6 + amp * 16) * S;
+            fgCtx.fillStyle = accent;
+            fgCtx.beginPath();
+            fgCtx.roundRect(wfRight - (4 - i) * 6.5 * S, lay.cy - bhBar * 0.5, 3.2 * S, bhBar, 1.6 * S);
+            fgCtx.fill();
+          }
+          fgCtx.restore();
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -735,186 +917,273 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃双语实时翻译卡片',
     titleEn: 'Bilingual Live Translate Card',
-    summaryZh: '双窗格磨砂玻璃卡片实时呈现中英双语对照，点击或自动循环时触发折射光学透镜横向扫光切换语种。',
-    summaryEn: 'Dual-pane frosted glass card translating EN <-> ZH live with an animated language-swap refraction lens sweep on click or cycle.',
+    summaryZh: '上下双层悬浮液态玻璃翻译卡片，中央悬浮苹果蓝麦克风晶球并向两侧辐射实时声纹刻度，自动或点击切换多国实时译文。',
+    summaryEn: 'Dual stacked floating Liquid Glass translation cards bridged by a luminous Apple-blue microphone orb flanked by live soundwave ticks, seamlessly cycling target languages.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '语种强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'refract', labelZh: '扫光折射率', labelEn: 'Sweep Refraction', type: 'range', defaultValue: 0.05, min: 0.02, max: 0.085, step: 0.002 },
-      { key: 'autoCycle', labelZh: '自动循环语料', labelEn: 'Auto Cycle', type: 'toggle', defaultValue: true },
+      { key: 'refract', labelZh: '玻璃折射率', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'autoCycle', labelZh: '自动循环语种', labelEn: 'Auto Cycle', type: 'toggle', defaultValue: true },
     ],
     designNotes: {
-      intentZh: '用一枚横扫双语文本区的凸面折射透镜表达实时翻译的光学转译过程。',
-      intentEn: 'Visualizes real-time translation through a convex refraction lens sweeping across bilingual typography.',
+      intentZh: '以双卡分离结构与中央悬浮蓝光麦克风晶球演绎 iOS 实时口译的轻盈对话流。',
+      intentEn: 'Expresses iOS live conversation translation via dual floating glass cards bridged by a central blue microphone orb.',
       useCasesZh: ['跨语种即时对话翻译卡', '旅行与会议双语字幕浮层'],
       useCasesEn: ['Live conversation translator card', 'Travel and meeting bilingual subtitle overlay'],
-      engineeringZh: ['透镜扫过中点瞬间平滑替换译文与语向', '双层卡片与中央交换胶囊共享统一光学舞台'],
-      engineeringEn: ['Swaps active phrase cleanly at mid-sweep', 'Unified optical canvas for dual panes and swap badge'],
+      engineeringZh: ['上卡、下卡与中央麦克风晶球三体 WebGL2 SDF 平滑融合', '中缝双侧声纹刻度随语种切换触发波动脉冲'],
+      engineeringEn: ['Three-primitive WebGL2 SDF fusion (top card, bottom card, central mic orb)', 'Seam soundwave ticks pulse dynamically during translation swaps'],
     },
-    html: '<canvas id="lg-translate" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-translate" class="lg-canvas"></canvas><canvas id="lg-translate-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-translate');
+      const fgCanvas = document.getElementById('lg-translate-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2500);
 
-      const PAIRS = [
-        { en: 'Where is the boarding gate?', zh: '请问登机口在哪里？' },
-        { en: 'Two iced oat lattes, please.', zh: '请给我两杯冰燕麦拿铁。' },
-        { en: 'Meet me by the glass pavilion.', zh: '我们在玻璃展馆旁见。' },
-        { en: 'Light bends through liquid glass.', zh: '光线在液态玻璃中折射。' },
+      const TARGETS = [
+        { code: 'DE', lang: 'German', text: 'Hallo, bereit?' },
+        { code: 'FR', lang: 'French', text: 'Bonjour, prêt?' },
+        { code: 'ZH', lang: 'Chinese', text: '你好，准备好了吗？' },
+        { code: 'ES', lang: 'Spanish', text: 'Hola, ¿listo?' },
       ];
 
-      let pairIdx = 0;
-      let reversed = false;
-      let sweepT = 0;
-      let swappedMid = false;
+      let targetIdx = 0;
       let lastAuto = 0;
+      let waveBoost = 0.25;
+      const micPulse = new FORMA.Spring(1, { stiffness: 280, damping: 16 });
+      const swapReveal = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
 
-      function triggerSwap(nextPhrase) {
-        sweepT = 0.001;
-        swappedMid = false;
-        if (nextPhrase) {
-          pairIdx = (pairIdx + 1) % PAIRS.length;
-        } else {
-          reversed = !reversed;
-        }
+      function triggerNext() {
+        targetIdx = (targetIdx + 1) % TARGETS.length;
+        waveBoost = 1.0;
+        micPulse.impulse(3.8);
+        swapReveal.snap(0.0);
+        swapReveal.set(1);
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          targetIdx = 0;
+          lastAuto = 0;
+          waveBoost = 0.25;
+        }
+      });
 
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
-        triggerSwap(false);
+        triggerNext();
       });
 
+      function drawSpeaker(ctx, x, y, S, col) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(S, S);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-6, -2.5);
+        ctx.lineTo(-2.5, -2.5);
+        ctx.lineTo(1.8, -6);
+        ctx.lineTo(1.8, 6);
+        ctx.lineTo(-2.5, 2.5);
+        ctx.lineTo(-6, 2.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(2.5, 0, 3.6, -0.32 * Math.PI, 0.32 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(2.5, 0, 6.4, -0.34 * Math.PI, 0.34 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
-        const refract = Number(FORMA.params.refract ?? 0.05);
+        const refract = Number(FORMA.params.refract ?? 0.032);
         const autoCycle = FORMA.params.autoCycle !== false;
 
-        if (idle.idle && autoCycle && elapsed - lastAuto > 2.35) {
+        if (idle.idle && autoCycle && elapsed - lastAuto > 1.7) {
           lastAuto = elapsed;
-          triggerSwap(true);
+          triggerNext();
         }
 
-        if (sweepT > 0) {
-          sweepT += dt * 1.35;
-          if (sweepT >= 0.5 && !swappedMid) {
-            swappedMid = true;
-          }
-          if (sweepT >= 1.0) {
-            sweepT = 0;
-          }
-        }
+        waveBoost = Math.max(0.28, waveBoost - dt * 0.72);
+        micPulse.set(1);
+        const mp = FORMA.clamp(micPulse.step(dt), 0.9, 1.18);
+        swapReveal.set(1);
+        const rev = FORMA.clamp(swapReveal.step(dt), 0, 1);
 
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const cardW = Math.min(378, w - 40);
-        const cardH = 152;
-        const topY = cy - cardH * 0.5;
-        const pair = PAIRS[pairIdx];
-        const srcLang = reversed ? 'ZH · 简体中文' : 'EN · ENGLISH';
-        const dstLang = reversed ? 'EN · ENGLISH' : 'ZH · 简体中文';
-        const srcText = reversed ? pair.zh : pair.en;
-        const dstText = reversed ? pair.en : pair.zh;
+        const cardW = 382 * S;
+        const cardH = 74 * S;
+        const gapY = 16 * S;
+        const topCy = cy - (cardH + gapY) * 0.5;
+        const botCy = cy + (cardH + gapY) * 0.5;
+        const micR = 23 * S * mp;
+        const dst = TARGETS[targetIdx];
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          const g1 = ctx.createRadialGradient(cx - 110, cy - 45, 8, cx - 110, cy - 45, 190);
-          g1.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.16)');
-          g1.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g1;
+          // Soft azure ambient halo concentrated behind bottom card & central mic orb
+          const ag = ctx.createRadialGradient(cx, cy + 20 * S, 10 * S, cx, cy + 16 * S, 195 * S);
+          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.28)' : 'rgba(56,189,248,0.22)');
+          ag.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ag;
           ctx.fillRect(0, 0, bw, bh);
-
-          const g2 = ctx.createRadialGradient(cx + 120, cy + 50, 8, cx + 120, cy + 50, 180);
-          g2.addColorStop(0, dark ? 'rgba(94,92,230,0.22)' : 'rgba(88,86,214,0.14)');
-          g2.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g2;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Card surface
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(cx - cardW * 0.5, topY, cardW, cardH, 24);
-          ctx.fillStyle = dark ? 'rgba(24,24,30,0.82)' : 'rgba(255,255,255,0.84)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          // Divider hairline
-          ctx.beginPath();
-          ctx.moveTo(cx - cardW * 0.5 + 20, cy);
-          ctx.lineTo(cx + cardW * 0.5 - 20, cy);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.07)';
-          ctx.stroke();
-
-          // Top pane text
-          const padX = cx - cardW * 0.5 + 24;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : 'rgba(60,60,67,0.56)';
-          ctx.font = '700 10px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(srcLang, padX, topY + 24);
-
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '600 15.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
-          ctx.fillText(srcText, padX, topY + 50);
-
-          // Bottom pane translated text
-          ctx.fillStyle = accent;
-          ctx.font = '700 10px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(dstLang, padX, cy + 24);
-
-          ctx.fillStyle = accent;
-          ctx.font = '600 16.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
-          ctx.fillText(dstText, padX, cy + 51);
-
-          // Swap badge on right side of divider
-          const bx = cx + cardW * 0.5 - 42;
-          ctx.beginPath();
-          ctx.arc(bx, cy, 16, 0, Math.PI * 2);
-          ctx.fillStyle = accent;
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.8;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(bx - 5, cy - 3);
-          ctx.lineTo(bx + 5, cy - 3);
-          ctx.lineTo(bx + 2.5, cy - 5.8);
-          ctx.moveTo(bx + 5, cy + 3);
-          ctx.lineTo(bx - 5, cy + 3);
-          ctx.lineTo(bx - 2.5, cy + 5.8);
-          ctx.stroke();
-          ctx.restore();
         });
-
-        const sweepEased = sweepT > 0 ? FORMA.smoothstep(0, 1, sweepT) : (0.5 + Math.sin(elapsed * 0.9) * 0.36);
-        const lensX = FORMA.lerp(cx - cardW * 0.44, cx + cardW * 0.44, sweepEased);
-        const lensW = sweepT > 0 ? 74 : 58;
-        const lensH = cardH - 18;
 
         surface.render(
           [
-            { x: lensX, y: cy, w: lensW, h: lensH, r: 24, stretchX: sweepT > 0 ? 1.16 : 1.0 },
+            { x: cx, y: topCy, w: cardW, h: cardH, r: 22 * S },
+            { x: cx, y: botCy, w: cardW, h: cardH, r: 22 * S },
+            { x: cx, y: cy, r: micR + 4 * S, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK: 0.02,
-            dispersion: 0.011,
-            tintAlpha: dark ? 0.1 : 0.11,
+            bevelWidth: 0.028,
+            dispersion: 0.0042,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.30,
             accent,
+            glowColor: accent,
+            glowStrength: 0.42,
           }
         );
+
+        // Foreground crisp typography, language pills, speaker icons, mic orb, and soundwave ticks
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const padLeft = cx - cardW * 0.5 + 22 * S;
+        const padRight = cx + cardW * 0.5 - 24 * S;
+
+        // Top Card: EN English
+        fgCtx.beginPath();
+        fgCtx.roundRect(padLeft, topCy - 22 * S, 24 * S, 15 * S, 5 * S);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
+        fgCtx.fill();
+
+        fgCtx.fillStyle = dark ? 'rgba(245,245,247,0.72)' : '#6e6e73';
+        fgCtx.font = '700 ' + (9.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('EN', padLeft + 12 * S, topCy - 14.3 * S);
+
+        fgCtx.textAlign = 'left';
+        fgCtx.font = '500 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText('English', padLeft + 31 * S, topCy - 14.3 * S);
+
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (17.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.fillText('Hello, ready?', padLeft, topCy + 11 * S);
+
+        drawSpeaker(fgCtx, padRight, topCy - 12 * S, S * 0.92, dark ? 'rgba(245,245,247,0.55)' : '#86868b');
+
+        // Bottom Card: Active target language
+        fgCtx.save();
+        fgCtx.globalAlpha = 0.25 + 0.75 * rev;
+        const slideY = (1 - rev) * 6 * S;
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(padLeft, botCy - 22 * S, 24 * S, 15 * S, 5 * S);
+        fgCtx.fillStyle = dark ? 'rgba(56,189,248,0.18)' : 'rgba(0,122,255,0.11)';
+        fgCtx.fill();
+
+        fgCtx.fillStyle = accent;
+        fgCtx.font = '700 ' + (9.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.fillText(dst.code, padLeft + 12 * S, botCy - 14.3 * S);
+
+        fgCtx.textAlign = 'left';
+        fgCtx.font = '500 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(dst.lang, padLeft + 31 * S, botCy - 14.3 * S);
+
+        fgCtx.fillStyle = accent;
+        fgCtx.font = '600 ' + (17.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+        fgCtx.fillText(dst.text, padLeft, botCy + 11 * S + slideY);
+
+        drawSpeaker(fgCtx, padRight, botCy - 12 * S, S * 0.92, accent);
+        fgCtx.restore();
+
+        // Seam flanking blue soundwave ticks on both sides of the mic orb
+        for (let side = -1; side <= 1; side += 2) {
+          for (let k = 0; k < 6; k++) {
+            const tx = cx + side * (micR + (10 + k * 6.5) * S);
+            const env = 1 - k * 0.13;
+            const wave = Math.sin(elapsed * 8.5 - k * 0.7) * 0.5 + 0.5;
+            const th = (3.5 + wave * 12 * waveBoost * env) * S;
+            fgCtx.fillStyle = accent;
+            fgCtx.globalAlpha = (0.28 + 0.58 * waveBoost) * env;
+            fgCtx.beginPath();
+            fgCtx.roundRect(tx - 1.3 * S, cy - th * 0.5, 2.6 * S, th, 1.3 * S);
+            fgCtx.fill();
+          }
+        }
+        fgCtx.globalAlpha = 1;
+
+        // Center glossy Apple-blue Microphone Orb
+        const mg = fgCtx.createLinearGradient(cx, cy - micR, cx, cy + micR);
+        mg.addColorStop(0, '#38bdf8');
+        mg.addColorStop(1, accent);
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, micR, 0, Math.PI * 2);
+        fgCtx.fillStyle = mg;
+        fgCtx.shadowColor = 'rgba(0,122,255,0.36)';
+        fgCtx.shadowBlur = 14 * S;
+        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 2.0 * S;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.92)';
+        fgCtx.stroke();
+
+        // Crisp white microphone glyph
+        fgCtx.save();
+        fgCtx.translate(cx, cy);
+        fgCtx.scale(S * 0.96, S * 0.96);
+        fgCtx.fillStyle = '#ffffff';
+        fgCtx.strokeStyle = '#ffffff';
+        fgCtx.lineWidth = 2.0;
+        fgCtx.lineCap = 'round';
+        fgCtx.beginPath();
+        fgCtx.roundRect(-3.8, -8.8, 7.6, 11.4, 3.8);
+        fgCtx.fill();
+        fgCtx.beginPath();
+        fgCtx.arc(0, 0.8, 7.2, 0.12 * Math.PI, 0.88 * Math.PI);
+        fgCtx.stroke();
+        fgCtx.beginPath();
+        fgCtx.moveTo(0, 8.0);
+        fgCtx.lineTo(0, 11.2);
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -926,36 +1195,38 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃输入态气泡',
     titleEn: 'Typing Indicator Bubble',
-    summaryZh: '圆润磨砂聊天气泡内嵌三枚相位错落的折射玻璃球，借助 WebGL2 SDF 平滑最小函数呈现液态融合光泽。',
-    summaryEn: 'Rounded frosted chat tail bubble with three phase-offset refractive glass spheres bobbing smoothly with SDF smooth-min merge sheen.',
+    summaryZh: '极简雕塑感液态玻璃聊天气泡与双液滴尾迹，内嵌三枚高光蓝宝石玻璃微球按相位差柔和起伏，呈现纯净的物理折射光泽。',
+    summaryEn: 'Sculptural floating Liquid Glass typing bubble with dual SDF tail droplets and three glossy sapphire crystal spheres bobbing in fluid phase-offset wave motion.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'SDF融合'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '气泡主色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.055, min: 0.02, max: 0.09, step: 0.002 },
-      { key: 'smoothK', labelZh: 'SDF 融合系数', labelEn: 'SDF Merge', type: 'range', defaultValue: 0.042, min: 0.01, max: 0.075, step: 0.002 },
+      { key: 'accent', labelZh: '玻璃球主色', labelEn: 'Sphere Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.075, step: 0.002 },
+      { key: 'smoothK', labelZh: '尾迹融合度', labelEn: 'Tail SDF Merge', type: 'range', defaultValue: 0.038, min: 0.01, max: 0.07, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '把经典的 iMessage 三点输入态升级为物理折射与 SDF 液态融合的玻璃微粒。',
-      intentEn: 'Elevates the iconic three-dot typing bubble with physical refraction and SDF metaball fusion.',
+      intentZh: '去除冗余干扰元素，以居中雕塑级液态玻璃气泡与三枚 3D 蓝宝石晶球诠释经典输入态。',
+      intentEn: 'Distills the iconic typing indicator into a sculptural Liquid Glass bubble with SDF-fused tail droplets and three glossy 3D sapphire spheres.',
       useCasesZh: ['即时通讯对话流输入态', 'AI 对话思考与生成中提示'],
       useCasesEn: ['Messaging stream typing indicator', 'AI assistant thinking & streaming badge'],
-      engineeringZh: ['四枚 SDF 图元（气泡主体 + 三颗波动球）实时平滑求并', '指针靠近时施加柔和磁吸扰动'],
-      engineeringEn: ['Four SDF primitives (bubble + three phase-offset spheres) fused via smin', 'Pointer proximity introduces soft spring attraction'],
+      engineeringZh: ['气泡主体与两枚液滴尾迹单 Pass WebGL2 SDF 融合', '三枚 3D 玻璃微球支持指针磁吸与点击涟漪弹跳'],
+      engineeringEn: ['Bubble body and dual tail droplets fused via single-pass WebGL2 SDF', '3D crystal spheres respond to pointer attraction and click wave impulse'],
     },
-    html: '<canvas id="lg-typing" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-typing" class="lg-canvas"></canvas><canvas id="lg-typing-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-typing');
+      const fgCanvas = document.getElementById('lg-typing-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2200);
 
       let ptrX = 0;
       let ptrY = 0;
       let ptrIn = false;
-      const bounce = new FORMA.Spring(0, { stiffness: 260, damping: 12 });
+      const bounce = new FORMA.Spring(0, { stiffness: 250, damping: 12 });
 
       canvas.addEventListener('pointermove', (e) => {
         const r = canvas.getBoundingClientRect();
@@ -967,116 +1238,127 @@ export const APPLE_COMMS: ComponentItem[] = [
       canvas.addEventListener('pointerleave', () => { ptrIn = false; });
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
-        bounce.impulse(14);
+        bounce.impulse(12);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
-        const refract = Number(FORMA.params.refract ?? 0.055);
-        const smoothK = Number(FORMA.params.smoothK ?? 0.042);
+        const refract = Number(FORMA.params.refract ?? 0.036);
+        const smoothK = Number(FORMA.params.smoothK ?? 0.038);
 
         bounce.set(0);
         const bVal = bounce.step(dt);
 
-        const cx = w * 0.5;
-        const cy = h * 0.56;
-        const bubW = 166;
-        const bubH = 74;
+        const S = Math.min(w / 560, h / 360);
+        const cx = w * 0.5 + 10 * S;
+        const cy = h * 0.48;
+        const bubW = 216 * S;
+        const bubH = 98 * S;
 
-        const dots = [];
-        for (let i = 0; i < 3; i++) {
-          const baseX = cx + (i - 1) * 38;
-          const phase = elapsed * 4.4 - i * 0.72;
-          let dx = baseX;
-          let dy = cy + Math.sin(phase) * 9.5 + bVal * (i === 1 ? -1.4 : -0.8);
-          if (ptrIn) {
-            const ox = ptrX - dx;
-            const oy = ptrY - dy;
-            const dist = Math.hypot(ox, oy) + 1;
-            const pull = Math.min(10, 260 / dist);
-            dx += (ox / dist) * pull * 0.4;
-            dy += (oy / dist) * pull * 0.4;
-          }
-          dots.push({ x: dx, y: dy, r: 12.5 + Math.sin(phase) * 1.8 });
-        }
+        const tail1X = cx - bubW * 0.5 + 14 * S;
+        const tail1Y = cy + bubH * 0.5 - 6 * S;
+        const tail1R = 20 * S;
+
+        const tailBob = Math.sin(elapsed * 3.2 - 1.4) * 2.2 * S;
+        const tail2X = cx - bubW * 0.5 - 16 * S;
+        const tail2Y = cy + bubH * 0.5 + 20 * S + tailBob;
+        const tail2R = 11.5 * S;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#f6f7fb';
           ctx.fillRect(0, 0, bw, bh);
-
-          // Soft ambient color field
-          const ag = ctx.createRadialGradient(cx, cy - 10, 12, cx, cy, 175);
-          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.16)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Context outgoing message bubble above for iMessage authenticity
-          const msgW = 210;
-          const msgH = 38;
-          const msgX = cx + 48 - msgW * 0.5;
-          const msgY = cy - bubH * 0.5 - 56;
-          ctx.beginPath();
-          ctx.roundRect(msgX, msgY, msgW, msgH, 19);
-          ctx.fillStyle = accent;
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('On my way to the studio!', msgX + msgW * 0.5, msgY + msgH * 0.5 + 0.5);
-
-          // Chat bubble tail droplets
-          ctx.fillStyle = dark ? 'rgba(44,44,52,0.85)' : 'rgba(255,255,255,0.9)';
-          ctx.beginPath();
-          ctx.arc(cx - bubW * 0.5 + 14, cy + bubH * 0.5 - 4, 10, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(cx - bubW * 0.5 + 2, cy + bubH * 0.5 + 9, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Main frosted bubble container
-          ctx.beginPath();
-          ctx.roundRect(cx - bubW * 0.5, cy - bubH * 0.5, bubW, bubH, bubH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(34,34,42,0.82)' : 'rgba(255,255,255,0.84)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          // Subtle colored cores inside each sphere for refractive color richness
-          for (let i = 0; i < dots.length; i++) {
-            const d = dots[i];
-            const dg = ctx.createRadialGradient(d.x - 3, d.y - 3, 1, d.x, d.y, d.r);
-            dg.addColorStop(0, dark ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.95)');
-            dg.addColorStop(0.55, accent);
-            dg.addColorStop(1, dark ? 'rgba(10,132,255,0.2)' : 'rgba(0,122,255,0.18)');
-            ctx.beginPath();
-            ctx.arc(d.x, d.y, d.r * 0.78, 0, Math.PI * 2);
-            ctx.fillStyle = dg;
-            ctx.fill();
-          }
         });
 
         surface.render(
           [
             { x: cx, y: cy, w: bubW, h: bubH, r: bubH * 0.5 },
-            { x: dots[0].x, y: dots[0].y, r: dots[0].r, circle: true },
-            { x: dots[1].x, y: dots[1].y, r: dots[1].r, circle: true },
-            { x: dots[2].x, y: dots[2].y, r: dots[2].r, circle: true },
+            { x: tail1X, y: tail1Y, r: tail1R, circle: true },
+            { x: tail2X, y: tail2Y, r: tail2R, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.011,
-            tintAlpha: dark ? 0.14 : 0.15,
+            bevelWidth: 0.034,
+            dispersion: 0.005,
+            blurRadius: 2.4,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent,
+            glowColor: '#93a8d8',
+            glowStrength: dark ? 0.36 : 0.42,
           }
         );
+
+        // Foreground 3 glossy sapphire 3D spheres
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < 3; i++) {
+          const baseX = cx + (i - 1) * 44 * S;
+          const phase = elapsed * 4.6 - i * 0.85;
+          const wave = Math.sin(phase);
+          let dx = baseX;
+          let dy = cy + wave * 9.5 * S - bVal * (i === 1 ? 1.2 : 0.7) * S;
+
+          if (ptrIn) {
+            const ox = ptrX - dx;
+            const oy = ptrY - dy;
+            const dist = Math.hypot(ox, oy) + 1;
+            const pull = Math.min(10 * S, (220 * S) / dist);
+            dx += (ox / dist) * pull * 0.45;
+            dy += (oy / dist) * pull * 0.45;
+          }
+
+          const r = (13.8 + wave * 1.4) * S;
+
+          // Grounded soft shadow inside the glass bubble
+          const shadowScale = 1 - wave * 0.14;
+          fgCtx.save();
+          fgCtx.beginPath();
+          fgCtx.ellipse(dx, cy + 20 * S, r * 0.82 * shadowScale, r * 0.28 * shadowScale, 0, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? 'rgba(0,0,0,0.42)' : 'rgba(29,78,216,0.16)';
+          fgCtx.fill();
+          fgCtx.restore();
+
+          // 3D glossy sapphire sphere
+          const sg = fgCtx.createRadialGradient(dx - r * 0.32, dy - r * 0.35, r * 0.08, dx, dy, r * 1.05);
+          sg.addColorStop(0, '#93c5fd');
+          sg.addColorStop(0.32, '#2563eb');
+          sg.addColorStop(0.78, accent);
+          sg.addColorStop(1, '#1e3a8a');
+
+          fgCtx.beginPath();
+          fgCtx.arc(dx, dy, r, 0, Math.PI * 2);
+          fgCtx.fillStyle = sg;
+          fgCtx.fill();
+
+          // Crisp pure-white top-left specular catchlight
+          fgCtx.beginPath();
+          fgCtx.ellipse(dx - r * 0.32, dy - r * 0.34, r * 0.28, r * 0.19, -0.55, 0, Math.PI * 2);
+          fgCtx.fillStyle = 'rgba(255,255,255,0.88)';
+          fgCtx.fill();
+
+          // Subtle lower rim bounce light
+          fgCtx.beginPath();
+          fgCtx.arc(dx, dy, r * 0.88, 0.22 * Math.PI, 0.78 * Math.PI);
+          fgCtx.strokeStyle = 'rgba(147,197,253,0.45)';
+          fgCtx.lineWidth = 1.6 * S;
+          fgCtx.lineCap = 'round';
+          fgCtx.stroke();
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1088,230 +1370,248 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃 AirDrop 隔空投送轨道',
     titleEn: 'AirDrop Orbit Transfer',
-    summaryZh: '同心玻璃雷达轨道环绕多台 Apple 设备徽章，点击任意设备即启动径向液态进度环完成隔空投送。',
-    summaryEn: 'Concentric radar glass rings with orbiting device badges and a radial liquid transfer fill ring on selection.',
+    summaryZh: '居中悬浮圆形液态玻璃目标头像环绕同心雷达波纹，蓝色文件徽章沿轨道靠拢吸附后触发径向液态进度环完成隔空投送。',
+    summaryEn: 'Centered floating Liquid Glass recipient avatar encircled by concentric radar rings; a glowing blue photo badge docks into the disc to trigger a smooth radial transfer arc.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'iOS 交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '传输光环色', labelEn: 'Transfer Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.046, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'orbitSpeed', labelZh: '轨道转速', labelEn: 'Orbit Speed', type: 'range', defaultValue: 1.0, min: 0.2, max: 2.2, step: 0.1 },
+      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'orbitSpeed', labelZh: '传输节奏', labelEn: 'Transfer Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.0, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '以雷达波纹、公转设备节点和径向进度环呈现 AirDrop 近场互联的空间直觉。',
-      intentEn: 'Expresses AirDrop spatial proximity with concentric radar rings, orbiting device nodes, and radial transfer fill.',
-      useCasesZh: ['近场文件投送面板', '多设备协同发现雷达'],
-      useCasesEn: ['Nearby file transfer sheet', 'Multi-device discovery radar'],
-      engineeringZh: ['中心源节点与选中目标节点双圆形 SDF 晶球', '点击命中检测支持随时切换投送目标'],
-      engineeringEn: ['Dual circular SDF lenses on sender hub and selected receiver', 'Hit-tested orbiting badges trigger fresh radial liquid transfer'],
+      intentZh: '以极简居中同心雷达、文件吸附瞬间与径向蓝色进度环精准还原 Apple AirDrop 投送仪式感。',
+      intentEn: 'Captures the unmistakable AirDrop ritual with concentric radar rings, photo-badge docking, and a crisp radial progress arc.',
+      useCasesZh: ['近场文件投送面板', '多设备协同接收确认弹窗'],
+      useCasesEn: ['Nearby file transfer sheet', 'Multi-device handoff confirmation modal'],
+      engineeringZh: ['居中圆盘与底部文件徽章双圆形 SDF 光学融合', '三阶段状态机（Orbit -> Sending % -> Sent）循环与点击触发'],
+      engineeringEn: ['Dual circular SDF lenses for recipient disc and docking file badge', 'Three-phase choreography (Orbit -> Sending % -> Sent) with click replay'],
     },
-    html: '<canvas id="lg-airdrop" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-airdrop" class="lg-canvas"></canvas><canvas id="lg-airdrop-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-airdrop');
+      const fgCanvas = document.getElementById('lg-airdrop-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2600);
 
-      const DEVICES = [
-        { name: 'MacBook Pro', short: 'MBP', offset: 0.1, ring: 92 },
-        { name: 'iPad Air', short: 'iPad', offset: 2.25, ring: 104 },
-        { name: 'Studio Display', short: 'Mac', offset: 4.35, ring: 96 },
-      ];
+      let cycleT = 0.2;
+      const discPop = new FORMA.Spring(1, { stiffness: 300, damping: 18 });
 
-      let activeIdx = 0;
-      let progress = 0.25;
-      let sentHold = 0;
-      let angleBase = 0;
-      const lensX = new FORMA.Spring(0, { stiffness: 200, damping: 22 });
-      const lensY = new FORMA.Spring(0, { stiffness: 200, damping: 22 });
-      let inited = false;
-
-      function getPositions(w, h) {
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const scale = Math.min(1, (Math.min(w, h) - 32) / 270);
-        return {
-          cx,
-          cy,
-          scale,
-          nodes: DEVICES.map((d) => {
-            const a = angleBase + d.offset;
-            const r = d.ring * scale;
-            return {
-              x: cx + Math.cos(a) * r * 1.18,
-              y: cy + Math.sin(a) * r * 0.86,
-              name: d.name,
-              short: d.short,
-            };
-          }),
-        };
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const pos = getPositions(rect.width, rect.height);
-        idle.markInput();
-        let best = (activeIdx + 1) % DEVICES.length;
-        let bestDist = 48;
-        for (let i = 0; i < pos.nodes.length; i++) {
-          const d = Math.hypot(px - pos.nodes[i].x, py - pos.nodes[i].y);
-          if (d < bestDist) {
-            bestDist = d;
-            best = i;
-          }
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          cycleT = 0.2;
         }
-        activeIdx = best;
-        progress = 0.02;
-        sentHold = 0;
       });
 
+      canvas.addEventListener('pointerdown', () => {
+        idle.markInput();
+        cycleT = 1.05;
+        discPop.impulse(3.2);
+      });
+
+      function drawPhotoIcon(ctx, x, y, S) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(S, S);
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.roundRect(-7.5, -6, 15, 12, 2.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-3.2, -2.2, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-5.8, 4.5);
+        ctx.lineTo(-1.2, 0.2);
+        ctx.lineTo(1.6, 2.6);
+        ctx.lineTo(4.0, -0.4);
+        ctx.lineTo(6.2, 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
-        const refract = Number(FORMA.params.refract ?? 0.046);
-        const orbitSpeed = Number(FORMA.params.orbitSpeed ?? 1.0);
+        const refract = Number(FORMA.params.refract ?? 0.032);
+        const speed = Number(FORMA.params.orbitSpeed ?? 1.0);
 
-        angleBase += dt * 0.42 * orbitSpeed;
-        if (progress < 1) {
-          progress = Math.min(1, progress + dt * 0.44);
+        cycleT = (cycleT + dt * speed) % 4.4;
+        discPop.set(1);
+        const dp = FORMA.clamp(discPop.step(dt), 0.92, 1.14);
+
+        const S = Math.min(w / 560, h / 360);
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const discR = 46 * S * dp;
+
+        // 3 phases: 0..1.15 orbit & dock | 1.15..3.35 sending 0->100% | 3.35..4.40 sent
+        let badgeVisible = 0;
+        let badgeX = cx;
+        let badgeY = cy + 68 * S;
+        let progress = 0;
+        let isSent = false;
+
+        if (cycleT < 1.15) {
+          const p = cycleT / 1.15;
+          const dock = FORMA.smoothstep(0.55, 1.0, p);
+          const orbitAngle = Math.PI * 0.5 + Math.sin(p * Math.PI * 1.5) * 0.42 * (1 - dock);
+          const orbitR = FORMA.lerp(72 * S, 16 * S, dock);
+          badgeX = cx + Math.cos(orbitAngle) * orbitR;
+          badgeY = cy + Math.sin(orbitAngle) * orbitR;
+          badgeVisible = 1 - FORMA.smoothstep(0.84, 1.0, p);
+        } else if (cycleT < 3.35) {
+          progress = FORMA.smoothstep(0, 1, (cycleT - 1.15) / 2.2);
         } else {
-          sentHold += dt;
-          if (idle.idle && sentHold > 1.0) {
-            activeIdx = (activeIdx + 1) % DEVICES.length;
-            progress = 0;
-            sentHold = 0;
-          }
+          progress = 1;
+          isSent = true;
         }
 
-        const pos = getPositions(w, h);
-        const target = pos.nodes[activeIdx];
-        if (!inited) {
-          lensX.snap(target.x);
-          lensY.snap(target.y);
-          inited = true;
-        } else {
-          lensX.set(target.x);
-          lensY.set(target.y);
-        }
-        lensX.step(dt);
-        lensY.step(dt);
-
-        const isSent = progress >= 0.999;
+        const ringColor = isSent ? '#34c759' : accent;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Concentric radar waves
-          for (let r = 1; r <= 3; r++) {
-            const rad = (r * 44 + ((elapsed * 22) % 44)) * pos.scale;
-            const alpha = Math.max(0, 1 - rad / (165 * pos.scale));
+          // Concentric soft radar rings
+          const rings = [64, 88, 112];
+          for (let i = 0; i < rings.length; i++) {
+            const rr = rings[i] * S;
             ctx.beginPath();
-            ctx.ellipse(pos.cx, pos.cy, rad * 1.18, rad * 0.86, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = dark ? 'rgba(56,189,248,' + (alpha * 0.25) + ')' : 'rgba(0,122,255,' + (alpha * 0.22) + ')';
-            ctx.lineWidth = 1.2;
+            ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+            ctx.strokeStyle = dark
+              ? 'rgba(56,189,248,' + (0.20 - i * 0.05) + ')'
+              : 'rgba(0,122,255,' + (0.16 - i * 0.04) + ')';
+            ctx.lineWidth = 1.4 * S;
             ctx.stroke();
-          }
 
-          // Static orbital guide rings
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(17,17,17,0.07)';
-          ctx.lineWidth = 1;
-          [56, 98].forEach((rr) => {
-            ctx.beginPath();
-            ctx.ellipse(pos.cx, pos.cy, rr * pos.scale * 1.18, rr * pos.scale * 0.86, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          });
-
-          // Beam line to active device
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(pos.cx, pos.cy);
-          ctx.lineTo(target.x, target.y);
-          ctx.strokeStyle = isSent ? '#34c759' : accent;
-          ctx.globalAlpha = 0.45;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([4, 5]);
-          ctx.lineDashOffset = -elapsed * 28;
-          ctx.stroke();
-          ctx.restore();
-
-          // Central AirDrop hub
-          const hubR = 34 * pos.scale;
-          ctx.beginPath();
-          ctx.arc(pos.cx, pos.cy, hubR, 0, Math.PI * 2);
-          ctx.fillStyle = dark ? 'rgba(28,28,36,0.86)' : 'rgba(255,255,255,0.88)';
-          ctx.fill();
-
-          // AirDrop arcs inside hub
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 2.1;
-          ctx.lineCap = 'round';
-          for (let a = 1; a <= 3; a++) {
-            ctx.beginPath();
-            ctx.arc(pos.cx, pos.cy + 1, a * 5.2 * pos.scale, Math.PI * 0.78, Math.PI * 2.22);
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.arc(pos.cx, pos.cy + 1, 2.3 * pos.scale, 0, Math.PI * 2);
-          ctx.fillStyle = accent;
-          ctx.fill();
-
-          // Orbiting device badges
-          for (let i = 0; i < pos.nodes.length; i++) {
-            const n = pos.nodes[i];
-            const isAct = i === activeIdx;
-            const nr = (isAct ? 28 : 23) * pos.scale;
-
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, nr, 0, Math.PI * 2);
-            ctx.fillStyle = dark ? 'rgba(28,28,36,0.88)' : 'rgba(255,255,255,0.9)';
+            // Subtle translucent fill tint inside inner rings
+            ctx.fillStyle = dark
+              ? 'rgba(56,189,248,0.028)'
+              : 'rgba(0,122,255,0.026)';
             ctx.fill();
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.09)';
-            ctx.stroke();
-
-            if (isAct) {
-              // Radial liquid progress ring
-              ctx.beginPath();
-              ctx.arc(n.x, n.y, nr + 4, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * progress);
-              ctx.strokeStyle = isSent ? '#34c759' : accent;
-              ctx.lineWidth = 3.2;
-              ctx.lineCap = 'round';
-              ctx.stroke();
-            }
-
-            ctx.fillStyle = isAct ? (isSent ? '#34c759' : accent) : (dark ? '#f5f5f7' : '#111111');
-            ctx.font = '700 ' + Math.round(10.5 * pos.scale) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(n.short, n.x, n.y - 2);
-
-            ctx.fillStyle = dark ? 'rgba(245,245,247,0.62)' : 'rgba(60,60,67,0.68)';
-            ctx.font = '600 ' + Math.round(9 * pos.scale) + 'px "SF Mono", ui-monospace, monospace';
-            ctx.fillText(isAct ? (isSent ? 'SENT' : Math.round(progress * 100) + '%') : 'NEAR', n.x, n.y + 10 * pos.scale);
           }
+
+          // Expanding soft radar wave pulse
+          const pulseP = (elapsed * 0.55) % 1;
+          const pulseR = (48 + pulseP * 82) * S;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = ringColor;
+          ctx.globalAlpha = (1 - pulseP) * 0.24;
+          ctx.lineWidth = 1.8 * S;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
         });
 
-        surface.render(
-          [
-            { x: pos.cx, y: pos.cy, r: 35 * pos.scale, circle: true },
-            { x: lensX.value, y: lensY.value, r: 31 * pos.scale, circle: true },
-          ],
-          {
-            time: elapsed,
-            dark,
-            refract,
-            smoothK: 0.022,
-            dispersion: 0.0095,
-            tintAlpha: dark ? 0.12 : 0.13,
-            accent: isSent ? '#34c759' : accent,
-          }
-        );
+        const lenses = [{ x: cx, y: cy, r: discR, circle: true }];
+        if (badgeVisible > 0.08) {
+          lenses.push({ x: badgeX, y: badgeY, r: (17 * badgeVisible + 3) * S, circle: true });
+        }
+
+        surface.render(lenses, {
+          time: elapsed,
+          dark,
+          refract,
+          smoothK: 0.03,
+          bevelWidth: 0.032,
+          dispersion: 0.0045,
+          blurRadius: 2.2,
+          tintAlpha: dark ? 0.16 : 0.34,
+          accent: ringColor,
+          glowColor: ringColor,
+          glowStrength: 0.45 + progress * 0.22,
+        });
+
+        // Foreground crisp avatar text, progress arc, docking file badge & labels
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Subtle base track ring around disc
+        const arcR = discR + 4.5 * S;
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, arcR, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,122,255,0.10)';
+        fgCtx.lineWidth = 3.8 * S;
+        fgCtx.stroke();
+
+        // Active radial progress arc
+        if (progress > 0.005) {
+          fgCtx.beginPath();
+          fgCtx.arc(cx, cy, arcR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * progress);
+          fgCtx.strokeStyle = ringColor;
+          fgCtx.lineWidth = 4.0 * S;
+          fgCtx.lineCap = 'round';
+          fgCtx.stroke();
+        }
+
+        // Recipient initials inside central crystal disc
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '700 ' + (24 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('AK', cx, cy + 1 * S);
+
+        // Orbiting / docking blue photo badge
+        if (badgeVisible > 0.04) {
+          fgCtx.save();
+          fgCtx.globalAlpha = badgeVisible;
+          const br = 16.5 * S * (0.75 + 0.25 * badgeVisible);
+          const bg = fgCtx.createLinearGradient(badgeX, badgeY - br, badgeX, badgeY + br);
+          bg.addColorStop(0, '#38bdf8');
+          bg.addColorStop(1, accent);
+          fgCtx.beginPath();
+          fgCtx.arc(badgeX, badgeY, br, 0, Math.PI * 2);
+          fgCtx.fillStyle = bg;
+          fgCtx.shadowColor = 'rgba(0,122,255,0.40)';
+          fgCtx.shadowBlur = 12 * S;
+          fgCtx.shadowOffsetY = 3 * S;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+          fgCtx.lineWidth = 1.6 * S;
+          fgCtx.strokeStyle = 'rgba(255,255,255,0.88)';
+          fgCtx.stroke();
+          drawPhotoIcon(fgCtx, badgeX, badgeY, S * 0.9 * (0.75 + 0.25 * badgeVisible));
+          fgCtx.restore();
+        }
+
+        // Recipient name & live status below
+        const textY = cy + 128 * S;
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (15 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.fillText("Alex's MacBook", cx, textY);
+
+        let subLabel = 'AirDrop';
+        let subCol = dark ? 'rgba(245,245,247,0.52)' : '#86868b';
+        if (isSent) {
+          subLabel = 'Sent · 1 Photo';
+          subCol = '#34c759';
+        } else if (progress > 0.01) {
+          subLabel = 'Sending · ' + Math.round(progress * 100) + '%';
+          subCol = accent;
+        }
+        fgCtx.fillStyle = subCol;
+        fgCtx.font = (progress > 0.01 ? '600 ' : '500 ') + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(subLabel, cx, textY + 19 * S);
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1323,89 +1623,104 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃隔空投屏选择器',
     titleEn: 'Screen Mirroring Selector',
-    summaryZh: '磨砂设备目标列表（Studio Display / Apple TV / iPad Pro）配滑动 WebGL2 凸面选中透镜与动态投屏信号波。',
-    summaryEn: 'Frosted target-device list (Studio Display, Apple TV, iPad Pro) with a sliding WebGL2 convex selection lens and animated mirroring wave icon.',
+    summaryZh: '三行纯净磨砂设备列表（Studio Display / Apple TV 4K / Living Room），配纵向滑移 WebGL2 凸面折射选中胶囊与实时蓝光投屏声波。',
+    summaryEn: 'Clean three-row frosted AirPlay device list (Studio Display, Apple TV 4K, Living Room) with a sliding WebGL2 convex selection glass pill and live blue mirroring bars.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', '光学透镜'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '连接强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.045, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'smoothK', labelZh: '液态过渡', labelEn: 'Blend', type: 'range', defaultValue: 0.018, min: 0.004, max: 0.04, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '以滑动凸面光学透镜替代传统实心列表高亮条，让控制中心投屏选择更具材质深度。',
-      intentEn: 'Replaces flat list highlight bars with a sliding convex optical lens for Control Center screen mirroring.',
+      intentZh: '以滑动凸面液态玻璃胶囊替代传统扁平高亮条，在行间滑移时自然折射列表细节。',
+      intentEn: 'Replaces flat list highlight bars with a sliding convex Liquid Glass pill that physically refracts rows during transitions.',
       useCasesZh: ['AirPlay 投屏目标弹窗', '音频与显示输出设备切换器'],
       useCasesEn: ['AirPlay display picker sheet', 'Audio & display output switcher'],
-      engineeringZh: ['纵向阻尼弹簧驱动选中透镜平滑滑移', '动态 AirPlay 三层信号波指示活跃连接'],
-      engineeringEn: ['Vertical damped spring drives selection lens glide', 'Animated three-arc signal wave indicates active stream'],
+      engineeringZh: ['纵向阻尼弹簧驱动选中玻璃胶囊滑移与微拉伸', '右侧实时四柱投屏信号波与空心单选圆环状态切换'],
+      engineeringEn: ['Vertical damped spring drives selection pill glide with velocity stretch', 'Active row displays animated 4-bar signal meter vs crisp radio rings'],
     },
-    html: '<canvas id="lg-mirror" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-mirror" class="lg-canvas"></canvas><canvas id="lg-mirror-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-mirror');
+      const fgCanvas = document.getElementById('lg-mirror-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2400);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
       const DISPLAYS = [
-        { name: 'Studio Display', sub: '5K Retina · Desk', icon: 'monitor' },
-        { name: 'Apple TV 4K', sub: 'Living Room · HDR', icon: 'tv' },
-        { name: 'iPad Pro M4', sub: 'Sidecar · Wireless', icon: 'ipad' },
+        { name: 'Studio Display', activeSub: 'Mirroring · 5K Retina', idleSub: '5K Retina · Extended', icon: 'monitor' },
+        { name: 'Apple TV 4K', activeSub: 'Mirroring · 4K HDR', idleSub: '4K HDR · AirPlay', icon: 'tv' },
+        { name: 'Living Room', activeSub: 'Mirroring · Spatial', idleSub: 'AirPlay 2 · Spatial', icon: 'speaker' },
       ];
 
       let activeIdx = 0;
       let hoveredIdx = -1;
-      const lensY = new FORMA.Spring(0, { stiffness: 300, damping: 25 });
+      const lensY = new FORMA.Spring(0, { stiffness: 270, damping: 23 });
       let inited = false;
 
       function getLayout(w, h) {
-        const cardW = Math.min(312, w - 48);
-        const rowH = 52;
-        const headerH = 38;
-        const cardH = headerH + rowH * DISPLAYS.length + 14;
+        const S = Math.min(w / 560, h / 360);
+        const cardW = 356 * S;
+        const padY = 14 * S;
+        const rowH = 62 * S;
+        const cardH = padY * 2 + rowH * DISPLAYS.length;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const top = cy - cardH * 0.5;
-        return { cardW, cardH, rowH, headerH, cx, cy, top };
+        return { S, cardW, cardH, padY, rowH, cx, cy, top };
       }
 
-      function drawDisplayIcon(ctx, type, x, y, col) {
+      function drawDeviceGlyph(ctx, type, x, y, S, col) {
         ctx.save();
         ctx.translate(x, y);
+        ctx.scale(S, S);
         ctx.strokeStyle = col;
+        ctx.fillStyle = col;
         ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         if (type === 'monitor') {
           ctx.beginPath();
-          ctx.roundRect(-11, -9, 22, 14, 2.5);
+          ctx.roundRect(-8.5, -7.2, 17, 11.2, 2.2);
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(0, 5);
-          ctx.lineTo(0, 9);
-          ctx.moveTo(-5, 9);
-          ctx.lineTo(5, 9);
+          ctx.moveTo(0, 4.0);
+          ctx.lineTo(0, 7.2);
+          ctx.moveTo(-4.2, 7.2);
+          ctx.lineTo(4.2, 7.2);
           ctx.stroke();
         } else if (type === 'tv') {
           ctx.beginPath();
-          ctx.roundRect(-12, -8, 24, 15, 3);
+          ctx.roundRect(-9.2, -6.5, 18.4, 11.8, 2.6);
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(-6, 10);
-          ctx.lineTo(6, 10);
+          ctx.moveTo(-4.5, 7.8);
+          ctx.lineTo(4.5, 7.8);
           ctx.stroke();
         } else {
           ctx.beginPath();
-          ctx.roundRect(-10, -8, 20, 16, 3);
+          ctx.roundRect(-6.5, -7.5, 13, 15, 4.5);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(7, 0, 1, 0, Math.PI * 2);
+          ctx.arc(0, -3.2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 3.0, 2.8, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          activeIdx = 0;
+          hoveredIdx = -1;
+        }
+      });
 
       canvas.addEventListener('pointermove', (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -1413,7 +1728,7 @@ export const APPLE_COMMS: ComponentItem[] = [
         const px = e.clientX - rect.left;
         const lay = getLayout(rect.width, rect.height);
         if (Math.abs(px - lay.cx) < lay.cardW * 0.5) {
-          const relY = py - (lay.top + lay.headerH);
+          const relY = py - (lay.top + lay.padY);
           if (relY >= 0 && relY < lay.rowH * DISPLAYS.length) {
             hoveredIdx = FORMA.clamp(Math.floor(relY / lay.rowH), 0, DISPLAYS.length - 1);
             idle.markInput();
@@ -1422,30 +1737,38 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
         hoveredIdx = -1;
       });
-
+      canvas.addEventListener('pointerleave', () => { hoveredIdx = -1; });
       canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
         const py = e.clientY - rect.top;
         const lay = getLayout(rect.width, rect.height);
-        const relY = py - (lay.top + lay.headerH);
+        const relY = py - (lay.top + lay.padY);
         const idx = FORMA.clamp(Math.floor(relY / lay.rowH), 0, DISPLAYS.length - 1);
-        activeIdx = idx;
+        activeIdx = idx === activeIdx ? (activeIdx + 1) % DISPLAYS.length : idx;
         idle.markInput();
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
-        const refract = Number(FORMA.params.refract ?? 0.045);
+        const refract = Number(FORMA.params.refract ?? 0.032);
         const smoothK = Number(FORMA.params.smoothK ?? 0.018);
         const lay = getLayout(w, h);
+        const S = lay.S;
 
         if (idle.idle) {
-          activeIdx = Math.floor(Math.max(0, elapsed) / 1.8) % DISPLAYS.length;
+          activeIdx = Math.floor(Math.max(0, elapsed) / 1.15) % DISPLAYS.length;
         }
         const focusIdx = hoveredIdx >= 0 ? hoveredIdx : activeIdx;
-        const targetY = lay.top + lay.headerH + focusIdx * lay.rowH + lay.rowH * 0.5;
+        const targetY = lay.top + lay.padY + focusIdx * lay.rowH + lay.rowH * 0.5;
         if (!inited) {
           lensY.snap(targetY);
           inited = true;
@@ -1454,81 +1777,136 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
         lensY.step(dt);
 
+        const moveRatio = Math.min(1, Math.abs(lensY.velocity) * 0.0022 / Math.max(S, 0.5));
+        const pillW = lay.cardW - 22 * S;
+        const pillH = (lay.rowH - 8 * S) * (1 + moveRatio * 0.08);
+
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          const ag = ctx.createRadialGradient(lay.cx + 50, lay.cy - 30, 10, lay.cx, lay.cy, 210);
-          ag.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.16)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Main frosted card
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.cardW * 0.5, lay.top, lay.cardW, lay.cardH, 24);
-          ctx.fillStyle = dark ? 'rgba(24,24,30,0.82)' : 'rgba(255,255,255,0.84)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          // Header
-          ctx.fillStyle = dark ? 'rgba(245,245,247,0.56)' : 'rgba(60,60,67,0.6)';
-          ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('SCREEN MIRRORING', lay.cx - lay.cardW * 0.5 + 20, lay.top + 21);
-
-          // Rows
-          for (let i = 0; i < DISPLAYS.length; i++) {
-            const ry = lay.top + lay.headerH + i * lay.rowH + lay.rowH * 0.5;
-            const isAct = i === focusIdx;
-            const leftX = lay.cx - lay.cardW * 0.5 + 32;
-            const col = isAct ? accent : (dark ? 'rgba(245,245,247,0.75)' : 'rgba(28,28,30,0.72)');
-            drawDisplayIcon(ctx, DISPLAYS[i].icon, leftX, ry, col);
-
-            ctx.textAlign = 'left';
-            ctx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.82)' : '#1d1d1f');
-            ctx.font = (isAct ? '600' : '500') + ' 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.fillText(DISPLAYS[i].name, leftX + 24, ry - 7);
-
-            ctx.fillStyle = isAct ? accent : (dark ? 'rgba(245,245,247,0.48)' : 'rgba(60,60,67,0.55)');
-            ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.fillText(isAct ? 'Mirroring Active' : DISPLAYS[i].sub, leftX + 24, ry + 10);
-
-            // Animated mirroring signal waves on active row
-            if (isAct) {
-              const wx = lay.cx + lay.cardW * 0.5 - 28;
-              for (let k = 0; k < 3; k++) {
-                const waveAlpha = 0.25 + 0.75 * (Math.sin(elapsed * 5.2 - k * 0.9) * 0.5 + 0.5);
-                ctx.beginPath();
-                ctx.arc(wx, ry + 4, 4 + k * 4.2, Math.PI * 1.18, Math.PI * 1.82);
-                ctx.strokeStyle = accent;
-                ctx.globalAlpha = waveAlpha;
-                ctx.lineWidth = 1.8;
-                ctx.lineCap = 'round';
-                ctx.stroke();
-              }
-              ctx.globalAlpha = 1;
+          // Faint text ghosts strictly during vertical glide for realistic optical refraction
+          if (moveRatio > 0.08) {
+            ctx.save();
+            ctx.globalAlpha = moveRatio * 0.25;
+            for (let i = 0; i < DISPLAYS.length; i++) {
+              const ry = lay.top + lay.padY + i * lay.rowH + lay.rowH * 0.5;
+              const ix = lay.cx - lay.cardW * 0.5 + 36 * S;
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              ctx.arc(ix, ry, 15 * S, 0, Math.PI * 2);
+              ctx.fill();
             }
+            ctx.restore();
           }
         });
 
         surface.render(
           [
-            { x: lay.cx, y: lensY.value, w: lay.cardW - 18, h: lay.rowH - 6, r: 15 },
+            { x: lay.cx, y: lay.cy, w: lay.cardW, h: lay.cardH, r: 26 * S },
+            { x: lay.cx, y: lensY.value, w: pillW, h: pillH, r: 17 * S },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.0085,
-            tintAlpha: dark ? 0.13 : 0.14,
+            bevelWidth: 0.028,
+            dispersion: 0.0042,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.30,
             accent,
+            glowColor: accent,
+            glowStrength: 0.42,
           }
         );
+
+        // Foreground crisp rows & elevated glass selection pill
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Subtle row hairlines
+        for (let i = 1; i < DISPLAYS.length; i++) {
+          const ly = lay.top + lay.padY + i * lay.rowH;
+          fgCtx.beginPath();
+          fgCtx.moveTo(lay.cx - lay.cardW * 0.5 + 22 * S, ly);
+          fgCtx.lineTo(lay.cx + lay.cardW * 0.5 - 22 * S, ly);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
+          fgCtx.lineWidth = 1;
+          fgCtx.stroke();
+        }
+
+        // Elevated sliding glass pill
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - pillW * 0.5, lensY.value - pillH * 0.5, pillW, pillH, 17 * S);
+        const pg = fgCtx.createLinearGradient(lay.cx, lensY.value - pillH * 0.5, lay.cx, lensY.value + pillH * 0.5);
+        if (dark) {
+          pg.addColorStop(0, 'rgba(255,255,255,0.16)');
+          pg.addColorStop(1, 'rgba(255,255,255,0.06)');
+        } else {
+          pg.addColorStop(0, 'rgba(255,255,255,0.94)');
+          pg.addColorStop(1, 'rgba(241,246,255,0.68)');
+        }
+        fgCtx.fillStyle = pg;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,122,255,0.10)';
+        fgCtx.shadowBlur = 14 * S;
+        fgCtx.shadowOffsetY = 4 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 1.2;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // Rows content
+        for (let i = 0; i < DISPLAYS.length; i++) {
+          const d = DISPLAYS[i];
+          const ry = lay.top + lay.padY + i * lay.rowH + lay.rowH * 0.5;
+          const isAct = i === focusIdx;
+          const ix = lay.cx - lay.cardW * 0.5 + 38 * S;
+
+          // Circular icon badge
+          fgCtx.beginPath();
+          fgCtx.arc(ix, ry, 17 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = isAct ? accent : (dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.06)');
+          fgCtx.fill();
+          drawDeviceGlyph(fgCtx, d.icon, ix, ry, S, isAct ? '#ffffff' : (dark ? 'rgba(245,245,247,0.72)' : '#6e6e73'));
+
+          // Name + subtext
+          const tx = ix + 27 * S;
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.82)' : '#2c2c2e');
+          fgCtx.font = (isAct ? '600 ' : '500 ') + (14.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.fillText(d.name, tx, ry - 8 * S);
+
+          fgCtx.fillStyle = isAct ? accent : (dark ? 'rgba(245,245,247,0.48)' : '#86868b');
+          fgCtx.font = '500 ' + (11 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.fillText(isAct ? d.activeSub : d.idleSub, tx, ry + 10 * S);
+
+          // Right indicator: animated blue equalizer bars for active, crisp radio ring for inactive
+          const rx = lay.cx + lay.cardW * 0.5 - 32 * S;
+          if (isAct) {
+            for (let b = 0; b < 4; b++) {
+              const wave = Math.sin(elapsed * 7.2 + b * 1.15) * 0.5 + 0.5;
+              const bhBar = (5.5 + wave * 11.5) * S;
+              fgCtx.fillStyle = accent;
+              fgCtx.beginPath();
+              fgCtx.roundRect(rx - 10 * S + b * 5.2 * S, ry - bhBar * 0.5, 2.8 * S, bhBar, 1.4 * S);
+              fgCtx.fill();
+            }
+          } else {
+            fgCtx.beginPath();
+            fgCtx.arc(rx, ry, 7.5 * S, 0, Math.PI * 2);
+            fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.20)' : 'rgba(15,23,42,0.16)';
+            fgCtx.lineWidth = 1.6 * S;
+            fgCtx.stroke();
+          }
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1540,8 +1918,8 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: 'iMessage 液态玻璃表情回应栏',
     titleEn: 'iMessage Reaction Bar',
-    summaryZh: '悬浮磨砂玻璃胶囊内置 6 枚矢量 Tapback 符号，悬停或点击时液态气泡透镜带弹簧过冲放大目标图标。',
-    summaryEn: 'Floating glass pill of 6 crisp tapback symbols (Heart, ThumbsUp, Haha, !!, ?, Star); hovering or clicking magnifies the chosen glyph via a liquid bubble lens with spring overshoot.',
+    summaryZh: '悬浮于蓝色 iMessage 气泡上方的晶透液态玻璃回应胶囊，内置 5 枚高饱和度矢量 Tapback 符号，过冲透镜放大选中项并实时贴附至消息气泡右上角。',
+    summaryEn: 'Floating crystal Tapback bar above an Apple-blue iMessage bubble featuring 5 crisp vector glyphs (Heart, Thumbs Up, Sparkle, !!, Check) with a spring-overshooting bubble lens and attached message badge.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'iOS 交互'],
     isNew: true,
     dateAdded: '2026-12-16',
@@ -1549,50 +1927,58 @@ export const APPLE_COMMS: ComponentItem[] = [
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#ff2d55' },
-      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.052, min: 0.02, max: 0.085, step: 0.002 },
-      { key: 'smoothK', labelZh: '液态融合', labelEn: 'Metaball Blend', type: 'range', defaultValue: 0.03, min: 0.008, max: 0.055, step: 0.002 },
+      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.075, step: 0.002 },
+      { key: 'smoothK', labelZh: '液态融合', labelEn: 'Metaball Blend', type: 'range', defaultValue: 0.028, min: 0.006, max: 0.055, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '以纯矢量 Tapback 符号与圆形过冲折射气泡重现 iOS 26 iMessage 表情回应体验。',
-      intentEn: 'Reimagines iMessage Tapbacks with vector glyphs and a spring-overshooting circular refraction lens.',
+      intentZh: '以纯粹蓝消息气泡与悬浮 5 符号液态玻璃回应胶囊呈现极速、清透的 Tapback 微交互。',
+      intentEn: 'Pairs a signature Apple-blue message bubble with a floating 5-symbol Liquid Glass Tapback tray and spring-popped corner badge.',
       useCasesZh: ['消息气泡长按快捷回应', '协作评论轻量情绪反馈条'],
       useCasesEn: ['Long-press message tapback bar', 'Lightweight comment reaction tray'],
-      engineeringZh: ['6 枚纯 Canvas2D 矢量符号零系统字体差异', '选中符号同步贴附至下方消息气泡右上角'],
-      engineeringEn: ['6 custom Canvas2D vector glyphs ensure pixel-consistent rendering', 'Selected tapback attaches smoothly to the message badge below'],
+      engineeringZh: ['5 枚纯 Canvas2D 矢量符号确保跨平台零字体差异', '选中符号经阻尼过冲弹簧同步贴附至下方气泡右上角'],
+      engineeringEn: ['5 custom Canvas2D vector glyphs for pixel-identical rendering', 'Selected tapback pops smoothly onto the top-right corner of the message bubble'],
     },
-    html: '<canvas id="lg-tapback" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-tapback" class="lg-canvas"></canvas><canvas id="lg-tapback-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-tapback');
+      const fgCanvas = document.getElementById('lg-tapback-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2300);
 
       const ITEMS = [
         { id: 'heart', col: '#ff2d55' },
         { id: 'up', col: '#007aff' },
-        { id: 'haha', col: '#ff9500' },
-        { id: 'bang', col: '#ff3b30' },
-        { id: 'q', col: '#5856d6' },
-        { id: 'star', col: '#34c759' },
+        { id: 'sparkle', col: '#ff9500' },
+        { id: 'bang', col: '#af52de' },
+        { id: 'check', col: '#34c759' },
       ];
 
       let activeIdx = 0;
       let hoveredIdx = -1;
+      let lastIdle = 0;
       const lensX = new FORMA.Spring(0, { stiffness: 320, damping: 21 });
       const pop = new FORMA.Spring(1, { stiffness: 380, damping: 16 });
+      const barEnter = new FORMA.Spring(0.75, { stiffness: 280, damping: 20 });
       let inited = false;
 
       function getLayout(w, h) {
-        const pillW = Math.min(352, w - 42);
-        const pillH = 62;
+        const S = Math.min(w / 560, h / 360);
+        const pillW = 296 * S;
+        const pillH = 60 * S;
         const cx = w * 0.5;
-        const cy = h * 0.39;
-        const slotW = (pillW - 22) / ITEMS.length;
-        const startX = cx - (pillW - 22) * 0.5 + slotW * 0.5;
-        return { pillW, pillH, cx, cy, slotW, startX };
+        const cy = h * 0.40;
+        const pad = 14 * S;
+        const slotW = (pillW - pad * 2) / ITEMS.length;
+        const startX = cx - pillW * 0.5 + pad + slotW * 0.5;
+        const msgW = 236 * S;
+        const msgH = 54 * S;
+        const msgY = cy + 82 * S;
+        return { S, pillW, pillH, cx, cy, pad, slotW, startX, msgW, msgH, msgY };
       }
 
-      function drawTapbackGlyph(ctx, id, x, y, col, scale) {
+      function drawGlyph(ctx, id, x, y, col, scale, inverted) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
@@ -1600,101 +1986,131 @@ export const APPLE_COMMS: ComponentItem[] = [
         ctx.strokeStyle = col;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+
         if (id === 'heart') {
           ctx.beginPath();
-          ctx.moveTo(0, 7.5);
-          ctx.bezierCurveTo(-11, 0, -11, -9, -4.5, -9);
-          ctx.bezierCurveTo(-1.2, -9, 0, -6.2, 0, -5);
-          ctx.bezierCurveTo(0, -6.2, 1.2, -9, 4.5, -9);
-          ctx.bezierCurveTo(11, -9, 11, 0, 0, 7.5);
+          ctx.moveTo(0, 8.2);
+          ctx.bezierCurveTo(-11.5, 0.5, -11.5, -8.8, -4.8, -8.8);
+          ctx.bezierCurveTo(-1.4, -8.8, 0, -5.8, 0, -4.6);
+          ctx.bezierCurveTo(0, -5.8, 1.4, -8.8, 4.8, -8.8);
+          ctx.bezierCurveTo(11.5, -8.8, 11.5, 0.5, 0, 8.2);
           ctx.fill();
         } else if (id === 'up') {
-          ctx.lineWidth = 2.1;
           ctx.beginPath();
-          ctx.roundRect(-8, -1, 4.2, 8.5, 1.5);
-          ctx.stroke();
+          ctx.roundRect(-8.8, -1.2, 4.0, 9.0, 1.6);
+          ctx.fill();
           ctx.beginPath();
-          ctx.moveTo(-3.8, -1);
-          ctx.lineTo(-0.5, -8.5);
-          ctx.quadraticCurveTo(2.5, -8.5, 2, -4);
-          ctx.lineTo(1.5, -1.5);
-          ctx.lineTo(7, -1.5);
-          ctx.quadraticCurveTo(9, -1.5, 8.2, 1.5);
-          ctx.lineTo(7, 6.2);
-          ctx.quadraticCurveTo(6.5, 7.5, 4.5, 7.5);
-          ctx.lineTo(-3.8, 7.5);
+          ctx.moveTo(-3.4, -0.6);
+          ctx.lineTo(-0.4, -8.8);
+          ctx.quadraticCurveTo(2.4, -9.2, 2.2, -5.2);
+          ctx.lineTo(1.6, -2.0);
+          ctx.lineTo(6.8, -2.0);
+          ctx.quadraticCurveTo(9.4, -2.0, 8.6, 1.0);
+          ctx.lineTo(7.4, 5.8);
+          ctx.quadraticCurveTo(6.8, 7.8, 4.4, 7.8);
+          ctx.lineTo(-3.4, 7.8);
           ctx.closePath();
-          ctx.stroke();
-        } else if (id === 'haha') {
-          ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('HA', 0, -3.5);
-          ctx.fillText('HA', 0, 6);
+          ctx.fill();
+        } else if (id === 'sparkle') {
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.quadraticCurveTo(1.6, -1.6, 10, 0);
+          ctx.quadraticCurveTo(1.6, 1.6, 0, 10);
+          ctx.quadraticCurveTo(-1.6, 1.6, -10, 0);
+          ctx.quadraticCurveTo(-1.6, -1.6, 0, -10);
+          ctx.closePath();
+          ctx.fill();
         } else if (id === 'bang') {
-          ctx.font = '900 18px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.font = '900 18.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('!!', 0, 1);
-        } else if (id === 'q') {
-          ctx.font = '900 19px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('?', 0, 1);
         } else {
-          ctx.beginPath();
-          for (let i = 0; i < 10; i++) {
-            const r = i % 2 === 0 ? 9.5 : 4.2;
-            const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
-            const px = Math.cos(a) * r;
-            const py = Math.sin(a) * r;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+          if (inverted) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-5.0, 0.5);
+            ctx.lineTo(-1.4, 4.2);
+            ctx.lineTo(5.4, -3.6);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, 9.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            ctx.moveTo(-4.2, 0.4);
+            ctx.lineTo(-1.1, 3.5);
+            ctx.lineTo(4.6, -3.2);
+            ctx.stroke();
           }
-          ctx.closePath();
-          ctx.fill();
         }
         ctx.restore();
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          activeIdx = 0;
+          hoveredIdx = -1;
+          lastIdle = 0;
+        }
+      });
 
       canvas.addEventListener('pointermove', (e) => {
         const r = canvas.getBoundingClientRect();
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        if (Math.abs(py - lay.cy) < 46 && Math.abs(px - lay.cx) < lay.pillW * 0.54) {
-          hoveredIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + 11)) / lay.slotW), 0, ITEMS.length - 1);
+        if (Math.abs(py - lay.cy) < lay.pillH * 0.7 && Math.abs(px - lay.cx) < lay.pillW * 0.54) {
+          hoveredIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + lay.pad)) / lay.slotW), 0, ITEMS.length - 1);
           idle.markInput();
         } else {
           hoveredIdx = -1;
         }
       });
-
+      canvas.addEventListener('pointerleave', () => { hoveredIdx = -1; });
       canvas.addEventListener('pointerdown', (e) => {
         const r = canvas.getBoundingClientRect();
         const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        activeIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + 11)) / lay.slotW), 0, ITEMS.length - 1);
+        if (Math.abs(py - lay.cy) < lay.pillH * 0.7 && Math.abs(px - lay.cx) < lay.pillW * 0.54) {
+          const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.pillW * 0.5 + lay.pad)) / lay.slotW), 0, ITEMS.length - 1);
+          activeIdx = idx === activeIdx ? (activeIdx + 1) % ITEMS.length : idx;
+        } else {
+          activeIdx = (activeIdx + 1) % ITEMS.length;
+        }
         pop.impulse(4.2);
         idle.markInput();
       });
 
-      let lastIdle = 0;
-
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#ff2d55');
-        const refract = Number(FORMA.params.refract ?? 0.052);
-        const smoothK = Number(FORMA.params.smoothK ?? 0.03);
+        const refract = Number(FORMA.params.refract ?? 0.036);
+        const smoothK = Number(FORMA.params.smoothK ?? 0.028);
         const lay = getLayout(w, h);
+        const S = lay.S;
+
+        barEnter.set(1);
+        const be = FORMA.clamp(barEnter.step(dt), 0.7, 1.06);
 
         if (idle.idle) {
-          const step = Math.floor(Math.max(0, elapsed) / 1.25) % ITEMS.length;
+          const step = Math.floor(Math.max(0, elapsed) / 0.95) % ITEMS.length;
           if (step !== lastIdle) {
             lastIdle = step;
             activeIdx = step;
-            pop.impulse(3.2);
+            pop.impulse(3.6);
           }
         }
 
@@ -1708,85 +2124,102 @@ export const APPLE_COMMS: ComponentItem[] = [
         }
         lensX.step(dt);
         pop.set(1);
-        const pScale = pop.step(dt);
-
+        const pScale = FORMA.clamp(pop.step(dt), 0.88, 1.26);
         const activeCol = focusIdx === 0 ? accent : ITEMS[focusIdx].col;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
-
-          const ag = ctx.createRadialGradient(lensX.value, lay.cy, 8, lay.cx, lay.cy + 20, 190);
-          ag.addColorStop(0, dark ? 'rgba(255,45,85,0.22)' : 'rgba(255,45,85,0.14)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Context chat message below
-          const msgW = 248;
-          const msgH = 44;
-          const msgY = lay.cy + 78;
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - msgW * 0.5, msgY - msgH * 0.5, msgW, msgH, 22);
-          ctx.fillStyle = dark ? '#1c1c22' : '#e5e5ea';
-          ctx.fill();
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('See you at Apple Park at 4?', lay.cx, msgY + 0.5);
-
-          // Attached tapback badge on message corner
-          const badgeX = lay.cx + msgW * 0.5 - 8;
-          const badgeY = msgY - msgH * 0.5 + 2;
-          ctx.save();
-          ctx.translate(badgeX, badgeY);
-          const bs = FORMA.clamp(pScale, 0.8, 1.3);
-          ctx.scale(bs, bs);
-          ctx.beginPath();
-          ctx.arc(0, 0, 14, 0, Math.PI * 2);
-          ctx.fillStyle = activeCol;
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = dark ? '#050507' : '#f4f5f8';
-          ctx.stroke();
-          drawTapbackGlyph(ctx, ITEMS[focusIdx].id, 0, 0, '#ffffff', 0.65);
-          ctx.restore();
-
-          // Reaction pill tray
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.pillW * 0.5, lay.cy - lay.pillH * 0.5, lay.pillW, lay.pillH, lay.pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(28,28,34,0.82)' : 'rgba(255,255,255,0.85)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          for (let i = 0; i < ITEMS.length; i++) {
-            const ix = lay.startX + i * lay.slotW;
-            const isAct = i === focusIdx;
-            const col = isAct ? (i === 0 ? accent : ITEMS[i].col) : (dark ? 'rgba(245,245,247,0.64)' : 'rgba(60,60,67,0.62)');
-            const sc = isAct ? 1.18 * FORMA.clamp(pScale, 0.9, 1.28) : 0.94;
-            drawTapbackGlyph(ctx, ITEMS[i].id, ix, lay.cy, col, sc);
-          }
         });
 
-        const bubbleR = 26 * FORMA.clamp(pScale, 0.9, 1.22);
         surface.render(
           [
-            { x: lay.cx, y: lay.cy, w: lay.pillW, h: lay.pillH, r: lay.pillH * 0.5 },
-            { x: lensX.value, y: lay.cy - 2, r: bubbleR, circle: true },
+            { x: lay.cx, y: lay.cy, w: lay.pillW * be, h: lay.pillH * be, r: lay.pillH * 0.5 * be },
+            { x: lensX.value, y: lay.cy, r: 24 * S * Math.min(1.16, pScale), circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.0105,
-            tintAlpha: dark ? 0.12 : 0.13,
+            bevelWidth: 0.028,
+            dispersion: 0.0048,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent: activeCol,
+            glowColor: activeCol,
+            glowStrength: dark ? 0.36 : 0.18,
           }
         );
+
+        // Foreground crisp iMessage blue bubble, corner badge, and 5 Tapback symbols
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Active floating circular highlight inside reaction pill
+        const bubbleR = 23 * S * Math.min(1.14, pScale);
+        fgCtx.beginPath();
+        fgCtx.arc(lensX.value, lay.cy, bubbleR, 0, Math.PI * 2);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)';
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.08)';
+        fgCtx.shadowBlur = 10 * S;
+        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 1.2;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.98)';
+        fgCtx.stroke();
+
+        // 5 Tapback icons
+        for (let i = 0; i < ITEMS.length; i++) {
+          const ix = lay.startX + i * lay.slotW;
+          const isAct = i === focusIdx;
+          const col = i === 0 ? accent : ITEMS[i].col;
+          const sc = S * (isAct ? 1.18 * Math.min(1.18, pScale) : 0.94);
+          drawGlyph(fgCtx, ITEMS[i].id, ix, lay.cy, col, sc, false);
+        }
+
+        // Apple-blue iMessage bubble below
+        const bgGrad = fgCtx.createLinearGradient(lay.cx, lay.msgY - lay.msgH * 0.5, lay.cx, lay.msgY + lay.msgH * 0.5);
+        bgGrad.addColorStop(0, '#1e90ff');
+        bgGrad.addColorStop(1, '#007aff');
+        fgCtx.beginPath();
+        fgCtx.roundRect(lay.cx - lay.msgW * 0.5, lay.msgY - lay.msgH * 0.5, lay.msgW, lay.msgH, lay.msgH * 0.5);
+        fgCtx.fillStyle = bgGrad;
+        fgCtx.shadowColor = 'rgba(0,122,255,0.32)';
+        fgCtx.shadowBlur = 18 * S;
+        fgCtx.shadowOffsetY = 7 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+
+        fgCtx.fillStyle = '#ffffff';
+        fgCtx.font = '600 ' + (16.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('Looks amazing', lay.cx, lay.msgY + 0.5 * S);
+
+        // Attached reaction badge on top-right corner of the message bubble
+        const bx = lay.cx + lay.msgW * 0.5 - 6 * S;
+        const by = lay.msgY - lay.msgH * 0.5 + 3 * S;
+        fgCtx.save();
+        fgCtx.translate(bx, by);
+        fgCtx.scale(pScale, pScale);
+        fgCtx.beginPath();
+        fgCtx.arc(0, 0, 15.5 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = activeCol;
+        fgCtx.shadowColor = 'rgba(0,0,0,0.16)';
+        fgCtx.shadowBlur = 8 * S;
+        fgCtx.shadowOffsetY = 2 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 2.4 * S;
+        fgCtx.strokeStyle = dark ? '#050507' : '#f5f6fa';
+        fgCtx.stroke();
+        drawGlyph(fgCtx, ITEMS[focusIdx].id, 0, 0, '#ffffff', 0.68 * S, true);
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1798,41 +2231,53 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '液态玻璃按住录音发送气泡',
     titleEn: 'Hold-to-Record Voice Note Bubble',
-    summaryZh: '按住或点击展开磨砂胶囊，实时跳动多柱音频波形与等宽计时器，向左滑动触发弹性橡皮筋取消拉绳。',
-    summaryEn: 'Press-and-hold (or click) frosted capsule expanding into a live multi-bar audio waveform with slide-to-cancel elastic tether and tabular timer.',
+    summaryZh: '圆形液态玻璃麦克风按住展开为录音胶囊，内置红点等宽计时与 17 柱蓝色声纹波，右侧弹出晶透蓝光发送箭头球，并支持弹性左滑取消。',
+    summaryEn: 'Circular glass mic orb expanding into a recording capsule with pulsing red timer dot, 17-bar blue audio waveform, spring-popped blue Send orb, and elastic slide-to-cancel.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '录音红点色', labelEn: 'Record Accent', type: 'color', defaultValue: '#ff3b30' },
-      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.046, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'accent', labelZh: '发送蓝光色', labelEn: 'Send Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'refract', labelZh: '透镜折射', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
       { key: 'sensitivity', labelZh: '波形灵敏度', labelEn: 'Wave Gain', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.8, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '用液态胶囊扩张、弹性左滑取消阻尼与实时声纹柱组合出顺手的语音发送微交互。',
-      intentEn: 'Pairs liquid capsule expansion, rubber-band slide-to-cancel resistance, and live audio bars for effortless voice notes.',
+      intentZh: '以圆形麦标、扩张声纹胶囊与独立蓝色发送晶球的三段变形演绎顺滑的 iMessage 语音消息流。',
+      intentEn: 'Choreographs the three-stage iMessage voice note flow: compact mic orb, expanded waveform pill, and detached blue Send orb.',
       useCasesZh: ['IM 聊天底栏按住说话', '快速语音备忘录采集条'],
       useCasesEn: ['Messaging composer hold-to-talk', 'Quick voice memo capture bar'],
-      engineeringZh: ['FORMA.rubberBand 提供左滑取消的物理阻尼手感', '主波形胶囊与圆形麦克风晶球 SDF 平滑融合'],
-      engineeringEn: ['FORMA.rubberBand provides authentic slide-to-cancel resistance', 'Waveform pill and mic orb fuse cleanly via WebGL2 smooth-min'],
+      engineeringZh: ['主胶囊与右侧蓝光发送球通过 WebGL2 SDF 液态分离与融合', '支持左滑橡皮筋弹性取消与点击切换状态'],
+      engineeringEn: ['Main capsule and Send orb separate/fuse via WebGL2 smooth-min', 'Supports rubber-band slide-to-cancel and click state cycling'],
     },
-    html: '<canvas id="lg-voice" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-voice" class="lg-canvas"></canvas><canvas id="lg-voice-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-voice');
+      const fgCanvas = document.getElementById('lg-voice-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2500);
+      const idle = FORMA.createIdleController(canvas, 2700);
 
-      let recording = true;
+      // mode: 0 = compact mic orb, 1 = recording, 2 = recorded + send orb
+      let mode = 2;
       let dragging = false;
       let dragStartX = 0;
       let rawDragX = 0;
-      let recTime = 1.4;
+      let recTime = 3.0;
       let idleT = 0;
 
       const expand = new FORMA.Spring(1, { stiffness: 250, damping: 22 });
+      const sendPop = new FORMA.Spring(1, { stiffness: 280, damping: 20 });
       const slideX = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          mode = 2;
+          recTime = 3.0;
+          idleT = 0;
+        }
+      });
 
       canvas.addEventListener('pointerdown', (e) => {
         canvas.setPointerCapture(e.pointerId);
@@ -1840,166 +2285,227 @@ export const APPLE_COMMS: ComponentItem[] = [
         dragging = true;
         dragStartX = e.clientX;
         rawDragX = 0;
-        recording = true;
       });
       canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
+        if (!dragging || mode === 0) return;
         rawDragX = Math.min(0, e.clientX - dragStartX);
-        slideX.set(FORMA.rubberBand(rawDragX, 95, 0.65));
+        slideX.set(FORMA.rubberBand(rawDragX, 88, 0.65));
       });
       canvas.addEventListener('pointerup', () => {
         if (!dragging) return;
         dragging = false;
-        if (rawDragX < -70) {
-          recording = false;
+        if (rawDragX < -58) {
+          mode = 0;
           recTime = 0;
+        } else if (Math.abs(rawDragX) < 8) {
+          mode = (mode + 1) % 3;
+          if (mode === 1) recTime = 0.6;
+          if (mode === 2 && recTime < 1) recTime = 3.0;
         }
         rawDragX = 0;
         slideX.set(0);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff3b30');
-        const refract = Number(FORMA.params.refract ?? 0.046);
+        const accent = String(FORMA.params.accent || '#007aff');
+        const refract = Number(FORMA.params.refract ?? 0.032);
         const sens = Number(FORMA.params.sensitivity ?? 1.0);
 
         if (idle.idle) {
           idleT += dt;
-          const cyc = idleT % 6.2;
-          recording = cyc < 4.8;
-          if (cyc > 3.1 && cyc < 4.3) {
-            const tug = -Math.sin(((cyc - 3.1) / 1.2) * Math.PI) * 58;
-            slideX.set(FORMA.rubberBand(tug, 95, 0.65));
+          const cyc = idleT % 4.6;
+          if (cyc < 1.0) {
+            mode = 2;
+            recTime = 3.0;
+          } else if (cyc < 1.75) {
+            mode = 0;
+            recTime = 0;
+          } else if (cyc < 3.45) {
+            if (mode !== 1) recTime = 1.0;
+            mode = 1;
+            recTime += dt;
           } else {
-            slideX.set(0);
+            mode = 2;
           }
-          if (!recording) recTime = 0;
+        } else if (mode === 1) {
+          recTime += dt;
         }
 
-        if (recording) recTime += dt;
-        expand.set(recording ? 1 : 0);
-        const ex = expand.step(dt);
+        expand.set(mode > 0 ? 1 : 0);
+        const ex = FORMA.clamp(expand.step(dt), 0, 1.06);
+        sendPop.set(mode === 2 ? 1 : 0);
+        const sp = FORMA.clamp(sendPop.step(dt), 0, 1.15);
         const sx = slideX.step(dt);
 
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = FORMA.lerp(186, Math.min(368, w - 40), ex);
-        const pillH = 64;
-        const micX = cx + pillW * 0.5 - 32 + sx;
-        const cancelRatio = FORMA.clamp(-sx / 42, 0, 1);
+        const pillH = FORMA.lerp(66, 74, ex) * S;
+        const pillW = FORMA.lerp(66, 344, ex) * S;
+        const pillCx = cx - sp * 42 * S + sx * 0.5;
+        const sendR = 34 * S * Math.max(0.01, sp);
+        const sendX = pillCx + pillW * 0.5 + 16 * S + sendR;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          const ag = ctx.createRadialGradient(micX, cy, 8, cx, cy, 185);
-          ag.addColorStop(0, dark ? 'rgba(255,59,48,0.22)' : 'rgba(255,59,48,0.14)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Main frosted capsule
-          const left = cx - pillW * 0.5;
-          ctx.beginPath();
-          ctx.roundRect(left, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(26,26,32,0.84)' : 'rgba(255,255,255,0.86)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          if (ex > 0.25) {
-            ctx.save();
-            ctx.globalAlpha = FORMA.smoothstep(0.25, 0.85, ex);
-
-            // Recording pulse dot
-            const dotPulse = 0.55 + 0.45 * Math.sin(elapsed * 6.0);
-            ctx.beginPath();
-            ctx.arc(left + 26, cy, 5.2, 0, Math.PI * 2);
-            ctx.fillStyle = accent;
-            ctx.globalAlpha *= dotPulse;
-            ctx.fill();
-            ctx.globalAlpha = FORMA.smoothstep(0.25, 0.85, ex);
-
-            // Timer
-            const secs = Math.floor(recTime);
-            const tenths = Math.floor((recTime % 1) * 10);
-            ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-            ctx.font = '600 13px "SF Mono", ui-monospace, monospace';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('0:' + (secs < 10 ? '0' : '') + secs + '.' + tenths, left + 40, cy + 0.5);
-
-            // Live 18-bar audio waveform
-            const waveStart = left + 96;
-            const waveEnd = micX - 38;
-            const bars = 18;
-            const span = Math.max(40, waveEnd - waveStart);
-            for (let i = 0; i < bars; i++) {
-              const bx = waveStart + (i / (bars - 1)) * span;
-              const env = Math.sin((i / (bars - 1)) * Math.PI);
-              const val = (Math.sin(elapsed * 9.5 + i * 0.85) * 0.5 + 0.5) * 0.65 + (Math.cos(elapsed * 5.2 - i * 1.3) * 0.5 + 0.5) * 0.35;
-              const bhBar = 5 + val * env * 28 * sens;
-              ctx.fillStyle = i > bars * 0.7 ? accent : (dark ? 'rgba(245,245,247,0.72)' : 'rgba(28,28,30,0.68)');
-              ctx.beginPath();
-              ctx.roundRect(bx - 1.5, cy - bhBar * 0.5, 3, bhBar, 1.5);
-              ctx.fill();
-            }
-
-            // Slide to cancel hint below
-            ctx.fillStyle = cancelRatio > 0.35 ? accent : (dark ? 'rgba(245,245,247,0.48)' : 'rgba(60,60,67,0.52)');
-            ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(cancelRatio > 0.55 ? 'Release to Cancel' : '‹  Slide left to cancel', cx + sx * 0.35, cy + pillH * 0.5 + 24);
-            ctx.restore();
-          } else {
-            ctx.fillStyle = dark ? 'rgba(245,245,247,0.75)' : 'rgba(28,28,30,0.74)';
-            ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('Hold to Record', left + 22, cy + 0.5);
+          // Soft red recording glow behind left side of pill
+          if (ex > 0.15) {
+            const gRed = ctx.createRadialGradient(pillCx - pillW * 0.42, cy, 4 * S, pillCx - pillW * 0.36, cy, 98 * S);
+            gRed.addColorStop(0, dark ? 'rgba(255,69,58,' + (0.30 * ex) + ')' : 'rgba(255,72,64,' + (0.24 * ex) + ')');
+            gRed.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gRed;
+            ctx.fillRect(0, 0, bw, bh);
           }
 
-          // Mic orb button
-          ctx.beginPath();
-          ctx.arc(micX, cy, 24, 0, Math.PI * 2);
-          ctx.fillStyle = recording ? accent : '#007aff';
-          ctx.fill();
-
-          // Mic glyph
-          ctx.strokeStyle = '#ffffff';
-          ctx.fillStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.roundRect(micX - 4, cy - 9, 8, 12, 4);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(micX, cy + 1, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(micX, cy + 8.5);
-          ctx.lineTo(micX, cy + 12);
-          ctx.stroke();
+          // Soft blue ambient glow behind Send button
+          if (sp > 0.1) {
+            const gBlue = ctx.createRadialGradient(sendX, cy, 6 * S, sendX, cy, 110 * S);
+            gBlue.addColorStop(0, dark ? 'rgba(10,132,255,' + (0.38 * sp) + ')' : 'rgba(56,189,248,' + (0.34 * sp) + ')');
+            gBlue.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gBlue;
+            ctx.fillRect(0, 0, bw, bh);
+          }
         });
 
-        surface.render(
-          [
-            { x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 },
-            { x: micX, y: cy, r: 25 + ex * 2, circle: true },
-          ],
-          {
-            time: elapsed,
-            dark,
-            refract,
-            smoothK: 0.032,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.12 : 0.13,
-            accent: recording ? accent : '#007aff',
+        const lenses = [{ x: pillCx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 }];
+        if (sp > 0.08) {
+          lenses.push({ x: sendX, y: cy, r: sendR + 3 * S, circle: true });
+        }
+
+        surface.render(lenses, {
+          time: elapsed,
+          dark,
+          refract,
+          smoothK: 0.026,
+          bevelWidth: 0.03,
+          dispersion: 0.0045,
+          blurRadius: 2.2,
+          tintAlpha: dark ? 0.16 : 0.34,
+          accent,
+          glowColor: sp > 0.3 ? '#38bdf8' : '#cbd5e1',
+          glowStrength: sp > 0.3 ? 0.24 : 0.08,
+        });
+
+        // Foreground crisp mic / timer + 17-bar blue waveform + blue Send orb
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Compact mic icon when collapsed
+        if (ex < 0.65) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(1 - ex * 1.8, 0, 1);
+          fgCtx.translate(pillCx, cy);
+          fgCtx.scale(S * 1.15, S * 1.15);
+          fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+          fgCtx.strokeStyle = dark ? '#f5f5f7' : '#111111';
+          fgCtx.lineWidth = 2.0;
+          fgCtx.lineCap = 'round';
+          fgCtx.beginPath();
+          fgCtx.roundRect(-3.8, -9.2, 7.6, 11.8, 3.8);
+          fgCtx.fill();
+          fgCtx.beginPath();
+          fgCtx.arc(0, 0.8, 7.4, 0.12 * Math.PI, 0.88 * Math.PI);
+          fgCtx.stroke();
+          fgCtx.beginPath();
+          fgCtx.moveTo(0, 8.2);
+          fgCtx.lineTo(0, 11.8);
+          fgCtx.moveTo(-4, 11.8);
+          fgCtx.lineTo(4, 11.8);
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        // Expanded recording contents
+        if (ex > 0.3) {
+          const left = pillCx - pillW * 0.5;
+          const alpha = FORMA.smoothstep(0.3, 0.85, ex);
+          fgCtx.save();
+          fgCtx.globalAlpha = alpha;
+
+          // Pulsing red recording dot
+          const dotPulse = 0.55 + 0.45 * Math.sin(elapsed * 6.2);
+          fgCtx.beginPath();
+          fgCtx.arc(left + 32 * S, cy, 5.8 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = '#ff3b30';
+          fgCtx.globalAlpha = alpha * (mode === 1 ? dotPulse : 0.92);
+          fgCtx.fill();
+          fgCtx.globalAlpha = alpha;
+
+          // Tabular-nums timer
+          const secs = Math.max(0, Math.floor(recTime));
+          fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+          fgCtx.font = '600 ' + (17 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", monospace';
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText('0:' + (secs < 10 ? '0' : '') + secs, left + 50 * S, cy + 0.5 * S);
+
+          // 17-bar blue audio waveform
+          const waveStart = left + 124 * S;
+          const waveEnd = pillCx + pillW * 0.5 - 30 * S;
+          const bars = 17;
+          for (let i = 0; i < bars; i++) {
+            const u = i / (bars - 1);
+            const bx = FORMA.lerp(waveStart, waveEnd, u);
+            const env = Math.pow(Math.sin(u * Math.PI), 1.35);
+            const motion = mode === 1 ? elapsed * 9.0 : elapsed * 3.8;
+            const amp = (Math.sin(motion + i * 0.85) * 0.5 + 0.5) * 0.65 + (Math.cos(motion * 0.55 - i * 1.2) * 0.5 + 0.5) * 0.35;
+            const bhBar = (5.0 + env * (6 + amp * 26 * sens)) * S;
+            fgCtx.fillStyle = u > 0.68 ? (dark ? 'rgba(125,211,252,0.65)' : '#93c5fd') : accent;
+            fgCtx.beginPath();
+            fgCtx.roundRect(bx - 2.0 * S, cy - bhBar * 0.5, 4.0 * S, bhBar, 2.0 * S);
+            fgCtx.fill();
           }
-        );
+          fgCtx.restore();
+        }
+
+        // Detached glossy blue Send button orb
+        if (sp > 0.06) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(sp, 0, 1);
+          const sg = fgCtx.createLinearGradient(sendX, cy - sendR, sendX, cy + sendR);
+          sg.addColorStop(0, '#38bdf8');
+          sg.addColorStop(1, accent);
+          fgCtx.beginPath();
+          fgCtx.arc(sendX, cy, sendR, 0, Math.PI * 2);
+          fgCtx.fillStyle = sg;
+          fgCtx.shadowColor = 'rgba(0,122,255,0.38)';
+          fgCtx.shadowBlur = 16 * S;
+          fgCtx.shadowOffsetY = 5 * S;
+          fgCtx.fill();
+          fgCtx.shadowColor = 'transparent';
+          fgCtx.lineWidth = 2.0 * S;
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.92)';
+          fgCtx.stroke();
+
+          // Crisp white Up Arrow
+          fgCtx.strokeStyle = '#ffffff';
+          fgCtx.lineWidth = 3.0 * S * Math.min(1, sp);
+          fgCtx.lineCap = 'round';
+          fgCtx.lineJoin = 'round';
+          const as = S * Math.min(1, sp);
+          fgCtx.beginPath();
+          fgCtx.moveTo(sendX, cy + 9 * as);
+          fgCtx.lineTo(sendX, cy - 8.5 * as);
+          fgCtx.moveTo(sendX - 7 * as, cy - 1.5 * as);
+          fgCtx.lineTo(sendX, cy - 9 * as);
+          fgCtx.lineTo(sendX + 7 * as, cy - 1.5 * as);
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2011,43 +2517,52 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃响铃静音胶囊',
     titleEn: 'Silent / Ringer Action Capsule',
-    summaryZh: '顶部磨砂操作胶囊一键切换响铃与静音态，内置阻尼钟摆铃铛晃动物理与猩红/中性液态玻璃色温过渡。',
-    summaryEn: 'Top frosted pill toggling Bell / Silent state with damped pendulum bell swing and crisp red/neutral glass tint morph.',
+    summaryZh: '悬浮液态玻璃响铃/静音状态胶囊，响铃态绽放温暖琥珀光晕与钟摆声波铃铛，静音态切换为珊瑚红光晕与倾斜静音划痕。',
+    summaryEn: 'Floating Liquid Glass Ringer/Silent HUD capsule transitioning between warm amber Ring mode (pendulum bell + acoustic waves) and vivid coral-red Silent mode (slashed bell + red aura).',
     tags: ['液态玻璃', '苹果风', 'WebGL2', '苹果灰'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '静音警示色', labelEn: 'Silent Accent', type: 'color', defaultValue: '#ff3b30' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.046, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'swingDamping', labelZh: '钟摆阻尼', labelEn: 'Pendulum Damping', type: 'range', defaultValue: 9, min: 4, max: 18, step: 1 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'swingDamping', labelZh: '钟摆阻尼', labelEn: 'Pendulum Damping', type: 'range', defaultValue: 8, min: 4, max: 18, step: 1 },
     ],
     designNotes: {
-      intentZh: '还原 iPhone Action Button 切换响铃/静音时铃铛受物理冲量摇晃的微交互反馈。',
-      intentEn: 'Captures the tactile pendulum bell impulse of the iPhone Action Button Silent/Ringer HUD.',
+      intentZh: '以温润琥珀光晕（Ring · Sound On）与锐利珊瑚红光晕（Silent · Muted）重现 iPhone Action Button 触感 HUD。',
+      intentEn: 'Captures the tactile pendulum bell impulse and warm-amber to crimson aura transition of the iPhone Action Button HUD.',
       useCasesZh: ['全局通知静音开关 HUD', '音频轨道快速静音状态胶囊'],
       useCasesEn: ['System mute/ringer HUD pill', 'Quick audio mute status capsule'],
-      engineeringZh: ['低阻尼角向弹簧模拟铃铛摆动与静音斜线划入', '圆形玻璃透镜随状态在胶囊两侧滑动'],
-      engineeringEn: ['Under-damped angular spring drives realistic bell swing and slash wipe', 'Circular SDF lens slides smoothly across the capsule'],
+      engineeringZh: ['低阻尼角向弹簧模拟铃铛摆动与声波弧淡入', '单 Pass WebGL2 反应式环境光晕实时切换色温'],
+      engineeringEn: ['Under-damped angular spring drives bell swing and slash wipe', 'Single-pass WebGL2 reactive ambient aura shifts smoothly between amber and red'],
     },
-    html: '<canvas id="lg-ringer" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-ringer" class="lg-canvas"></canvas><canvas id="lg-ringer-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-ringer');
+      const fgCanvas = document.getElementById('lg-ringer-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2500);
 
       let silent = false;
       let lastIdle = 0;
-      const stateSpring = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
-      const bellAngle = new FORMA.Spring(0, { stiffness: 240, damping: 9 });
-      const pillPop = new FORMA.Spring(1, { stiffness: 320, damping: 20 });
+      const stateSpring = new FORMA.Spring(0, { stiffness: 250, damping: 23 });
+      const bellAngle = new FORMA.Spring(0, { stiffness: 260, damping: 8 });
+      const pillPop = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
 
       function toggleState() {
         silent = !silent;
-        bellAngle.impulse(silent ? -12 : 14);
-        pillPop.impulse(1.8);
+        bellAngle.impulse(silent ? -14 : 16);
+        pillPop.impulse(1.6);
       }
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          silent = false;
+          lastIdle = 0;
+        }
+      });
 
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
@@ -2055,119 +2570,161 @@ export const APPLE_COMMS: ComponentItem[] = [
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
-        const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff3b30');
-        const refract = Number(FORMA.params.refract ?? 0.046);
-        bellAngle.damping = Number(FORMA.params.swingDamping ?? 9);
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
 
-        if (idle.idle && elapsed - lastIdle > 2.2) {
+        const dark = FORMA.theme === 'dark';
+        const silentCol = String(FORMA.params.accent || '#ff3b30');
+        const ringCol = '#ff9500';
+        const refract = Number(FORMA.params.refract ?? 0.032);
+        bellAngle.damping = Number(FORMA.params.swingDamping ?? 8);
+
+        if (idle.idle && elapsed - lastIdle > 1.25) {
           lastIdle = elapsed;
           toggleState();
         }
 
         stateSpring.set(silent ? 1 : 0);
-        const st = stateSpring.step(dt);
+        const st = FORMA.clamp(stateSpring.step(dt), 0, 1);
         bellAngle.set(0);
         const ang = bellAngle.step(dt);
         pillPop.set(1);
-        const sc = pillPop.step(dt);
+        const sc = FORMA.clamp(pillPop.step(dt), 0.94, 1.07);
 
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = 248 * FORMA.clamp(sc, 0.94, 1.08);
-        const pillH = 66 * FORMA.clamp(sc, 0.94, 1.08);
-        const iconX = cx - pillW * 0.5 + 36;
-        const knobX = FORMA.lerp(cx + pillW * 0.5 - 32, iconX, st);
+        const pillW = 330 * S * sc;
+        const pillH = 88 * S * sc;
+        const iconX = cx - pillW * 0.5 + 46 * S;
+        const activeCol = st > 0.5 ? silentCol : ringCol;
+        const ambientBellRock = st < 0.5 ? Math.sin(elapsed * 5.2) * 0.08 : 0;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
-
-          // Subtle ambient glow
-          const ag = ctx.createRadialGradient(cx, cy, 10, cx, cy, 170);
-          ag.addColorStop(0, st > 0.5 ? 'rgba(255,59,48,0.22)' : (dark ? 'rgba(255,255,255,0.12)' : 'rgba(142,142,147,0.16)'));
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Pill shell
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(28,28,34,0.84)' : 'rgba(255,255,255,0.88)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = st > 0.5 ? accent : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.09)');
-          ctx.stroke();
-
-          // Tinted status badge behind bell
-          ctx.beginPath();
-          ctx.arc(iconX, cy, 21, 0, Math.PI * 2);
-          ctx.fillStyle = st > 0.5 ? accent : (dark ? 'rgba(255,255,255,0.14)' : 'rgba(142,142,147,0.16)');
-          ctx.fill();
-
-          // Pendulum bell vector
-          ctx.save();
-          ctx.translate(iconX, cy - 10);
-          ctx.rotate(ang * 0.09);
-          ctx.translate(0, 10);
-          const bellCol = st > 0.5 ? '#ffffff' : (dark ? '#f5f5f7' : '#1d1d1f');
-          ctx.fillStyle = bellCol;
-          ctx.strokeStyle = bellCol;
-          ctx.beginPath();
-          ctx.moveTo(0, -10);
-          ctx.bezierCurveTo(6.5, -10, 7.5, -3, 8.5, 4);
-          ctx.lineTo(10.5, 6.5);
-          ctx.lineTo(-10.5, 6.5);
-          ctx.lineTo(-8.5, 4);
-          ctx.bezierCurveTo(-7.5, -3, -6.5, -10, 0, -10);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(0, 8.8, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // Animated silent slash
-          if (st > 0.04) {
-            const len = 24 * FORMA.clamp(st, 0, 1);
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.4;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(iconX - 10, cy - 10);
-            ctx.lineTo(iconX - 10 + len * 0.85, cy - 10 + len * 0.85);
-            ctx.stroke();
-          }
-
-          // Labels
-          const tx = iconX + 34;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = st > 0.5 ? accent : (dark ? '#f5f5f7' : '#111111');
-          ctx.font = '700 14.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.fillText(st > 0.5 ? 'Silent Mode' : 'Ring Mode', tx, cy - 8);
-
-          ctx.fillStyle = dark ? 'rgba(245,245,247,0.54)' : 'rgba(60,60,67,0.6)';
-          ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(st > 0.5 ? 'Haptics Only' : 'Alerts & Calls Active', tx, cy + 11);
         });
 
         surface.render(
           [
             { x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 },
-            { x: knobX, y: cy, r: 23, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
-            smoothK: 0.024,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.12 : 0.13,
-            accent: st > 0.5 ? accent : '#8e8e93',
+            smoothK: 0.02,
+            bevelWidth: 0.032,
+            dispersion: 0.0045,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.32,
+            accent: activeCol,
+            glowColor: activeCol,
+            glowStrength: 0.72,
           }
         );
+
+        // Foreground crisp icon badge, pendulum bell, typography & status dot
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Soft tinted circle behind bell
+        fgCtx.beginPath();
+        fgCtx.arc(iconX, cy, 28 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = st > 0.5
+          ? (dark ? 'rgba(255,59,48,0.22)' : 'rgba(255,59,48,0.14)')
+          : (dark ? 'rgba(255,149,0,0.22)' : 'rgba(255,149,0,0.14)');
+        fgCtx.fill();
+
+        // Acoustic vibration arcs in Ring mode
+        if (st < 0.65) {
+          const waveAlpha = (1 - st / 0.65) * (0.45 + 0.55 * (Math.sin(elapsed * 6.5) * 0.5 + 0.5));
+          fgCtx.save();
+          fgCtx.strokeStyle = ringCol;
+          fgCtx.lineWidth = 2.0 * S;
+          fgCtx.lineCap = 'round';
+          fgCtx.globalAlpha = waveAlpha * 0.75;
+          for (let k = 0; k < 2; k++) {
+            const rr = (15.5 + k * 5.2) * S;
+            fgCtx.beginPath();
+            fgCtx.arc(iconX, cy - 1 * S, rr, -0.22 * Math.PI, 0.22 * Math.PI);
+            fgCtx.stroke();
+            fgCtx.beginPath();
+            fgCtx.arc(iconX, cy - 1 * S, rr, 0.78 * Math.PI, 1.22 * Math.PI);
+            fgCtx.stroke();
+          }
+          fgCtx.restore();
+        }
+
+        // Filled pendulum bell
+        fgCtx.save();
+        fgCtx.translate(iconX, cy - 11 * S);
+        fgCtx.rotate(ang * 0.08 + ambientBellRock);
+        fgCtx.translate(0, 11 * S);
+        fgCtx.scale(S * 1.08, S * 1.08);
+        fgCtx.fillStyle = activeCol;
+        fgCtx.beginPath();
+        fgCtx.moveTo(0, -11.2);
+        fgCtx.bezierCurveTo(6.8, -11.2, 8.2, -3.5, 9.2, 4.2);
+        fgCtx.lineTo(11.6, 7.0);
+        fgCtx.lineTo(-11.6, 7.0);
+        fgCtx.lineTo(-9.2, 4.2);
+        fgCtx.bezierCurveTo(-8.2, -3.5, -6.8, -11.2, 0, -11.2);
+        fgCtx.closePath();
+        fgCtx.fill();
+        fgCtx.beginPath();
+        fgCtx.arc(0, 9.8, 3.0, 0, Math.PI * 2);
+        fgCtx.fill();
+        fgCtx.restore();
+
+        // Diagonal Silent slash
+        if (st > 0.08) {
+          const sp = FORMA.smoothstep(0.08, 0.92, st);
+          const x0 = iconX - 13 * S;
+          const y0 = cy - 13 * S;
+          const x1 = x0 + 26 * S * sp;
+          const y1 = y0 + 26 * S * sp;
+          fgCtx.lineCap = 'round';
+          fgCtx.strokeStyle = dark ? '#18181e' : '#ffffff';
+          fgCtx.lineWidth = 5.4 * S;
+          fgCtx.beginPath();
+          fgCtx.moveTo(x0, y0);
+          fgCtx.lineTo(x1, y1);
+          fgCtx.stroke();
+
+          fgCtx.strokeStyle = silentCol;
+          fgCtx.lineWidth = 2.8 * S;
+          fgCtx.beginPath();
+          fgCtx.moveTo(x0, y0);
+          fgCtx.lineTo(x1, y1);
+          fgCtx.stroke();
+        }
+
+        // Labels
+        const tx = iconX + 46 * S;
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '700 ' + (20 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.fillText(st > 0.5 ? 'Silent' : 'Ring', tx, cy - 10 * S);
+
+        fgCtx.fillStyle = st > 0.5 ? silentCol : (dark ? '#fbbf24' : '#d97706');
+        fgCtx.font = '500 ' + (13.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(st > 0.5 ? 'Muted' : 'Sound On', tx, cy + 12 * S);
+
+        // Right status dot
+        fgCtx.beginPath();
+        fgCtx.arc(cx + pillW * 0.5 - 32 * S, cy, 5.5 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = activeCol;
+        fgCtx.fill();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2179,35 +2736,44 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃个人热点链环开关',
     titleEn: 'Personal Hotspot Link Toggle',
-    summaryZh: '磨砂胶囊内嵌双互锁链环图标，开启时双圆形液态玻璃透镜磁吸靠拢并绽放苹果绿光学焦散。',
-    summaryEn: 'Interlocking twin chain-ring glyph inside a frosted capsule that magnetically snaps together with Apple-green optical glow.',
+    summaryZh: '晶透磨砂胶囊左侧内嵌双互锁热点链环，右侧配备原生 iOS 液态玻璃拨动开关；开启瞬间双环磁吸咬合、3 柱信号亮起并绽放苹果绿光晕。',
+    summaryEn: 'Crystal capsule pairing interlocking twin hotspot chain rings on the left with a tactile iOS glass toggle on the right; switching On magnetically locks the rings with a 3-bar signal icon and Apple-green aura.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'accent', labelZh: '连接绿色', labelEn: 'Link Accent', type: 'color', defaultValue: '#34c759' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.05, min: 0.02, max: 0.085, step: 0.002 },
-      { key: 'smoothK', labelZh: '链环融合度', labelEn: 'Ring Merge', type: 'range', defaultValue: 0.038, min: 0.01, max: 0.065, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.032, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'smoothK', labelZh: '液态融合度', labelEn: 'Ring Merge', type: 'range', defaultValue: 0.026, min: 0.006, max: 0.055, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '用双环靠拢与 SDF 融合形象表达个人热点设备间建立链路的瞬间。',
-      intentEn: 'Expresses Personal Hotspot tethering through twin rings that magnetically interlock and fuse optically.',
+      intentZh: '以左侧互锁链环、中间连接计数与右侧原生拨动开关完整复现 iOS 个人热点快捷模块。',
+      intentEn: 'Combines magnetically interlocking hotspot rings, live device signal readout, and a fluid iOS toggle switch in one floating Liquid Glass pill.',
       useCasesZh: ['控制中心连接模块开关', '网络与协作共享链路状态条'],
       useCasesEn: ['Control Center connectivity tile', 'Network tethering & link status toggle'],
-      engineeringZh: ['两枚圆形 SDF 透镜随开关状态分离或平滑融合', '过冲弹簧赋予磁吸锁紧手感'],
-      engineeringEn: ['Twin circular SDF lenses separate or fuse with smooth-min', 'Overshooting spring conveys magnetic snap-lock'],
+      engineeringZh: ['过冲弹簧同步驱动双环磁吸距与开关滑块速度形变', 'WebGL2 反应式苹果绿环境光晕随开关态柔滑淡入淡出'],
+      engineeringEn: ['Overshooting spring synchronizes ring interlock gap and toggle thumb stretch', 'WebGL2 reactive emerald aura fades smoothly with link state'],
     },
-    html: '<canvas id="lg-hotspot" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-hotspot" class="lg-canvas"></canvas><canvas id="lg-hotspot-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-hotspot');
+      const fgCanvas = document.getElementById('lg-hotspot-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2400);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
       let linked = true;
       let lastIdle = 0;
-      const linkSpring = new FORMA.Spring(1, { stiffness: 250, damping: 18 });
+      const linkSpring = new FORMA.Spring(1, { stiffness: 260, damping: 20 });
+
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          linked = true;
+          lastIdle = 0;
+        }
+      });
 
       canvas.addEventListener('pointerdown', () => {
         idle.markInput();
@@ -2215,106 +2781,162 @@ export const APPLE_COMMS: ComponentItem[] = [
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#34c759');
-        const refract = Number(FORMA.params.refract ?? 0.05);
-        const smoothK = Number(FORMA.params.smoothK ?? 0.038);
+        const refract = Number(FORMA.params.refract ?? 0.032);
+        const smoothK = Number(FORMA.params.smoothK ?? 0.026);
 
-        if (idle.idle && elapsed - lastIdle > 2.3) {
+        if (idle.idle && elapsed - lastIdle > 1.1) {
           lastIdle = elapsed;
           linked = !linked;
         }
 
         linkSpring.set(linked ? 1 : 0);
-        const lk = linkSpring.step(dt);
+        const lk = FORMA.clamp(linkSpring.step(dt), 0, 1);
 
+        const S = Math.min(w / 560, h / 360);
         const cx = w * 0.5;
         const cy = h * 0.5;
-        const pillW = Math.min(312, w - 44);
-        const pillH = 82;
-        const iconCenter = cx - pillW * 0.5 + 52;
-        const gap = FORMA.lerp(15, 6.5, lk);
-        const ringAX = iconCenter - gap;
-        const ringBX = iconCenter + gap;
-        const pulse = linked ? (0.5 + 0.5 * Math.sin(elapsed * 4.2)) : 0;
+        const pillW = 376 * S;
+        const pillH = 88 * S;
+
+        const badgeX = cx - pillW * 0.5 + 48 * S;
+        const gap = FORMA.lerp(11.5, 5.2, lk) * S;
+        const ringAX = badgeX - gap;
+        const ringBX = badgeX + gap;
+
+        const swW = 54 * S;
+        const swH = 32 * S;
+        const swX = cx + pillW * 0.5 - 48 * S;
+        const thumbTravel = (swW - swH) * 0.5;
+        const thumbX = swX + FORMA.lerp(-thumbTravel, thumbTravel, lk);
+        const thumbStretch = 1 + Math.min(0.22, Math.abs(linkSpring.velocity) * 0.045);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
-
-          // Emerald optical halo when linked
-          const ag = ctx.createRadialGradient(iconCenter, cy, 8, iconCenter, cy, 155);
-          ag.addColorStop(0, linked ? 'rgba(52,199,89,' + (0.18 + pulse * 0.1) + ')' : 'rgba(142,142,147,0.10)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Capsule surface
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? 'rgba(26,26,32,0.84)' : 'rgba(255,255,255,0.86)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          // Interlocking twin chain rings
-          const ringCol = lk > 0.5 ? accent : (dark ? 'rgba(245,245,247,0.5)' : 'rgba(110,110,115,0.6)');
-          ctx.lineWidth = 3.2;
-          ctx.strokeStyle = ringCol;
-          ctx.beginPath();
-          ctx.arc(ringAX, cy, 12.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(ringBX, cy, 12.5, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Subtle center energy bridge when interlocked
-          if (lk > 0.45) {
-            ctx.beginPath();
-            ctx.arc(iconCenter, cy, 4 + pulse * 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = accent;
-            ctx.globalAlpha = FORMA.clamp((lk - 0.45) * 1.4, 0, 0.85);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-          }
-
-          // Text labels
-          const tx = iconCenter + 44;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '600 14.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-          ctx.fillText('Personal Hotspot', tx, cy - 9);
-
-          ctx.fillStyle = lk > 0.5 ? accent : (dark ? 'rgba(245,245,247,0.52)' : 'rgba(60,60,67,0.58)');
-          ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-          ctx.fillText(lk > 0.5 ? 'Connected · 2 Devices' : 'Discoverable Off', tx, cy + 11);
-
-          // Right status indicator dot
-          ctx.beginPath();
-          ctx.arc(cx + pillW * 0.5 - 24, cy, 5, 0, Math.PI * 2);
-          ctx.fillStyle = lk > 0.5 ? accent : (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)');
-          ctx.fill();
         });
 
         surface.render(
           [
             { x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5 },
-            { x: ringAX, y: cy, r: 19, circle: true },
-            { x: ringBX, y: cy, r: 19, circle: true },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.01,
-            tintAlpha: dark ? 0.12 : 0.13,
+            bevelWidth: 0.03,
+            dispersion: 0.0042,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.32,
             accent: lk > 0.5 ? accent : '#8e8e93',
+            glowColor: accent,
+            glowStrength: lk * 0.68,
           }
         );
+
+        // Foreground crisp interlocking chain-ring pill, text readout & iOS switch
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Left chain-ring oval badge
+        const bwPill = 58 * S;
+        const bhPill = 44 * S;
+        fgCtx.beginPath();
+        fgCtx.roundRect(badgeX - bwPill * 0.5, cy - bhPill * 0.5, bwPill, bhPill, bhPill * 0.5);
+        fgCtx.fillStyle = lk > 0.5
+          ? (dark ? 'rgba(52,199,89,0.22)' : 'rgba(52,199,89,0.15)')
+          : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)');
+        fgCtx.fill();
+
+        // Twin interlocking rings
+        const ringCol = lk > 0.5 ? accent : (dark ? 'rgba(245,245,247,0.48)' : '#8e8e93');
+        fgCtx.strokeStyle = ringCol;
+        fgCtx.lineWidth = 2.6 * S;
+        fgCtx.beginPath();
+        fgCtx.arc(ringAX, cy, 8.2 * S, 0, Math.PI * 2);
+        fgCtx.stroke();
+        fgCtx.beginPath();
+        fgCtx.arc(ringBX, cy, 8.2 * S, 0, Math.PI * 2);
+        fgCtx.stroke();
+
+        // Subtle pulse spark at intersection when linked
+        if (lk > 0.55) {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5.0);
+          fgCtx.beginPath();
+          fgCtx.arc(badgeX, cy, (2.4 + pulse * 1.4) * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = accent;
+          fgCtx.globalAlpha = FORMA.clamp((lk - 0.55) * 1.8, 0, 0.9);
+          fgCtx.fill();
+          fgCtx.globalAlpha = 1;
+        }
+
+        // Middle text stack
+        const tx = badgeX + 42 * S;
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (15.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        fgCtx.fillText('Personal Hotspot', tx, cy - 9 * S);
+
+        if (lk > 0.5) {
+          // 3-bar signal glyph + "2 Devices"
+          for (let b = 0; b < 3; b++) {
+            const barH = (4.5 + b * 3.0) * S;
+            fgCtx.fillStyle = accent;
+            fgCtx.beginPath();
+            fgCtx.roundRect(tx + b * 4.2 * S, cy + 16 * S - barH, 2.6 * S, barH, 1.3 * S);
+            fgCtx.fill();
+          }
+          fgCtx.fillStyle = dark ? '#4ade80' : '#16a34a';
+          fgCtx.font = '600 ' + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.fillText('2 Devices', tx + 17 * S, cy + 11.5 * S);
+        } else {
+          fgCtx.beginPath();
+          fgCtx.arc(tx + 3.2 * S, cy + 11.5 * S, 2.8 * S, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? 'rgba(245,245,247,0.38)' : '#a1a1aa';
+          fgCtx.fill();
+          fgCtx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : '#86868b';
+          fgCtx.font = '500 ' + (12 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+          fgCtx.fillText('Off', tx + 11 * S, cy + 11.5 * S);
+        }
+
+        // Right native iOS pill toggle switch
+        fgCtx.beginPath();
+        fgCtx.roundRect(swX - swW * 0.5, cy - swH * 0.5, swW, swH, swH * 0.5);
+        const rOff = dark ? 58 : 216;
+        const gOff = dark ? 58 : 220;
+        const bOff = dark ? 66 : 228;
+        const rgb = FORMA.hexToRgbNorm(accent);
+        const tr = Math.round(FORMA.lerp(rOff, rgb[0] * 255, lk));
+        const tg = Math.round(FORMA.lerp(gOff, rgb[1] * 255, lk));
+        const tb = Math.round(FORMA.lerp(bOff, rgb[2] * 255, lk));
+        fgCtx.fillStyle = 'rgb(' + tr + ',' + tg + ',' + tb + ')';
+        fgCtx.fill();
+
+        // Glossy white thumb with velocity stretch
+        const tW = 26 * S * thumbStretch;
+        const tH = 26 * S;
+        fgCtx.beginPath();
+        fgCtx.roundRect(thumbX - tW * 0.5, cy - tH * 0.5, tW, tH, tH * 0.5);
+        fgCtx.fillStyle = '#ffffff';
+        fgCtx.shadowColor = 'rgba(0,0,0,0.18)';
+        fgCtx.shadowBlur = 8 * S;
+        fgCtx.shadowOffsetY = 2.5 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2326,218 +2948,296 @@ export const APPLE_COMMS: ComponentItem[] = [
     group: 'apple-comms',
     titleZh: '苹果液态玻璃专注模式切换器',
     titleEn: 'Focus Mode Switcher',
-    summaryZh: '多模式磨砂胶囊矩阵（工作 / 睡眠 / 个人 / 勿扰），WebGL2 SDF 液态玻璃高亮胶囊随选择流畅形变滑移。',
-    summaryEn: 'Multi-mode frosted pill selector (Work, Sleep, Personal, DND) with an SDF liquid glass highlight pill morphing fluidly across tiles.',
+    summaryZh: '悬浮水平液态玻璃专注图标栏（勿扰 / 工作 / 个人 / 睡眠），配速度拉伸凸面选中透镜与下方联动状态胶囊，随切换实时变换语义环境光晕。',
+    summaryEn: 'Horizontal Liquid Glass Focus bar (Do Not Disturb, Work, Personal, Sleep) with a velocity-stretched convex selection pill, synced floating status capsule, and semantic ambient aura.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'SDF融合'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '主焦点色', labelEn: 'Accent', type: 'color', defaultValue: '#5856d6' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.046, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'smoothK', labelZh: 'SDF 融合', labelEn: 'SDF Blend', type: 'range', defaultValue: 0.032, min: 0.008, max: 0.055, step: 0.002 },
+      { key: 'accent', labelZh: '勿扰强调色', labelEn: 'DND Accent', type: 'color', defaultValue: '#5856d6' },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.034, min: 0.015, max: 0.075, step: 0.002 },
+      { key: 'smoothK', labelZh: 'SDF 融合', labelEn: 'SDF Blend', type: 'range', defaultValue: 0.024, min: 0.006, max: 0.055, step: 0.002 },
     ],
     designNotes: {
-      intentZh: '让四项 Focus 场景以统一的液态玻璃折射体承接切换动作，呈现柔润的跨格形变。',
-      intentEn: 'Bridges four Focus modes with a single spring-driven SDF Liquid Glass highlight pill.',
-      useCasesZh: ['系统专注模式面板', '多工作区/上下文快速切换器'],
-      useCasesEn: ['System Focus mode selector', 'Multi-workspace context switcher'],
-      engineeringZh: ['二维弹簧同步控制透镜 X/Y 位置与速度拉伸', '每种专注模式独立映射语义色温'],
-      engineeringEn: ['2D damped springs control lens X/Y motion and velocity stretch', 'Each Focus mode maps cleanly to its semantic Apple tint'],
+      intentZh: '以极简水平四图标玻璃轨与下方状态说明胶囊呈现轻盈的 iOS Focus 模式切换体验。',
+      intentEn: 'Distills iOS Focus switching into a sleek horizontal 4-glyph glass track with a velocity-stretched lens and synced status pill.',
+      useCasesZh: ['系统专注模式快捷栏', '多工作区/上下文快速切换器'],
+      useCasesEn: ['System Focus mode quick dock', 'Multi-workspace context switcher'],
+      engineeringZh: ['横向阻尼弹簧驱动选中玻璃胶囊滑移并产生流畅水平形变', '四种专注模式独立映射语义色温光晕'],
+      engineeringEn: ['Horizontal damped spring drives lens glide with fluid velocity stretch', 'Each Focus mode maps cleanly to its semantic Apple aura'],
     },
-    html: '<canvas id="lg-focus" class="lg-canvas"></canvas>',
-    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }',
+    html: '<canvas id="lg-focus" class="lg-canvas"></canvas><canvas id="lg-focus-fg" class="lg-fg"></canvas>',
+    css: '.lg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; } .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }',
     js: `
       const canvas = document.getElementById('lg-focus');
+      const fgCanvas = document.getElementById('lg-focus-fg');
+      const fgCtx = fgCanvas.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2400);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
       const MODES = [
-        { id: 'work', label: 'Work', sub: 'Slack & Mail', col: '#007aff' },
-        { id: 'sleep', label: 'Sleep', sub: 'Until 7:00 AM', col: '#38bdf8' },
-        { id: 'personal', label: 'Personal', sub: 'Friends Only', col: '#34c759' },
-        { id: 'dnd', label: 'Do Not Disturb', sub: 'Silenced', col: '#5856d6' },
+        { id: 'dnd', label: 'Do Not Disturb', col: '#5856d6' },
+        { id: 'work', label: 'Work', col: '#007aff' },
+        { id: 'personal', label: 'Personal', col: '#af52de' },
+        { id: 'sleep', label: 'Sleep', col: '#0ea5e9' },
       ];
 
-      let activeIdx = 3;
-      const lensX = new FORMA.Spring(0, { stiffness: 280, damping: 23 });
-      const lensY = new FORMA.Spring(0, { stiffness: 280, damping: 23 });
+      let activeIdx = 0;
+      let hoveredIdx = -1;
+      let lastIdle = 0;
+      const lensX = new FORMA.Spring(0, { stiffness: 280, damping: 22 });
+      const statusPop = new FORMA.Spring(1, { stiffness: 300, damping: 21 });
       let inited = false;
 
       function getLayout(w, h) {
-        const panelW = Math.min(352, w - 40);
-        const panelH = 166;
+        const S = Math.min(w / 560, h / 360);
+        const barW = 368 * S;
+        const barH = 74 * S;
         const cx = w * 0.5;
-        const cy = h * 0.5;
-        const pad = 12;
-        const gap = 10;
-        const cellW = (panelW - pad * 2 - gap) * 0.5;
-        const cellH = (panelH - pad * 2 - gap) * 0.5;
-        const cells = MODES.map((m, i) => {
-          const col = i % 2;
-          const row = Math.floor(i / 2);
-          return {
-            x: cx - panelW * 0.5 + pad + col * (cellW + gap) + cellW * 0.5,
-            y: cy - panelH * 0.5 + pad + row * (cellH + gap) + cellH * 0.5,
-            w: cellW,
-            h: cellH,
-          };
-        });
-        return { panelW, panelH, cx, cy, cells };
+        const cy = h * 0.43;
+        const pad = 12 * S;
+        const slotW = (barW - pad * 2) / MODES.length;
+        const startX = cx - barW * 0.5 + pad + slotW * 0.5;
+        const statusW = 248 * S;
+        const statusH = 40 * S;
+        const statusY = cy + barH * 0.5 + 42 * S;
+        return { S, barW, barH, cx, cy, pad, slotW, startX, statusW, statusH, statusY };
       }
 
-      function drawFocusIcon(ctx, id, x, y, col) {
+      function drawFocusGlyph(ctx, id, x, y, S, col, active) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.strokeStyle = col;
+        const sc = S * (active ? 1.12 : 1.0);
+        ctx.scale(sc, sc);
         ctx.fillStyle = col;
-        ctx.lineWidth = 1.9;
+        ctx.strokeStyle = col;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        if (id === 'work') {
+
+        if (id === 'dnd') {
           ctx.beginPath();
-          ctx.roundRect(-8.5, -5, 17, 12, 2.5);
+          ctx.arc(1.5, 0, 9.2, 0.34 * Math.PI, 1.72 * Math.PI);
+          ctx.bezierCurveTo(-2.4, -4.2, -2.4, 4.2, 1.5 + Math.cos(0.34 * Math.PI) * 9.2, Math.sin(0.34 * Math.PI) * 9.2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'work') {
+          ctx.beginPath();
+          ctx.roundRect(-9.5, -5.2, 19, 13.5, 3.0);
+          ctx.fill();
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.roundRect(-4.0, -9.2, 8.0, 4.5, 1.8);
           ctx.stroke();
+          ctx.fillStyle = FORMA.theme === 'dark' ? '#18181e' : '#ffffff';
           ctx.beginPath();
-          ctx.roundRect(-3.5, -8.5, 7, 3.5, 1.5);
-          ctx.stroke();
-        } else if (id === 'sleep') {
-          ctx.beginPath();
-          ctx.moveTo(-9, 4);
-          ctx.lineTo(9, 4);
-          ctx.moveTo(-9, -2);
-          ctx.lineTo(-9, 7);
-          ctx.moveTo(9, 1);
-          ctx.lineTo(9, 7);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(-5, 0.5, 2.2, 0, Math.PI * 2);
+          ctx.roundRect(-2.0, -0.4, 4.0, 2.4, 1.0);
           ctx.fill();
         } else if (id === 'personal') {
           ctx.beginPath();
-          ctx.arc(0, -4.5, 3.8, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.arc(0, -5.4, 4.2, 0, Math.PI * 2);
+          ctx.fill();
           ctx.beginPath();
-          ctx.arc(0, 8.5, 7.5, Math.PI * 1.15, Math.PI * 1.85);
-          ctx.stroke();
+          ctx.moveTo(-8.8, 8.5);
+          ctx.bezierCurveTo(-8.8, 2.2, -4.5, 0.2, 0, 0.2);
+          ctx.bezierCurveTo(4.5, 0.2, 8.8, 2.2, 8.8, 8.5);
+          ctx.closePath();
+          ctx.fill();
         } else {
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(1, 0, 7.5, 0.35 * Math.PI, 1.75 * Math.PI);
-          ctx.quadraticCurveTo(-1.5, -1, 1 + Math.cos(0.35 * Math.PI) * 7.5, Math.sin(0.35 * Math.PI) * 7.5);
+          ctx.moveTo(-10, -3.5);
+          ctx.lineTo(-10, 7.5);
+          ctx.moveTo(-10, 3.2);
+          ctx.lineTo(10, 3.2);
+          ctx.moveTo(10, 0.2);
+          ctx.lineTo(10, 7.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-5.6, -0.6, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(-1.5, -2.6, 10.5, 4.6, 2.2);
           ctx.fill();
         }
         ctx.restore();
       }
 
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') {
+          activeIdx = 0;
+          hoveredIdx = -1;
+          lastIdle = 0;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        const lay = getLayout(r.width, r.height);
+        if (Math.abs(py - lay.cy) < lay.barH * 0.7 && Math.abs(px - lay.cx) < lay.barW * 0.54) {
+          hoveredIdx = FORMA.clamp(Math.floor((px - (lay.cx - lay.barW * 0.5 + lay.pad)) / lay.slotW), 0, MODES.length - 1);
+          idle.markInput();
+        } else {
+          hoveredIdx = -1;
+        }
+      });
+      canvas.addEventListener('pointerleave', () => { hoveredIdx = -1; });
       canvas.addEventListener('pointerdown', (e) => {
         const r = canvas.getBoundingClientRect();
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
         const lay = getLayout(r.width, r.height);
-        idle.markInput();
-        for (let i = 0; i < lay.cells.length; i++) {
-          const c = lay.cells[i];
-          if (Math.abs(px - c.x) <= c.w * 0.52 && Math.abs(py - c.y) <= c.h * 0.52) {
-            activeIdx = i;
-            return;
-          }
+        if (Math.abs(py - lay.cy) < lay.barH * 0.7 && Math.abs(px - lay.cx) < lay.barW * 0.54) {
+          const idx = FORMA.clamp(Math.floor((px - (lay.cx - lay.barW * 0.5 + lay.pad)) / lay.slotW), 0, MODES.length - 1);
+          activeIdx = idx === activeIdx ? (activeIdx + 1) % MODES.length : idx;
+        } else {
+          activeIdx = (activeIdx + 1) % MODES.length;
         }
-        activeIdx = (activeIdx + 1) % MODES.length;
+        statusPop.snap(0.8);
+        statusPop.set(1);
+        idle.markInput();
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const { width: w, height: h } = surface.resize();
+        const { width: w, height: h, dpr } = surface.resize();
+        const fw = Math.max(1, Math.round(w * dpr));
+        const fh = Math.max(1, Math.round(h * dpr));
+        if (fgCanvas.width !== fw || fgCanvas.height !== fh) {
+          fgCanvas.width = fw;
+          fgCanvas.height = fh;
+        }
+
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#5856d6');
-        const refract = Number(FORMA.params.refract ?? 0.046);
-        const smoothK = Number(FORMA.params.smoothK ?? 0.032);
+        const refract = Number(FORMA.params.refract ?? 0.034);
+        const smoothK = Number(FORMA.params.smoothK ?? 0.024);
         const lay = getLayout(w, h);
+        const S = lay.S;
 
         if (idle.idle) {
-          activeIdx = Math.floor(Math.max(0, elapsed) / 1.65) % MODES.length;
+          const step = Math.floor(Math.max(0, elapsed) / 1.05) % MODES.length;
+          if (step !== lastIdle) {
+            lastIdle = step;
+            activeIdx = step;
+            statusPop.snap(0.82);
+            statusPop.set(1);
+          }
         }
 
-        const tc = lay.cells[activeIdx];
+        const focusIdx = hoveredIdx >= 0 ? hoveredIdx : activeIdx;
+        const targetX = lay.startX + focusIdx * lay.slotW;
         if (!inited) {
-          lensX.snap(tc.x);
-          lensY.snap(tc.y);
+          lensX.snap(targetX);
           inited = true;
         } else {
-          lensX.set(tc.x);
-          lensY.set(tc.y);
+          lensX.set(targetX);
         }
         lensX.step(dt);
-        lensY.step(dt);
+        statusPop.set(1);
+        const sp = FORMA.clamp(statusPop.step(dt), 0.78, 1.06);
 
-        const activeCol = activeIdx === 3 ? accent : MODES[activeIdx].col;
+        const activeCol = focusIdx === 0 ? accent : MODES[focusIdx].col;
+        const speedRatio = Math.min(0.32, Math.abs(lensX.velocity) * 0.0005 / Math.max(S, 0.5));
+        const stretchX = 1 + speedRatio;
+        const lw = 76 * S;
+        const lh = (lay.barH - 14 * S) / Math.sqrt(stretchX);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050507' : '#f4f5f8';
+          ctx.fillStyle = dark ? '#050507' : '#f5f6fa';
           ctx.fillRect(0, 0, bw, bh);
-
-          const ag = ctx.createRadialGradient(lensX.value, lensY.value, 12, lay.cx, lay.cy, 210);
-          ag.addColorStop(0, dark ? 'rgba(88,86,214,0.24)' : 'rgba(88,86,214,0.16)');
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Outer frosted deck
-          ctx.beginPath();
-          ctx.roundRect(lay.cx - lay.panelW * 0.5, lay.cy - lay.panelH * 0.5, lay.panelW, lay.panelH, 26);
-          ctx.fillStyle = dark ? 'rgba(24,24,30,0.82)' : 'rgba(255,255,255,0.82)';
-          ctx.fill();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          for (let i = 0; i < MODES.length; i++) {
-            const c = lay.cells[i];
-            const m = MODES[i];
-            const isAct = i === activeIdx;
-            const col = i === 3 ? accent : m.col;
-
-            ctx.beginPath();
-            ctx.roundRect(c.x - c.w * 0.5, c.y - c.h * 0.5, c.w, c.h, 18);
-            ctx.fillStyle = isAct
-              ? (dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.92)')
-              : (dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)');
-            ctx.fill();
-
-            // Icon circle
-            const ix = c.x - c.w * 0.5 + 26;
-            ctx.beginPath();
-            ctx.arc(ix, c.y, 16, 0, Math.PI * 2);
-            ctx.fillStyle = isAct ? col : (dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)');
-            ctx.fill();
-            drawFocusIcon(ctx, m.id, ix, c.y, isAct ? '#ffffff' : col);
-
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = isAct ? (dark ? '#ffffff' : '#111111') : (dark ? 'rgba(245,245,247,0.78)' : '#2c2c2e');
-            ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.fillText(m.label, ix + 24, c.y - 7);
-
-            ctx.fillStyle = isAct ? col : (dark ? 'rgba(245,245,247,0.46)' : 'rgba(60,60,67,0.55)');
-            ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-            ctx.fillText(isAct ? 'On · ' + m.sub : m.sub, ix + 24, c.y + 10);
-          }
         });
 
-        const stretchX = 1 + Math.min(0.18, Math.abs(lensX.velocity) * 0.00035);
         surface.render(
           [
-            { x: lensX.value, y: lensY.value, w: tc.w, h: tc.h, r: 18, stretchX },
+            { x: lay.cx, y: lay.cy, w: lay.barW, h: lay.barH, r: lay.barH * 0.5 },
+            { x: lensX.value, y: lay.cy, w: lw, h: lh, r: lh * 0.5, stretchX },
+            { x: lay.cx, y: lay.statusY, w: lay.statusW * (0.94 + 0.06 * sp), h: lay.statusH * (0.94 + 0.06 * sp), r: lay.statusH * 0.5 },
           ],
           {
             time: elapsed,
             dark,
             refract,
             smoothK,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.13 : 0.14,
+            bevelWidth: 0.03,
+            dispersion: 0.0048,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.16 : 0.34,
             accent: activeCol,
+            glowColor: activeCol,
+            glowStrength: 0.58,
           }
         );
+
+        // Foreground crisp sliding glass lens, 4 SF-style glyphs & status pill label
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Elevated sliding glass pill
+        const lDrawW = lw * stretchX;
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX.value - lDrawW * 0.5, lay.cy - lh * 0.5, lDrawW, lh, lh * 0.5);
+        const lg = fgCtx.createLinearGradient(lensX.value, lay.cy - lh * 0.5, lensX.value, lay.cy + lh * 0.5);
+        if (dark) {
+          lg.addColorStop(0, 'rgba(255,255,255,0.18)');
+          lg.addColorStop(1, 'rgba(255,255,255,0.06)');
+        } else {
+          lg.addColorStop(0, 'rgba(255,255,255,0.96)');
+          lg.addColorStop(1, 'rgba(244,247,255,0.72)');
+        }
+        fgCtx.fillStyle = lg;
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
+        fgCtx.shadowBlur = 12 * S;
+        fgCtx.shadowOffsetY = 3 * S;
+        fgCtx.fill();
+        fgCtx.shadowColor = 'transparent';
+        fgCtx.lineWidth = 1.3;
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.98)';
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        // 4 Focus glyphs
+        for (let i = 0; i < MODES.length; i++) {
+          const ix = lay.startX + i * lay.slotW;
+          const isAct = i === focusIdx;
+          const col = isAct ? activeCol : (dark ? 'rgba(245,245,247,0.62)' : '#6e6e73');
+          drawFocusGlyph(fgCtx, MODES[i].id, ix, lay.cy, S, col, isAct);
+        }
+
+        // Bottom status pill content: dot + bold mode name + " · Focus On"
+        fgCtx.save();
+        fgCtx.translate(lay.cx, lay.statusY);
+        fgCtx.scale(0.94 + 0.06 * sp, 0.94 + 0.06 * sp);
+        const namePart = MODES[focusIdx].label;
+        const suffixPart = ' · Focus On';
+        fgCtx.font = '600 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const w1 = fgCtx.measureText(namePart).width;
+        fgCtx.font = '500 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        const w2 = fgCtx.measureText(suffixPart).width;
+        const dotGap = 13 * S;
+        const totalW = dotGap + w1 + w2;
+        const sx0 = -totalW * 0.5;
+
+        fgCtx.beginPath();
+        fgCtx.arc(sx0 + 3.5 * S, 0, 3.6 * S, 0, Math.PI * 2);
+        fgCtx.fillStyle = activeCol;
+        fgCtx.fill();
+
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111111';
+        fgCtx.font = '600 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(namePart, sx0 + dotGap, 0.5 * S);
+
+        fgCtx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : '#6e6e73';
+        fgCtx.font = '500 ' + (12.5 * S).toFixed(1) + 'px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+        fgCtx.fillText(suffixPart, sx0 + dotGap + w1, 0.5 * S);
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },

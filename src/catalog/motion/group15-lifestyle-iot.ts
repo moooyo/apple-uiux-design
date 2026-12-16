@@ -14,100 +14,133 @@ export const MOTION_GROUP_15: ComponentItem[] = [
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '冰晶主色', labelEn: 'Ice Glow', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '冰晶主色', labelEn: 'Ice Glow', type: 'color', defaultValue: '#60a5fa' },
       { key: 'streak', labelZh: '连胜天数', labelEn: 'Streak Days', type: 'range', defaultValue: 14, min: 3, max: 99, step: 1 },
-      { key: 'shimmer', labelZh: '结晶光强', labelEn: 'Shimmer Intensity', type: 'range', defaultValue: 0.85, min: 0.3, max: 1.4, step: 0.05 },
+      { key: 'shimmer', labelZh: '结晶光强', labelEn: 'Shimmer Intensity', type: 'range', defaultValue: 1.0, min: 0.3, max: 1.5, step: 0.05 },
     ],
     designNotes: {
-      intentZh: '以多面晶体盾牌隐喻连胜保护状态，用冷色调高光扫射传递安全与奖励感。',
-      intentEn: 'Uses a faceted ice shield with specular sweep to communicate active streak protection.',
+      intentZh: '以暗黑金属刻面六边护盾与环绕结晶星芒隐喻连胜保护状态，用冷色调边缘流光传递安全与守护感。',
+      intentEn: 'Uses a dark metallic hexagonal shield with orbiting frost glints and snowflake crest to convey active streak protection.',
       useCasesZh: ['语言学习连胜保护', '打卡习惯守护章', '会员权益激活徽章'],
       useCasesEn: ['Language streak freeze', 'Habit protection badge', 'Membership shield activation'],
-      engineeringZh: ['通过 Spring 驱动护盾缩放回弹与脉冲波纹，并以 SVG 线性渐变位移实现冰晶扫光。'],
-      engineeringEn: ['Combines Spring scale pop, expanding frost ring, and animated SVG gradient shimmer.'],
+      engineeringZh: ['沿护盾六边轮廓插值驱动双冰晶光点环绕，并叠加弹簧点击脉冲与护盾冲击波环。'],
+      engineeringEn: ['Interpolates twin specular glints around the hexagonal perimeter with spring pulse and frost shockwave ring.'],
     },
     html: `
-<div class="sfs-card" id="sfsCard">
-  <div class="sfs-halo" id="sfsHalo"></div>
-  <div class="sfs-ring" id="sfsRing"></div>
+<div class="sfs-root" id="sfsCard">
+  <div class="sfs-ambient" id="sfsHalo"></div>
+  <div class="sfs-shock" id="sfsRing"></div>
   <div class="sfs-emblem" id="sfsEmblem">
-    <svg viewBox="0 0 120 132" width="108" height="118">
+    <svg class="sfs-svg" viewBox="0 0 260 260" width="248" height="248">
       <defs>
-        <linearGradient id="sfsGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#e0f2fe" />
-          <stop offset="45%" stop-color="var(--accent)" />
-          <stop offset="100%" stop-color="#0369a1" />
+        <linearGradient id="sfsBodyGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="#1e293b" />
+          <stop offset="48%" stop-color="#0f1726" />
+          <stop offset="100%" stop-color="#070a11" />
         </linearGradient>
-        <linearGradient id="sfsSweep" x1="0" y1="0" x2="1" y2="0.4">
+        <linearGradient id="sfsEdgeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="rgba(186,230,253,0.75)" />
+          <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="rgba(147,197,253,0.22)" />
+        </linearGradient>
+        <linearGradient id="sfsSweep" x1="0" y1="0" x2="1" y2="0.35">
           <stop offset="0%" stop-color="rgba(255,255,255,0)" />
-          <stop offset="50%" stop-color="rgba(255,255,255,0.85)" />
+          <stop offset="50%" stop-color="rgba(186,230,253,0.26)" />
           <stop offset="100%" stop-color="rgba(255,255,255,0)" />
         </linearGradient>
-        <clipPath id="sfsClip">
-          <path d="M60 8 L108 26 L102 74 C98 98 80 115 60 124 C40 115 22 98 18 74 L12 26 Z" />
+        <linearGradient id="sfsHexGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7dd3fc" />
+          <stop offset="100%" stop-color="#2563eb" />
+        </linearGradient>
+        <radialGradient id="sfsSparkGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="32%" stop-color="#93c5fd" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="sfsShieldClip">
+          <path d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" />
         </clipPath>
       </defs>
-      <path class="sfs-base" d="M60 8 L108 26 L102 74 C98 98 80 115 60 124 C40 115 22 98 18 74 L12 26 Z" fill="url(#sfsGrad)" />
-      <g clip-path="url(#sfsClip)">
-        <polygon points="60,8 108,26 60,64" fill="rgba(255,255,255,0.22)" />
-        <polygon points="60,8 12,26 60,64" fill="rgba(255,255,255,0.08)" />
-        <polygon points="60,64 102,74 60,124" fill="rgba(0,0,0,0.16)" />
-        <polygon points="60,64 18,74 60,124" fill="rgba(255,255,255,0.12)" />
-        <rect id="sfsShimmer" x="-80" y="0" width="70" height="140" fill="url(#sfsSweep)" transform="skewX(-22)" />
+
+      <!-- Outer concentric orbit rings -->
+      <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(148,197,255,0.11)" stroke-width="1" stroke-dasharray="2 6" />
+      <circle id="sfsOrbitRing" cx="130" cy="130" r="102" fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="1" />
+      <circle cx="130" cy="130" r="90" fill="none" stroke="rgba(125,211,252,0.08)" stroke-width="1" />
+
+      <!-- Shield main body -->
+      <path d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" fill="url(#sfsBodyGrad)" />
+
+      <!-- Subtle facets + animated shimmer -->
+      <g clip-path="url(#sfsShieldClip)">
+        <polygon points="130,34 211,84 130,126" fill="rgba(186,230,253,0.06)" />
+        <polygon points="130,34 49,84 130,126" fill="rgba(255,255,255,0.025)" />
+        <polygon points="130,126 211,158 130,226" fill="rgba(0,0,0,0.28)" />
+        <rect id="sfsShimmer" x="-90" y="20" width="90" height="220" fill="url(#sfsSweep)" transform="skewX(-24)" />
       </g>
-      <path d="M60 8 L108 26 L102 74 C98 98 80 115 60 124 C40 115 22 98 18 74 L12 26 Z" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" />
-      <path d="M60 36 L60 82 M42 48 L78 70 M78 48 L42 70" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.95" />
-      <circle cx="60" cy="59" r="5" fill="#ffffff" />
+
+      <!-- Inner bevel border & outer rim stroke -->
+      <path d="M130 43 C133 43 136 44 139 46 L194 77 C199 80 202 85 202 91 L202 151 C202 159 198 166 192 171 L139 211 C134 215 126 215 121 211 L68 171 C62 166 58 159 58 151 L58 91 C58 85 61 80 66 77 L121 46 C124 44 127 43 130 43 Z" fill="none" stroke="rgba(147,197,253,0.16)" stroke-width="1" />
+      <path id="sfsPerimeter" d="M130 34 C134 34 138 35 142 38 L202 72 C208 75 211 81 211 88 L211 154 C211 163 207 171 200 177 L141 221 C134 226 126 226 119 221 L60 177 C53 171 49 163 49 154 L49 88 C49 81 52 75 58 72 L118 38 C122 35 126 34 130 34 Z" fill="none" stroke="url(#sfsEdgeGrad)" stroke-width="1.6" />
+
+      <!-- Center hexagon snowflake crest -->
+      <g id="sfsCrest" transform="translate(130, 102)">
+        <polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="url(#sfsHexGrad)" fill-opacity="0.28" stroke="rgba(186,230,253,0.75)" stroke-width="1.2" />
+        <g stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round">
+          <line x1="0" y1="-9.5" x2="0" y2="9.5" />
+          <line x1="-8.2" y1="-4.75" x2="8.2" y2="4.75" />
+          <line x1="8.2" y1="-4.75" x2="-8.2" y2="4.75" />
+          <path d="M-2.2,-7.2 L0,-5.2 L2.2,-7.2 M-2.2,7.2 L0,5.2 L2.2,7.2" fill="none" stroke-width="1.15" />
+        </g>
+        <circle cx="0" cy="0" r="2" fill="#ffffff" />
+      </g>
+
+      <!-- 3 bottom status micro dots -->
+      <circle cx="122" cy="186" r="1.4" fill="rgba(148,163,184,0.45)" />
+      <circle cx="130" cy="186" r="1.8" fill="rgba(186,230,253,0.9)" />
+      <circle cx="138" cy="186" r="1.4" fill="rgba(148,163,184,0.45)" />
+
+      <!-- Twin orbiting crystalline glints along shield edge -->
+      <g id="sfsGlintA">
+        <circle cx="0" cy="0" r="13" fill="url(#sfsSparkGrad)" />
+        <circle cx="0" cy="0" r="2.2" fill="#ffffff" />
+      </g>
+      <g id="sfsGlintB">
+        <circle cx="0" cy="0" r="11" fill="url(#sfsSparkGrad)" />
+        <circle cx="0" cy="0" r="1.9" fill="#e0f2fe" />
+      </g>
     </svg>
-    <div class="sfs-shards" id="sfsShards"></div>
-  </div>
-  <div class="sfs-info">
-    <div class="sfs-pill" id="sfsPill"><span class="sfs-dot"></span><span id="sfsState">FREEZE ARMED</span></div>
-    <div class="sfs-title"><span class="tabular" id="sfsDays">14</span> Day Streak</div>
-    <div class="sfs-sub">Tap shield to pulse crystalline barrier</div>
+
+    <div class="sfs-pill" id="sfsPill">
+      <span class="sfs-dot"></span>
+      <span class="sfs-pill-txt" id="sfsLabel">14-Day Protected</span>
+    </div>
   </div>
 </div>`,
     css: `
-.sfs-card {
+.sfs-root {
   position: relative;
-  width: 368px;
-  height: 186px;
-  border-radius: 26px;
-  padding: 20px 24px;
-  background: linear-gradient(150deg, rgba(24,28,38,0.92), rgba(11,13,18,0.96));
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14);
+  width: 268px;
+  height: 268px;
   display: flex;
   align-items: center;
-  gap: 22px;
+  justify-content: center;
   cursor: pointer;
-  overflow: hidden;
+  user-select: none;
 }
-[data-theme="light"] .sfs-card {
-  background: linear-gradient(150deg, #ffffff, #eef6fc);
-  border-color: rgba(2,132,199,0.18);
-  box-shadow: 0 18px 38px rgba(2,132,199,0.12), inset 0 1px 0 #ffffff;
-}
-.sfs-halo {
+.sfs-ambient {
   position: absolute;
-  left: 16px;
-  top: 50%;
-  width: 150px;
-  height: 150px;
+  width: 210px;
+  height: 210px;
   border-radius: 50%;
-  transform: translateY(-50%);
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  opacity: 0.28;
-  filter: blur(18px);
+  background: radial-gradient(circle, var(--accent) 0%, rgba(37,99,235,0.16) 45%, transparent 72%);
+  opacity: 0.24;
+  filter: blur(26px);
   pointer-events: none;
 }
-.sfs-ring {
+.sfs-shock {
   position: absolute;
-  left: 26px;
-  top: 50%;
-  width: 108px;
-  height: 108px;
-  margin-top: -54px;
+  width: 196px;
+  height: 196px;
   border-radius: 50%;
   border: 1.5px solid var(--accent);
   opacity: 0;
@@ -115,68 +148,50 @@ export const MOTION_GROUP_15: ComponentItem[] = [
 }
 .sfs-emblem {
   position: relative;
-  width: 108px;
-  height: 118px;
-  flex-shrink: 0;
+  width: 248px;
+  height: 248px;
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: transform;
-  filter: drop-shadow(0 10px 22px rgba(56,189,248,0.38));
+  filter: drop-shadow(0 18px 34px rgba(0,0,0,0.65));
 }
-.sfs-shards {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.sfs-shard {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  background: #e0f2fe;
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  box-shadow: 0 0 8px var(--accent);
-}
-.sfs-info {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.sfs-svg {
+  display: block;
+  overflow: visible;
 }
 .sfs-pill {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: fit-content;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 99px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  background: rgba(56,189,248,0.14);
-  border: 1px solid rgba(56,189,248,0.32);
+  background: rgba(10,16,28,0.88);
+  border: 1px solid rgba(147,197,253,0.34);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .sfs-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #7dd3fc;
   box-shadow: 0 0 8px var(--accent);
 }
-.sfs-title {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--ink);
+.sfs-pill-txt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
 }
-.sfs-sub {
-  font-size: 12px;
-  color: var(--ink-2);
-  line-height: 1.35;
+[data-theme="light"] .sfs-emblem {
+  filter: drop-shadow(0 18px 28px rgba(15,23,42,0.22));
 }
 `,
     js: `
@@ -185,103 +200,102 @@ const emblem = document.getElementById('sfsEmblem');
 const halo = document.getElementById('sfsHalo');
 const ring = document.getElementById('sfsRing');
 const shimmer = document.getElementById('sfsShimmer');
-const shardsWrap = document.getElementById('sfsShards');
-const daysEl = document.getElementById('sfsDays');
-const stateEl = document.getElementById('sfsState');
+const perimeter = document.getElementById('sfsPerimeter');
+const glintA = document.getElementById('sfsGlintA');
+const glintB = document.getElementById('sfsGlintB');
+const labelEl = document.getElementById('sfsLabel');
+const crest = document.getElementById('sfsCrest');
 const idle = FORMA.createIdleController(card, 2400);
 
-const shardCount = 6;
-const shards = [];
-for (let i = 0; i < shardCount; i++) {
-  const el = document.createElement('div');
-  el.className = 'sfs-shard';
-  shardsWrap.appendChild(el);
-  shards.push({ el, angle: (i / shardCount) * Math.PI * 2 });
-}
-
+const totalLen = perimeter.getTotalLength();
 const scaleSp = new FORMA.Spring(1, { stiffness: 300, damping: 18 });
 const tiltSp = new FORMA.Spring(0, { stiffness: 220, damping: 20 });
-const ringSp = new FORMA.Spring(0, { stiffness: 120, damping: 18 });
+const ringSp = new FORMA.Spring(0, { stiffness: 115, damping: 18 });
 let armed = true;
-let burstAge = 0.2;
+let burstAge = 0.5;
 let lastCycle = -1;
 
-function triggerShield(toggle) {
+function syncLabel() {
+  const days = Math.round(Number(FORMA.params.streak) || 14);
+  labelEl.textContent = armed ? days + '-Day Protected' : 'Freeze Standby';
+}
+
+function triggerPulse(toggle) {
   if (toggle) armed = !armed;
-  scaleSp.value = 0.88;
-  scaleSp.target = armed ? 1.04 : 0.96;
-  scaleSp.impulse(2.8);
+  scaleSp.value = 0.92;
+  scaleSp.target = 1;
+  scaleSp.impulse(2.4);
   ringSp.snap(0);
   ringSp.set(1);
   burstAge = 0;
-  stateEl.textContent = armed ? 'FREEZE ARMED' : 'STANDBY MODE';
+  syncLabel();
 }
 
-function syncParams() {
-  daysEl.textContent = String(Math.round(Number(FORMA.params.streak) || 14));
-}
-syncParams();
-FORMA.onUpdate(syncParams);
+syncLabel();
+FORMA.onUpdate(syncLabel);
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
-  scaleSp.set(0.92);
+  scaleSp.set(0.94);
 });
 card.addEventListener('pointerup', () => {
   idle.markInput();
-  triggerShield(true);
+  triggerPulse(false);
 });
 card.addEventListener('pointermove', (e) => {
   const r = card.getBoundingClientRect();
   const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-  tiltSp.set(nx * 10);
+  tiltSp.set(nx * 6);
 });
-card.addEventListener('pointerleave', () => {
-  tiltSp.set(0);
-});
+card.addEventListener('pointerleave', () => tiltSp.set(0));
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const shimmerPower = Number(FORMA.params.shimmer) || 0.85;
+  const power = Number(FORMA.params.shimmer) || 1.0;
+
   if (idle.idle) {
-    const cycle = Math.floor(t / 3.2);
+    const cycle = Math.floor(t / 3.4);
     if (cycle !== lastCycle) {
       lastCycle = cycle;
       armed = true;
-      triggerShield(false);
+      syncLabel();
+      ringSp.snap(0);
+      ringSp.set(1);
+      burstAge = 0;
     }
-    tiltSp.set(Math.sin(t * 1.4) * 5);
+    tiltSp.set(Math.sin(t * 1.1) * 2.5);
   }
   burstAge += dt;
-  if (burstAge > 0.45 && armed) scaleSp.set(1);
 
   const sc = scaleSp.step(dt);
   const tilt = tiltSp.step(dt);
   const rp = ringSp.step(dt);
-  const floatY = Math.sin(t * 2.4) * 3.5;
+  const floatY = Math.sin(t * 1.9) * 2.5;
 
-  emblem.style.transform = 'translateY(' + floatY.toFixed(2) + 'px) rotate(' + (tilt * 0.5).toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+  emblem.style.transform = 'translateY(' + floatY.toFixed(2) + 'px) rotate(' + (tilt * 0.45).toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
 
-  const sweepPhase = ((t * 0.55) % 1);
-  const sx = -90 + sweepPhase * 280;
-  shimmer.setAttribute('x', sx.toFixed(1));
-  shimmer.setAttribute('opacity', (armed ? 0.9 * shimmerPower : 0.25).toFixed(2));
+  const pA = ((t * 0.24 + 0.14) % 1) * totalLen;
+  const pB = ((t * 0.24 + 0.64) % 1) * totalLen;
+  const ptA = perimeter.getPointAtLength(pA);
+  const ptB = perimeter.getPointAtLength(pB);
+  const pulseA = 0.85 + Math.sin(t * 5.2) * 0.2;
+  const pulseB = 0.82 + Math.cos(t * 4.7) * 0.2;
 
-  const glowOp = (armed ? 0.26 + Math.sin(t * 3.1) * 0.09 : 0.08) * shimmerPower;
-  halo.style.opacity = FORMA.clamp(glowOp, 0.05, 0.65).toFixed(3);
+  glintA.setAttribute('transform', 'translate(' + ptA.x.toFixed(1) + ',' + ptA.y.toFixed(1) + ') scale(' + (pulseA * power).toFixed(2) + ')');
+  glintB.setAttribute('transform', 'translate(' + ptB.x.toFixed(1) + ',' + ptB.y.toFixed(1) + ') scale(' + (pulseB * power).toFixed(2) + ')');
+  glintA.setAttribute('opacity', armed ? '1' : '0.28');
+  glintB.setAttribute('opacity', armed ? '0.92' : '0.22');
 
-  ring.style.transform = 'scale(' + (0.85 + rp * 0.85).toFixed(3) + ')';
-  ring.style.opacity = ((1 - rp) * (armed ? 0.75 : 0.2)).toFixed(3);
+  const sweep = (t * 0.42) % 1;
+  shimmer.setAttribute('x', (-110 + sweep * 420).toFixed(1));
+  shimmer.setAttribute('opacity', (armed ? 0.9 * power : 0.2).toFixed(2));
 
-  for (let i = 0; i < shards.length; i++) {
-    const s = shards[i];
-    const ang = s.angle + t * 0.65;
-    const rad = 48 + Math.sin(t * 2.8 + i) * 5 + (1 - Math.min(1, burstAge * 1.6)) * 12;
-    const x = Math.cos(ang) * rad;
-    const y = Math.sin(ang) * rad * 0.92;
-    s.el.style.transform = 'translate(' + (x - 3.5).toFixed(1) + 'px,' + (y - 3.5).toFixed(1) + 'px) scale(' + (armed ? (0.75 + 0.35 * Math.sin(t * 4 + i)) : 0.3).toFixed(2) + ')';
-    s.el.style.opacity = (armed ? 0.85 : 0.2).toFixed(2);
-  }
+  const crestScale = 1 + Math.sin(t * 2.8) * 0.035;
+  crest.setAttribute('transform', 'translate(130, 102) scale(' + crestScale.toFixed(3) + ')');
+
+  halo.style.opacity = FORMA.clamp((armed ? 0.24 + Math.sin(t * 2.6) * 0.08 : 0.08) * power, 0.06, 0.55).toFixed(3);
+  ring.style.transform = 'scale(' + (0.94 + rp * 0.46).toFixed(3) + ')';
+  ring.style.opacity = ((1 - rp) * (armed ? 0.48 : 0.12)).toFixed(3);
 });
 `,
   },
@@ -293,290 +307,275 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '课程章节完成度胶囊',
     titleEn: 'Course Chapter Progress Pill',
-    summaryZh: '圆润课程进度胶囊条，平滑推进完成度并在达成 100% 时弹出金色奖杯勾号与庆祝微光。',
-    summaryEn: 'Module progress pill animating smooth completion fill and popping a golden trophy checkmark at 100%.',
+    summaryZh: '极简苹果风课程章节进度卡，六段胶囊逐节填充并实时同步当前课节名称与完成百分比。',
+    summaryEn: 'Clean Apple-style module progress card filling six segmented lesson pills with live lesson captions and completion badge.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '进度条色', labelEn: 'Progress Color', type: 'color', defaultValue: '#34c759' },
-      { key: 'lessons', labelZh: '章节课节数', labelEn: 'Total Lessons', type: 'range', defaultValue: 8, min: 4, max: 12, step: 1 },
-      { key: 'bounce', labelZh: '奖杯回弹', labelEn: 'Trophy Bounce', type: 'range', defaultValue: 1.15, min: 0.7, max: 1.6, step: 0.05 },
+      { key: 'accent', labelZh: '进度条色', labelEn: 'Progress Color', type: 'color', defaultValue: '#2563eb' },
+      { key: 'lessons', labelZh: '章节课节数', labelEn: 'Total Lessons', type: 'range', defaultValue: 6, min: 4, max: 8, step: 1 },
+      { key: 'bounce', labelZh: '完成回弹', labelEn: 'Complete Bounce', type: 'range', defaultValue: 1.1, min: 0.7, max: 1.6, step: 0.05 },
     ],
     designNotes: {
-      intentZh: '让单章课程收尾具备明确的视觉回报，用弹簧奖杯弹出替代生硬的静态对勾。',
-      intentEn: 'Rewards module completion with a crisp progress fill and spring-popping golden trophy badge.',
+      intentZh: '用清晰的分段胶囊把课程进度具象为逐节推进的视觉节奏，让每完成一小节都有即时的微反馈。',
+      intentEn: 'Breaks module completion into tactile lesson segments with glowing active leading edge and live status footer.',
       useCasesZh: ['在线课程大纲节点', 'Onboarding 清单胶囊', '技能树阶段完成提示'],
       useCasesEn: ['Course syllabus items', 'Onboarding checklist pills', 'Skill tree milestones'],
-      engineeringZh: ['进度条与奖杯图标采用独立 Spring 参数，满槽瞬间触发 6 道放射微光粒子。'],
-      engineeringEn: ['Separate fill and trophy springs trigger a 6-ray sparkle burst upon crossing 99.5%.'],
+      engineeringZh: ['连续进度弹簧映射到 N 枚独立胶囊槽填充比例，支持点击任意小节跳转并在满额时触发徽章回弹。'],
+      engineeringEn: ['Maps a continuous Spring progress value across N segment fills with click-to-jump and completion badge bounce.'],
     },
     html: `
 <div class="cpp-wrap" id="cppWrap">
-  <div class="cpp-pill" id="cppPill">
+  <div class="cpp-card" id="cppPill">
     <div class="cpp-top">
-      <div class="cpp-meta">
-        <span class="cpp-tag">MODULE 04</span>
-        <span class="cpp-title">Spatial Motion Craft</span>
+      <div class="cpp-title-row">
+        <span class="cpp-dot"></span>
+        <span class="cpp-title">Module 04 · Micro-Physics</span>
       </div>
-      <div class="cpp-badge-wrap">
-        <div class="cpp-rays" id="cppRays"></div>
-        <div class="cpp-trophy" id="cppTrophy">
-          <svg viewBox="0 0 28 28" width="24" height="24">
-            <path d="M9 6h10v6a5 5 0 0 1-10 0V6Z" fill="currentColor"/>
-            <path d="M9 8H6a2.5 2.5 0 0 0 2.5 3.5H9M19 8h3a2.5 2.5 0 0 1-2.5 3.5H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M14 17v4M10.5 21h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          <span class="cpp-check" id="cppCheck">✓</span>
-        </div>
-      </div>
+      <div class="cpp-ratio mono" id="cppRatio">1 / 6</div>
     </div>
-    <div class="cpp-track" id="cppTrack">
-      <div class="cpp-fill" id="cppFill"><div class="cpp-sheen"></div></div>
-    </div>
+    <div class="cpp-segs" id="cppSegs"></div>
     <div class="cpp-foot">
-      <span class="cpp-count tabular" id="cppCount">6 / 8 lessons</span>
-      <span class="cpp-pct mono" id="cppPct">75%</span>
+      <span class="cpp-caption" id="cppCount">Lesson 02 · Easing &amp; Arcs</span>
+      <span class="cpp-pct mono" id="cppPct">17%</span>
     </div>
   </div>
 </div>`,
     css: `
 .cpp-wrap {
-  width: 396px;
+  width: 382px;
   padding: 8px;
 }
-.cpp-pill {
+.cpp-card {
   position: relative;
-  border-radius: 26px;
-  padding: 18px 22px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 16px 36px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.7);
+  border-radius: 22px;
+  padding: 20px 22px 18px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 18px 42px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
   cursor: pointer;
-  touch-action: none;
-  will-change: transform;
+  user-select: none;
 }
-[data-theme="dark"] .cpp-pill {
-  box-shadow: 0 20px 44px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.09);
+[data-theme="dark"] .cpp-card {
+  background: #14171f;
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.55);
 }
 .cpp-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
-.cpp-meta {
+.cpp-title-row {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 8px;
 }
-.cpp-tag {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+.cpp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .cpp-title {
-  font-size: 17px;
+  font-size: 13.5px;
   font-weight: 650;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
-.cpp-badge-wrap {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cpp-rays {
-  position: absolute;
-  inset: -6px;
-  pointer-events: none;
-}
-.cpp-ray {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 3px;
-  height: 9px;
+.cpp-ratio {
+  padding: 4px 12px;
   border-radius: 99px;
-  background: #f59e0b;
-  transform-origin: center;
-}
-.cpp-trophy {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--card-surface);
-  color: var(--ink-3);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.32);
   will-change: transform;
-  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease;
 }
-.cpp-trophy.is-done {
-  background: linear-gradient(145deg, #fde047, #f59e0b);
-  color: #451a03;
-  border-color: rgba(251,191,36,0.8);
-  box-shadow: 0 8px 20px rgba(245,158,11,0.42);
+.cpp-segs {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
 }
-.cpp-check {
-  position: absolute;
-  right: -3px;
-  bottom: -2px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--apple-green);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
+.cpp-seg-col {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  border: 2px solid var(--card-bg);
-  transform: scale(0);
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  gap: 6px;
+  cursor: pointer;
 }
-.cpp-trophy.is-done .cpp-check {
-  transform: scale(1);
-}
-.cpp-track {
+.cpp-seg-track {
   position: relative;
-  height: 12px;
+  width: 100%;
+  height: 11px;
   border-radius: 99px;
-  background: var(--card-surface);
+  background: #eef2f7;
   overflow: hidden;
-  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 2px rgba(15,23,42,0.06);
 }
-.cpp-fill {
+[data-theme="dark"] .cpp-seg-track {
+  background: rgba(255,255,255,0.09);
+}
+.cpp-seg-fill {
   position: relative;
   height: 100%;
-  width: 75%;
+  width: 0%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), #22c55e);
-  overflow: hidden;
+  background: linear-gradient(90deg, var(--accent), #3b82f6);
+  box-shadow: 0 0 10px rgba(37,99,235,0.35);
 }
-.cpp-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-  transform: translateX(-100%);
-  animation: cppSheen 2.4s ease-in-out infinite;
+.cpp-seg-num {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  transition: color 180ms ease;
 }
-@keyframes cppSheen {
-  0% { transform: translateX(-120%); }
-  65%, 100% { transform: translateX(140%); }
+.cpp-seg-col.is-active .cpp-seg-num {
+  color: var(--accent);
 }
 .cpp-foot {
-  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  color: var(--ink-2);
+  font-size: 11.5px;
+  color: #64748b;
+}
+[data-theme="dark"] .cpp-foot {
+  color: #94a3b8;
+}
+.cpp-caption {
+  font-weight: 500;
 }
 .cpp-pct {
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--ink);
+  transition: color 200ms ease;
+}
+.cpp-pct.is-done {
+  color: var(--accent);
 }
 `,
     js: `
-const pill = document.getElementById('cppPill');
-const track = document.getElementById('cppTrack');
-const fill = document.getElementById('cppFill');
+const card = document.getElementById('cppPill');
+const segsWrap = document.getElementById('cppSegs');
+const ratioEl = document.getElementById('cppRatio');
 const countEl = document.getElementById('cppCount');
 const pctEl = document.getElementById('cppPct');
-const trophy = document.getElementById('cppTrophy');
-const raysWrap = document.getElementById('cppRays');
-const idle = FORMA.createIdleController(pill, 2400);
+const idle = FORMA.createIdleController(card, 2600);
 
-const rays = [];
-for (let i = 0; i < 8; i++) {
-  const r = document.createElement('div');
-  r.className = 'cpp-ray';
-  raysWrap.appendChild(r);
-  rays.push({ el: r, angle: (i / 8) * Math.PI * 2 });
-}
+const lessonNames = [
+  'Timing & Velocity',
+  'Easing & Arcs',
+  'Mass & Inertia',
+  'Friction & Glide',
+  'Spring Damping',
+  'Spatial Continuity',
+  'Gesture Momentum',
+  'Haptic Polish'
+];
 
-const progSp = new FORMA.Spring(0.62, { stiffness: 160, damping: 20 });
-const trophySp = new FORMA.Spring(1, { stiffness: 320, damping: 14 });
-const raySp = new FORMA.Spring(0, { stiffness: 140, damping: 18 });
+let totalLessons = 6;
+let segFills = [];
+let segCols = [];
+
+const progSp = new FORMA.Spring(0.17, { stiffness: 120, damping: 20 });
+const badgeSp = new FORMA.Spring(1, { stiffness: 320, damping: 15 });
 let wasDone = false;
-let dragging = false;
 
-function setFromPointer(clientX) {
-  const rect = track.getBoundingClientRect();
-  const p = FORMA.clamp((clientX - rect.left) / rect.width, 0.08, 1);
-  progSp.set(p > 0.94 ? 1 : p);
+function buildSegments(count) {
+  totalLessons = count;
+  segsWrap.style.gridTemplateColumns = 'repeat(' + count + ', 1fr)';
+  segsWrap.innerHTML = '';
+  segFills = [];
+  segCols = [];
+  for (let i = 0; i < count; i++) {
+    const col = document.createElement('div');
+    col.className = 'cpp-seg-col';
+    col.innerHTML = '<div class="cpp-seg-track"><div class="cpp-seg-fill"></div></div><span class="cpp-seg-num">0' + (i + 1) + '</span>';
+    col.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      idle.markInput();
+      const nextP = (i + 1) / totalLessons;
+      progSp.set(nextP);
+      badgeSp.value = 0.86;
+      badgeSp.target = 1;
+      badgeSp.impulse(3.0);
+    });
+    segsWrap.appendChild(col);
+    segCols.push(col);
+    segFills.push(col.querySelector('.cpp-seg-fill'));
+  }
 }
 
-pill.addEventListener('pointerdown', (e) => {
+function syncParams() {
+  const n = Math.max(4, Math.min(8, Math.round(Number(FORMA.params.lessons) || 6)));
+  if (n !== totalLessons || segFills.length !== n) buildSegments(n);
+}
+syncParams();
+FORMA.onUpdate(syncParams);
+
+card.addEventListener('pointerdown', () => {
   idle.markInput();
-  dragging = true;
-  if (e.target.closest('#cppTrack')) {
-    setFromPointer(e.clientX);
-  } else {
-    progSp.set(progSp.target >= 0.99 ? 0.35 : 1);
-  }
+  const next = progSp.target >= 0.99 ? 1 / totalLessons : Math.min(1, progSp.target + 1 / totalLessons);
+  progSp.set(next);
+  badgeSp.value = 0.88;
+  badgeSp.target = 1;
+  badgeSp.impulse(2.8);
 });
-window.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  idle.markInput();
-  setFromPointer(e.clientX);
-});
-window.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const total = Math.max(4, Math.round(Number(FORMA.params.lessons) || 8));
-  const bounce = Number(FORMA.params.bounce) || 1.15;
+  const bounce = Number(FORMA.params.bounce) || 1.1;
 
   if (idle.idle) {
-    const ph = (t % 4.6) / 4.6;
-    if (ph < 0.25) progSp.set(0.45);
-    else if (ph < 0.5) progSp.set(0.78);
-    else if (ph < 0.85) progSp.set(1.0);
-    else progSp.set(0.35);
+    const cycle = t % 4.2;
+    let targetP;
+    if (cycle < 2.85) {
+      targetP = FORMA.clamp(0.06 + (cycle / 2.85) * 0.96, 0, 1);
+    } else if (cycle < 3.85) {
+      targetP = 1;
+    } else {
+      targetP = 0.08;
+    }
+    progSp.set(targetP);
   }
 
   const p = FORMA.clamp(progSp.step(dt), 0, 1);
   const done = p >= 0.985;
   if (done && !wasDone) {
-    trophy.classList.add('is-done');
-    trophySp.value = 0.78;
-    trophySp.target = 1;
-    trophySp.impulse(4.2 * bounce);
-    raySp.snap(0);
-    raySp.set(1);
-  } else if (!done && wasDone) {
-    trophy.classList.remove('is-done');
-    trophySp.set(0.95);
+    badgeSp.value = 0.84;
+    badgeSp.target = 1;
+    badgeSp.impulse(3.6 * bounce);
   }
   wasDone = done;
 
-  const ts = trophySp.step(dt);
-  const rp = raySp.step(dt);
+  const bs = badgeSp.step(dt);
+  ratioEl.style.transform = 'scale(' + bs.toFixed(3) + ')';
 
-  fill.style.width = (p * 100).toFixed(2) + '%';
-  const completed = Math.round(p * total);
-  countEl.textContent = done ? 'Chapter Complete · ' + total + '/' + total : completed + ' / ' + total + ' lessons';
+  const scaled = p * totalLessons;
+  const completedCount = done ? totalLessons : Math.floor(scaled + 0.02);
+  const currentIdx = Math.min(totalLessons - 1, completedCount);
+
+  for (let i = 0; i < totalLessons; i++) {
+    const segP = FORMA.clamp(scaled - i, 0, 1);
+    segFills[i].style.width = (segP * 100).toFixed(1) + '%';
+    segCols[i].classList.toggle('is-active', segP > 0.05);
+  }
+
+  ratioEl.textContent = completedCount + ' / ' + totalLessons;
   pctEl.textContent = Math.round(p * 100) + '%';
-  trophy.style.transform = 'scale(' + ts.toFixed(3) + ') rotate(' + (done ? Math.sin(t * 4) * 3 : 0).toFixed(1) + 'deg)';
-
-  for (let i = 0; i < rays.length; i++) {
-    const ry = rays[i];
-    const dist = 18 + rp * 18;
-    const x = Math.cos(ry.angle) * dist;
-    const y = Math.sin(ry.angle) * dist;
-    const deg = (ry.angle * 180) / Math.PI + 90;
-    ry.el.style.transform = 'translate(' + (x - 1.5).toFixed(1) + 'px,' + (y - 4.5).toFixed(1) + 'px) rotate(' + deg.toFixed(0) + 'deg) scaleY(' + (1 - rp * 0.6).toFixed(2) + ')';
-    ry.el.style.opacity = done ? ((1 - rp) * 0.95).toFixed(3) : '0';
+  pctEl.classList.toggle('is-done', done);
+  if (done) {
+    countEl.textContent = 'All ' + totalLessons + ' Lessons · Complete';
+  } else {
+    const num = String(currentIdx + 1).padStart(2, '0');
+    countEl.textContent = 'Lesson ' + num + ' · ' + lessonNames[currentIdx % lessonNames.length];
   }
 });
 `,
@@ -589,177 +588,157 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '间隔重复难度反馈条',
     titleEn: 'Spaced Repetition Recall Bar',
-    summaryZh: 'Anki 风格间隔记忆四档反馈胶囊，点击后弹簧跃动并实时刷新下次复习周期徽标。',
-    summaryEn: 'Again / Hard / Good / Easy flashcard interval pills with spring bounce and next-review badge.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑玻璃质感四档间隔重复反馈条，发光钴蓝滑块在 Again / Hard / Good / Easy 间弹性滑移。',
+    summaryEn: 'Dark obsidian four-grade spaced repetition pill dock with luminous spring-gliding blue glass selector.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '主选强调色', labelEn: 'Primary Accent', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '滑块高亮色', labelEn: 'Selector Glow', type: 'color', defaultValue: '#2563eb' },
       { key: 'ease', labelZh: '记忆倍率', labelEn: 'Ease Factor', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1 },
-      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 320, min: 160, max: 480, step: 20 },
+      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 280, min: 140, max: 460, step: 20 },
     ],
     designNotes: {
-      intentZh: '将间隔重复算法抽象为四枚语义色彩清晰的胶囊，用回弹和复习间隔徽标强化反馈闭环。',
-      intentEn: 'Distills spaced-repetition grading into four tactile pills with spring highlights and scheduled interval feedback.',
+      intentZh: '以极简暗黑四格胶囊托盘聚焦记忆反馈决策，用高光玻璃滑块的物理位移建立明确的手感反馈。',
+      intentEn: 'Focuses recall grading into a sleek dark four-slot dock with a glowing blue glass selector gliding smoothly between grades.',
       useCasesZh: ['闪卡背词与题库复习', '知识卡片记忆评估', '学习效率工具栏'],
       useCasesEn: ['Flashcard recall grading', 'Language SRS apps', 'Knowledge review decks'],
-      engineeringZh: ['滑动高亮背景与选中徽章分别由独立弹簧驱动，支持一键切换与倍率实时重算。'],
-      engineeringEn: ['Separate indicator and badge springs recalculate review intervals live when Ease changes.'],
+      engineeringZh: ['单弹簧水平位置驱动发光滑块与背光晕移动，点击任意档位立即回弹并按记忆倍率重算周期。'],
+      engineeringEn: ['A single horizontal Spring drives both the glass pill and ambient glow while Ease live-scales review intervals.'],
     },
     html: `
-<div class="srs-card" id="srsCard">
-  <div class="srs-head">
-    <div>
-      <div class="srs-kicker">SPACED REPETITION · DECK 02</div>
-      <div class="srs-prompt">How well did you recall?</div>
-    </div>
-    <div class="srs-next" id="srsNext">
-      <span class="srs-next-lbl">NEXT</span>
-      <span class="srs-next-val mono" id="srsNextVal">3d</span>
-    </div>
-  </div>
+<div class="srs-dock" id="srsCard">
   <div class="srs-bar" id="srsBar">
+    <div class="srs-glow" id="srsGlow"></div>
     <div class="srs-slider" id="srsSlider"></div>
-    <button class="srs-btn" data-idx="0"><span class="srs-dot" style="background:#ff3b30"></span><span class="srs-lbl">Again</span><span class="srs-int mono" data-base="1" data-unit="m">1m</span></button>
-    <button class="srs-btn" data-idx="1"><span class="srs-dot" style="background:#ff9500"></span><span class="srs-lbl">Hard</span><span class="srs-int mono" data-base="12" data-unit="m">12m</span></button>
-    <button class="srs-btn is-active" data-idx="2"><span class="srs-dot" style="background:#34c759"></span><span class="srs-lbl">Good</span><span class="srs-int mono" data-base="3" data-unit="d">3d</span></button>
-    <button class="srs-btn" data-idx="3"><span class="srs-dot" style="background:#007aff"></span><span class="srs-lbl">Easy</span><span class="srs-int mono" data-base="7" data-unit="d">7d</span></button>
+    <button class="srs-btn is-active" data-idx="0"><span class="srs-dash"></span><span class="srs-lbl">Again</span><span class="srs-sub"><span class="srs-dot"></span><span class="srs-int mono">1m</span></span></button>
+    <button class="srs-btn" data-idx="1"><span class="srs-dash"></span><span class="srs-lbl">Hard</span><span class="srs-sub"><span class="srs-dot"></span><span class="srs-int mono">12h</span></span></button>
+    <button class="srs-btn" data-idx="2"><span class="srs-dash"></span><span class="srs-lbl">Good</span><span class="srs-sub"><span class="srs-dot"></span><span class="srs-int mono">3d</span></span></button>
+    <button class="srs-btn" data-idx="3"><span class="srs-dash"></span><span class="srs-lbl">Easy</span><span class="srs-sub"><span class="srs-dot"></span><span class="srs-int mono">7d</span></span></button>
   </div>
 </div>`,
     css: `
-.srs-card {
-  width: 424px;
-  border-radius: 26px;
-  padding: 20px 20px 18px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 38px rgba(15,23,42,0.08);
-}
-[data-theme="dark"] .srs-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
-}
-.srs-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-.srs-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
-  margin-bottom: 3px;
-}
-.srs-prompt {
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.srs-next {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
-  will-change: transform;
-}
-.srs-next-lbl {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
-}
-.srs-next-val {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--apple-green);
+.srs-dock {
+  position: relative;
+  width: 356px;
+  padding: 6px;
 }
 .srs-bar {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  padding: 5px;
+  padding: 6px;
   border-radius: 18px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #12161f, #090c12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 44px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
 }
-.srs-slider {
+[data-theme="light"] .srs-bar {
+  background: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+  border-color: rgba(15,23,42,0.1);
+  box-shadow: 0 14px 32px rgba(15,23,42,0.12);
+}
+.srs-glow {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  width: calc(25% - 7px);
-  height: calc(100% - 10px);
-  border-radius: 13px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 16px rgba(15,23,42,0.1);
+  top: -10px;
+  left: 6px;
+  height: calc(100% + 20px);
+  border-radius: 20px;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  opacity: 0.42;
+  filter: blur(18px);
   pointer-events: none;
   will-change: transform;
 }
-[data-theme="dark"] .srs-slider {
-  background: #27272c;
-  border-color: rgba(255,255,255,0.14);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+.srs-slider {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  border-radius: 13px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff 12%), color-mix(in srgb, var(--accent) 62%, #09142b 38%));
+  border: 1px solid rgba(191,219,254,0.65);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.5);
+  pointer-events: none;
+  will-change: transform;
 }
 .srs-btn {
   position: relative;
   z-index: 2;
   appearance: none;
-  border: none;
-  background: transparent;
-  padding: 10px 6px;
+  border: 1px solid rgba(255,255,255,0.045);
+  background: rgba(255,255,255,0.02);
+  padding: 10px 6px 11px;
   border-radius: 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   cursor: pointer;
-  color: var(--ink-2);
+  color: #8b95a8;
+  transition: color 200ms ease, border-color 200ms ease;
   will-change: transform;
 }
-.srs-btn.is-active {
-  color: var(--ink);
+[data-theme="light"] .srs-btn {
+  color: #475569;
+  border-color: rgba(15,23,42,0.05);
 }
-.srs-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-bottom: 1px;
+.srs-btn.is-active {
+  color: #ffffff;
+  border-color: transparent;
+  background: transparent;
+}
+.srs-dash {
+  width: 14px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(148,163,184,0.3);
+  transition: background-color 200ms ease, width 200ms ease;
+}
+.srs-btn.is-active .srs-dash {
+  width: 18px;
+  background: rgba(255,255,255,0.88);
 }
 .srs-lbl {
   font-size: 13px;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
-.srs-int {
+.srs-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 10px;
-  color: var(--ink-3);
+  opacity: 0.72;
+}
+.srs-btn.is-active .srs-sub {
+  opacity: 0.96;
+}
+.srs-dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
 }
 `,
     js: `
 const card = document.getElementById('srsCard');
 const bar = document.getElementById('srsBar');
 const slider = document.getElementById('srsSlider');
-const nextPill = document.getElementById('srsNext');
-const nextVal = document.getElementById('srsNextVal');
+const glow = document.getElementById('srsGlow');
 const btns = Array.from(bar.querySelectorAll('.srs-btn'));
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2400);
 
-const colors = ['#ff3b30', '#ff9500', '#34c759', '#007aff'];
-let active = 2;
-const posSp = new FORMA.Spring(2, { stiffness: 320, damping: 24 });
-const badgeSp = new FORMA.Spring(1, { stiffness: 360, damping: 16 });
-const btnSprings = btns.map(() => new FORMA.Spring(1, { stiffness: 380, damping: 18 }));
+let active = 0;
+const posSp = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+const btnSprings = btns.map(() => new FORMA.Spring(1, { stiffness: 360, damping: 18 }));
 
 function formatInterval(idx) {
   const ease = Number(FORMA.params.ease) || 1;
   const bases = [1, 12, 3, 7];
-  const units = ['m', 'm', 'd', 'd'];
+  const units = ['m', 'h', 'd', 'd'];
   const val = Math.max(1, Math.round(bases[idx] * (idx === 0 ? 1 : ease)));
   return val + units[idx];
 }
@@ -768,21 +747,15 @@ function updateLabels() {
   btns.forEach((b, i) => {
     b.querySelector('.srs-int').textContent = formatInterval(i);
   });
-  nextVal.textContent = formatInterval(active);
-  nextVal.style.color = active === 2 ? (FORMA.params.accent || colors[2]) : colors[active];
 }
 
 function select(idx) {
   active = idx;
   posSp.set(idx);
   btns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-  btnSprings[idx].value = 0.88;
+  btnSprings[idx].value = 0.92;
   btnSprings[idx].target = 1;
-  btnSprings[idx].impulse(3.2);
-  badgeSp.value = 0.85;
-  badgeSp.target = 1;
-  badgeSp.impulse(3.6);
-  updateLabels();
+  btnSprings[idx].impulse(2.4);
 }
 
 btns.forEach((b, i) => {
@@ -793,30 +766,28 @@ btns.forEach((b, i) => {
 });
 
 FORMA.onUpdate(() => {
-  const st = Number(FORMA.params.stiffness) || 320;
-  posSp.stiffness = st;
+  posSp.stiffness = Number(FORMA.params.stiffness) || 280;
   updateLabels();
 });
 updateLabels();
 
 let lastStep = -1;
-const demoSeq = [2, 3, 1, 0, 2];
-
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor(t / 1.7);
+    const step = Math.floor(t / 0.92);
     if (step !== lastStep) {
       lastStep = step;
-      select(demoSeq[step % demoSeq.length]);
+      select(step % 4);
     }
   }
   const x = posSp.step(dt);
-  const bs = badgeSp.step(dt);
-  const bw = (bar.clientWidth - 10 - 18) / 4;
+  const bw = (bar.clientWidth - 12 - 18) / 4;
   slider.style.width = bw.toFixed(1) + 'px';
-  slider.style.transform = 'translateX(' + (x * (bw + 6)).toFixed(2) + 'px)';
-  nextPill.style.transform = 'scale(' + bs.toFixed(3) + ')';
+  glow.style.width = bw.toFixed(1) + 'px';
+  const tx = x * (bw + 6);
+  slider.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
+  glow.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
 
   for (let i = 0; i < btns.length; i++) {
     const s = btnSprings[i].step(dt);
@@ -833,152 +804,224 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '经验值满槽跃升胶囊',
     titleEn: 'XP Level-Up Burst Bar',
-    summaryZh: '暗黑游戏化经验胶囊条，经验槽突破 100% 瞬间触发流光粒子爆发与等级数字滚动跃升。',
-    summaryEn: 'XP bar smoothly overflowing 100% into a luminous level-up burst and rolling LV 12 -> 13 badge.',
+    summaryZh: '暗黑流光经验胶囊条，经验槽冲破 100% 瞬间触发菱形等级徽章脉冲与数字垂直滚轮跃升。',
+    summaryEn: 'Dark luminous XP capsule surging to 100% with glowing comet tip, diamond emblem burst, and vertical level digit roll.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '能量条色', labelEn: 'XP Glow', type: 'color', defaultValue: '#f59e0b' },
-      { key: 'startLevel', labelZh: '起始等级', labelEn: 'Base Level', type: 'range', defaultValue: 12, min: 1, max: 50, step: 1 },
-      { key: 'xpGain', labelZh: '单次经验', labelEn: 'XP Gain', type: 'range', defaultValue: 180, min: 80, max: 320, step: 20 },
+      { key: 'accent', labelZh: '能量条色', labelEn: 'XP Glow', type: 'color', defaultValue: '#3b82f6' },
+      { key: 'startLevel', labelZh: '起始等级', labelEn: 'Base Level', type: 'range', defaultValue: 8, min: 1, max: 50, step: 1 },
+      { key: 'xpGain', labelZh: '单次经验', labelEn: 'XP Gain', type: 'range', defaultValue: 1250, min: 400, max: 2500, step: 50 },
     ],
     designNotes: {
-      intentZh: '用满槽溢出、粒子绽放与滚轮升阶把成长节点打造成高爽感的微时刻。',
-      intentEn: 'Turns XP overflow into a celebratory micro-moment with particle burst and rolling level badge.',
+      intentZh: '以左侧菱形环框等级徽章衔接极简光束经验槽，用垂直数字滚轮和流光彗头呈现克制而高爽感的升阶时刻。',
+      intentEn: 'Pairs a diamond-framed level emblem with a sleek comet-tipped XP beam and vertical rolling digit odometer on level-up.',
       useCasesZh: ['游戏化学习等级跃升', '积分任务结算反馈', '社区成长体系勋章'],
       useCasesEn: ['Gamified learning level-up', 'Quest XP settlement', 'Loyalty tier progression'],
-      engineeringZh: ['经验值超出 1.0 时保持满槽脉冲 0.35s 再结转余量，同时滚动双层数字槽。'],
-      engineeringEn: ['Holds peak glow briefly on overflow before wrapping remainder XP and rolling the level badge.'],
+      engineeringZh: ['进度在 100% 保持短暂能量峰值并驱动垂直双数字滚轮平滑翻转至下一等级，再结转余量。'],
+      engineeringEn: ['Holds peak surge at 100% while vertically rolling the dual-digit odometer before wrapping remainder XP.'],
     },
     html: `
-<div class="xp-card" id="xpCard">
-  <div class="xp-burst" id="xpBurst"></div>
-  <div class="xp-top">
-    <div class="xp-lv-badge" id="xpBadge">
-      <span class="xp-lv-tag">LV</span>
-      <span class="xp-lv-num mono" id="xpLvNum">12</span>
+<div class="xp-wrap" id="xpCard">
+  <div class="xp-ambient" id="xpAmbient"></div>
+  <div class="xp-capsule">
+    <div class="xp-emblem" id="xpBadge">
+      <div class="xp-ring-outer"></div>
+      <div class="xp-diamond" id="xpDiamond"></div>
+      <div class="xp-lv-inner">
+        <span class="xp-lv-lbl">LVL</span>
+        <div class="xp-reel-mask">
+          <div class="xp-reel" id="xpReel">
+            <span class="xp-digit mono" id="xpCur">08</span>
+            <span class="xp-digit mono" id="xpNext">09</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="xp-meta">
-      <div class="xp-title" id="xpTitle">Daily Craft Streak</div>
-      <div class="xp-sub mono" id="xpSub">820 / 1000 XP</div>
+    <div class="xp-body">
+      <div class="xp-meta">
+        <div class="xp-meta-left">
+          <span class="xp-surge">XP SURGE</span>
+          <span class="xp-next-lvl mono" id="xpNextLbl">NEXT LVL 09</span>
+        </div>
+        <div class="xp-meta-right">
+          <span class="xp-frac mono" id="xpSub">2750 / 5000 XP</span>
+          <span class="xp-pct mono" id="xpPct">55%</span>
+        </div>
+      </div>
+      <div class="xp-track">
+        <div class="xp-fill" id="xpFill"><div class="xp-comet"></div></div>
+        <div class="xp-flash" id="xpFlash"></div>
+      </div>
     </div>
-    <div class="xp-gain mono" id="xpGain">+180 XP</div>
-  </div>
-  <div class="xp-track">
-    <div class="xp-fill" id="xpFill"></div>
-    <div class="xp-flash" id="xpFlash"></div>
   </div>
 </div>`,
     css: `
-.xp-card {
+.xp-wrap {
   position: relative;
-  width: 416px;
-  border-radius: 26px;
-  padding: 20px 22px;
-  background: linear-gradient(160deg, #171821, #0c0d12);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12);
+  width: 396px;
+  padding: 16px 8px;
   cursor: pointer;
-  overflow: visible;
+  user-select: none;
 }
-[data-theme="light"] .xp-card {
-  background: linear-gradient(160deg, #ffffff, #f8fafc);
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.xp-burst {
+.xp-ambient {
   position: absolute;
-  left: 44px;
-  top: 44px;
+  left: 24px;
+  top: 50%;
+  width: 240px;
+  height: 110px;
+  transform: translateY(-50%);
+  background: radial-gradient(ellipse, var(--accent) 0%, transparent 72%);
+  opacity: 0.24;
+  filter: blur(26px);
   pointer-events: none;
 }
-.xp-spark {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-}
-.xp-top {
+.xp-capsule {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 16px;
+  height: 68px;
+  padding: 0 22px 0 8px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #131823, #090c12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 46px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.08);
 }
-.xp-lv-badge {
+[data-theme="light"] .xp-capsule {
+  background: linear-gradient(180deg, #182030, #0d121c);
+}
+.xp-emblem {
   position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, var(--accent), #fb923c);
-  color: #111;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+.xp-ring-outer {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.xp-diamond {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  transform: rotate(45deg);
+  background: linear-gradient(145deg, #172136, #0b101b);
+  border: 1.4px solid color-mix(in srgb, var(--accent) 75%, #bfdbfe 25%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 1px 0 rgba(255,255,255,0.22);
+  will-change: transform;
+}
+.xp-lv-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 24px rgba(245,158,11,0.38);
+}
+.xp-lv-lbl {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(147,197,253,0.75);
+  line-height: 1;
+  margin-bottom: 1px;
+}
+.xp-reel-mask {
+  height: 18px;
+  overflow: hidden;
+}
+.xp-reel {
+  display: flex;
+  flex-direction: column;
   will-change: transform;
 }
-.xp-lv-tag {
-  font-size: 9px;
+.xp-digit {
+  height: 18px;
+  line-height: 18px;
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  opacity: 0.78;
+  color: #f8fafc;
+  text-align: center;
 }
-.xp-lv-num {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
+.xp-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .xp-meta {
-  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
-.xp-title {
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--ink);
-  letter-spacing: -0.015em;
+.xp-meta-left, .xp-meta-right {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
-.xp-sub {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.xp-gain {
-  padding: 5px 11px;
-  border-radius: 99px;
-  font-size: 12px;
+.xp-surge {
+  font-size: 9px;
   font-weight: 700;
+  letter-spacing: 0.1em;
   color: var(--accent);
-  background: rgba(245,158,11,0.14);
-  border: 1px solid rgba(245,158,11,0.34);
-  will-change: transform, opacity;
+}
+.xp-next-lvl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(148,163,184,0.65);
+}
+.xp-frac {
+  font-size: 9.5px;
+  color: rgba(148,163,184,0.68);
+}
+.xp-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f1f5f9;
 }
 .xp-track {
   position: relative;
-  height: 13px;
+  height: 6px;
   border-radius: 99px;
   background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.09);
-  overflow: hidden;
-}
-[data-theme="light"] .xp-track {
-  background: #e5e7eb;
-  border-color: rgba(0,0,0,0.06);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
 }
 .xp-fill {
+  position: relative;
   height: 100%;
-  width: 72%;
+  width: 55%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), #fde047);
-  box-shadow: 0 0 18px var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 72%, #1d4ed8), #60a5fa);
+  box-shadow: 0 0 14px var(--accent);
+}
+.xp-comet {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle, #ffffff 0%, #93c5fd 45%, transparent 72%);
+  box-shadow: 0 0 14px var(--accent);
 }
 .xp-flash {
   position: absolute;
-  inset: 0;
-  background: #ffffff;
+  inset: -2px;
+  border-radius: 99px;
+  background: #bfdbfe;
   opacity: 0;
   pointer-events: none;
 }
@@ -986,105 +1029,137 @@ FORMA.createLoop(({ dt, elapsed }) => {
     js: `
 const card = document.getElementById('xpCard');
 const badge = document.getElementById('xpBadge');
-const lvNum = document.getElementById('xpLvNum');
-const titleEl = document.getElementById('xpTitle');
+const diamond = document.getElementById('xpDiamond');
+const reel = document.getElementById('xpReel');
+const curEl = document.getElementById('xpCur');
+const nextEl = document.getElementById('xpNext');
+const nextLbl = document.getElementById('xpNextLbl');
 const subEl = document.getElementById('xpSub');
-const gainEl = document.getElementById('xpGain');
+const pctEl = document.getElementById('xpPct');
 const fill = document.getElementById('xpFill');
 const flash = document.getElementById('xpFlash');
-const burst = document.getElementById('xpBurst');
-const idle = FORMA.createIdleController(card, 2400);
+const ambient = document.getElementById('xpAmbient');
+const idle = FORMA.createIdleController(card, 2600);
 
-const sparks = [];
-for (let i = 0; i < 12; i++) {
-  const el = document.createElement('div');
-  el.className = 'xp-spark';
-  burst.appendChild(el);
-  sparks.push({ el, angle: (i / 12) * Math.PI * 2, speed: 34 + (i % 3) * 14 });
-}
+const MAX_XP = 5000;
+const pad2 = (n) => String(n).padStart(2, '0');
 
-let level = Math.round(Number(FORMA.params.startLevel) || 12);
-let xp = 740;
-const fillSp = new FORMA.Spring(0.74, { stiffness: 170, damping: 20 });
-const badgeSp = new FORMA.Spring(1, { stiffness: 320, damping: 14 });
-const gainSp = new FORMA.Spring(1, { stiffness: 280, damping: 18 });
-let burstP = 1;
-let pendingWrap = 0;
+let baseLevel = Math.round(Number(FORMA.params.startLevel) || 8);
+let level = baseLevel;
+let manualXp = 2100;
+let rollProgress = 0;
+let flashVal = 0;
+
+const fillSp = new FORMA.Spring(0.42, { stiffness: 150, damping: 21 });
+const badgeSp = new FORMA.Spring(1, { stiffness: 320, damping: 16 });
+const rollSp = new FORMA.Spring(0, { stiffness: 200, damping: 22 });
 let wrapTimer = 0;
+let pendingXp = 0;
 
-function addXp(amount) {
-  gainEl.textContent = '+' + amount + ' XP';
-  gainSp.value = 0.78;
-  gainSp.target = 1;
-  gainSp.impulse(3.5);
-  xp += amount;
-  if (xp >= 1000) {
-    fillSp.set(1.0);
-    pendingWrap = xp - 1000;
-    wrapTimer = 0.42;
-    level += 1;
-    lvNum.textContent = String(level);
-    titleEl.textContent = 'Level Up! Rank ' + level;
-    badgeSp.value = 0.76;
-    badgeSp.target = 1;
-    badgeSp.impulse(5.0);
-    burstP = 0;
-  } else {
-    fillSp.set(xp / 1000);
-    titleEl.textContent = 'Daily Craft Streak';
-  }
+function syncLevelText(lv) {
+  curEl.textContent = pad2(lv);
+  nextEl.textContent = pad2(lv + 1);
+  nextLbl.textContent = 'NEXT LVL ' + pad2(lv + 1);
 }
+syncLevelText(level);
 
 FORMA.onUpdate(() => {
-  level = Math.round(Number(FORMA.params.startLevel) || 12);
-  lvNum.textContent = String(level);
-  gainEl.textContent = '+' + Math.round(Number(FORMA.params.xpGain) || 180) + ' XP';
+  baseLevel = Math.round(Number(FORMA.params.startLevel) || 8);
+  level = baseLevel;
+  syncLevelText(level);
 });
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
-  addXp(Math.round(Number(FORMA.params.xpGain) || 180));
+  const gain = Math.round(Number(FORMA.params.xpGain) || 1250);
+  manualXp += gain;
+  if (manualXp >= MAX_XP) {
+    fillSp.set(1);
+    pendingXp = manualXp - MAX_XP;
+    wrapTimer = 0.55;
+    rollSp.snap(0);
+    rollSp.set(1);
+    badgeSp.value = 0.86;
+    badgeSp.target = 1;
+    badgeSp.impulse(4.2);
+    flashVal = 1;
+  } else {
+    fillSp.set(manualXp / MAX_XP);
+    badgeSp.value = 0.94;
+    badgeSp.target = 1;
+    badgeSp.impulse(2.0);
+  }
 });
 
-let lastTick = -1;
+let lastIdleCycle = -1;
+let idleLeveled = false;
+
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  if (idle.idle) {
-    const step = Math.floor(t / 1.9);
-    if (step !== lastTick) {
-      lastTick = step;
-      addXp(Math.round(Number(FORMA.params.xpGain) || 180));
-    }
-  }
 
-  if (wrapTimer > 0) {
+  if (idle.idle) {
+    const cycleLen = 4.2;
+    const cyc = Math.floor(t / cycleLen);
+    const ph = t % cycleLen;
+    if (cyc !== lastIdleCycle) {
+      lastIdleCycle = cyc;
+      idleLeveled = false;
+      level = baseLevel + (cyc % 2);
+      syncLevelText(level);
+      rollSp.snap(0);
+      fillSp.snap(0.32);
+    }
+    if (ph < 1.75) {
+      const pTarget = 0.34 + (ph / 1.75) * 0.66;
+      fillSp.set(pTarget);
+      rollSp.set(0);
+    } else if (ph < 2.45) {
+      fillSp.set(1.0);
+      const rollP = FORMA.clamp((ph - 1.85) / 0.52, 0, 1);
+      rollSp.set(rollP);
+      if (!idleLeveled && ph > 1.9) {
+        idleLeveled = true;
+        badgeSp.value = 0.86;
+        badgeSp.target = 1;
+        badgeSp.impulse(4.0);
+        flashVal = 0.9;
+      }
+    } else {
+      if (rollSp.target > 0.5) {
+        level += 1;
+        syncLevelText(level);
+        rollSp.snap(0);
+        fillSp.snap(0.02);
+      }
+      const pAfter = FORMA.clamp(((ph - 2.45) / 1.75) * 0.36, 0.02, 0.42);
+      fillSp.set(pAfter);
+    }
+  } else if (wrapTimer > 0) {
     wrapTimer -= dt;
     if (wrapTimer <= 0) {
-      xp = pendingWrap;
+      level += 1;
+      syncLevelText(level);
+      rollSp.snap(0);
+      manualXp = pendingXp;
       fillSp.snap(0.02);
-      fillSp.set(xp / 1000);
+      fillSp.set(manualXp / MAX_XP);
     }
   }
 
   const p = FORMA.clamp(fillSp.step(dt), 0, 1);
   const bs = badgeSp.step(dt);
-  const gs = gainSp.step(dt);
-  burstP = Math.min(1, burstP + dt * 1.65);
+  rollProgress = FORMA.clamp(rollSp.step(dt), 0, 1);
+  flashVal = Math.max(0, flashVal - dt * 2.4);
 
-  fill.style.width = (p * 100).toFixed(2) + '%';
-  subEl.textContent = Math.round(p * 1000) + ' / 1000 XP';
+  fill.style.width = (Math.max(2, p * 100)).toFixed(2) + '%';
+  subEl.textContent = Math.round(p * MAX_XP) + ' / ' + MAX_XP + ' XP';
+  pctEl.textContent = Math.round(p * 100) + '%';
+
   badge.style.transform = 'scale(' + bs.toFixed(3) + ')';
-  gainEl.style.transform = 'scale(' + gs.toFixed(3) + ')';
-  flash.style.opacity = (burstP < 0.35 ? (1 - burstP / 0.35) * 0.65 : 0).toFixed(3);
-
-  for (let i = 0; i < sparks.length; i++) {
-    const s = sparks[i];
-    const dist = burstP * s.speed;
-    const x = Math.cos(s.angle) * dist;
-    const y = Math.sin(s.angle) * dist;
-    s.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + (1 - burstP * 0.75).toFixed(2) + ')';
-    s.el.style.opacity = (burstP < 1 ? (1 - burstP) : 0).toFixed(3);
-  }
+  diamond.style.transform = 'rotate(' + (45 + rollProgress * 90).toFixed(1) + 'deg)';
+  reel.style.transform = 'translateY(' + (-rollProgress * 18).toFixed(2) + 'px)';
+  flash.style.opacity = (flashVal * 0.55).toFixed(3);
+  ambient.style.opacity = (0.22 + flashVal * 0.35 + p * 0.1).toFixed(3);
 });
 `,
   },
@@ -1096,44 +1171,67 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '记忆闪卡立体翻面卡',
     titleEn: '3D Flashcard Flip Deck',
-    summaryZh: '带叠层景深的 3D 透视记忆闪卡，支持点击与水平拖拽在题面与答案面间弹簧翻转 180°。',
-    summaryEn: 'Crisp stacked study flashcard flipping 180° in 3D perspective between Prompt and Answer sides.',
+    summaryZh: '纯净白底 3D 透视物理闪卡，在「Spring Damping」概念题面与「e^(-k·dt) C2 smooth」公式解析面间立体翻转。',
+    summaryEn: 'Crisp layered 3D study flashcard flipping smoothly between Spring Damping concept front and exponential decay formula back.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '题面标识色', labelEn: 'Deck Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'perspective', labelZh: '透视景深', labelEn: 'Perspective', type: 'range', defaultValue: 920, min: 500, max: 1400, step: 40 },
+      { key: 'accent', labelZh: '题面标识色', labelEn: 'Deck Accent', type: 'color', defaultValue: '#2563eb' },
+      { key: 'perspective', labelZh: '透视景深', labelEn: 'Perspective', type: 'range', defaultValue: 960, min: 560, max: 1400, step: 40 },
       { key: 'damping', labelZh: '翻转阻尼', labelEn: 'Flip Damping', type: 'range', defaultValue: 18, min: 10, max: 32, step: 1 },
     ],
     designNotes: {
-      intentZh: '以真实纸卡的立体透视翻转和背叠卡片层次，让知识问答具备实体卡片的翻阅质感。',
-      intentEn: 'Simulates physical card flip physics with 3D perspective, backface culling, and layered deck depth.',
+      intentZh: '以真实纸卡的立体透视翻转和背叠卡片层次，让概念标题与数学曲线解析构成清晰的正反对照。',
+      intentEn: 'Pairs a clean Concept front and Formula back with SVG physics curves, stacked deck silhouette, and 3D spring flip.',
       useCasesZh: ['语言单词与概念闪卡', '面试题自测卡组', '产品规格正反对比卡'],
       useCasesEn: ['Vocabulary flashcards', 'Interview prep decks', 'Front/back spec cards'],
-      engineeringZh: ['单轴旋转角度 Spring 同时驱动 rotateY 与正反面高光折射层，拖拽越过 90° 自动吸附。'],
-      engineeringEn: ['A single rotational Spring drives rotateY and dynamic specular sheen with 90° drag snap.'],
+      engineeringZh: ['单轴 rotateY Spring 驱动 3D 翻转与 Z 轴微浮，拖拽越过 90° 自动吸附至目标面。'],
+      engineeringEn: ['A single rotateY Spring drives 3D perspective rotation and mid-flip Z-lift with 90° drag snap.'],
     },
     html: `
 <div class="fc-scene" id="fcScene">
-  <div class="fc-back-2"></div>
-  <div class="fc-back-1"></div>
+  <div class="fc-back-ghost"></div>
   <div class="fc-card" id="fcCard">
     <div class="fc-face fc-front">
       <div class="fc-top">
-        <span class="fc-badge">PROMPT · 04 / 20</span>
-        <span class="fc-hint">Tap or drag ↻</span>
+        <span class="fc-pill"><span class="fc-pill-dot"></span>CONCEPT 04</span>
+        <span class="fc-side">FRONT <span class="fc-dots">• • •</span></span>
       </div>
-      <div class="fc-q">What defines critical damping in UI springs?</div>
-      <div class="fc-foot">Physics &amp; Interaction</div>
+      <div class="fc-center">
+        <div class="fc-title">Spring Damping</div>
+        <div class="fc-sub">Frame-rate independent exponential decay</div>
+        <svg class="fc-curve" viewBox="0 0 220 34" width="220" height="34">
+          <path d="M12 24 C34 4, 52 30, 78 16 C104 6, 126 22, 158 17 C180 15, 194 17, 206 17" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="206" cy="17" r="3" fill="var(--accent)" />
+        </svg>
+      </div>
+      <div class="fc-foot">
+        <span class="fc-tag">MOTION PHYSICS</span>
+        <span class="fc-flip-ico">↻</span>
+      </div>
     </div>
     <div class="fc-face fc-back">
       <div class="fc-top">
-        <span class="fc-badge fc-badge-ans">ANSWER</span>
-        <span class="fc-hint">Tap to return ↺</span>
+        <span class="fc-pill fc-pill-formula">FORMULA</span>
+        <span class="fc-side">BACK <span class="fc-dots">• •</span></span>
       </div>
-      <div class="fc-a">The fastest return to equilibrium with zero overshoot: ζ = 1.</div>
-      <div class="fc-foot">c = 2 · √(k · m)</div>
+      <div class="fc-center">
+        <div class="fc-formula-box">
+          <span class="fc-eq mono">e^(-k·dt)</span>
+          <span class="fc-eq-note">C2 smooth</span>
+        </div>
+        <svg class="fc-curve" viewBox="0 0 260 44" width="260" height="44">
+          <line x1="8" y1="36" x2="252" y2="36" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
+          <path d="M10 34 C46 14, 92 10, 250 9" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+          <circle cx="104" cy="11.5" r="3.5" fill="var(--accent)" />
+          <circle cx="104" cy="11.5" r="7" fill="var(--accent)" opacity="0.2" />
+        </svg>
+      </div>
+      <div class="fc-foot">
+        <span class="fc-tag"><span class="fc-tag-dash"></span>DECAY KERNEL</span>
+        <span class="fc-flip-ico">↻</span>
+      </div>
     </div>
   </div>
 </div>`,
@@ -1141,27 +1239,26 @@ FORMA.createLoop(({ dt, elapsed }) => {
 .fc-scene {
   position: relative;
   width: 344px;
-  height: 204px;
-  perspective: 920px;
+  height: 196px;
+  perspective: 960px;
   cursor: grab;
   touch-action: none;
+  user-select: none;
 }
 .fc-scene:active { cursor: grabbing; }
-.fc-back-2, .fc-back-1 {
+.fc-back-ghost {
   position: absolute;
   inset: 0;
-  border-radius: 24px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(37,99,235,0.1);
+  box-shadow: 0 18px 40px rgba(37,99,235,0.06);
+  transform: translateY(6px) scale(0.97);
   pointer-events: none;
 }
-.fc-back-2 {
-  transform: translateY(14px) scale(0.91);
-  opacity: 0.45;
-}
-.fc-back-1 {
-  transform: translateY(7px) scale(0.955);
-  opacity: 0.72;
+[data-theme="dark"] .fc-back-ghost {
+  background: rgba(20,24,33,0.65);
+  border-color: rgba(255,255,255,0.08);
 }
 .fc-card {
   position: relative;
@@ -1173,11 +1270,11 @@ FORMA.createLoop(({ dt, elapsed }) => {
 .fc-face {
   position: absolute;
   inset: 0;
-  border-radius: 24px;
-  padding: 20px 22px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 20px 42px rgba(15,23,42,0.12);
+  border-radius: 20px;
+  padding: 16px 20px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.08);
+  box-shadow: 0 22px 44px rgba(15,23,42,0.1), 0 4px 12px rgba(37,99,235,0.06);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -1185,57 +1282,135 @@ FORMA.createLoop(({ dt, elapsed }) => {
   justify-content: space-between;
 }
 [data-theme="dark"] .fc-face {
+  background: #141822;
+  border-color: rgba(255,255,255,0.1);
   box-shadow: 0 24px 48px rgba(0,0,0,0.55);
 }
 .fc-back {
   transform: rotateY(180deg);
-  background: linear-gradient(145deg, var(--card-bg), rgba(0,122,255,0.08));
+  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  background: linear-gradient(180deg, #f8fbff, #ffffff);
+  box-shadow: 0 22px 46px color-mix(in srgb, var(--accent) 16%, rgba(15,23,42,0.08)), inset 0 1px 0 rgba(255,255,255,0.9);
 }
 [data-theme="dark"] .fc-back {
-  background: linear-gradient(145deg, #171923, #111827);
+  background: linear-gradient(180deg, #161d2e, #101520);
 }
 .fc-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.fc-badge {
-  font-size: 10px;
+.fc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   padding: 4px 9px;
   border-radius: 99px;
   color: var(--accent);
-  background: rgba(0,122,255,0.12);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
 }
-.fc-badge-ans {
-  color: var(--apple-green);
-  background: rgba(52,199,89,0.15);
+.fc-pill-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
-.fc-hint {
-  font-size: 11px;
-  color: var(--ink-3);
+.fc-side {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
 }
-.fc-q, .fc-a {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.32;
+.fc-dots {
+  color: var(--accent);
+  margin-left: 3px;
+}
+.fc-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.fc-title {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
-.fc-foot {
+.fc-sub {
   font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-2);
+  color: #64748b;
+}
+.fc-formula-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 7%, #f8fafc);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+[data-theme="dark"] .fc-formula-box {
+  background: rgba(59,130,246,0.12);
+}
+.fc-eq {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--accent);
+}
+.fc-eq-note {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.fc-curve {
+  display: block;
+}
+.fc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  color: #94a3b8;
+}
+.fc-tag-dash {
+  width: 12px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.fc-flip-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 `,
     js: `
 const scene = document.getElementById('fcScene');
 const card = document.getElementById('fcCard');
-const idle = FORMA.createIdleController(scene, 2400);
+const idle = FORMA.createIdleController(scene, 2600);
 
-const rotY = new FORMA.Spring(0, { stiffness: 190, damping: 18 });
-const rotX = new FORMA.Spring(0, { stiffness: 220, damping: 20 });
+const rotY = new FORMA.Spring(0, { stiffness: 150, damping: 18 });
+const rotX = new FORMA.Spring(0, { stiffness: 200, damping: 20 });
 let flipped = false;
 let dragging = false;
 let startX = 0;
@@ -1243,7 +1418,7 @@ let baseDeg = 0;
 let moved = false;
 
 function syncParams() {
-  scene.style.perspective = (Number(FORMA.params.perspective) || 920) + 'px';
+  scene.style.perspective = (Number(FORMA.params.perspective) || 960) + 'px';
   rotY.damping = Number(FORMA.params.damping) || 18;
 }
 syncParams();
@@ -1263,7 +1438,7 @@ window.addEventListener('pointermove', (e) => {
     if (Math.abs(dx) > 6) moved = true;
     rotY.set(baseDeg + dx * 0.72);
   } else if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-    const ny = ((e.clientY - r.top) / r.height - 0.5) * -10;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * -8;
     rotX.set(ny);
   }
 });
@@ -1280,21 +1455,17 @@ window.addEventListener('pointerup', () => {
 });
 scene.addEventListener('pointerleave', () => rotX.set(0));
 
-let lastStep = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor(t / 2.6);
-    if (step !== lastStep) {
-      lastStep = step;
-      flipped = step % 2 === 1;
-      rotY.set(flipped ? 180 : 0);
-    }
-    rotX.set(Math.sin(t * 1.6) * 4);
+    const ph = t % 4.6;
+    flipped = ph >= 0.72 && ph < 3.25;
+    rotY.set(flipped ? 180 : 0);
+    rotX.set(Math.sin(t * 1.4) * 2.5);
   }
   const ry = rotY.step(dt);
   const rx = rotX.step(dt);
-  const lift = Math.sin((FORMA.clamp(Math.abs((ry % 180) / 180), 0, 1)) * Math.PI) * 10;
+  const lift = Math.sin(FORMA.clamp(Math.abs(((ry % 180) + 180) % 180) / 180, 0, 1) * Math.PI) * 14;
   card.style.transform = 'translateZ(' + lift.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
 });
 `,
@@ -1307,48 +1478,84 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '单选题选项校验反馈卡',
     titleEn: 'Quiz Option Check Feedback',
-    summaryZh: '三行单选测验反馈卡，选中正确答案平滑变形为苹果绿勾号，选错触发柔和水平弹簧轻抖。',
-    summaryEn: 'Three quiz option rows morphing cleanly into an Apple-green check or gentle red spring error shake.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑三行缓动曲线单选校验卡，选中正确项平滑点亮钴蓝玻璃边框与勾号，选错触发柔和弹簧轻抖。',
+    summaryEn: 'Dark three-option easing quiz card lighting up a luminous blue verified state with checkmark or damped error shake.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '正确高亮色', labelEn: 'Correct Color', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '正确高亮色', labelEn: 'Verified Accent', type: 'color', defaultValue: '#3b82f6' },
       { key: 'shakeAmp', labelZh: '错误抖幅', labelEn: 'Shake Amplitude', type: 'range', defaultValue: 9, min: 4, max: 16, step: 1 },
       { key: 'correctIndex', labelZh: '正确选项', labelEn: 'Correct Option', type: 'select', defaultValue: '1', options: [{ value: '0', labelZh: '选项 A', labelEn: 'Option A' }, { value: '1', labelZh: '选项 B', labelEn: 'Option B' }, { value: '2', labelZh: '选项 C', labelEn: 'Option C' }] },
     ],
     designNotes: {
-      intentZh: '用即时的色彩语义与物理摇晃反馈区分对错，减少弹窗干扰，保持答题心流。',
-      intentEn: 'Distinguishes right and wrong answers inline via green checkmark morph and damped horizontal shake.',
+      intentZh: '以暗黑石板材质与缓动曲线图示区分三枚选项，正确时点亮发光蓝框与 VERIFIED 状态，错误时施加瞬时阻尼抖动。',
+      intentEn: 'Pairs dark slate option rows with mini curve glyphs, lighting up a glowing verified blue highlight or damped error shake.',
       useCasesZh: ['互动测验题目行', '安全验证问答', '课堂实时投票校验'],
       useCasesEn: ['Interactive quiz rows', 'Knowledge check widgets', 'Onboarding comprehension checks'],
-      engineeringZh: ['每行维护独立的 X 轴摇晃 Spring 与图标缩放 Spring，错误时施加瞬时速度冲量。'],
-      engineeringEn: ['Per-row horizontal shake and badge scale Springs respond to velocity impulses on error.'],
+      engineeringZh: ['每行维护独立的 X 轴摇晃 Spring 与校验圆徽缩放 Spring，勾号采用 SVG 描边动画平滑绘出。'],
+      engineeringEn: ['Per-row shake and badge Springs combine with SVG checkmark draw on selection.'],
     },
     html: `
-<div class="qz-card" id="qzCard">
-  <div class="qz-head">
-    <span class="qz-kicker">QUIZ · 03 / 05</span>
-    <span class="qz-status" id="qzStatus">Select an answer</span>
-  </div>
-  <div class="qz-q">Which property stays on the GPU compositor?</div>
-  <div class="qz-list" id="qzList">
-    <button class="qz-row" data-idx="0"><span class="qz-key">A</span><span class="qz-txt">box-shadow &amp; width</span><span class="qz-ico"></span></button>
-    <button class="qz-row" data-idx="1"><span class="qz-key">B</span><span class="qz-txt">transform &amp; opacity</span><span class="qz-ico"></span></button>
-    <button class="qz-row" data-idx="2"><span class="qz-key">C</span><span class="qz-txt">margin-top &amp; height</span><span class="qz-ico"></span></button>
+<div class="qz-wrap" id="qzCard">
+  <div class="qz-ambient" id="qzAmbient"></div>
+  <div class="qz-card">
+    <div class="qz-head">
+      <span class="qz-kicker"><span class="qz-kdot"></span>EASING CHECK</span>
+      <span class="qz-status" id="qzStatus">SELECT ONE</span>
+    </div>
+    <div class="qz-q">Which curve keeps C2 continuity?</div>
+    <div class="qz-list" id="qzList">
+      <button class="qz-row" data-idx="0">
+        <span class="qz-glyph"><svg viewBox="0 0 18 18" width="14" height="14"><line x1="3" y1="14" x2="15" y2="4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="qz-txt">A · Linear</span>
+        <span class="qz-ico"><svg class="qz-check-svg" viewBox="0 0 16 16" width="11" height="11"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="qz-row" data-idx="1">
+        <span class="qz-glyph"><svg viewBox="0 0 18 18" width="14" height="14"><path d="M3 14 C7 14, 11 4, 15 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="qz-txt">B · Quintic C2</span>
+        <span class="qz-ico"><svg class="qz-check-svg" viewBox="0 0 16 16" width="11" height="11"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <button class="qz-row" data-idx="2">
+        <span class="qz-glyph"><svg viewBox="0 0 18 18" width="14" height="14"><path d="M3 14 H9 V4 H15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="qz-txt">C · Step</span>
+        <span class="qz-ico"><svg class="qz-check-svg" viewBox="0 0 16 16" width="11" height="11"><path d="M3.2 8.4 L6.6 11.6 L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+    </div>
   </div>
 </div>`,
     css: `
-.qz-card {
-  width: 392px;
-  border-radius: 24px;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.08);
+.qz-wrap {
+  position: relative;
+  width: 364px;
+  padding: 10px;
+  user-select: none;
 }
-[data-theme="dark"] .qz-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+.qz-ambient {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 220px;
+  height: 90px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, var(--accent) 0%, transparent 72%);
+  opacity: 0;
+  filter: blur(26px);
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+.qz-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  background: linear-gradient(180deg, #131823, #0b0e15);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+[data-theme="light"] .qz-card {
+  background: #ffffff;
+  border-color: rgba(15,23,42,0.09);
+  box-shadow: 0 18px 38px rgba(15,23,42,0.1);
 }
 .qz-head {
   display: flex;
@@ -1357,22 +1564,39 @@ FORMA.createLoop(({ dt, elapsed }) => {
   margin-bottom: 6px;
 }
 .qz-kicker {
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
+  letter-spacing: 0.1em;
+  color: #7c899e;
+}
+.qz-kdot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .qz-status {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #64748b;
+  transition: color 200ms ease;
+}
+.qz-status.is-verified {
+  color: #60a5fa;
 }
 .qz-q {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
-  color: var(--ink);
+  color: #f1f5f9;
   letter-spacing: -0.015em;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+[data-theme="light"] .qz-q {
+  color: #0f172a;
 }
 .qz-list {
   display: flex;
@@ -1386,78 +1610,109 @@ FORMA.createLoop(({ dt, elapsed }) => {
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--card-surface);
-  border: 1.5px solid transparent;
-  color: var(--ink);
+  border-radius: 13px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.065);
+  color: #94a3b8;
   cursor: pointer;
   text-align: left;
   will-change: transform;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, opacity 220ms ease;
+}
+[data-theme="light"] .qz-row {
+  background: #f8fafc;
+  border-color: rgba(15,23,42,0.08);
+  color: #475569;
+}
+.qz-row.is-dimmed {
+  opacity: 0.56;
 }
 .qz-row.is-right {
-  background: rgba(52,199,89,0.13);
-  border-color: var(--accent);
+  opacity: 1;
+  color: #ffffff;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, rgba(15,23,42,0.8)), color-mix(in srgb, var(--accent) 16%, rgba(15,23,42,0.75)));
+  border-color: color-mix(in srgb, var(--accent) 72%, #93c5fd 28%);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 rgba(191,219,254,0.28);
+}
+[data-theme="light"] .qz-row.is-right {
+  color: #0f172a;
+  background: color-mix(in srgb, var(--accent) 12%, #ffffff);
 }
 .qz-row.is-wrong {
-  background: rgba(255,59,48,0.12);
-  border-color: var(--apple-red);
+  opacity: 1;
+  color: #fecaca;
+  background: rgba(239,68,68,0.16);
+  border-color: rgba(248,113,113,0.7);
 }
-.qz-key {
+.qz-glyph {
   width: 24px;
   height: 24px;
-  border-radius: 8px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-2);
+  border-radius: 7px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #94a3b8;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+.qz-row.is-right .qz-glyph {
+  color: #93c5fd;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .qz-txt {
   flex: 1;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 550;
 }
 .qz-ico {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
+  border: 1.4px solid rgba(148,163,184,0.32);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: #fff;
+  color: #ffffff;
   will-change: transform;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.qz-check-svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .qz-row.is-right .qz-ico {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: #93c5fd;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.qz-row.is-right .qz-check-svg {
+  opacity: 1;
+  transform: scale(1);
 }
 .qz-row.is-wrong .qz-ico {
-  background: var(--apple-red);
-  border-color: var(--apple-red);
+  background: #ef4444;
+  border-color: #fca5a5;
 }
 `,
     js: `
 const card = document.getElementById('qzCard');
+const ambient = document.getElementById('qzAmbient');
 const statusEl = document.getElementById('qzStatus');
 const rows = Array.from(document.querySelectorAll('.qz-row'));
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2600);
 
-const shakeSp = rows.map(() => new FORMA.Spring(0, { stiffness: 720, damping: 16 }));
-const icoSp = rows.map(() => new FORMA.Spring(1, { stiffness: 360, damping: 15 }));
+const shakeSp = rows.map(() => new FORMA.Spring(0, { stiffness: 700, damping: 16 }));
+const icoSp = rows.map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
 
 function clearStates() {
-  rows.forEach((r) => {
-    r.classList.remove('is-right', 'is-wrong');
-    r.querySelector('.qz-ico').textContent = '';
-  });
+  rows.forEach((r) => r.classList.remove('is-right', 'is-wrong', 'is-dimmed'));
+  statusEl.textContent = 'SELECT ONE';
+  statusEl.classList.remove('is-verified');
+  statusEl.style.color = '';
+  ambient.style.opacity = '0';
 }
 
 function pick(idx) {
@@ -1465,24 +1720,26 @@ function pick(idx) {
   const correct = Number(FORMA.params.correctIndex ?? 1);
   const amp = Number(FORMA.params.shakeAmp) || 9;
   const row = rows[idx];
-  const ico = row.querySelector('.qz-ico');
   if (idx === correct) {
-    row.classList.add('is-right');
-    ico.textContent = '✓';
-    icoSp[idx].value = 0.4;
+    rows.forEach((r, i) => {
+      if (i === idx) r.classList.add('is-right');
+      else r.classList.add('is-dimmed');
+    });
+    icoSp[idx].value = 0.55;
     icoSp[idx].target = 1;
-    icoSp[idx].impulse(4.8);
-    statusEl.textContent = 'Correct · +25 XP';
-    statusEl.style.color = FORMA.params.accent || '#34c759';
+    icoSp[idx].impulse(4.2);
+    statusEl.textContent = 'VERIFIED';
+    statusEl.classList.add('is-verified');
+    ambient.style.opacity = '0.28';
   } else {
     row.classList.add('is-wrong');
-    ico.textContent = '×';
     shakeSp[idx].snap(0);
     shakeSp[idx].impulse(amp * 28);
-    icoSp[idx].value = 0.6;
+    icoSp[idx].value = 0.72;
     icoSp[idx].target = 1;
-    statusEl.textContent = 'Try again';
-    statusEl.style.color = 'var(--apple-red)';
+    statusEl.textContent = 'TRY AGAIN';
+    statusEl.style.color = '#f87171';
+    ambient.style.opacity = '0';
   }
 }
 
@@ -1494,32 +1751,24 @@ rows.forEach((r, i) => {
   });
 });
 
-let lastPicked = -1;
+let lastPicked = 0;
 card.addEventListener('pointerdown', () => {
   idle.markInput();
   lastPicked = (lastPicked + 1) % 3;
   pick(lastPicked);
 });
 
-let lastStep = -1;
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor((t + 0.95) / 1.35);
-    if (step !== lastStep) {
-      lastStep = step;
+    const cyc = t % 4.0;
+    const phase = cyc < 0.85 ? 0 : 1;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
       const correct = Number(FORMA.params.correctIndex ?? 1);
-      const wrong = (correct + 1) % 3;
-      const mod = step % 3;
-      if (mod === 0) {
-        clearStates();
-        statusEl.textContent = 'Select an answer';
-        statusEl.style.color = 'var(--ink-2)';
-      } else if (mod === 1) {
-        pick(wrong);
-      } else {
-        pick(correct);
-      }
+      if (phase === 0) clearStates();
+      else pick(correct);
     }
   }
   for (let i = 0; i < rows.length; i++) {
@@ -1539,121 +1788,138 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '导航顶部方位角刻度带',
     titleEn: 'Top Navigation Heading Tape',
-    summaryZh: '航空与户外导航顶部方位角刻度带，平滑滚动主次方向刻度并实时锁定中心航向指针。',
-    summaryEn: 'Smooth scrolling degree ruler (NW · N · NE) with centered precision heading reticle and inertial drag.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '极简白底苹果风顶部方位角刻度带，悬浮航向胶囊与柔蓝中心光晕随 360° 刻度平滑滑移。',
+    summaryEn: 'Clean Apple-style light heading ruler with floating degree pill, soft blue center reticle bloom, and inertial pan.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '航向指针色', labelEn: 'Reticle Color', type: 'color', defaultValue: '#ff9f0a' },
-      { key: 'pxPerDeg', labelZh: '刻度密度', labelEn: 'Tick Spacing', type: 'range', defaultValue: 3.6, min: 2.4, max: 5.0, step: 0.2 },
+      { key: 'accent', labelZh: '航向指针色', labelEn: 'Reticle Color', type: 'color', defaultValue: '#2563eb' },
+      { key: 'pxPerDeg', labelZh: '刻度密度', labelEn: 'Tick Spacing', type: 'range', defaultValue: 3.1, min: 2.2, max: 4.6, step: 0.2 },
       { key: 'damping', labelZh: '惯性阻尼', labelEn: 'Heading Damping', type: 'range', defaultValue: 20, min: 10, max: 34, step: 2 },
     ],
     designNotes: {
-      intentZh: '借鉴航空平视显示器与 Apple Watch 指南针刻度，将 360° 循环方位压缩为轻盈清晰的顶部条带。',
-      intentEn: 'Translates aviation HUD heading tapes into a tactile 360° looping ruler with edge fade.',
-      useCasesZh: ['户外徒步地图顶栏', 'AR 实景导航指针', '无人机与车载 HUD'],
-      useCasesEn: ['Trail map headers', 'AR wayfinding bars', 'Drone & automotive HUDs'],
-      engineeringZh: ['在 Canvas 2D 上以 5° 步进绘制循环刻度，用双端 alpha 遮罩自然隐去边界。'],
-      engineeringEn: ['Draws wrap-around 5° ruler ticks on HiDPI Canvas with spring heading interpolation.'],
+      intentZh: '以纯净白底悬浮胶囊配柔蓝中心准星，让 360° 循环航向刻度在极低视觉噪音中清晰可读。',
+      intentEn: 'Pairs a floating degree badge and soft blue center bloom over a crisp 360° looping light ruler.',
+      useCasesZh: ['户外徒步地图顶栏', 'AR 实景导航指针', '车载与步行导航顶栏'],
+      useCasesEn: ['Trail map headers', 'AR wayfinding bars', 'Walking navigation HUDs'],
+      engineeringZh: ['在 HiDPI Canvas 2D 上绘制 5° 循环刻度与蓝底北向徽标，叠加双端渐变淡出与弹簧惯性拖拽。'],
+      engineeringEn: ['Draws looping 5° ticks and highlighted North badge on HiDPI Canvas with spring heading inertia.'],
     },
     html: `
-<div class="chb-wrap" id="chbWrap">
-  <div class="chb-readout">
-    <span class="chb-deg mono" id="chbDeg">012°</span>
-    <span class="chb-cardinal" id="chbCard">NNE</span>
+<div class="chb-root" id="chbWrap">
+  <div class="chb-pill">
+    <span class="chb-deg mono" id="chbDeg">301°</span>
+    <span class="chb-cardinal" id="chbCard">NW</span>
   </div>
-  <div class="chb-tape-box">
-    <canvas id="chbCanvas" width="420" height="76"></canvas>
-    <div class="chb-marker"></div>
-    <div class="chb-needle"></div>
+  <div class="chb-caret"></div>
+  <div class="chb-tape-shell">
+    <div class="chb-bloom"></div>
+    <div class="chb-tape-box">
+      <canvas id="chbCanvas" width="356" height="58"></canvas>
+      <div class="chb-needle"></div>
+    </div>
   </div>
-  <div class="chb-foot mono"><span>LAT 37.7749° N</span><span>MAG HDG · DRAG TO PAN</span></div>
 </div>`,
     css: `
-.chb-wrap {
-  width: 432px;
-  border-radius: 24px;
-  padding: 16px 18px 14px;
-  background: linear-gradient(170deg, #16171d, #0b0c10);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 22px 44px rgba(0,0,0,0.52);
+.chb-root {
+  position: relative;
+  width: 364px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   cursor: grab;
   touch-action: none;
+  user-select: none;
 }
-.chb-wrap:active { cursor: grabbing; }
-[data-theme="light"] .chb-wrap {
-  background: linear-gradient(170deg, #ffffff, #f2f4f8);
-  border-color: rgba(0,0,0,0.1);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+.chb-root:active { cursor: grabbing; }
+.chb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 13px;
+  border-radius: 99px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 8px 22px rgba(37,99,235,0.1), 0 2px 6px rgba(15,23,42,0.05);
+  margin-bottom: 4px;
 }
-.chb-readout {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 8px;
+[data-theme="dark"] .chb-pill {
+  background: #161b26;
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.45);
 }
 .chb-deg {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 .chb-cardinal {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 6px;
   color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.chb-caret {
+  width: 0;
+  height: 0;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-top: 5.5px solid var(--accent);
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 3;
+}
+.chb-tape-shell {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 16px 36px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  overflow: hidden;
+}
+[data-theme="dark"] .chb-tape-shell {
+  background: #131722;
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+}
+.chb-bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 70px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 72%);
+  pointer-events: none;
 }
 .chb-tape-box {
   position: relative;
-  height: 74px;
-  border-radius: 16px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-[data-theme="light"] .chb-tape-box {
-  background: rgba(15,23,42,0.03);
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
 }
 #chbCanvas {
   width: 100%;
   height: 100%;
   display: block;
 }
-.chb-marker {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 0;
-  height: 0;
-  margin-left: -6px;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 8px solid var(--accent);
-  filter: drop-shadow(0 0 6px var(--accent));
-}
 .chb-needle {
   position: absolute;
-  top: 12px;
-  bottom: 8px;
+  top: 6px;
+  bottom: 24px;
   left: 50%;
-  width: 2px;
-  margin-left: -1px;
+  width: 1.6px;
+  margin-left: -0.8px;
   background: var(--accent);
-  opacity: 0.85;
   border-radius: 99px;
-}
-.chb-foot {
-  margin-top: 10px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  color: var(--ink-3);
 }
 `,
     js: `
@@ -1662,21 +1928,21 @@ const canvas = document.getElementById('chbCanvas');
 const ctx = canvas.getContext('2d');
 const degEl = document.getElementById('chbDeg');
 const cardEl = document.getElementById('chbCard');
-const idle = FORMA.createIdleController(wrap, 2200);
+const idle = FORMA.createIdleController(wrap, 2400);
 
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const W = 396;
-const H = 74;
+const W = 364;
+const H = 58;
 canvas.width = W * dpr;
 canvas.height = H * dpr;
 ctx.scale(dpr, dpr);
 
-const hdgSp = new FORMA.Spring(352, { stiffness: 120, damping: 20 });
+const hdgSp = new FORMA.Spring(298, { stiffness: 110, damping: 20 });
 let dragging = false;
 let lastX = 0;
 
-const labels = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
-const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const labels = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 FORMA.onUpdate(() => {
   hdgSp.damping = Number(FORMA.params.damping) || 20;
@@ -1692,7 +1958,7 @@ window.addEventListener('pointermove', (e) => {
   idle.markInput();
   const dx = e.clientX - lastX;
   lastX = e.clientX;
-  const pxPerDeg = Number(FORMA.params.pxPerDeg) || 3.6;
+  const pxPerDeg = Number(FORMA.params.pxPerDeg) || 3.1;
   hdgSp.set(hdgSp.target - dx / pxPerDeg);
 });
 window.addEventListener('pointerup', () => { dragging = false; });
@@ -1700,16 +1966,18 @@ window.addEventListener('pointerup', () => { dragging = false; });
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    hdgSp.set(360 + Math.sin(t * 0.55) * 62 + Math.sin(t * 1.15) * 18);
+    const cyc = (t % 5.2) / 5.2;
+    const sweep = 296 + Math.sin(cyc * Math.PI) * 138;
+    hdgSp.set(sweep);
   }
   const hdg = hdgSp.step(dt);
   const norm = ((hdg % 360) + 360) % 360;
   degEl.textContent = String(Math.round(norm) % 360).padStart(3, '0') + '°';
-  cardEl.textContent = dirs[Math.round(norm / 22.5) % 16];
+  cardEl.textContent = dirs[Math.round(norm / 45) % 8];
 
-  const pxPerDeg = Number(FORMA.params.pxPerDeg) || 3.6;
+  const pxPerDeg = Number(FORMA.params.pxPerDeg) || 3.1;
   const isDark = FORMA.theme === 'dark';
-  const accent = FORMA.params.accent || '#ff9f0a';
+  const accent = FORMA.params.accent || '#2563eb';
 
   ctx.clearRect(0, 0, W, H);
   const center = W / 2;
@@ -1720,30 +1988,41 @@ FORMA.createLoop(({ dt, elapsed }) => {
   ctx.textAlign = 'center';
   for (let d = startDeg; d <= endDeg; d += 5) {
     const x = center + (d - hdg) * pxPerDeg;
+    const dist = Math.abs(x - center);
+    const nearCenter = dist < 16;
     const mod = ((d % 360) + 360) % 360;
-    const isCardinal = mod % 45 === 0;
-    const isMajor = mod % 15 === 0;
+    const isCardinal = mod % 90 === 0;
+    const isMajor = mod % 30 === 0;
+    const isMid = mod % 15 === 0;
 
     ctx.beginPath();
-    ctx.strokeStyle = isCardinal
-      ? (mod === 0 ? accent : (isDark ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.85)'))
-      : isMajor
-        ? (isDark ? 'rgba(255,255,255,0.42)' : 'rgba(15,23,42,0.42)')
-        : (isDark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.18)');
-    ctx.lineWidth = isCardinal ? 2 : isMajor ? 1.4 : 1;
-    const topY = isCardinal ? 16 : isMajor ? 22 : 27;
+    ctx.strokeStyle = nearCenter
+      ? accent
+      : (mod === 0 ? accent : isMajor
+          ? (isDark ? 'rgba(226,232,240,0.68)' : 'rgba(51,65,85,0.65)')
+          : (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.45)'));
+    ctx.lineWidth = isCardinal || isMajor ? 1.5 : 1;
+    const topY = isCardinal || isMajor ? 11 : isMid ? 15 : 18;
     ctx.moveTo(x, topY);
-    ctx.lineTo(x, 40);
+    ctx.lineTo(x, 26);
     ctx.stroke();
 
     if (isCardinal) {
-      ctx.fillStyle = mod === 0 ? accent : (isDark ? '#f5f5f7' : '#111111');
-      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(labels[mod], x, 60);
-    } else if (mod % 30 === 0) {
-      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.46)' : 'rgba(15,23,42,0.46)';
-      ctx.font = '600 10px ui-monospace, SFMono-Regular, monospace';
-      ctx.fillText(String(mod).padStart(3, '0'), x, 59);
+      if (mod === 0) {
+        ctx.fillStyle = isDark ? 'rgba(59,130,246,0.22)' : 'rgba(37,99,235,0.12)';
+        ctx.beginPath();
+        ctx.roundRect(x - 10, 31, 20, 17, 5);
+        ctx.fill();
+        ctx.fillStyle = accent;
+      } else {
+        ctx.fillStyle = nearCenter ? accent : (isDark ? '#f1f5f9' : '#0f172a');
+      }
+      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(labels[mod], x, 43);
+    } else if (isMajor) {
+      ctx.fillStyle = nearCenter ? accent : (isDark ? 'rgba(148,163,184,0.72)' : 'rgba(100,116,139,0.75)');
+      ctx.font = (nearCenter ? '700' : '600') + ' 9.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(String(mod).padStart(3, '0'), x, 43);
     }
   }
 });
@@ -1757,156 +2036,266 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '徒步海拔爬升剖面卡',
     titleEn: 'Trail Elevation Profile',
-    summaryZh: '山脊曲线海拔剖面图卡片，支持悬停与拖拽沿路线移动徒步者光点并实时读出海拔与坡度。',
-    summaryEn: 'Mountain spline elevation chart with scrubbable hiker position dot, altitude readout, and grade pill.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗夜户外海拔爬升剖面卡，随徒步光点划过山脊实时点亮已行蓝弧并悬浮读出海拔与坡度。',
+    summaryEn: 'Dark ridge telemetry card illuminating the completed elevation spline with floating altitude + grade callout.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '山脊主色', labelEn: 'Ridge Accent', type: 'color', defaultValue: '#10b981' },
-      { key: 'peak', labelZh: '最高海拔', labelEn: 'Peak Altitude', type: 'range', defaultValue: 2240, min: 1200, max: 3600, step: 80, unit: 'm' },
-      { key: 'distance', labelZh: '路线总长', labelEn: 'Trail Length', type: 'range', defaultValue: 12.4, min: 5, max: 25, step: 0.4, unit: 'km' },
+      { key: 'accent', labelZh: '山脊主色', labelEn: 'Ridge Accent', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'peak', labelZh: '最高海拔', labelEn: 'Peak Altitude', type: 'range', defaultValue: 1460, min: 1000, max: 3200, step: 40, unit: 'm' },
+      { key: 'distance', labelZh: '路线总长', labelEn: 'Trail Length', type: 'range', defaultValue: 16.4, min: 6, max: 30, step: 0.4, unit: 'km' },
     ],
     designNotes: {
-      intentZh: '让户外路线海拔变化一眼可读，通过顺滑跟随的纵线与徒步点位提供精确爬升预判。',
-      intentEn: 'Makes trail climbing effort immediately legible with a scrubbable spline marker and live grade.',
+      intentZh: '以暗黑地形仪表质感区分未行山脊与发光已行轨迹，用悬浮海拔坡度胶囊与底部滑轨构建直观的地形预判。',
+      intentEn: 'Separates remaining trail from the luminous completed blue spline with a tracking elevation/grade callout and bottom scrub rail.',
       useCasesZh: ['徒步与越野跑路线卡', '骑行爬坡分段器', '国家公园步道导览'],
       useCasesEn: ['Hiking & trail running cards', 'Cycling climb profiles', 'Outdoor route planners'],
-      engineeringZh: ['通过分段采样函数同时计算海拔高度与瞬时坡度导数，并用弹簧平滑点位滑动。'],
-      engineeringEn: ['Evaluates analytic spline height and local slope derivative driven by a damped scrub Spring.'],
+      engineeringZh: ['通过 SVG 裁切区域动态揭示已完成蓝弧，同步计算瞬时坡度导数并平滑移动悬浮读数胶囊。'],
+      engineeringEn: ['Dynamically clips the active spline fill while computing local grade derivatives for the floating callout.'],
     },
     html: `
 <div class="ep-card" id="epCard">
   <div class="ep-head">
-    <div>
-      <div class="ep-kicker">ALPINE RIDGE LOOP</div>
-      <div class="ep-alt"><span class="mono" id="epAlt">1,742</span><span class="ep-unit">m</span></div>
+    <div class="ep-title-col">
+      <div class="ep-kicker"><span class="ep-kdot"></span>NORTH RIDGE</div>
+      <div class="ep-sub mono" id="epSub">16.4 km · 680 m gain</div>
     </div>
-    <div class="ep-pills">
-      <span class="ep-grade mono" id="epGrade">+6.8%</span>
-      <span class="ep-dist mono" id="epDist">5.4 / 12.4 km</span>
-    </div>
+    <div class="ep-dist-pill mono" id="epDist">2.8 km</div>
   </div>
   <div class="ep-chart" id="epChart">
-    <svg viewBox="0 0 380 122" width="100%" height="122" preserveAspectRatio="none">
+    <div class="ep-callout" id="epCallout">
+      <span class="ep-alt mono" id="epAlt">1,025m</span>
+      <span class="ep-grade mono" id="epGrade">+7%</span>
+    </div>
+    <svg viewBox="0 0 360 128" width="100%" height="128">
       <defs>
         <linearGradient id="epAreaGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34" />
-          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
         </linearGradient>
+        <clipPath id="epActiveClip">
+          <rect id="epClipRect" x="0" y="0" width="80" height="128" />
+        </clipPath>
       </defs>
-      <path id="epArea" fill="url(#epAreaGrad)" />
-      <path id="epLine" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-      <line id="epGuide" x1="160" y1="8" x2="160" y2="114" stroke="var(--line-strong)" stroke-dasharray="3 3" stroke-width="1.2" />
-      <circle id="epHalo" cx="160" cy="52" r="10" fill="var(--accent)" opacity="0.22" />
-      <circle id="epDot" cx="160" cy="52" r="5" fill="var(--card-bg)" stroke="var(--accent)" stroke-width="3" />
+      <!-- Grid lines -->
+      <line x1="8" y1="26" x2="314" y2="26" stroke="rgba(148,163,184,0.1)" stroke-width="1" />
+      <line x1="8" y1="62" x2="314" y2="62" stroke="rgba(148,163,184,0.1)" stroke-width="1" />
+      <line x1="8" y1="98" x2="314" y2="98" stroke="rgba(148,163,184,0.1)" stroke-width="1" />
+      <text id="epYMax" x="354" y="29" text-anchor="end" fill="rgba(148,163,184,0.45)" font-size="8.5" font-family="ui-monospace,monospace">1,460m</text>
+      <text id="epYMid" x="354" y="65" text-anchor="end" fill="rgba(148,163,184,0.45)" font-size="8.5" font-family="ui-monospace,monospace">1,120m</text>
+      <text id="epYMin" x="354" y="101" text-anchor="end" fill="rgba(148,163,184,0.45)" font-size="8.5" font-family="ui-monospace,monospace">780m</text>
+
+      <!-- Full ghost ridge -->
+      <path id="epGhost" fill="none" stroke="rgba(148,163,184,0.26)" stroke-width="1.6" stroke-linecap="round" />
+      <circle id="epPeakDot" cx="222" cy="28" r="2.2" fill="rgba(226,232,240,0.8)" />
+
+      <!-- Active illuminated ridge -->
+      <g clip-path="url(#epActiveClip)">
+        <path id="epArea" fill="url(#epAreaGrad)" />
+        <path id="epLine" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+
+      <!-- Drop guide & scrub marker -->
+      <line id="epGuide" x1="80" y1="74" x2="80" y2="112" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="1.2" />
+      <circle id="epHalo" cx="80" cy="74" r="11" fill="var(--accent)" opacity="0.28" />
+      <circle id="epDot" cx="80" cy="74" r="3.6" fill="#ffffff" stroke="var(--accent)" stroke-width="2.2" />
+
+      <!-- Bottom scrubber rail -->
+      <line x1="8" y1="112" x2="314" y2="112" stroke="rgba(148,163,184,0.18)" stroke-width="2" stroke-linecap="round" />
+      <line id="epRailFill" x1="8" y1="112" x2="80" y2="112" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+      <circle id="epRailDot" cx="80" cy="112" r="3.2" fill="#e0f2fe" />
     </svg>
+    <div class="ep-axis mono" id="epAxis">
+      <span>0 km</span><span>6 km</span><span>12 km</span><span id="epAxisEnd">16.4 km</span>
+    </div>
   </div>
 </div>`,
     css: `
 .ep-card {
-  width: 420px;
-  border-radius: 26px;
-  padding: 18px 20px 14px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.08);
+  width: 392px;
+  border-radius: 20px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(180deg, #111622, #090c13);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
   cursor: ew-resize;
   touch-action: none;
+  user-select: none;
 }
-[data-theme="dark"] .ep-card {
-  box-shadow: 0 22px 44px rgba(0,0,0,0.52);
+[data-theme="light"] .ep-card {
+  background: #ffffff;
+  border-color: rgba(15,23,42,0.09);
+  box-shadow: 0 18px 38px rgba(15,23,42,0.1);
 }
 .ep-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
-.ep-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
-}
-.ep-alt {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.ep-unit {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.ep-pills {
+.ep-title-col {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  gap: 2px;
 }
-.ep-grade {
-  font-size: 11px;
+.ep-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 99px;
-  color: var(--accent);
-  background: rgba(16,185,129,0.13);
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
 }
-.ep-dist {
-  font-size: 11px;
-  color: var(--ink-2);
+[data-theme="light"] .ep-kicker { color: #0f172a; }
+.ep-kdot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.ep-sub {
+  font-size: 9.5px;
+  color: rgba(148,163,184,0.68);
+  padding-left: 11px;
+}
+.ep-dist-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 10px;
+  font-weight: 650;
+  color: #e2e8f0;
+}
+[data-theme="light"] .ep-dist-pill {
+  background: #f1f5f9;
+  border-color: rgba(15,23,42,0.08);
+  color: #0f172a;
 }
 .ep-chart {
   position: relative;
-  border-radius: 14px;
-  overflow: hidden;
+  padding-top: 8px;
+}
+.ep-callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 99px;
+  background: rgba(15,23,42,0.92);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, rgba(255,255,255,0.12));
+  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  pointer-events: none;
+  will-change: transform;
+  white-space: nowrap;
+}
+[data-theme="light"] .ep-callout {
+  background: #0f172a;
+}
+.ep-alt {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #f8fafc;
+}
+.ep-grade {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1.5px 5.5px;
+  border-radius: 99px;
+  color: #7dd3fc;
+  background: rgba(56,189,248,0.18);
+}
+.ep-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 46px 0 6px;
+  font-size: 8.5px;
+  color: rgba(148,163,184,0.52);
 }
 `,
     js: `
 const card = document.getElementById('epCard');
 const chart = document.getElementById('epChart');
+const ghost = document.getElementById('epGhost');
 const area = document.getElementById('epArea');
 const line = document.getElementById('epLine');
+const clipRect = document.getElementById('epClipRect');
+const peakDot = document.getElementById('epPeakDot');
 const guide = document.getElementById('epGuide');
 const halo = document.getElementById('epHalo');
 const dot = document.getElementById('epDot');
+const railFill = document.getElementById('epRailFill');
+const railDot = document.getElementById('epRailDot');
+const callout = document.getElementById('epCallout');
 const altEl = document.getElementById('epAlt');
 const gradeEl = document.getElementById('epGrade');
 const distEl = document.getElementById('epDist');
-const idle = FORMA.createIdleController(card, 2200);
+const subEl = document.getElementById('epSub');
+const yMaxEl = document.getElementById('epYMax');
+const yMidEl = document.getElementById('epYMid');
+const yMinEl = document.getElementById('epYMin');
+const axisEnd = document.getElementById('epAxisEnd');
+const idle = FORMA.createIdleController(card, 2400);
 
 function sampleProfile(u) {
   return (
-    0.16 +
-    0.58 * Math.exp(-Math.pow((u - 0.62) / 0.24, 2)) +
-    0.26 * Math.exp(-Math.pow((u - 0.27) / 0.14, 2)) +
-    0.14 * Math.exp(-Math.pow((u - 0.86) / 0.11, 2)) +
-    0.05 * Math.sin(u * 14)
+    0.1 +
+    0.34 * Math.exp(-Math.pow((u - 0.22) / 0.13, 2)) +
+    0.82 * Math.exp(-Math.pow((u - 0.67) / 0.2, 2)) +
+    0.04 * Math.sin(u * 10)
   );
 }
 
-const W = 380;
-const H = 122;
+const X0 = 8;
+const X1 = 314;
+const SPAN = X1 - X0;
+const BASE_Y = 104;
+const TOP_H = 78;
+
 let dLine = '';
-for (let i = 0; i <= 76; i++) {
-  const u = i / 76;
-  const x = u * W;
-  const y = H - 12 - sampleProfile(u) * 92;
+let maxV = 0;
+let maxU = 0.67;
+for (let i = 0; i <= 80; i++) {
+  const u = i / 80;
+  const v = sampleProfile(u);
+  if (v > maxV) { maxV = v; maxU = u; }
+  const x = X0 + u * SPAN;
+  const y = BASE_Y - v * TOP_H;
   dLine += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
 }
+ghost.setAttribute('d', dLine.trim());
 line.setAttribute('d', dLine.trim());
-area.setAttribute('d', dLine.trim() + ' L380,122 L0,122 Z');
+area.setAttribute('d', dLine.trim() + ' L' + X1 + ',112 L' + X0 + ',112 Z');
+peakDot.setAttribute('cx', (X0 + maxU * SPAN).toFixed(1));
+peakDot.setAttribute('cy', (BASE_Y - maxV * TOP_H).toFixed(1));
 
-const posSp = new FORMA.Spring(0.42, { stiffness: 180, damping: 22 });
+const posSp = new FORMA.Spring(0.16, { stiffness: 140, damping: 22 });
+
+function syncMeta() {
+  const peak = Number(FORMA.params.peak) || 1460;
+  const baseAlt = Math.round(peak - 680);
+  const midAlt = Math.round((peak + baseAlt) / 2);
+  const totalDist = Number(FORMA.params.distance) || 16.4;
+  yMaxEl.textContent = peak.toLocaleString('en-US') + 'm';
+  yMidEl.textContent = midAlt.toLocaleString('en-US') + 'm';
+  yMinEl.textContent = baseAlt.toLocaleString('en-US') + 'm';
+  subEl.textContent = totalDist.toFixed(1) + ' km · 680 m gain';
+  axisEnd.textContent = totalDist.toFixed(1) + ' km';
+}
+syncMeta();
+FORMA.onUpdate(syncMeta);
 
 function scrub(clientX) {
   const r = chart.getBoundingClientRect();
-  posSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.03, 0.97));
+  const rel = (clientX - r.left) / (r.width * 0.87);
+  posSp.set(FORMA.clamp(rel, 0.04, 0.96));
 }
 
 card.addEventListener('pointerdown', (e) => {
@@ -1914,7 +2303,7 @@ card.addEventListener('pointerdown', (e) => {
   scrub(e.clientX);
 });
 card.addEventListener('pointermove', (e) => {
-  if (e.buttons > 0 || e.pointerType === 'mouse') {
+  if (e.buttons > 0) {
     idle.markInput();
     scrub(e.clientX);
   }
@@ -1923,32 +2312,41 @@ card.addEventListener('pointermove', (e) => {
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    posSp.set(0.5 + Math.sin(t * 0.7) * 0.42);
+    const ph = (t % 4.0) / 4.0;
+    posSp.set(0.08 + ph * 0.86);
   }
   const u = FORMA.clamp(posSp.step(dt), 0.02, 0.98);
   const v = sampleProfile(u);
   const vNext = sampleProfile(Math.min(0.99, u + 0.015));
-  const peak = Number(FORMA.params.peak) || 2240;
-  const totalDist = Number(FORMA.params.distance) || 12.4;
-  const baseAlt = Math.round(peak * 0.42);
-  const alt = Math.round(baseAlt + v * (peak - baseAlt));
-  const grade = ((vNext - v) / 0.015) * 8.5;
+  const peak = Number(FORMA.params.peak) || 1460;
+  const baseAlt = peak - 680;
+  const totalDist = Number(FORMA.params.distance) || 16.4;
+  const alt = Math.round(baseAlt + (v / maxV) * 680);
+  const grade = Math.round(((vNext - v) / 0.015) * 6.4);
 
-  const x = u * W;
-  const y = H - 12 - v * 92;
+  const x = X0 + u * SPAN;
+  const y = BASE_Y - v * TOP_H;
 
+  clipRect.setAttribute('width', x.toFixed(1));
   guide.setAttribute('x1', x.toFixed(1));
   guide.setAttribute('x2', x.toFixed(1));
+  guide.setAttribute('y1', y.toFixed(1));
   dot.setAttribute('cx', x.toFixed(1));
   dot.setAttribute('cy', y.toFixed(1));
   halo.setAttribute('cx', x.toFixed(1));
   halo.setAttribute('cy', y.toFixed(1));
-  halo.setAttribute('r', (9 + Math.sin(t * 4) * 2.2).toFixed(1));
+  halo.setAttribute('r', (10 + Math.sin(t * 4.5) * 2).toFixed(1));
+  railFill.setAttribute('x2', x.toFixed(1));
+  railDot.setAttribute('cx', x.toFixed(1));
 
-  altEl.textContent = alt.toLocaleString('en-US');
-  gradeEl.textContent = (grade >= 0 ? '+' : '') + grade.toFixed(1) + '%';
-  gradeEl.style.color = grade > 6 ? '#f59e0b' : (grade < -4 ? '#38bdf8' : 'var(--accent)');
-  distEl.textContent = (u * totalDist).toFixed(1) + ' / ' + totalDist.toFixed(1) + ' km';
+  altEl.textContent = alt.toLocaleString('en-US') + 'm';
+  gradeEl.textContent = (grade >= 0 ? '+' : '') + grade + '%';
+  distEl.textContent = (u * totalDist).toFixed(1) + ' km';
+
+  const cw = chart.clientWidth || 356;
+  const callX = FORMA.clamp((x / 360) * cw - 46, 6, cw - 118);
+  const callY = Math.max(0, y - 34);
+  callout.style.transform = 'translate(' + callX.toFixed(1) + 'px,' + callY.toFixed(1) + 'px)';
 });
 `,
   },
@@ -1960,89 +2358,136 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '紫外线指数安全刻度条',
     titleEn: 'UV Index Safety Spectrum',
-    summaryZh: 'Apple 天气风格紫外线光谱安全刻度条，光点丝滑滑动并动态切换防护等级与防晒建议。',
-    summaryEn: 'Crisp spectral UV gauge (0–11+) with gliding indicator dot and dynamic safety tier label.',
+    summaryZh: '极简浅蓝渐变紫外线安全指数卡片，环状光点沿 0–11 刻度丝滑滑移并实时切换防护建议。',
+    summaryEn: 'Clean Apple-style UV index card with icy-to-cobalt gradient spectrum, gliding ring pip, and live protection guidance.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'uvTarget', labelZh: '当前紫外线', labelEn: 'UV Index', type: 'range', defaultValue: 6.4, min: 0, max: 11.5, step: 0.5 },
+      { key: 'uvTarget', labelZh: '当前紫外线', labelEn: 'UV Index', type: 'range', defaultValue: 6.4, min: 0, max: 11, step: 0.5 },
       { key: 'damping', labelZh: '滑点阻尼', labelEn: 'Dot Damping', type: 'range', defaultValue: 20, min: 10, max: 34, step: 2 },
     ],
     designNotes: {
-      intentZh: '以连续五段光谱与清晰白色描边指示点，在极小空间内直观表达紫外线风险梯度。',
-      intentEn: 'Communicates solar exposure risk at a glance via a continuous 5-stop spectrum and gliding pip.',
+      intentZh: '以清透冰蓝至深钴蓝光谱梯度搭配双层读数与 0–11 完整刻度，清晰传达紫外线防护级别。',
+      intentEn: 'Uses a refined ice-to-cobalt gradient bar and full 0–11 integer scale to express solar risk cleanly.',
       useCasesZh: ['天气详情子卡片', '户外防晒提醒微件', '智能手表表盘组件'],
       useCasesEn: ['Weather detail tiles', 'Sun protection widgets', 'Watch complications'],
-      engineeringZh: ['滑动光点与数值采用同一弹簧位置，按 WHO UV 分级实时切换标签与建议文案。'],
-      engineeringEn: ['Maps spring-smoothed UV position to WHO risk tiers and dynamic sun-protection advice.'],
+      engineeringZh: ['滑动光环与小数徽章共用单弹簧位置，实时高亮最接近的整数刻度并更新防护提示。'],
+      engineeringEn: ['Drives the ring indicator, decimal badge, active integer tick, and protection advice from one Spring.'],
     },
     html: `
 <div class="uv-card" id="uvCard">
   <div class="uv-head">
-    <div class="uv-kicker">☀ UV INDEX</div>
-    <div class="uv-tier" id="uvTier">High</div>
+    <div class="uv-head-left">
+      <svg class="uv-sun" viewBox="0 0 18 18" width="14" height="14">
+        <circle cx="9" cy="9" r="3.2" fill="#2563eb" />
+        <g stroke="#2563eb" stroke-width="1.5" stroke-linecap="round">
+          <line x1="9" y1="1.8" x2="9" y2="3.5" /><line x1="9" y1="14.5" x2="9" y2="16.2" />
+          <line x1="1.8" y1="9" x2="3.5" y2="9" /><line x1="14.5" y1="9" x2="16.2" y2="9" />
+          <line x1="3.9" y1="3.9" x2="5.1" y2="5.1" /><line x1="12.9" y1="12.9" x2="14.1" y2="14.1" />
+          <line x1="14.1" y1="3.9" x2="12.9" y2="5.1" /><line x1="5.1" y1="12.9" x2="3.9" y2="14.1" />
+        </g>
+      </svg>
+      <span class="uv-kicker">UV Index</span>
+      <span class="uv-head-val" id="uvHeadVal">2 Low</span>
+    </div>
+    <div class="uv-badge mono" id="uvBadge"><span class="uv-bdot"></span><span id="uvDec">1.5</span></div>
   </div>
-  <div class="uv-val-row">
-    <span class="uv-num tabular" id="uvNum">6</span>
-    <span class="uv-scale mono">/ 11+</span>
+  <div class="uv-mid">
+    <span class="uv-num tabular" id="uvNum">2</span>
+    <div class="uv-desc">
+      <div class="uv-tier" id="uvTier">Low</div>
+      <div class="uv-tip" id="uvTip">Minimal protection needed</div>
+    </div>
   </div>
   <div class="uv-bar-wrap" id="uvBar">
     <div class="uv-spectrum"></div>
-    <div class="uv-dot" id="uvDot"></div>
+    <div class="uv-dot" id="uvDot"><span class="uv-dot-core"></span></div>
   </div>
-  <div class="uv-ticks mono"><span>0</span><span>3</span><span>6</span><span>8</span><span>11+</span></div>
-  <div class="uv-tip" id="uvTip">Use SPF 30+ sun protection until 16:00.</div>
+  <div class="uv-ticks mono" id="uvTicks"></div>
 </div>`,
     css: `
 .uv-card {
-  width: 376px;
-  border-radius: 26px;
-  padding: 20px 22px 18px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.08);
+  width: 368px;
+  border-radius: 20px;
+  padding: 18px 20px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 18px 40px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
   cursor: ew-resize;
   touch-action: none;
+  user-select: none;
 }
 [data-theme="dark"] .uv-card {
-  box-shadow: 0 22px 44px rgba(0,0,0,0.52);
+  background: #141822;
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 22px 46px rgba(0,0,0,0.55);
 }
 .uv-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 12px;
+}
+.uv-head-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
 }
 .uv-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
+  color: #64748b;
+  font-weight: 500;
 }
-.uv-tier {
-  font-size: 12px;
+.uv-head-val {
+  color: var(--ink);
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(255,149,0,0.14);
-  color: #ff9500;
 }
-.uv-val-row {
-  display: flex;
-  align-items: baseline;
+.uv-badge {
+  display: inline-flex;
+  align-items: center;
   gap: 5px;
-  margin: 6px 0 14px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(37,99,235,0.08);
+  border: 1px solid rgba(37,99,235,0.15);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2563eb;
+}
+.uv-bdot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+.uv-mid {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .uv-num {
-  font-size: 38px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 750;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   color: var(--ink);
+  min-width: 24px;
 }
-.uv-scale {
-  font-size: 13px;
-  color: var(--ink-3);
+.uv-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.uv-tier {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2563eb;
+}
+.uv-tip {
+  font-size: 10.5px;
+  color: #64748b;
 }
 .uv-bar-wrap {
   position: relative;
@@ -2052,36 +2497,44 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .uv-spectrum {
   width: 100%;
-  height: 8px;
+  height: 7px;
   border-radius: 99px;
-  background: linear-gradient(90deg, #34c759 0%, #facc15 28%, #ff9500 54%, #ff3b30 78%, #af52de 100%);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.14);
+  background: linear-gradient(90deg, #e0f2fe 0%, #bae6fd 22%, #60a5fa 50%, #2563eb 78%, #1d4ed8 100%);
+  box-shadow: inset 0 1px 2px rgba(15,23,42,0.08);
 }
 .uv-dot {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
-  margin-left: -9px;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  margin-left: -8.5px;
   border-radius: 50%;
   background: #ffffff;
-  border: 3px solid #ff9500;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+  border: 2.5px solid #2563eb;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.16), 0 3px 10px rgba(37,99,235,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   will-change: transform;
 }
+.uv-dot-core {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2563eb;
+}
 .uv-ticks {
-  margin-top: 6px;
+  margin-top: 8px;
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
-  color: var(--ink-3);
+  font-size: 9px;
+  color: #94a3b8;
 }
-.uv-tip {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--ink-2);
+.uv-ticks span.is-cur {
+  color: var(--ink);
+  font-weight: 750;
 }
 `,
     js: `
@@ -2089,11 +2542,22 @@ const card = document.getElementById('uvCard');
 const bar = document.getElementById('uvBar');
 const dot = document.getElementById('uvDot');
 const numEl = document.getElementById('uvNum');
+const headVal = document.getElementById('uvHeadVal');
+const decEl = document.getElementById('uvDec');
 const tierEl = document.getElementById('uvTier');
 const tipEl = document.getElementById('uvTip');
-const idle = FORMA.createIdleController(card, 2300);
+const ticksWrap = document.getElementById('uvTicks');
+const idle = FORMA.createIdleController(card, 2500);
 
-const uvSp = new FORMA.Spring(Number(FORMA.params.uvTarget) || 6.4, { stiffness: 180, damping: 20 });
+const tickEls = [];
+for (let i = 0; i <= 11; i++) {
+  const s = document.createElement('span');
+  s.textContent = String(i);
+  ticksWrap.appendChild(s);
+  tickEls.push(s);
+}
+
+const uvSp = new FORMA.Spring(1.4, { stiffness: 140, damping: 20 });
 
 FORMA.onUpdate(() => {
   uvSp.damping = Number(FORMA.params.damping) || 20;
@@ -2103,7 +2567,7 @@ FORMA.onUpdate(() => {
 function setUvFromX(clientX) {
   const r = bar.getBoundingClientRect();
   const ratio = FORMA.clamp((clientX - r.left) / r.width, 0, 1);
-  uvSp.set(ratio * 11.5);
+  uvSp.set(ratio * 11);
 }
 
 card.addEventListener('pointerdown', (e) => {
@@ -2118,32 +2582,36 @@ card.addEventListener('pointermove', (e) => {
 });
 
 function classify(uv) {
-  if (uv < 3) return { label: 'Low', color: '#34c759', bg: 'rgba(52,199,89,0.14)', tip: 'Low UV risk. No sun protection required.' };
-  if (uv < 6) return { label: 'Moderate', color: '#eab308', bg: 'rgba(234,179,8,0.16)', tip: 'Seek shade near midday and wear sunglasses.' };
-  if (uv < 8) return { label: 'High', color: '#ff9500', bg: 'rgba(255,149,0,0.15)', tip: 'Use SPF 30+ sun protection until 16:00.' };
-  if (uv < 11) return { label: 'Very High', color: '#ff3b30', bg: 'rgba(255,59,48,0.14)', tip: 'Extra protection needed. Avoid direct sun.' };
-  return { label: 'Extreme', color: '#af52de', bg: 'rgba(175,82,222,0.16)', tip: 'Extreme exposure. Stay indoors at peak hours.' };
+  if (uv < 3) return { label: 'Low', tip: 'Minimal protection needed' };
+  if (uv < 6) return { label: 'Moderate', tip: 'Sunscreen SPF 30+ advised' };
+  if (uv < 8) return { label: 'High', tip: 'Seek shade during midday' };
+  if (uv < 10.5) return { label: 'Very High', tip: 'Extra sun protection essential' };
+  return { label: 'Extreme', tip: 'Avoid direct sun exposure' };
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const base = Number(FORMA.params.uvTarget) || 6.4;
-    const sweep = 5.8 + Math.sin(t * 0.72) * 4.8;
-    uvSp.set(FORMA.clamp(FORMA.lerp(sweep, base, 0.15), 0.5, 11.4));
+    const cyc = (t % 4.6) / 4.6;
+    const sweep = 0.8 + Math.sin(cyc * Math.PI) * 9.4;
+    uvSp.set(FORMA.clamp(sweep, 0.5, 10.8));
   }
-  const uv = FORMA.clamp(uvSp.step(dt), 0, 11.5);
-  const ratio = uv / 11.5;
+  const uv = FORMA.clamp(uvSp.step(dt), 0, 11);
+  const ratio = uv / 11;
   const info = classify(uv);
+  const rounded = Math.round(uv);
 
   const w = bar.clientWidth;
   dot.style.transform = 'translateX(' + (ratio * w).toFixed(2) + 'px)';
-  dot.style.borderColor = info.color;
-  numEl.textContent = uv >= 11 ? '11+' : String(Math.round(uv));
+  numEl.textContent = String(rounded);
+  headVal.textContent = rounded + ' ' + info.label;
+  decEl.textContent = uv.toFixed(1);
   tierEl.textContent = info.label;
-  tierEl.style.color = info.color;
-  tierEl.style.background = info.bg;
   tipEl.textContent = info.tip;
+
+  for (let i = 0; i < tickEls.length; i++) {
+    tickEls[i].classList.toggle('is-cur', i === rounded);
+  }
 });
 `,
   },
@@ -2155,68 +2623,96 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '停车时长倒计时圆盘卡',
     titleEn: 'Rotary Parking Meter Dial',
-    summaryZh: '交互式环形停车计时圆盘，可沿圆周拖拽设定停放分钟数并伴随弧线扫动与实时费用换算。',
-    summaryEn: 'Interactive circular parking duration dial counting down remaining minutes with arc sweep and +15m boost.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑精密表盘停车计时旋钮，可沿 60 分钟刻度圆周旋转调节停放分钟数并实时点亮流光蓝弧。',
+    summaryEn: 'Dark obsidian rotary parking dial with 60-minute bezel ticks, glowing cobalt arc, and orbiting metallic thumb knob.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '计时弧色', labelEn: 'Dial Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '计时弧色', labelEn: 'Dial Accent', type: 'color', defaultValue: '#3b82f6' },
       { key: 'rate', labelZh: '每小时费率', labelEn: 'Hourly Rate', type: 'range', defaultValue: 4.5, min: 1, max: 12, step: 0.5 },
-      { key: 'minutes', labelZh: '默认分钟', labelEn: 'Preset Minutes', type: 'range', defaultValue: 45, min: 10, max: 120, step: 5, unit: 'm' },
+      { key: 'minutes', labelZh: '默认分钟', labelEn: 'Preset Minutes', type: 'range', defaultValue: 38, min: 5, max: 60, step: 1, unit: 'm' },
     ],
     designNotes: {
-      intentZh: '用实体表盘旋控取代传统下拉时长选择器，在一次顺时针拖拽中同时完成时长与费用确认。',
-      intentEn: 'Replaces dropdown parking selectors with a rotary arc dial linking remaining minutes and fee live.',
+      intentZh: '以精密机械表圈与中心数字读数呈现独立圆形停车计时器，拖拽外圈旋钮即可精准设定停放分钟数。',
+      intentEn: 'Standalone precision circular bezel dial pairing a 60-minute tick ring, luminous blue arc, and orbiting thumb knob.',
       useCasesZh: ['智慧停车缴费计时器', '共享车位预约控件', '短时租借倒计时盘'],
       useCasesEn: ['Smart parking meter apps', 'EV bay timer controls', 'Short-term rental timers'],
-      engineeringZh: ['通过 atan2 将指针坐标映射至 0–120 分钟圆环，并叠加实时倒计时秒数递减。'],
-      engineeringEn: ['Maps pointer angle via atan2 to a 120-minute circular arc with live second countdown.'],
+      engineeringZh: ['通过 atan2 将指针坐标映射至 0–60 分钟表圈，弹簧同步驱动内弧描边与外圈旋钮位置。'],
+      engineeringEn: ['Maps pointer angle via atan2 onto a 60-minute bezel, driving inner arc stroke and outer orbiting knob via Spring.'],
     },
     html: `
-<div class="pm-card" id="pmCard">
+<div class="pm-root" id="pmCard">
+  <div class="pm-ambient"></div>
   <div class="pm-dial" id="pmDial">
-    <svg viewBox="0 0 210 210" width="210" height="210">
+    <svg viewBox="0 0 240 240" width="236" height="236">
+      <defs>
+        <radialGradient id="pmBezelGrad" cx="50%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#171d29" />
+          <stop offset="100%" stop-color="#080b11" />
+        </radialGradient>
+        <linearGradient id="pmArcGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#60a5fa" />
+          <stop offset="100%" stop-color="var(--accent)" />
+        </linearGradient>
+      </defs>
+      <!-- Outer bezel body -->
+      <circle cx="120" cy="120" r="108" fill="url(#pmBezelGrad)" stroke="rgba(255,255,255,0.09)" stroke-width="1.2" />
+      <circle cx="120" cy="120" r="95" fill="none" stroke="rgba(148,163,184,0.1)" stroke-width="1" />
+      <!-- 60 bezel ticks -->
       <g id="pmTicks"></g>
-      <circle cx="105" cy="105" r="78" fill="none" stroke="var(--line)" stroke-width="10" />
-      <circle id="pmArc" cx="105" cy="105" r="78" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="490.1" stroke-dashoffset="245" transform="rotate(-90 105 105)" />
-      <circle id="pmThumb" cx="105" cy="27" r="9.5" fill="#ffffff" stroke="var(--accent)" stroke-width="3.5" />
+      <!-- Bezel quarter labels -->
+      <text x="120" y="34" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">60</text>
+      <text x="208" y="123" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">15</text>
+      <text x="120" y="212" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">30</text>
+      <text x="32" y="123" text-anchor="middle" fill="rgba(148,163,184,0.55)" font-size="8" font-weight="600" font-family="ui-monospace,monospace">45</text>
+
+      <!-- Recessed inner face & track -->
+      <circle cx="120" cy="120" r="70" fill="#0a0e16" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+      <circle cx="120" cy="120" r="59" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5.5" />
+      <circle id="pmArc" cx="120" cy="120" r="59" fill="none" stroke="url(#pmArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="370.7" stroke-dashoffset="140" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 8px rgba(59,130,246,0.7));" />
+
+      <!-- Orbiting thumb knob on outer ring -->
+      <g id="pmThumb" transform="translate(120 25)">
+        <circle r="11" fill="rgba(59,130,246,0.22)" />
+        <circle r="7.5" fill="#131c2e" stroke="#60a5fa" stroke-width="1.6" />
+        <circle r="2.2" fill="#e0f2fe" />
+      </g>
     </svg>
     <div class="pm-center">
-      <span class="pm-zone">ZONE P4</span>
-      <span class="pm-time mono" id="pmTime">45:00</span>
-      <span class="pm-fee mono" id="pmFee">$3.38</span>
+      <span class="pm-kicker"><span class="pm-kdot"></span>METER</span>
+      <div class="pm-val-row"><span class="pm-time mono" id="pmTime">37</span><span class="pm-unit">min</span></div>
+      <span class="pm-fee mono" id="pmFee">$2.78 · PAID</span>
     </div>
-  </div>
-  <div class="pm-side">
-    <div class="pm-status"><span class="pm-live"></span>ACTIVE SESSION</div>
-    <div class="pm-title">Meter #408B</div>
-    <div class="pm-sub">Drag ring or add 15 min</div>
-    <button class="pm-add" id="pmAdd">+15 min</button>
   </div>
 </div>`,
     css: `
-.pm-card {
-  width: 404px;
-  border-radius: 28px;
-  padding: 16px 22px 16px 14px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 20px 42px rgba(15,23,42,0.09);
+.pm-root {
+  position: relative;
+  width: 248px;
+  height: 248px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  user-select: none;
 }
-[data-theme="dark"] .pm-card {
-  box-shadow: 0 24px 48px rgba(0,0,0,0.54);
+.pm-ambient {
+  position: absolute;
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  opacity: 0.2;
+  filter: blur(26px);
+  pointer-events: none;
 }
 .pm-dial {
   position: relative;
-  width: 210px;
-  height: 210px;
-  flex-shrink: 0;
+  width: 236px;
+  height: 236px;
   cursor: grab;
   touch-action: none;
+  filter: drop-shadow(0 22px 42px rgba(0,0,0,0.68));
 }
 .pm-dial:active { cursor: grabbing; }
 .pm-center {
@@ -2226,73 +2722,47 @@ FORMA.createLoop(({ dt, elapsed }) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   pointer-events: none;
 }
-.pm-zone {
-  font-size: 9.5px;
+.pm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+  letter-spacing: 0.14em;
+  color: rgba(148,163,184,0.72);
+}
+.pm-kdot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pm-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
 }
 .pm-time {
   font-size: 27px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.03em;
-  color: var(--ink);
-  margin: 2px 0;
+  line-height: 1;
+  color: #f8fafc;
+}
+.pm-unit {
+  font-size: 10px;
+  font-weight: 600;
+  color: #60a5fa;
 }
 .pm-fee {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.pm-side {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.pm-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 7.5px;
   letter-spacing: 0.08em;
-  color: var(--apple-green);
+  color: rgba(148,163,184,0.55);
+  margin-top: 2px;
 }
-.pm-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--apple-green);
-  box-shadow: 0 0 8px var(--apple-green);
-}
-.pm-title {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.pm-sub {
-  font-size: 12px;
-  color: var(--ink-2);
-  margin-bottom: 6px;
-}
-.pm-add {
-  appearance: none;
-  border: none;
-  padding: 9px 14px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  width: fit-content;
-  box-shadow: 0 8px 18px rgba(0,122,255,0.28);
-  transition: transform 140ms ease;
-}
-.pm-add:active { transform: scale(0.95); }
 `,
     js: `
 const dial = document.getElementById('pmDial');
@@ -2301,32 +2771,32 @@ const arc = document.getElementById('pmArc');
 const thumb = document.getElementById('pmThumb');
 const timeEl = document.getElementById('pmTime');
 const feeEl = document.getElementById('pmFee');
-const addBtn = document.getElementById('pmAdd');
 const idle = FORMA.createIdleController(document.getElementById('pmCard'), 2500);
 
 const NS = 'http://www.w3.org/2000/svg';
-for (let i = 0; i < 24; i++) {
-  const ang = (i / 24) * Math.PI * 2 - Math.PI / 2;
-  const major = i % 6 === 0;
-  const r1 = major ? 91 : 94;
-  const r2 = 99;
+for (let i = 0; i < 60; i++) {
+  const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
+  const quarter = i % 15 === 0;
+  const five = i % 5 === 0;
+  const r1 = quarter ? 76 : five ? 79 : 82;
+  const r2 = 86;
   const l = document.createElementNS(NS, 'line');
-  l.setAttribute('x1', (105 + Math.cos(ang) * r1).toFixed(1));
-  l.setAttribute('y1', (105 + Math.sin(ang) * r1).toFixed(1));
-  l.setAttribute('x2', (105 + Math.cos(ang) * r2).toFixed(1));
-  l.setAttribute('y2', (105 + Math.sin(ang) * r2).toFixed(1));
-  l.setAttribute('stroke', 'var(--line-strong)');
-  l.setAttribute('stroke-width', major ? '2' : '1.1');
+  l.setAttribute('x1', (120 + Math.cos(ang) * r1).toFixed(1));
+  l.setAttribute('y1', (120 + Math.sin(ang) * r1).toFixed(1));
+  l.setAttribute('x2', (120 + Math.cos(ang) * r2).toFixed(1));
+  l.setAttribute('y2', (120 + Math.sin(ang) * r2).toFixed(1));
+  l.setAttribute('stroke', quarter ? 'rgba(96,165,250,0.85)' : five ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.18)');
+  l.setAttribute('stroke-width', quarter ? '1.8' : five ? '1.2' : '0.9');
   l.setAttribute('stroke-linecap', 'round');
   ticksG.appendChild(l);
 }
 
-const CIRC = 2 * Math.PI * 78;
-const minSp = new FORMA.Spring(Number(FORMA.params.minutes) || 45, { stiffness: 200, damping: 22 });
+const CIRC = 2 * Math.PI * 59;
+const minSp = new FORMA.Spring(Number(FORMA.params.minutes) || 38, { stiffness: 170, damping: 22 });
 let dragging = false;
 
 FORMA.onUpdate(() => {
-  minSp.set(Number(FORMA.params.minutes) || 45);
+  minSp.set(Number(FORMA.params.minutes) || 38);
 });
 
 function updateFromPointer(e) {
@@ -2335,7 +2805,7 @@ function updateFromPointer(e) {
   const cy = r.top + r.height / 2;
   let ang = Math.atan2(e.clientY - cy, e.clientX - cx) + Math.PI / 2;
   if (ang < 0) ang += Math.PI * 2;
-  const mins = FORMA.clamp((ang / (Math.PI * 2)) * 120, 5, 118);
+  const mins = FORMA.clamp((ang / (Math.PI * 2)) * 60, 2, 59);
   minSp.set(mins);
 }
 
@@ -2351,38 +2821,22 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', () => { dragging = false; });
 
-addBtn.addEventListener('pointerdown', () => {
-  idle.markInput();
-  const next = minSp.target + 15;
-  minSp.set(next > 120 ? 30 : next);
-});
-
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const cycle = (t % 7) / 7;
-    if (cycle < 0.72) {
-      minSp.set(78 - cycle * 68);
-    } else {
-      minSp.set(95);
-    }
-  } else if (!dragging) {
-    minSp.set(Math.max(1, minSp.target - dt * 0.4));
+    const target = 34 + Math.sin(t * 1.35) * 10;
+    minSp.set(FORMA.clamp(target, 12, 54));
   }
 
-  const mins = FORMA.clamp(minSp.step(dt), 1, 120);
-  const ratio = mins / 120;
+  const mins = FORMA.clamp(minSp.step(dt), 1, 60);
+  const ratio = mins / 60;
   arc.setAttribute('stroke-dashoffset', (CIRC * (1 - ratio)).toFixed(2));
   const ang = ratio * Math.PI * 2 - Math.PI / 2;
-  thumb.setAttribute('cx', (105 + Math.cos(ang) * 78).toFixed(1));
-  thumb.setAttribute('cy', (105 + Math.sin(ang) * 78).toFixed(1));
+  thumb.setAttribute('transform', 'translate(' + (120 + Math.cos(ang) * 95).toFixed(1) + ' ' + (120 + Math.sin(ang) * 95).toFixed(1) + ')');
 
-  const totalSec = Math.round(mins * 60);
-  const mm = Math.floor(totalSec / 60);
-  const ss = totalSec % 60;
-  timeEl.textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  timeEl.textContent = String(Math.round(mins));
   const rate = Number(FORMA.params.rate) || 4.5;
-  feeEl.textContent = '$' + ((mins / 60) * rate).toFixed(2);
+  feeEl.textContent = '$' + ((mins / 60) * rate).toFixed(2) + ' · PAID';
 });
 `,
   },
@@ -2394,239 +2848,323 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '极简电子登机牌航线卡',
     titleEn: 'Minimalist Boarding Pass',
-    summaryZh: 'SFO -> NRT 极简航空电子登机牌，点击或拖拽沿虚线齿孔微撕离票根并盖落值机核验印章。',
-    summaryEn: 'Crisp SFO -> NRT boarding pass animating perforated tear-stub separation and check-in stamp.',
+    summaryZh: 'SFO -> NRT 上下两段式极简航空电子登机牌，客机沿蓝弧滑行，扫码蓝线掠过条码并可轻撕副票根。',
+    summaryEn: 'Crisp two-part SFO -> NRT Apple Wallet boarding pass with gliding flight arc, laser barcode scan, and tactile tear-stub.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '航司主色', labelEn: 'Airline Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'flight', labelZh: '航班编号', labelEn: 'Flight Code', type: 'text', defaultValue: 'JL 001' },
-      { key: 'tearTilt', labelZh: '撕离倾角', labelEn: 'Tear Angle', type: 'range', defaultValue: 6, min: 2, max: 12, step: 1 },
+      { key: 'accent', labelZh: '航司主色', labelEn: 'Airline Accent', type: 'color', defaultValue: '#2563eb' },
+      { key: 'flight', labelZh: '航班编号', labelEn: 'Flight Code', type: 'text', defaultValue: 'JL 045' },
+      { key: 'tearTilt', labelZh: '撕离倾角', labelEn: 'Tear Angle', type: 'range', defaultValue: 3.5, min: 1, max: 9, step: 0.5 },
     ],
     designNotes: {
-      intentZh: '保留实体登机牌撕票根的仪式感，用弹簧位移与核验印章赋予数字值机温度。',
-      intentEn: 'Preserves the physical tear-stub ritual of paper boarding passes with damped spring separation.',
+      intentZh: '致敬 Apple Wallet 电子登机牌留白美学，以上下双联齿孔票根结合实时航线弧与动态扫码条码。',
+      intentEn: 'Pairs a minimalist top flight card and perforated bottom boarding stub with a gliding arc plane and barcode scan sweep.',
       useCasesZh: ['航旅电子登机牌', '演出门票核销卡', 'Apple Wallet 票券交互'],
       useCasesEn: ['Digital airline passes', 'Event ticket check-in', 'Wallet pass interactions'],
-      engineeringZh: ['主票面与副票根共享齿孔圆弧缺口，通过单一状态 Spring 同步控制错位、旋转与印章落印。'],
-      engineeringEn: ['Coordinated Spring drives stub translation, tilt angle, and stamped BOARDED badge pop.'],
+      engineeringZh: ['解析二次贝塞尔曲线驱动机头切线朝向，点击票卡时弹簧驱动下联票根沿齿孔微离与轻倾。'],
+      engineeringEn: ['Animates plane tangent along a quadratic Bezier arc while a Spring detaches the perforated bottom stub on tap.'],
     },
     html: `
 <div class="bp-wrap" id="bpWrap">
   <div class="bp-main">
     <div class="bp-top">
-      <span class="bp-flight mono" id="bpFlight">JL 001</span>
-      <span class="bp-class">BUSINESS · 4A</span>
+      <span class="bp-route-pill"><span class="bp-pdot"></span>SFO → NRT · Gate B12</span>
+      <span class="bp-flight mono" id="bpFlight">JL 045</span>
     </div>
     <div class="bp-route">
-      <div class="bp-port"><div class="bp-code">SFO</div><div class="bp-city">San Francisco</div></div>
-      <div class="bp-mid"><span class="bp-dash"></span><span class="bp-plane">✈</span><span class="bp-dash"></span></div>
-      <div class="bp-port bp-right"><div class="bp-code">NRT</div><div class="bp-city">Tokyo Narita</div></div>
+      <div class="bp-port">
+        <div class="bp-code">SFO</div>
+        <div class="bp-city">SAN FRANCISCO</div>
+      </div>
+      <div class="bp-arc-wrap">
+        <svg viewBox="0 0 156 42" width="156" height="42">
+          <path d="M12 28 Q78 2 144 28" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.4" stroke-dasharray="3 3" />
+          <path id="bpArcProg" d="M12 28 Q78 2 144 28" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="12" cy="28" r="2.6" fill="var(--accent)" />
+          <circle cx="144" cy="28" r="2.6" fill="#cbd5e1" id="bpDestDot" />
+          <g id="bpPlane" transform="translate(78 15)">
+            <path d="M7.5 0 L1 -1.8 L-2.4 -6.4 L-4.2 -6.4 L-2.1 -1.4 L-5.6 -1.1 L-7 -3 L-8.2 -3 L-7.2 0 L-8.2 3 L-7 3 L-5.6 1.1 L-2.1 1.4 L-4.2 6.4 L-2.4 6.4 L1 1.8 Z" fill="var(--accent)" />
+          </g>
+        </svg>
+      </div>
+      <div class="bp-port bp-right">
+        <div class="bp-code">NRT</div>
+        <div class="bp-city">TOKYO NARITA</div>
+      </div>
     </div>
-    <div class="bp-grid mono">
-      <div><span>GATE</span><strong>G92</strong></div>
-      <div><span>BOARD</span><strong>12:40</strong></div>
-      <div><span>GROUP</span><strong>01</strong></div>
-    </div>
-    <div class="bp-stamp" id="bpStamp">BOARDED ✓</div>
+  </div>
+  <div class="bp-perf">
+    <span class="bp-notch-l"></span>
+    <span class="bp-dashed"></span>
+    <span class="bp-notch-r"></span>
   </div>
   <div class="bp-stub" id="bpStub">
-    <div class="bp-stub-top mono">4A</div>
-    <div class="bp-barcode"></div>
-    <div class="bp-stub-foot mono">SFO→NRT</div>
+    <div class="bp-grid mono">
+      <div><span>BOARDING</span><strong>13:20</strong></div>
+      <div><span>GATE</span><strong>B12</strong></div>
+      <div><span>SEAT</span><strong>14A</strong></div>
+    </div>
+    <div class="bp-barcode-wrap">
+      <div class="bp-barcode"></div>
+      <div class="bp-scan" id="bpScan"></div>
+    </div>
   </div>
 </div>`,
     css: `
 .bp-wrap {
-  display: flex;
-  align-items: stretch;
-  width: 416px;
-  height: 176px;
+  width: 356px;
   cursor: pointer;
-  touch-action: none;
-  filter: drop-shadow(0 18px 30px rgba(15,23,42,0.12));
+  user-select: none;
+  filter: drop-shadow(0 18px 34px rgba(15,23,42,0.09)) drop-shadow(0 2px 6px rgba(15,23,42,0.04));
 }
 [data-theme="dark"] .bp-wrap {
-  filter: drop-shadow(0 20px 34px rgba(0,0,0,0.55));
+  filter: drop-shadow(0 22px 42px rgba(0,0,0,0.6));
 }
 .bp-main {
-  position: relative;
-  flex: 1;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-right: 1.5px dashed var(--line-strong);
-  border-radius: 22px 10px 10px 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
+  padding: 16px 20px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  border-bottom: none;
+  border-radius: 18px 18px 10px 10px;
+}
+[data-theme="dark"] .bp-main {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
 }
 .bp-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.bp-route-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.bp-pdot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .bp-flight {
-  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(15,23,42,0.09);
+  background: #f8fafc;
+  font-size: 9.5px;
   font-weight: 700;
-  color: var(--accent);
+  color: #475569;
 }
-.bp-class {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
+[data-theme="dark"] .bp-flight {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.1);
+  color: #cbd5e1;
 }
 .bp-route {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
 }
 .bp-code {
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   color: var(--ink);
 }
 .bp-city {
-  font-size: 10.5px;
-  color: var(--ink-2);
-  margin-top: 3px;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-top: 2px;
 }
 .bp-right { text-align: right; }
-.bp-mid {
+.bp-arc-wrap {
   flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.bp-perf {
+  position: relative;
+  height: 10px;
+  background: #ffffff;
+  border-left: 1px solid rgba(15,23,42,0.07);
+  border-right: 1px solid rgba(15,23,42,0.07);
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--accent);
+  padding: 0 12px;
 }
-.bp-dash {
-  flex: 1;
-  height: 1.5px;
-  background: var(--line-strong);
+[data-theme="dark"] .bp-perf {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
 }
-.bp-plane { font-size: 14px; }
-.bp-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.bp-dashed {
+  width: 100%;
+  border-top: 1px dashed rgba(148,163,184,0.35);
 }
-.bp-grid span {
-  display: block;
-  font-size: 9px;
-  color: var(--ink-3);
-  letter-spacing: 0.08em;
-}
-.bp-grid strong {
-  font-size: 13px;
-  color: var(--ink);
-}
-.bp-stamp {
+.bp-notch-l, .bp-notch-r {
   position: absolute;
-  right: 16px;
   top: 50%;
-  margin-top: -16px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 2px solid var(--apple-green);
-  color: var(--apple-green);
-  background: rgba(52,199,89,0.1);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: -5px;
+  background: var(--stage-bg, #ffffff);
 }
+.bp-notch-l { left: -5px; }
+.bp-notch-r { right: -5px; }
 .bp-stub {
-  width: 96px;
-  padding: 16px 12px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-left: none;
-  border-radius: 10px 22px 22px 10px;
+  padding: 12px 20px 15px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.07);
+  border-top: none;
+  border-radius: 10px 10px 18px 18px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   transform-origin: left top;
   will-change: transform;
 }
-.bp-stub-top {
-  font-size: 15px;
+[data-theme="dark"] .bp-stub {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+}
+.bp-grid {
+  display: flex;
+  gap: 20px;
+}
+.bp-grid span {
+  display: block;
+  font-size: 7.5px;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+.bp-grid strong {
+  font-size: 12px;
+  font-weight: 750;
   color: var(--ink);
 }
-.bp-barcode {
-  width: 58px;
-  height: 82px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(
-    0deg,
-    var(--ink) 0 3px,
-    transparent 3px 6px,
-    var(--ink) 6px 7.5px,
-    transparent 7.5px 11px,
-    var(--ink) 11px 15px,
-    transparent 15px 17px
-  );
-  opacity: 0.78;
+.bp-barcode-wrap {
+  position: relative;
+  width: 68px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 2px;
 }
-.bp-stub-foot {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--ink-3);
+.bp-barcode {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #1e293b 0 2px,
+    transparent 2px 4px,
+    #1e293b 4px 5px,
+    transparent 5px 8px,
+    #1e293b 8px 11px,
+    transparent 11px 13px
+  );
+  opacity: 0.85;
+}
+[data-theme="dark"] .bp-barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    #e2e8f0 0 2px,
+    transparent 2px 4px,
+    #e2e8f0 4px 5px,
+    transparent 5px 8px,
+    #e2e8f0 8px 11px,
+    transparent 11px 13px
+  );
+}
+.bp-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,0.6), transparent);
+  pointer-events: none;
+  will-change: transform;
 }
 `,
     js: `
 const wrap = document.getElementById('bpWrap');
 const stub = document.getElementById('bpStub');
-const stamp = document.getElementById('bpStamp');
 const flightEl = document.getElementById('bpFlight');
-const idle = FORMA.createIdleController(wrap, 2400);
+const arcProg = document.getElementById('bpArcProg');
+const plane = document.getElementById('bpPlane');
+const destDot = document.getElementById('bpDestDot');
+const scan = document.getElementById('bpScan');
+const idle = FORMA.createIdleController(wrap, 2500);
 
-const tearSp = new FORMA.Spring(0, { stiffness: 210, damping: 18 });
-const stampSp = new FORMA.Spring(0, { stiffness: 360, damping: 16 });
+const tearSp = new FORMA.Spring(0, { stiffness: 200, damping: 18 });
 let torn = false;
 
 function syncParams() {
-  flightEl.textContent = String(FORMA.params.flight || 'JL 001');
+  flightEl.textContent = String(FORMA.params.flight || 'JL 045');
 }
 syncParams();
 FORMA.onUpdate(syncParams);
 
-function setTorn(state) {
-  torn = state;
-  tearSp.set(torn ? 1 : 0);
-  stampSp.set(torn ? 1 : 0);
-}
-
 wrap.addEventListener('pointerdown', () => {
   idle.markInput();
-  setTorn(!torn);
+  torn = !torn;
+  tearSp.set(torn ? 1 : 0);
 });
 
-let lastStep = -1;
+function qPt(u) {
+  const x0 = 12, y0 = 28, x1 = 78, y1 = 2, x2 = 144, y2 = 28;
+  const mt = 1 - u;
+  const x = mt * mt * x0 + 2 * mt * u * x1 + u * u * x2;
+  const y = mt * mt * y0 + 2 * mt * u * y1 + u * u * y2;
+  const dx = 2 * mt * (x1 - x0) + 2 * u * (x2 - x1);
+  const dy = 2 * mt * (y1 - y0) + 2 * u * (y2 - y1);
+  return { x, y, ang: (Math.atan2(dy, dx) * 180) / Math.PI };
+}
+
+function partialArc(u) {
+  let d = '';
+  for (let i = 0; i <= 28; i++) {
+    const p = qPt((i / 28) * u);
+    d += (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ' ';
+  }
+  return d.trim();
+}
+
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
+  const flightCycle = (t % 3.4) / 3.4;
+  const u = flightCycle < 0.78 ? FORMA.clamp(flightCycle / 0.78, 0.08, 1) : 1;
+
+  arcProg.setAttribute('d', partialArc(u));
+  const pt = qPt(u);
+  plane.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ') rotate(' + pt.ang.toFixed(1) + ')');
+  destDot.setAttribute('fill', u > 0.96 ? (FORMA.params.accent || '#2563eb') : '#cbd5e1');
+
+  const scanP = (t * 0.65) % 1;
+  scan.style.transform = 'translateX(' + (-14 + scanP * 84).toFixed(1) + 'px)';
+
   if (idle.idle) {
-    const step = Math.floor(t / 2.6);
-    if (step !== lastStep) {
-      lastStep = step;
-      setTorn(step % 2 === 1);
-    }
+    tearSp.set(flightCycle > 0.86 ? 0.55 : 0);
   }
   const p = tearSp.step(dt);
-  const st = stampSp.step(dt);
-  const angle = (Number(FORMA.params.tearTilt) || 6) * p;
-  stub.style.transform = 'translate(' + (p * 18).toFixed(2) + 'px,' + (p * 9).toFixed(2) + 'px) rotate(' + angle.toFixed(2) + 'deg)';
-  stamp.style.opacity = FORMA.clamp(st, 0, 1).toFixed(3);
-  stamp.style.transform = 'rotate(-11deg) scale(' + (1.45 - st * 0.45).toFixed(3) + ')';
+  const tilt = (Number(FORMA.params.tearTilt) || 3.5) * p;
+  stub.style.transform = 'translateY(' + (p * 10).toFixed(2) + 'px) rotate(' + tilt.toFixed(2) + 'deg)';
 });
 `,
   },
@@ -2638,129 +3176,180 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '跨城航班飞行弧线卡',
     titleEn: 'City-to-City Flight Route Arc',
-    summaryZh: '暗夜跨城航线大圆弧轨迹卡片，客机沿切线角度优雅滑翔并实时更新剩余航程与抵达 ETA。',
-    summaryEn: 'Graceful curved flight path between airport codes with tangent-gliding aircraft and live ETA.',
+    summaryZh: '暗夜跨大西洋 LON -> NYC 雷达大圆弧航迹卡，客机沿发光曲率滑翔并悬停追踪剩余 ETA 与底部滑轨。',
+    summaryEn: 'Dark radar globe card tracking LON -> NYC along a glowing great-circle arc with floating ETA pill and synced progress rail.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'accent', labelZh: '航迹辉光色', labelEn: 'Route Glow', type: 'color', defaultValue: '#38bdf8' },
-      { key: 'totalMins', labelZh: '总航程(分)', labelEn: 'Flight Mins', type: 'range', defaultValue: 325, min: 90, max: 720, step: 15 },
-      { key: 'arcLift', labelZh: '弧线曲率', labelEn: 'Arc Curvature', type: 'range', defaultValue: 82, min: 45, max: 105, step: 5 },
+      { key: 'totalMins', labelZh: '总航程(分)', labelEn: 'Flight Mins', type: 'range', defaultValue: 450, min: 120, max: 720, step: 15 },
+      { key: 'arcLift', labelZh: '弧线曲率', labelEn: 'Arc Curvature', type: 'range', defaultValue: 74, min: 45, max: 96, step: 4 },
     ],
     designNotes: {
-      intentZh: '致敬 Flighty 暗黑雷达质感，让跨越大陆的飞行进度化作一条可拖拽预览的发光曲线。',
-      intentEn: 'Captures Flighty dark radar clarity with a scrubbable luminous Bezier route and live ETA.',
+      intentZh: '致敬 Flighty 暗夜球面经纬网格与发光航迹美学，将跨洋航程、剩余 ETA 与底部进轨融为一体。',
+      intentEn: 'Combines subtle spherical graticule lines, glowing Bezier trail, tracking ETA pill, and synced bottom scrubber.',
       useCasesZh: ['航班实时追踪卡片', '锁屏实时活动组件', '跨国物流航运状态'],
       useCasesEn: ['Live flight tracker cards', 'Lock screen Live Activities', 'Air freight tracking'],
-      engineeringZh: ['解析二次贝塞尔曲线位置与导数切线角，驱动飞机图标精确朝向与进度描边。'],
-      engineeringEn: ['Computes quadratic Bezier position and tangent angle each frame to orient the aircraft cleanly.'],
+      engineeringZh: ['解析二次贝塞尔曲线位置与切线角驱动客机朝向，悬浮 ETA 胶囊与底部滑点共享单弹簧进度。'],
+      engineeringEn: ['Drives tangent-aligned aircraft, floating ETA badge, and bottom scrubber rail from one Spring progress value.'],
     },
     html: `
 <div class="fra-card" id="fraCard">
-  <div class="fra-head">
-    <span class="fra-badge"><span class="fra-live"></span>IN FLIGHT · UA 862</span>
-    <span class="fra-eta mono" id="fraEta">2h 14m left</span>
-  </div>
   <div class="fra-map" id="fraMap">
-    <svg viewBox="0 0 380 124" width="100%" height="124">
+    <div class="fra-eta-pill mono" id="fraEta"><span class="fra-edot"></span><span id="fraEtaTxt">5h 51m</span></div>
+    <svg viewBox="0 0 364 148" width="100%" height="148">
       <defs>
         <linearGradient id="fraGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.25" />
-          <stop offset="100%" stop-color="var(--accent)" stop-opacity="1" />
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+          <stop offset="75%" stop-color="var(--accent)" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1" />
         </linearGradient>
+        <radialGradient id="fraHaloGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+        </radialGradient>
       </defs>
-      <path id="fraTrack" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="4 5" />
-      <path id="fraProg" fill="none" stroke="url(#fraGrad)" stroke-width="3" stroke-linecap="round" />
-      <circle cx="32" cy="96" r="4.5" fill="var(--accent)" />
-      <circle cx="348" cy="96" r="4.5" fill="rgba(255,255,255,0.4)" />
-      <g id="fraPlane" transform="translate(190 40)">
-        <circle r="11" fill="var(--accent)" opacity="0.2" />
-        <path d="M9 0 L-4 -6.5 L-1.5 0 L-4 6.5 Z" fill="#ffffff" />
+      <!-- Subtle perspective globe graticule -->
+      <g stroke="rgba(148,163,184,0.08)" stroke-width="0.9" fill="none">
+        <path d="M24 34 Q182 14 340 34" />
+        <path d="M16 68 Q182 48 348 68" />
+        <path d="M12 104 Q182 86 352 104" />
+        <path d="M72 16 Q56 76 42 134" />
+        <path d="M128 12 Q120 76 112 136" />
+        <path d="M182 10 L182 138" />
+        <path d="M236 12 Q244 76 252 136" />
+        <path d="M292 16 Q308 76 322 134" />
+      </g>
+
+      <!-- Route track & illuminated trail -->
+      <path id="fraTrack" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.4" stroke-dasharray="3 4" />
+      <path id="fraProg" fill="none" stroke="url(#fraGrad)" stroke-width="2.4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(56,189,248,0.65));" />
+
+      <!-- Origin LON & Destination NYC nodes -->
+      <g transform="translate(46 112)">
+        <circle r="11" fill="url(#fraHaloGrad)" opacity="0.6" />
+        <circle r="3.4" fill="#e0f2fe" stroke="var(--accent)" stroke-width="1.8" />
+        <text y="18" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="700" font-family="ui-monospace,monospace">LON</text>
+      </g>
+      <g transform="translate(318 112)">
+        <circle r="11" fill="url(#fraHaloGrad)" opacity="0.5" id="fraDestGlow" />
+        <circle r="3.4" fill="#94a3b8" stroke="var(--accent)" stroke-width="1.5" id="fraDestDot" />
+        <text y="18" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="700" font-family="ui-monospace,monospace">NYC</text>
+      </g>
+
+      <!-- Gliding aircraft -->
+      <g id="fraPlane" transform="translate(182 48)">
+        <circle r="18" fill="url(#fraHaloGrad)" />
+        <path d="M8.5 0 L1 -2.2 L-3 -7.5 L-5.2 -7.5 L-2.6 -1.8 L-6.8 -1.4 L-8.5 -3.6 L-9.8 -3.6 L-8.6 0 L-9.8 3.6 L-8.5 3.6 L-6.8 1.4 L-2.6 1.8 L-5.2 7.5 L-3 7.5 L1 2.2 Z" fill="#ffffff" />
       </g>
     </svg>
   </div>
   <div class="fra-foot">
-    <div><div class="fra-code">SFO</div><div class="fra-time mono">08:20 PDT</div></div>
-    <div class="fra-mid mono" id="fraTelemetry">37,000 FT · 548 KTS</div>
-    <div class="fra-right"><div class="fra-code">JFK</div><div class="fra-time mono">16:45 EDT</div></div>
+    <div class="fra-port"><div class="fra-code">LON</div><div class="fra-sub mono">LHR</div></div>
+    <div class="fra-rail">
+      <div class="fra-rail-fill" id="fraRailFill"></div>
+      <div class="fra-rail-dot" id="fraRailDot"></div>
+    </div>
+    <div class="fra-port fra-right"><div class="fra-code">NYC</div><div class="fra-sub mono">JFK</div></div>
   </div>
 </div>`,
     css: `
 .fra-card {
-  width: 424px;
-  border-radius: 26px;
-  padding: 18px 20px 16px;
-  background: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.12), transparent 58%), linear-gradient(165deg, #13161f, #090b10);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
+  width: 388px;
+  border-radius: 20px;
+  padding: 12px 16px 14px;
+  background: radial-gradient(circle at 50% 30%, rgba(56,189,248,0.1), transparent 62%), linear-gradient(180deg, #101521, #080b12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.07);
   cursor: ew-resize;
   touch-action: none;
+  user-select: none;
 }
 [data-theme="light"] .fra-card {
-  background: radial-gradient(circle at 50% 0%, rgba(2,132,199,0.08), transparent 60%), #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.fra-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.fra-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--accent);
-}
-.fra-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--apple-green);
-  box-shadow: 0 0 8px var(--apple-green);
-}
-.fra-eta {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
+  background: radial-gradient(circle at 50% 30%, rgba(37,99,235,0.08), transparent 62%), #0f172a;
 }
 .fra-map {
-  margin: 4px 0;
-  background-image: radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px);
-  background-size: 16px 16px;
-  border-radius: 14px;
+  position: relative;
 }
-[data-theme="light"] .fra-map {
-  background-image: radial-gradient(rgba(15,23,42,0.1) 1px, transparent 1px);
+.fra-eta-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 9px;
+  border-radius: 99px;
+  background: rgba(12,18,30,0.92);
+  border: 1px solid rgba(125,211,252,0.28);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.48);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  pointer-events: none;
+  will-change: transform;
+  white-space: nowrap;
+}
+.fra-edot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
 }
 .fra-foot {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.06);
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
 }
-.fra-code {
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--ink);
-}
-.fra-time {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  margin-top: 3px;
-}
-.fra-mid {
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  color: var(--ink-2);
-  padding-bottom: 4px;
+.fra-port {
+  min-width: 34px;
 }
 .fra-right { text-align: right; }
+.fra-code {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  color: #f1f5f9;
+  line-height: 1.1;
+}
+.fra-sub {
+  font-size: 8px;
+  color: rgba(148,163,184,0.58);
+  margin-top: 1px;
+}
+.fra-rail {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.1);
+}
+.fra-rail-fill {
+  height: 100%;
+  width: 30%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), #93c5fd);
+  box-shadow: 0 0 10px var(--accent);
+}
+.fra-rail-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px var(--accent);
+  will-change: transform;
+}
 `,
     js: `
 const card = document.getElementById('fraCard');
@@ -2768,14 +3357,18 @@ const map = document.getElementById('fraMap');
 const track = document.getElementById('fraTrack');
 const prog = document.getElementById('fraProg');
 const plane = document.getElementById('fraPlane');
-const etaEl = document.getElementById('fraEta');
-const telEl = document.getElementById('fraTelemetry');
-const idle = FORMA.createIdleController(card, 2300);
+const etaPill = document.getElementById('fraEta');
+const etaTxt = document.getElementById('fraEtaTxt');
+const railFill = document.getElementById('fraRailFill');
+const railDot = document.getElementById('fraRailDot');
+const destGlow = document.getElementById('fraDestGlow');
+const destDot = document.getElementById('fraDestDot');
+const idle = FORMA.createIdleController(card, 2400);
 
-const pSp = new FORMA.Spring(0.56, { stiffness: 150, damping: 20 });
+const pSp = new FORMA.Spring(0.22, { stiffness: 150, damping: 21 });
 
 function qPoint(t, lift) {
-  const x0 = 32, y0 = 96, x1 = 190, y1 = 96 - lift * 1.45, x2 = 348, y2 = 96;
+  const x0 = 46, y0 = 112, x1 = 182, y1 = 112 - lift * 1.4, x2 = 318, y2 = 112;
   const mt = 1 - t;
   const x = mt * mt * x0 + 2 * mt * t * x1 + t * t * x2;
   const y = mt * mt * y0 + 2 * mt * t * y1 + t * t * y2;
@@ -2796,7 +3389,7 @@ function buildPartial(u, lift) {
 
 function scrub(clientX) {
   const r = map.getBoundingClientRect();
-  pSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.04, 0.96));
+  pSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.04, 0.98));
 }
 
 card.addEventListener('pointerdown', (e) => {
@@ -2812,29 +3405,36 @@ card.addEventListener('pointermove', (e) => {
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const lift = Number(FORMA.params.arcLift) || 82;
-  const total = Number(FORMA.params.totalMins) || 325;
+  const lift = Number(FORMA.params.arcLift) || 74;
+  const total = Number(FORMA.params.totalMins) || 450;
 
   if (idle.idle) {
-    pSp.set(0.08 + ((t * 0.14) % 0.86));
+    const ph = (t % 3.4) / 3.4;
+    pSp.set(0.08 + ph * 0.9);
   }
-  const u = FORMA.clamp(pSp.step(dt), 0.02, 0.98);
-  const cy = (96 - lift * 1.45).toFixed(1);
-  track.setAttribute('d', 'M32,96 Q190,' + cy + ' 348,96');
-  track.setAttribute('stroke', FORMA.theme === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.16)');
+  const u = FORMA.clamp(pSp.step(dt), 0.02, 0.99);
+  const cy = (112 - lift * 1.4).toFixed(1);
+  track.setAttribute('d', 'M46,112 Q182,' + cy + ' 318,112');
   prog.setAttribute('d', buildPartial(u, lift));
 
   const pt = qPoint(u, lift);
   plane.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ') rotate(' + pt.ang.toFixed(1) + ')');
-  const planePath = plane.querySelector('path');
-  planePath.setAttribute('fill', FORMA.theme === 'dark' ? '#ffffff' : '#0f172a');
 
-  const rem = Math.max(1, Math.round((1 - u) * total));
+  const rem = Math.max(0, Math.round((1 - u) * total));
   const h = Math.floor(rem / 60);
   const m = rem % 60;
-  etaEl.textContent = (h > 0 ? h + 'h ' : '') + m + 'm left';
-  const alt = Math.round(Math.sin(u * Math.PI) * 38000);
-  telEl.textContent = alt.toLocaleString('en-US') + ' FT · ' + Math.round(480 + Math.sin(u * Math.PI) * 76) + ' KTS';
+  etaTxt.textContent = h + 'h ' + String(m).padStart(2, '0') + 'm';
+
+  const mw = map.clientWidth || 356;
+  const ex = FORMA.clamp((pt.x / 364) * mw - 32, 6, mw - 72);
+  const ey = Math.max(2, pt.y - 34);
+  etaPill.style.transform = 'translate(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px)';
+
+  railFill.style.width = (u * 100).toFixed(1) + '%';
+  const rw = railFill.parentElement.clientWidth || 250;
+  railDot.style.transform = 'translateX(' + (u * rw).toFixed(1) + 'px)';
+  destGlow.setAttribute('opacity', (0.35 + (u > 0.85 ? (u - 0.85) * 4 : 0)).toFixed(2));
+  destDot.setAttribute('fill', u > 0.92 ? '#e0f2fe' : '#94a3b8');
 });
 `,
   },
@@ -2846,213 +3446,197 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '机舱选座微型矩阵控件',
     titleEn: 'Cabin Seat Map Matrix',
-    summaryZh: '4×4 航空客舱选座矩阵，点选可用座位触发弹簧选中跃动，并实时刷新腿部空间标签与加价金额。',
-    summaryEn: 'Mini 4×4 aircraft cabin seat grid with tactile seat pick, extra-legroom badge, and live price update.',
+    summaryZh: '极简白底 4×4 航空客舱选座矩阵，点选可用座位触发钴蓝高亮、弹簧回弹与悬浮暗黑座号气泡。',
+    summaryEn: 'Clean Apple-style 4×4 cabin seat matrix with cobalt selected state, spring pop, and floating dark seat callout pill.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '已选座色', labelEn: 'Selected Seat', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '已选座色', labelEn: 'Selected Seat', type: 'color', defaultValue: '#2563eb' },
       { key: 'legroomFee', labelZh: '宽距加价', labelEn: 'Legroom Fee', type: 'range', defaultValue: 45, min: 15, max: 120, step: 5 },
       { key: 'windowFee', labelZh: '靠窗加价', labelEn: 'Window Fee', type: 'range', defaultValue: 18, min: 0, max: 45, step: 3 },
     ],
     designNotes: {
-      intentZh: '以极简机舱平面图承载选座决策，通过色阶区分已占/宽距/标准座，降低多列选座认知负担。',
-      intentEn: 'Simplifies cabin seat selection into a crisp 4×4 matrix with clear extra-legroom and fare cues.',
+      intentZh: '以极简留白客舱平面矩阵聚焦选座操作，选中座上方弹出深色座号气泡并联动高亮对应行列坐标。',
+      intentEn: 'Distills cabin seat picking into a pure 4×4 seat card with active row/column highlight and floating dark pill badge.',
       useCasesZh: ['航旅在线值机选座', '高铁商务座选座器', '影院 VIP 选座微件'],
       useCasesEn: ['Airline check-in seat maps', 'Rail seat pickers', 'Cinema VIP pickers'],
-      engineeringZh: ['座位点击触发独立缩放 Spring，并根据行号与靠窗列位动态计算附加费用与徽章颜色。'],
-      engineeringEn: ['Drives seat pop and summary pill bounce via Springs while recalculating row/window upgrades live.'],
+      engineeringZh: ['每枚座位独立挂载缩放 Spring，悬浮暗黑座号气泡按选中座坐标平滑定位并带入弹出动效。'],
+      engineeringEn: ['Per-seat scale Springs coordinate with an animated floating dark tooltip anchored above the active seat.'],
     },
     html: `
 <div class="sm-card" id="smCard">
-  <div class="sm-grid-wrap">
-    <div class="sm-cols mono"><span>A</span><span>B</span><span class="sm-aisle"></span><span>C</span><span>D</span></div>
-    <div class="sm-grid" id="smGrid"></div>
+  <div class="sm-cols mono" id="smCols">
+    <span data-col="A">A</span>
+    <span data-col="B">B</span>
+    <span class="sm-aisle">—</span>
+    <span data-col="C">C</span>
+    <span data-col="D">D</span>
   </div>
-  <div class="sm-panel">
-    <div class="sm-kicker">CABIN · A350</div>
-    <div class="sm-seat-id mono" id="smSeatId">12A</div>
-    <div class="sm-tag" id="smTag">Extra Legroom · Window</div>
-    <div class="sm-price-row">
-      <span class="sm-price-lbl">Seat Upgrade</span>
-      <span class="sm-price mono" id="smPrice">+$45</span>
-    </div>
-    <div class="sm-legend">
-      <span><i style="background:var(--accent)"></i>Selected</span>
-      <span><i style="background:#f59e0b"></i>Legroom</span>
-      <span><i style="background:var(--line-strong)"></i>Taken</span>
-    </div>
+  <div class="sm-grid-wrap" id="smWrap">
+    <div class="sm-tip mono" id="smTip"><span class="sm-tip-dot"></span><span id="smTipTxt">11D</span></div>
+    <div class="sm-grid" id="smGrid"></div>
   </div>
 </div>`,
     css: `
 .sm-card {
-  width: 416px;
-  border-radius: 26px;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 38px rgba(15,23,42,0.09);
-  display: flex;
-  align-items: center;
-  gap: 20px;
+  position: relative;
+  width: 286px;
+  border-radius: 22px;
+  padding: 16px 20px 20px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  user-select: none;
 }
 [data-theme="dark"] .sm-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
-}
-.sm-grid-wrap {
-  width: 182px;
-  flex-shrink: 0;
-  padding: 10px 12px 12px;
-  border-radius: 18px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 46px rgba(0,0,0,0.58);
 }
 .sm-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr 14px 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: 1fr 1fr 22px 1fr 1fr;
+  gap: 8px;
   text-align: center;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  color: var(--ink-3);
-  margin-bottom: 6px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+.sm-cols span.is-col-active {
+  color: var(--accent);
+}
+.sm-aisle {
+  opacity: 0.45;
+}
+.sm-grid-wrap {
+  position: relative;
+}
+.sm-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 9px;
+  font-weight: 750;
+  box-shadow: 0 6px 14px rgba(15,23,42,0.28);
+  pointer-events: none;
+  will-change: transform;
+  white-space: nowrap;
+}
+.sm-tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3.5px;
+  margin-left: -3.5px;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4px solid #0f172a;
+}
+.sm-tip-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #60a5fa;
 }
 .sm-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 14px 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: 1fr 1fr 22px 1fr 1fr;
+  gap: 10px 8px;
   align-items: center;
 }
 .sm-row-num {
   text-align: center;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
-  color: var(--ink-3);
+  color: #94a3b8;
+  transition: color 180ms ease;
+}
+.sm-row-num.is-row-active {
+  color: var(--accent);
 }
 .sm-seat {
   appearance: none;
-  height: 30px;
-  border-radius: 8px 8px 6px 6px;
-  border: 1.5px solid var(--line-strong);
-  background: var(--card-bg);
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(148,163,184,0.34);
+  background: #ffffff;
+  color: #64748b;
+  font-size: 9.5px;
+  font-weight: 650;
   cursor: pointer;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 5px;
   will-change: transform;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
-.sm-seat::after {
+[data-theme="dark"] .sm-seat {
+  background: #1b2130;
+  border-color: rgba(255,255,255,0.12);
+  color: #94a3b8;
+}
+.sm-seat::before {
   content: '';
   position: absolute;
-  left: 5px;
-  right: 5px;
-  bottom: 3px;
-  height: 3px;
+  top: 5px;
+  left: 50%;
+  width: 14px;
+  height: 2.5px;
+  margin-left: -7px;
   border-radius: 99px;
-  background: var(--line-strong);
-}
-.sm-seat.is-legroom {
-  border-color: rgba(245,158,11,0.65);
-  background: rgba(245,158,11,0.1);
+  background: rgba(148,163,184,0.35);
+  transition: background-color 180ms ease;
 }
 .sm-seat.is-taken {
-  background: var(--line);
-  border-color: transparent;
+  background: #edf1f7;
+  border-color: rgba(148,163,184,0.16);
+  color: #b0bccb;
   cursor: not-allowed;
-  opacity: 0.45;
+}
+[data-theme="dark"] .sm-seat.is-taken {
+  background: rgba(255,255,255,0.04);
+  color: rgba(148,163,184,0.35);
+}
+.sm-seat.is-taken::before {
+  background: rgba(148,163,184,0.2);
 }
 .sm-seat.is-selected {
-  background: var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #60a5fa), var(--accent));
   border-color: var(--accent);
-  box-shadow: 0 6px 14px rgba(0,122,255,0.34);
+  color: #ffffff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 42%, transparent);
 }
-.sm-seat.is-selected::after {
-  background: rgba(255,255,255,0.65);
-}
-.sm-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.sm-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
-}
-.sm-seat-id {
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--ink);
-  will-change: transform;
-}
-.sm-tag {
-  display: inline-flex;
-  width: fit-content;
-  padding: 4px 9px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 650;
-  background: rgba(245,158,11,0.15);
-  color: #d97706;
-}
-[data-theme="dark"] .sm-tag {
-  color: #fbbf24;
-}
-.sm-price-row {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.sm-price-lbl {
-  font-size: 11.5px;
-  color: var(--ink-2);
-}
-.sm-price {
-  font-size: 16px;
-  font-weight: 750;
-  color: var(--ink);
-}
-.sm-legend {
-  margin-top: 4px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 10px;
-  color: var(--ink-3);
-}
-.sm-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.sm-legend i {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  display: inline-block;
+.sm-seat.is-selected::before {
+  background: rgba(255,255,255,0.72);
 }
 `,
     js: `
 const card = document.getElementById('smCard');
+const wrap = document.getElementById('smWrap');
 const grid = document.getElementById('smGrid');
-const seatIdEl = document.getElementById('smSeatId');
-const tagEl = document.getElementById('smTag');
-const priceEl = document.getElementById('smPrice');
-const idle = FORMA.createIdleController(card, 2300);
+const colsWrap = document.getElementById('smCols');
+const tip = document.getElementById('smTip');
+const tipTxt = document.getElementById('smTipTxt');
+const idle = FORMA.createIdleController(card, 2500);
 
-const rows = [12, 13, 14, 15];
+const rows = [11, 12, 13, 14];
 const cols = ['A', 'B', 'C', 'D'];
-const taken = new Set(['12C', '13B', '14A', '15D']);
+const taken = new Set(['11B', '12C', '13A', '13D', '14C']);
 const seatMap = new Map();
+const rowNumMap = new Map();
 const seatSprings = new Map();
-const availableIds = [];
 
 rows.forEach((row) => {
   cols.forEach((col, ci) => {
@@ -3061,17 +3645,20 @@ rows.forEach((row) => {
       rn.className = 'sm-row-num mono';
       rn.textContent = String(row);
       grid.appendChild(rn);
+      rowNumMap.set(row, rn);
     }
     const id = row + col;
+    const isTaken = taken.has(id);
     const btn = document.createElement('button');
-    btn.className = 'sm-seat' + (row === 12 ? ' is-legroom' : '') + (taken.has(id) ? ' is-taken' : '');
+    btn.className = 'sm-seat mono' + (isTaken ? ' is-taken' : '');
+    btn.textContent = isTaken ? '×' : id;
     btn.dataset.id = id;
     grid.appendChild(btn);
     seatMap.set(id, btn);
-    seatSprings.set(id, new FORMA.Spring(1, { stiffness: 380, damping: 16 }));
-    if (!taken.has(id)) {
-      availableIds.push(id);
-      btn.addEventListener('pointerdown', () => {
+    seatSprings.set(id, new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
+    if (!isTaken) {
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
         idle.markInput();
         selectSeat(id);
       });
@@ -3079,63 +3666,76 @@ rows.forEach((row) => {
   });
 });
 
-let selected = '12A';
-const idSp = new FORMA.Spring(1, { stiffness: 340, damping: 18 });
-const priceSp = new FORMA.Spring(45, { stiffness: 200, damping: 22 });
+let selected = '11D';
+const tipX = new FORMA.Spring(180, { stiffness: 260, damping: 24 });
+const tipY = new FORMA.Spring(-12, { stiffness: 260, damping: 24 });
+const tipSc = new FORMA.Spring(1, { stiffness: 360, damping: 16 });
 
-function computeSeatMeta(id) {
-  const row = parseInt(id, 10);
-  const col = id.slice(-1);
-  const isLegroom = row === 12;
-  const isWindow = col === 'A' || col === 'D';
-  const legFee = Number(FORMA.params.legroomFee) || 45;
-  const winFee = Number(FORMA.params.windowFee) || 18;
-  const fee = (isLegroom ? legFee : 0) + (isWindow && !isLegroom ? winFee : 0);
-  const label = isLegroom ? ('Extra Legroom · ' + (isWindow ? 'Window' : 'Aisle')) : (isWindow ? 'Standard · Window' : 'Standard · Aisle');
-  return { fee, label, isLegroom };
+function positionTip(id, snap) {
+  const btn = seatMap.get(id);
+  if (!btn) return;
+  const x = btn.offsetLeft + btn.offsetWidth / 2 - 20;
+  const y = btn.offsetTop - 13;
+  if (snap) {
+    tipX.snap(x);
+    tipY.snap(y);
+  } else {
+    tipX.set(x);
+    tipY.set(y);
+  }
 }
 
-function selectSeat(id) {
+function selectSeat(id, snap) {
   if (taken.has(id)) return;
   selected = id;
+  const row = parseInt(id, 10);
+  const col = id.slice(-1);
   seatMap.forEach((btn, key) => btn.classList.toggle('is-selected', key === id));
+  rowNumMap.forEach((el, r) => el.classList.toggle('is-row-active', r === row));
+  colsWrap.querySelectorAll('[data-col]').forEach((el) => {
+    el.classList.toggle('is-col-active', el.dataset.col === col);
+  });
   const sp = seatSprings.get(id);
-  sp.value = 0.8;
+  sp.value = 0.86;
   sp.target = 1;
-  sp.impulse(4.4);
-  idSp.value = 0.86;
-  idSp.target = 1;
-  idSp.impulse(3.2);
-  const meta = computeSeatMeta(id);
-  seatIdEl.textContent = id;
-  tagEl.textContent = meta.label;
-  tagEl.style.background = meta.isLegroom ? 'rgba(245,158,11,0.15)' : 'rgba(0,122,255,0.13)';
-  tagEl.style.color = meta.isLegroom ? '#f59e0b' : 'var(--accent)';
-  priceSp.set(meta.fee);
+  sp.impulse(3.8);
+  tipTxt.textContent = id;
+  tipSc.value = 0.78;
+  tipSc.target = 1;
+  tipSc.impulse(3.2);
+  positionTip(id, snap);
 }
 
-FORMA.onUpdate(() => selectSeat(selected));
-selectSeat('12A');
+card.addEventListener('pointerdown', () => {
+  idle.markInput();
+  const avail = ['11D', '12A', '13C', '14B'];
+  const next = avail[(avail.indexOf(selected) + 1) % avail.length];
+  selectSeat(next, false);
+});
 
-let lastStep = -1;
-const demoOrder = ['12A', '13D', '14B', '12B', '15C'];
+FORMA.onUpdate(() => selectSeat(selected, false));
+requestAnimationFrame(() => selectSeat('11D', true));
+
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor(t / 1.85);
-    if (step !== lastStep) {
-      lastStep = step;
-      selectSeat(demoOrder[step % demoOrder.length]);
+    const cyc = t % 4.4;
+    const phase = cyc < 0.9 ? 0 : cyc < 3.4 ? 1 : 2;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      const seq = ['11D', '12A', '13C'];
+      selectSeat(seq[phase], false);
     }
   }
   seatSprings.forEach((sp, id) => {
     const sc = sp.step(dt);
     seatMap.get(id).style.transform = 'scale(' + sc.toFixed(3) + ')';
   });
-  const isc = idSp.step(dt);
-  seatIdEl.style.transform = 'scale(' + isc.toFixed(3) + ')';
-  const pr = Math.round(priceSp.step(dt));
-  priceEl.textContent = pr > 0 ? '+$' + pr : 'Included';
+  const tx = tipX.step(dt);
+  const ty = tipY.step(dt);
+  const ts = tipSc.step(dt);
+  tip.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + ts.toFixed(3) + ')';
 });
 `,
   },
@@ -3147,196 +3747,167 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '网约车抵达倒计时条',
     titleEn: 'Ride-Hailing ETA Beacon',
-    summaryZh: '网约车抵达进度条，实时车辆图标沿路线顺滑前行并配合脉冲抵达光环与分钟倒计时。',
-    summaryEn: 'Live car icon advancing smoothly along route line with pulsing arrival beacon and ETA readout.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑流光网约车实时活动条，发光车辆信标沿柔美弧线滑向接驾地标并实时倒数剩余分钟。',
+    summaryEn: 'Dark Live Activity ride ETA card with glowing vehicle orb advancing along a curved route toward a pulsing pickup pin.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '信标主色', labelEn: 'Beacon Color', type: 'color', defaultValue: '#34c759' },
-      { key: 'maxEta', labelZh: '初始分钟', labelEn: 'Start ETA', type: 'range', defaultValue: 6, min: 3, max: 12, step: 1, unit: 'm' },
+      { key: 'accent', labelZh: '信标主色', labelEn: 'Beacon Color', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'maxEta', labelZh: '初始分钟', labelEn: 'Start ETA', type: 'range', defaultValue: 10, min: 4, max: 16, step: 1, unit: 'm' },
       { key: 'pulseRate', labelZh: '脉冲频率', labelEn: 'Pulse Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '以一线式路程条与目的点脉冲波纹替代繁杂地图，让等车倒计时在锁屏与通知栏清晰直给。',
-      intentEn: 'Replaces cluttered map thumbnails with a clean progress track, gliding car marker, and arrival beacon.',
+      intentZh: '以极简暗夜 Live Activity 形态呈现接驾进度，发光信标与弯曲路径自然传达实时接近感。',
+      intentEn: 'Distills ride pickup tracking into a sleek dark capsule with curved glowing route, moving orb, and pulsing map pin.',
       useCasesZh: ['网约车实时活动条', '外卖骑手抵达提示', '接驳班车进站进度'],
       useCasesEn: ['Ride-hailing Live Activities', 'Courier arrival bars', 'Shuttle pickup trackers'],
-      engineeringZh: ['车辆位置采用弹簧推进并计算剩余距离，终点双层脉冲环以相位偏移持续呼吸。'],
-      engineeringEn: ['Spring-smoothed car position synchronizes ETA countdown and dual-ring radar pulse at pickup.'],
+      engineeringZh: ['沿三次贝塞尔路径精确采样信标位置与已完成发光轨迹，接近终点自动切换 Arriving now 与 ARRIVED。'],
+      engineeringEn: ['Samples cubic Bezier coordinates for both glowing trail and orb while transitioning cleanly to ARRIVED.'],
     },
     html: `
 <div class="reb-card" id="rebCard">
   <div class="reb-top">
-    <div class="reb-driver">
-      <div class="reb-eta-title" id="rebEta">3 min away</div>
-      <div class="reb-car-meta">Silver Model 3 · <span class="reb-plate mono">7XKA92</span></div>
+    <div class="reb-left">
+      <div class="reb-title-row">
+        <span class="reb-dot"></span>
+        <span class="reb-eta-title" id="rebEta">9 min away</span>
+      </div>
+      <div class="reb-sub mono" id="rebSub">1.8 mi &nbsp; Curbside pickup</div>
     </div>
-    <div class="reb-dist mono" id="rebDist">0.9 km</div>
+    <div class="reb-badge mono" id="rebState">EN ROUTE</div>
   </div>
   <div class="reb-track-wrap" id="rebTrack">
-    <div class="reb-line-bg"></div>
-    <div class="reb-line-done" id="rebDone"></div>
-    <div class="reb-car" id="rebCar">
-      <svg viewBox="0 0 32 18" width="30" height="17">
-        <rect x="1" y="4" width="30" height="11" rx="5" fill="var(--ink)" />
-        <rect x="7" y="6" width="12" height="7" rx="2.5" fill="var(--card-bg)" opacity="0.72" />
-        <circle cx="28" cy="6.5" r="1.4" fill="#fde047" />
-        <circle cx="28" cy="12.5" r="1.4" fill="#fde047" />
-      </svg>
-    </div>
-    <div class="reb-beacon">
-      <span class="reb-pulse" id="rebPulse1"></span>
-      <span class="reb-pulse" id="rebPulse2"></span>
-      <span class="reb-pin"></span>
-    </div>
-  </div>
-  <div class="reb-foot">
-    <span>Pickup · Howard St Entrance</span>
-    <span class="reb-state" id="rebState">En route</span>
+    <svg viewBox="0 0 332 46" width="100%" height="46">
+      <defs>
+        <linearGradient id="rebLineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35" />
+          <stop offset="80%" stop-color="var(--accent)" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1" />
+        </linearGradient>
+        <radialGradient id="rebOrbGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="35%" stop-color="#60a5fa" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- Full dashed curved path -->
+      <path d="M16 32 C98 16, 198 38, 306 24" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.6" stroke-dasharray="2.5 4" />
+      <!-- Active illuminated trail -->
+      <path id="rebProg" fill="none" stroke="url(#rebLineGrad)" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(56,189,248,0.65));" />
+      <!-- Start dot -->
+      <circle cx="16" cy="32" r="3" fill="rgba(148,163,184,0.3)" stroke="rgba(148,163,184,0.5)" stroke-width="1" />
+      <!-- Destination pin & pulse -->
+      <g transform="translate(308 22)">
+        <circle id="rebPinPulse" r="11" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.5" />
+        <path d="M0 -9 C4.2 -9 7.2 -5.8 7.2 -2 C7.2 2.4 0 8.5 0 8.5 C0 8.5 -7.2 2.4 -7.2 -2 C-7.2 -5.8 -4.2 -9 0 -9 Z" fill="rgba(56,189,248,0.22)" stroke="#7dd3fc" stroke-width="1.2" />
+        <circle cy="-2" r="2.1" fill="#e0f2fe" />
+      </g>
+      <!-- Moving glowing vehicle beacon -->
+      <g id="rebOrb" transform="translate(80 26)">
+        <circle r="15" fill="url(#rebOrbGlow)" />
+        <circle r="4.2" fill="#e0f2fe" stroke="var(--accent)" stroke-width="1.8" />
+      </g>
+    </svg>
   </div>
 </div>`,
     css: `
 .reb-card {
-  width: 416px;
-  border-radius: 26px;
-  padding: 20px 22px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.09);
+  width: 372px;
+  border-radius: 18px;
+  padding: 16px 18px 12px;
+  background: radial-gradient(circle at 25% 85%, rgba(56,189,248,0.12), transparent 55%), linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.07);
   cursor: ew-resize;
   touch-action: none;
+  user-select: none;
 }
-[data-theme="dark"] .reb-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+[data-theme="light"] .reb-card {
+  background: linear-gradient(180deg, #161d2c, #0c101a);
 }
 .reb-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
-.reb-eta-title {
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-.reb-car-meta {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--ink-2);
+.reb-title-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
-.reb-plate {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--card-surface);
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
+.reb-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
-.reb-dist {
-  font-size: 12px;
+.reb-eta-title {
+  font-size: 14.5px;
   font-weight: 700;
-  padding: 5px 10px;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+.reb-sub {
+  margin-top: 3px;
+  padding-left: 12px;
+  font-size: 9px;
+  color: rgba(148,163,184,0.62);
+}
+.reb-badge {
+  padding: 4px 10px;
   border-radius: 99px;
-  color: var(--accent);
-  background: rgba(52,199,89,0.13);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  color: #93c5fd;
+  background: rgba(59,130,246,0.12);
+  border: 1px solid rgba(96,165,250,0.28);
+}
+.reb-badge.is-arrived {
+  color: #e0f2fe;
+  background: rgba(56,189,248,0.22);
+  border-color: rgba(125,211,252,0.55);
 }
 .reb-track-wrap {
   position: relative;
-  height: 36px;
-  display: flex;
-  align-items: center;
-}
-.reb-line-bg {
-  position: absolute;
-  left: 6px;
-  right: 14px;
-  height: 4px;
-  border-radius: 99px;
-  background: var(--line);
-}
-.reb-line-done {
-  position: absolute;
-  left: 6px;
-  height: 4px;
-  width: 50%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, rgba(52,199,89,0.35), var(--accent));
-}
-.reb-car {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  margin-top: -11px;
-  width: 34px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 5px 10px rgba(0,0,0,0.22));
-  will-change: transform;
-}
-.reb-beacon {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  margin-top: -11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.reb-pulse {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  pointer-events: none;
-}
-.reb-pin {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2.5px solid var(--card-bg);
-  box-shadow: 0 0 10px var(--accent);
-}
-.reb-foot {
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--ink-2);
-}
-.reb-state {
-  font-weight: 700;
-  color: var(--accent);
 }
 `,
     js: `
 const card = document.getElementById('rebCard');
 const track = document.getElementById('rebTrack');
-const done = document.getElementById('rebDone');
-const car = document.getElementById('rebCar');
-const p1 = document.getElementById('rebPulse1');
-const p2 = document.getElementById('rebPulse2');
+const prog = document.getElementById('rebProg');
+const orb = document.getElementById('rebOrb');
+const pinPulse = document.getElementById('rebPinPulse');
 const etaEl = document.getElementById('rebEta');
-const distEl = document.getElementById('rebDist');
+const subEl = document.getElementById('rebSub');
 const stateEl = document.getElementById('rebState');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-const posSp = new FORMA.Spring(0.55, { stiffness: 140, damping: 20 });
+const posSp = new FORMA.Spring(0.14, { stiffness: 135, damping: 21 });
+
+function cubicPt(t) {
+  const x0 = 16, y0 = 32, x1 = 98, y1 = 16, x2 = 198, y2 = 38, x3 = 306, y3 = 24;
+  const mt = 1 - t;
+  const x = mt*mt*mt*x0 + 3*mt*mt*t*x1 + 3*mt*t*t*x2 + t*t*t*x3;
+  const y = mt*mt*mt*y0 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y3;
+  return { x, y };
+}
+
+function buildPartial(u) {
+  let d = '';
+  for (let i = 0; i <= 32; i++) {
+    const p = cubicPt((i / 32) * u);
+    d += (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ' ';
+  }
+  return d.trim();
+}
 
 function setPos(clientX) {
   const r = track.getBoundingClientRect();
-  posSp.set(FORMA.clamp((clientX - r.left) / (r.width - 28), 0.04, 0.98));
+  posSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.04, 1));
 }
 
 card.addEventListener('pointerdown', (e) => {
@@ -3352,38 +3923,36 @@ card.addEventListener('pointermove', (e) => {
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const maxEta = Number(FORMA.params.maxEta) || 6;
+  const maxEta = Number(FORMA.params.maxEta) || 10;
   const rate = Number(FORMA.params.pulseRate) || 1;
 
   if (idle.idle) {
-    const cycle = (t * 0.16) % 1;
-    posSp.set(cycle < 0.86 ? 0.06 + (cycle / 0.86) * 0.92 : 0.98);
+    const ph = (t % 3.8) / 3.8;
+    posSp.set(ph < 0.84 ? 0.08 + (ph / 0.84) * 0.92 : 1.0);
   }
-  const u = FORMA.clamp(posSp.step(dt), 0.02, 0.99);
-  const usableW = Math.max(100, track.clientWidth - 46);
-  const x = u * usableW;
+  const u = FORMA.clamp(posSp.step(dt), 0.03, 1);
 
-  car.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
-  done.style.width = (x + 14).toFixed(1) + 'px';
+  prog.setAttribute('d', buildPartial(u));
+  const pt = cubicPt(u);
+  orb.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
 
-  const remMin = Math.max(0, Math.ceil((1 - u) * maxEta));
-  const remKm = Math.max(0, (1 - u) * maxEta * 0.42);
-  if (u > 0.95) {
-    etaEl.textContent = 'Driver arrived';
-    distEl.textContent = '0.0 km';
-    stateEl.textContent = 'At pickup';
+  const remMin = Math.max(0, Math.round((1 - u) * maxEta));
+  const remMi = Math.max(0, (1 - u) * maxEta * 0.2);
+  if (u > 0.96 || remMin === 0) {
+    etaEl.textContent = 'Arriving now';
+    subEl.textContent = 'At pickup pin';
+    stateEl.textContent = 'ARRIVED';
+    stateEl.classList.add('is-arrived');
   } else {
     etaEl.textContent = remMin + ' min away';
-    distEl.textContent = remKm.toFixed(1) + ' km';
-    stateEl.textContent = remMin <= 1 ? 'Arriving now' : 'En route';
+    subEl.textContent = remMi.toFixed(1) + ' mi   Curbside pickup';
+    stateEl.textContent = 'EN ROUTE';
+    stateEl.classList.remove('is-arrived');
   }
 
-  const ph1 = (t * 0.85 * rate) % 1;
-  const ph2 = (t * 0.85 * rate + 0.5) % 1;
-  p1.style.transform = 'scale(' + (0.65 + ph1 * 1.45).toFixed(3) + ')';
-  p1.style.opacity = ((1 - ph1) * 0.78).toFixed(3);
-  p2.style.transform = 'scale(' + (0.65 + ph2 * 1.45).toFixed(3) + ')';
-  p2.style.opacity = ((1 - ph2) * 0.78).toFixed(3);
+  const pp = (t * 0.8 * rate) % 1;
+  pinPulse.setAttribute('r', (7 + pp * 10).toFixed(1));
+  pinPulse.setAttribute('opacity', ((1 - pp) * 0.65).toFixed(2));
 });
 `,
   },
@@ -3395,111 +3964,143 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '酒店房客人数选择卡',
     titleEn: 'Hotel Guest & Room Stepper',
-    summaryZh: '成人、儿童与房间三行步进选择卡，配备触觉按压按钮、数字滚动跃动与顶部总人数胶囊。',
-    summaryEn: 'Clean Adults / Children / Rooms stepper card with spring press detents and rolling total guests badge.',
+    summaryZh: '纯净白底双行酒店房间与房客步进卡，点击加减瞬间点亮钴蓝圆钮并垂直滚动切换数字。',
+    summaryEn: 'Clean Apple-style Rooms & Guests stepper card with tactile cobalt press flash and vertical rolling counter digits.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '按钮强调色', labelEn: 'Stepper Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '按钮强调色', labelEn: 'Stepper Accent', type: 'color', defaultValue: '#3b82f6' },
       { key: 'maxRooms', labelZh: '房间上限', labelEn: 'Max Rooms', type: 'range', defaultValue: 6, min: 2, max: 9, step: 1 },
     ],
     designNotes: {
-      intentZh: '让多人订房人数配置具备清脆的物理计数感，每次加减都联动顶部汇总胶囊轻微弹跳。',
-      intentEn: 'Gives multi-guest booking steppers crisp mechanical detents and instant summary badge feedback.',
+      intentZh: '以极简留白与发丝分割线承载 Rooms 与 Guests 步进控制，通过蓝色按键闪亮与数字垂直翻转建立爽脆机械阻尼。',
+      intentEn: 'Uses crisp hairline dividers, momentary blue button press highlights, and rolling vertical digit transitions.',
       useCasesZh: ['酒店与民宿预订弹层', '餐厅桌位人数选择', '家庭出行票务配置'],
       useCasesEn: ['Hotel booking sheets', 'Restaurant party selectors', 'Family ticket steppers'],
-      engineeringZh: ['每项数值和汇总徽章独立挂载回弹 Spring，自动维护房间数与最低成人数约束。'],
-      engineeringEn: ['Per-row value springs and summary badge spring maintain valid adult/room constraints seamlessly.'],
+      engineeringZh: ['为每枚加减钮维护瞬态激活光晕计时器，并利用弹簧位移驱动双层数字垂直滚转。'],
+      engineeringEn: ['Combines momentary button active glow timers with spring-driven vertical digit roll animations.'],
     },
     html: `
 <div class="hgs-card" id="hgsCard">
   <div class="hgs-head">
-    <span class="hgs-title">Guests &amp; Rooms</span>
-    <span class="hgs-summary mono" id="hgsSummary">3 Guests · 1 Room</span>
+    <div class="hgs-sum-wrap">
+      <span class="hgs-dot"></span>
+      <span class="hgs-summary" id="hgsSummary">1 Room · 1 Guest</span>
+    </div>
+    <span class="hgs-stay-pill">STAY</span>
   </div>
   <div class="hgs-rows">
-    <div class="hgs-row" data-key="adults">
-      <div><div class="hgs-lbl">Adults</div><div class="hgs-sub">Ages 13+</div></div>
-      <div class="hgs-ctrl">
-        <button class="hgs-btn" data-delta="-1">−</button>
-        <span class="hgs-val mono" id="hgsValAdults">2</span>
-        <button class="hgs-btn hgs-plus" data-delta="1">+</button>
-      </div>
-    </div>
-    <div class="hgs-row" data-key="children">
-      <div><div class="hgs-lbl">Children</div><div class="hgs-sub">Ages 2–12</div></div>
-      <div class="hgs-ctrl">
-        <button class="hgs-btn" data-delta="-1">−</button>
-        <span class="hgs-val mono" id="hgsValChildren">1</span>
-        <button class="hgs-btn hgs-plus" data-delta="1">+</button>
-      </div>
-    </div>
     <div class="hgs-row" data-key="rooms">
-      <div><div class="hgs-lbl">Rooms</div><div class="hgs-sub">Suites available</div></div>
+      <div>
+        <div class="hgs-lbl">Rooms</div>
+        <div class="hgs-sub">Private suites &amp; doubles</div>
+      </div>
       <div class="hgs-ctrl">
-        <button class="hgs-btn" data-delta="-1">−</button>
-        <span class="hgs-val mono" id="hgsValRooms">1</span>
-        <button class="hgs-btn hgs-plus" data-delta="1">+</button>
+        <button class="hgs-btn" data-delta="-1" id="hgsRoomsMinus">−</button>
+        <div class="hgs-val-mask">
+          <div class="hgs-val-reel" id="hgsReelRooms">
+            <span class="hgs-val mono" id="hgsRoomsPrev">1</span>
+            <span class="hgs-val mono" id="hgsRoomsCur">1</span>
+          </div>
+        </div>
+        <button class="hgs-btn" data-delta="1" id="hgsRoomsPlus">+</button>
+      </div>
+    </div>
+    <div class="hgs-row" data-key="guests">
+      <div>
+        <div class="hgs-lbl">Guests</div>
+        <div class="hgs-sub">Adults &amp; children</div>
+      </div>
+      <div class="hgs-ctrl">
+        <button class="hgs-btn" data-delta="-1" id="hgsGuestsMinus">−</button>
+        <div class="hgs-val-mask">
+          <div class="hgs-val-reel" id="hgsReelGuests">
+            <span class="hgs-val mono" id="hgsGuestsPrev">1</span>
+            <span class="hgs-val mono" id="hgsGuestsCur">1</span>
+          </div>
+        </div>
+        <button class="hgs-btn" data-delta="1" id="hgsGuestsPlus">+</button>
       </div>
     </div>
   </div>
 </div>`,
     css: `
 .hgs-card {
-  width: 384px;
-  border-radius: 26px;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.08);
+  width: 358px;
+  border-radius: 20px;
+  padding: 16px 20px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  user-select: none;
 }
 [data-theme="dark"] .hgs-card {
-  box-shadow: 0 22px 44px rgba(0,0,0,0.52);
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 46px rgba(0,0,0,0.58);
 }
 .hgs-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(15,23,42,0.06);
 }
-.hgs-title {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+[data-theme="dark"] .hgs-head {
+  border-bottom-color: rgba(255,255,255,0.07);
+}
+.hgs-sum-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hgs-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .hgs-summary {
   font-size: 11.5px;
   font-weight: 700;
-  padding: 5px 10px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.hgs-stay-pill {
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
   border-radius: 99px;
   color: var(--accent);
-  background: rgba(0,122,255,0.12);
-  will-change: transform;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .hgs-rows {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 .hgs-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 12px;
-  border-radius: 15px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
+  padding: 14px 0;
+}
+.hgs-row + .hgs-row {
+  border-top: 1px solid rgba(15,23,42,0.05);
+}
+[data-theme="dark"] .hgs-row + .hgs-row {
+  border-top-color: rgba(255,255,255,0.06);
 }
 .hgs-lbl {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 650;
   color: var(--ink);
 }
 .hgs-sub {
-  font-size: 11px;
-  color: var(--ink-3);
+  margin-top: 2px;
+  font-size: 10px;
+  color: #94a3b8;
 }
 .hgs-ctrl {
   display: flex;
@@ -3508,121 +4109,170 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .hgs-btn {
   appearance: none;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--card-bg);
-  color: var(--ink);
-  font-size: 17px;
+  border: 1px solid rgba(148,163,184,0.28);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 14px;
   line-height: 1;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 130ms ease, opacity 160ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
 }
-.hgs-btn:active { transform: scale(0.88); }
-.hgs-btn.is-disabled { opacity: 0.34; pointer-events: none; }
-.hgs-plus {
+[data-theme="dark"] .hgs-btn {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.12);
+  color: #e2e8f0;
+}
+.hgs-btn.is-disabled {
+  opacity: 0.35;
+}
+.hgs-btn.is-flash {
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: scale(0.93);
+}
+.hgs-val-mask {
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  position: relative;
+}
+.hgs-val-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
 }
 .hgs-val {
-  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
   text-align: center;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 750;
   color: var(--ink);
-  display: inline-block;
-  will-change: transform;
+  transition: color 180ms ease;
+}
+.hgs-val.is-accent {
+  color: var(--accent);
 }
 `,
     js: `
 const card = document.getElementById('hgsCard');
 const summary = document.getElementById('hgsSummary');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-const state = { adults: 2, children: 1, rooms: 1 };
-const els = {
-  adults: document.getElementById('hgsValAdults'),
-  children: document.getElementById('hgsValChildren'),
-  rooms: document.getElementById('hgsValRooms'),
+const state = { rooms: 1, guests: 1 };
+const reels = {
+  rooms: {
+    wrap: document.getElementById('hgsReelRooms'),
+    prev: document.getElementById('hgsRoomsPrev'),
+    cur: document.getElementById('hgsRoomsCur'),
+    sp: new FORMA.Spring(1, { stiffness: 240, damping: 22 }),
+    dir: 1,
+    flash: 0
+  },
+  guests: {
+    wrap: document.getElementById('hgsReelGuests'),
+    prev: document.getElementById('hgsGuestsPrev'),
+    cur: document.getElementById('hgsGuestsCur'),
+    sp: new FORMA.Spring(1, { stiffness: 240, damping: 22 }),
+    dir: 1,
+    flash: 0
+  }
 };
-const springs = {
-  adults: new FORMA.Spring(1, { stiffness: 360, damping: 16 }),
-  children: new FORMA.Spring(1, { stiffness: 360, damping: 16 }),
-  rooms: new FORMA.Spring(1, { stiffness: 360, damping: 16 }),
-  sum: new FORMA.Spring(1, { stiffness: 340, damping: 16 }),
-};
+const btnFlash = new Map();
 
-function render() {
+function syncHeader() {
   const maxRooms = Math.round(Number(FORMA.params.maxRooms) || 6);
   state.rooms = FORMA.clamp(state.rooms, 1, maxRooms);
-  els.adults.textContent = String(state.adults);
-  els.children.textContent = String(state.children);
-  els.rooms.textContent = String(state.rooms);
-  const guests = state.adults + state.children;
-  summary.textContent = guests + (guests === 1 ? ' Guest · ' : ' Guests · ') + state.rooms + (state.rooms === 1 ? ' Room' : ' Rooms');
-
+  summary.textContent =
+    state.rooms + (state.rooms === 1 ? ' Room · ' : ' Rooms · ') +
+    state.guests + (state.guests === 1 ? ' Guest' : ' Guests');
   card.querySelectorAll('.hgs-row').forEach((row) => {
     const k = row.dataset.key;
-    const min = k === 'children' ? 0 : 1;
     const max = k === 'rooms' ? maxRooms : 8;
-    row.querySelector('[data-delta="-1"]').classList.toggle('is-disabled', state[k] <= min);
+    row.querySelector('[data-delta="-1"]').classList.toggle('is-disabled', state[k] <= 1);
     row.querySelector('[data-delta="1"]').classList.toggle('is-disabled', state[k] >= max);
   });
 }
 
 function stepKey(key, delta) {
   const maxRooms = Math.round(Number(FORMA.params.maxRooms) || 6);
-  const min = key === 'children' ? 0 : 1;
   const max = key === 'rooms' ? maxRooms : 8;
-  const next = FORMA.clamp(state[key] + delta, min, max);
+  const next = FORMA.clamp(state[key] + delta, 1, max);
   if (next === state[key]) return;
+  const old = state[key];
   state[key] = next;
-  if (key === 'rooms' && state.adults < state.rooms) state.adults = state.rooms;
-  springs[key].value = delta > 0 ? 1.32 : 0.76;
-  springs[key].target = 1;
-  springs.sum.value = 0.9;
-  springs.sum.target = 1;
-  springs.sum.impulse(3.0);
-  render();
+  const r = reels[key];
+  r.dir = delta > 0 ? 1 : -1;
+  r.prev.textContent = String(old);
+  r.cur.textContent = String(next);
+  r.sp.snap(0);
+  r.sp.set(1);
+  r.flash = 0.55;
+
+  const btnId = 'hgs' + (key === 'rooms' ? 'Rooms' : 'Guests') + (delta > 0 ? 'Plus' : 'Minus');
+  const btn = document.getElementById(btnId);
+  if (btn) btnFlash.set(btn, 0.72);
+  syncHeader();
 }
 
 card.querySelectorAll('.hgs-row').forEach((row) => {
   const k = row.dataset.key;
   row.querySelectorAll('.hgs-btn').forEach((btn) => {
-    btn.addEventListener('pointerdown', () => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
       idle.markInput();
       stepKey(k, Number(btn.dataset.delta));
     });
   });
 });
 
-FORMA.onUpdate(render);
-render();
+FORMA.onUpdate(syncHeader);
+syncHeader();
 
 const demoMoves = [
-  ['adults', 1], ['children', 1], ['rooms', 1],
-  ['children', -1], ['adults', -1], ['rooms', -1],
+  ['guests', 1],
+  ['rooms', 1],
+  ['rooms', -1],
+  ['guests', -1],
 ];
 let lastStep = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor(t / 1.45);
-    if (step !== lastStep) {
+    const step = Math.floor((t + 0.15) / 0.92);
+    if (step !== lastStep && step > 0) {
       lastStep = step;
-      const mv = demoMoves[step % demoMoves.length];
+      const mv = demoMoves[(step - 1) % demoMoves.length];
       stepKey(mv[0], mv[1]);
     }
   }
-  els.adults.style.transform = 'scale(' + springs.adults.step(dt).toFixed(3) + ')';
-  els.children.style.transform = 'scale(' + springs.children.step(dt).toFixed(3) + ')';
-  els.rooms.style.transform = 'scale(' + springs.rooms.step(dt).toFixed(3) + ')';
-  summary.style.transform = 'scale(' + springs.sum.step(dt).toFixed(3) + ')';
+  ['rooms', 'guests'].forEach((k) => {
+    const r = reels[k];
+    const p = FORMA.clamp(r.sp.step(dt), 0, 1);
+    const y = -p * 22;
+    r.wrap.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+    r.flash = Math.max(0, r.flash - dt);
+    r.cur.classList.toggle('is-accent', r.flash > 0.08);
+  });
+  btnFlash.forEach((rem, btn) => {
+    const next = rem - dt;
+    if (next <= 0) {
+      btn.classList.remove('is-flash');
+      btnFlash.delete(btn);
+    } else {
+      btn.classList.add('is-flash');
+      btnFlash.set(btn, next);
+    }
+  });
 });
 `,
   },
@@ -3634,79 +4284,95 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '出行方式耗时对比切钮',
     titleEn: 'Transit Mode ETA Switcher',
-    summaryZh: '驾车、公交、步行与骑行四段式切钮，弹簧滑块切换并动态滚动路线耗时、里程与预计抵达时刻。',
-    summaryEn: 'Drive / Transit / Walk / Bike pill switcher dynamically updating route ETA, distance, and traffic bar.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑悬浮三段出行切钮（Walk / Bike / Car），流光蓝胶囊弹性滑移并联动下方发光里程细轨。',
+    summaryEn: 'Floating dark obsidian Walk / Bike / Car pill dock with glowing cobalt glass selector and synced distance beam below.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '激活高亮色', labelEn: 'Active Accent', type: 'color', defaultValue: '#007aff' },
-      { key: 'distanceKm', labelZh: '路线距离', labelEn: 'Distance (km)', type: 'range', defaultValue: 6.4, min: 2, max: 18, step: 0.4, unit: 'km' },
+      { key: 'accent', labelZh: '激活高亮色', labelEn: 'Active Accent', type: 'color', defaultValue: '#2563eb' },
+      { key: 'distanceKm', labelZh: '基准距离', labelEn: 'Distance Scale', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '在地图规划底部卡片中，让出行方式切换与时间成本评估在一秒内完成直觉对比。',
-      intentEn: 'Pairs a spring-gliding mode selector with live ETA, distance, and eco-impact comparison.',
+      intentZh: '剥离外层卡片冗余边框，仅以悬浮暗黑三段胶囊与下方细光束里程条完成高效率交通方式对比。',
+      intentEn: 'Strips away heavy card chrome in favor of a floating dark three-mode capsule paired with a luminous distance rail.',
       useCasesZh: ['地图路线规划顶栏', '通勤时间对比微件', '差旅交通推荐卡'],
       useCasesEn: ['Maps route sheets', 'Commute comparison widgets', 'Mobility planners'],
-      engineeringZh: ['同一 Spring 控制滑块水平位移，独立数值 Spring 平滑过渡 ETA 分钟与进度比例条。'],
-      engineeringEn: ['Dual Springs coordinate active pill glide and smooth numeric ETA transitions across modes.'],
+      engineeringZh: ['单弹簧同时驱动发光蓝色玻璃胶囊与顶部柔和背光晕，下方里程光束长度与读数同步平滑过渡。'],
+      engineeringEn: ['Coordinated Springs drive the cobalt glass pill, ambient halo, and bottom route distance beam.'],
     },
     html: `
-<div class="rms-card" id="rmsCard">
+<div class="rms-root" id="rmsCard">
   <div class="rms-tabs" id="rmsTabs">
+    <div class="rms-glow" id="rmsGlow"></div>
     <div class="rms-pill" id="rmsPill"></div>
-    <button class="rms-tab is-active" data-i="0"><span>🚗</span>Drive</button>
-    <button class="rms-tab" data-i="1"><span>🚇</span>Transit</button>
-    <button class="rms-tab" data-i="2"><span>🚶</span>Walk</button>
-    <button class="rms-tab" data-i="3"><span>🚲</span>Bike</button>
+    <button class="rms-tab is-active" data-i="0">
+      <svg viewBox="0 0 16 16" width="12" height="12"><circle cx="8.5" cy="3" r="1.4" fill="currentColor"/><path d="M8.2 5.4 L6.4 9 L5 13.5 M8.5 5.6 L10.2 8.4 L11.5 13.5 M6.4 7.2 L10.4 6.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="rms-name">Walk</span><span class="rms-eta mono" id="rmsEta0">24m</span>
+    </button>
+    <button class="rms-tab" data-i="1">
+      <svg viewBox="0 0 16 16" width="13" height="13"><circle cx="4" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 11 L7.2 6.5 L10.8 6.5 L12 11 M7.2 6.5 L8.6 11 M10.2 5 L11.8 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="rms-name">Bike</span><span class="rms-eta mono" id="rmsEta1">9m</span>
+    </button>
+    <button class="rms-tab" data-i="2">
+      <svg viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 9.5 L3.8 6.2 C4.1 5.5 4.7 5 5.5 5 H10.5 C11.3 5 11.9 5.5 12.2 6.2 L13.5 9.5 V12 H12.2 V11 H3.8 V12 H2.5 Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="4.8" cy="9.2" r="0.8" fill="currentColor"/><circle cx="11.2" cy="9.2" r="0.8" fill="currentColor"/></svg>
+      <span class="rms-name">Car</span><span class="rms-eta mono" id="rmsEta2">6m</span>
+    </button>
   </div>
-  <div class="rms-body">
-    <div class="rms-left">
-      <div class="rms-eta"><span class="mono" id="rmsMin">14</span><span class="rms-u">min</span></div>
-      <div class="rms-sub" id="rmsMeta">6.4 km · Light traffic via Market St</div>
+  <div class="rms-rail-row">
+    <span class="rms-start-dot"></span>
+    <div class="rms-bar">
+      <div class="rms-bar-fill" id="rmsBarFill"></div>
+      <div class="rms-bar-tip" id="rmsBarTip"></div>
     </div>
-    <div class="rms-badge mono" id="rmsArrive">ARR 09:42</div>
+    <span class="rms-dist mono" id="rmsDist">1.8 km</span>
   </div>
-  <div class="rms-bar"><div class="rms-bar-fill" id="rmsBarFill"></div></div>
 </div>`,
     css: `
-.rms-card {
-  width: 422px;
-  border-radius: 26px;
-  padding: 16px 18px 18px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.09);
-}
-[data-theme="dark"] .rms-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+.rms-root {
+  width: 356px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  user-select: none;
 }
 .rms-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
-  border-radius: 16px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
-  margin-bottom: 16px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #121722, #090c12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+[data-theme="light"] .rms-tabs {
+  background: #141925;
+}
+.rms-glow {
+  position: absolute;
+  top: -12px;
+  left: 4px;
+  height: calc(100% + 24px);
+  border-radius: 99px;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  opacity: 0.45;
+  filter: blur(18px);
+  pointer-events: none;
+  will-change: transform;
 }
 .rms-pill {
   position: absolute;
   top: 4px;
   left: 4px;
   height: calc(100% - 8px);
-  border-radius: 12px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 14px rgba(15,23,42,0.1);
+  border-radius: 99px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #60a5fa 8%), color-mix(in srgb, var(--accent) 68%, #0a1838 32%));
+  border: 1px solid rgba(147,197,253,0.52);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 48%, transparent), inset 0 1px 0 rgba(255,255,255,0.32);
   pointer-events: none;
   will-change: transform;
-}
-[data-theme="dark"] .rms-pill {
-  background: #27272d;
-  border-color: rgba(255,255,255,0.14);
 }
 .rms-tab {
   position: relative;
@@ -3714,102 +4380,108 @@ FORMA.createLoop(({ dt, elapsed }) => {
   appearance: none;
   border: none;
   background: transparent;
-  padding: 9px 6px;
-  border-radius: 12px;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--ink-2);
-  display: flex;
+  padding: 9px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(148,163,184,0.72);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   cursor: pointer;
+  transition: color 200ms ease;
 }
-.rms-tab.is-active { color: var(--ink); }
-.rms-body {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.rms-tab.is-active {
+  color: #ffffff;
 }
 .rms-eta {
+  font-size: 9.5px;
+  opacity: 0.72;
+}
+.rms-tab.is-active .rms-eta {
+  opacity: 0.92;
+}
+.rms-rail-row {
   display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 34px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+  align-items: center;
+  gap: 8px;
+  padding: 0 26px;
 }
-.rms-u {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.rms-sub {
-  margin-top: 5px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.rms-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 99px;
-  color: var(--accent);
-  background: rgba(0,122,255,0.12);
+.rms-start-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1.4px solid var(--accent);
+  flex-shrink: 0;
 }
 .rms-bar {
-  height: 7px;
+  position: relative;
+  flex: 1;
+  height: 2px;
   border-radius: 99px;
-  background: var(--card-surface);
-  overflow: hidden;
+  background: rgba(148,163,184,0.2);
 }
 .rms-bar-fill {
   height: 100%;
-  width: 28%;
+  width: 38%;
   border-radius: 99px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), #93c5fd);
+  box-shadow: 0 0 10px var(--accent);
+}
+.rms-bar-tip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  box-shadow: 0 0 12px var(--accent), 0 0 4px #ffffff;
+  will-change: transform;
+}
+.rms-dist {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(148,163,184,0.75);
+  min-width: 34px;
+  text-align: right;
 }
 `,
     js: `
 const card = document.getElementById('rmsCard');
 const tabsWrap = document.getElementById('rmsTabs');
 const pill = document.getElementById('rmsPill');
+const glow = document.getElementById('rmsGlow');
 const tabs = Array.from(tabsWrap.querySelectorAll('.rms-tab'));
-const minEl = document.getElementById('rmsMin');
-const metaEl = document.getElementById('rmsMeta');
-const arrEl = document.getElementById('rmsArrive');
 const fillEl = document.getElementById('rmsBarFill');
-const idle = FORMA.createIdleController(card, 2300);
+const tipEl = document.getElementById('rmsBarTip');
+const distEl = document.getElementById('rmsDist');
+const idle = FORMA.createIdleController(card, 2500);
 
 const modes = [
-  { speedKmh: 28, note: 'Light traffic via Market St', color: '#007aff' },
-  { speedKmh: 16, note: 'Muni Metro · 1 transfer', color: '#af52de' },
-  { speedKmh: 5.0, note: 'Flat waterfront promenade', color: '#34c759' },
-  { speedKmh: 19, note: 'Protected bike lane · +24m', color: '#ff9500' },
+  { mins: 24, km: 1.8, ratio: 0.36 },
+  { mins: 9, km: 2.6, ratio: 0.62 },
+  { mins: 6, km: 4.1, ratio: 0.90 },
 ];
 
 let active = 0;
-const tabSp = new FORMA.Spring(0, { stiffness: 310, damping: 24 });
-const minSp = new FORMA.Spring(14, { stiffness: 200, damping: 22 });
+const tabSp = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+const barSp = new FORMA.Spring(0.36, { stiffness: 220, damping: 24 });
 
 function selectMode(i) {
   active = i;
   tabSp.set(i);
   tabs.forEach((b, idx) => b.classList.toggle('is-active', idx === i));
-  const km = Number(FORMA.params.distanceKm) || 6.4;
-  const mins = Math.max(2, Math.round((km / modes[i].speedKmh) * 60));
-  minSp.set(mins);
-  metaEl.textContent = km.toFixed(1) + ' km · ' + modes[i].note;
-  const totalM = 9 * 60 + 28 + mins;
-  const hh = Math.floor(totalM / 60) % 24;
-  const mm = totalM % 60;
-  arrEl.textContent = 'ARR ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
-  const col = i === 0 ? (FORMA.params.accent || modes[0].color) : modes[i].color;
-  fillEl.style.background = col;
-  arrEl.style.color = col;
+  const scale = Number(FORMA.params.distanceKm) || 1.0;
+  barSp.set(modes[i].ratio);
+  distEl.textContent = (modes[i].km * scale).toFixed(1) + ' km';
+  for (let k = 0; k < 3; k++) {
+    const el = document.getElementById('rmsEta' + k);
+    if (el) el.textContent = Math.max(2, Math.round(modes[k].mins * scale)) + 'm';
+  }
 }
 
 tabs.forEach((b, i) => {
@@ -3822,31 +4494,35 @@ tabs.forEach((b, i) => {
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
-  selectMode((active + 1) % 4);
+  selectMode((active + 1) % 3);
 });
 
 FORMA.onUpdate(() => selectMode(active));
 selectMode(0);
 
-let lastStep = -1;
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor((t + 0.95) / 1.4);
-    if (step !== lastStep) {
-      lastStep = step;
-      selectMode(step % 4);
+    const cyc = t % 4.0;
+    const phase = cyc < 0.9 ? 0 : cyc < 2.55 ? 1 : 2;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      selectMode(phase);
     }
   }
   const x = tabSp.step(dt);
-  const mins = minSp.step(dt);
-  const bw = (tabsWrap.clientWidth - 8 - 12) / 4;
+  const ratio = FORMA.clamp(barSp.step(dt), 0.1, 0.98);
+  const bw = (tabsWrap.clientWidth - 8 - 8) / 3;
   pill.style.width = bw.toFixed(1) + 'px';
-  pill.style.transform = 'translateX(' + (x * (bw + 4)).toFixed(2) + 'px)';
-  minEl.textContent = String(Math.max(1, Math.round(mins)));
-  const km = Number(FORMA.params.distanceKm) || 6.4;
-  const walkMax = (km / 5) * 60;
-  fillEl.style.width = FORMA.clamp((mins / walkMax) * 100, 12, 100).toFixed(1) + '%';
+  glow.style.width = bw.toFixed(1) + 'px';
+  const tx = x * (bw + 4);
+  pill.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
+  glow.style.transform = 'translateX(' + tx.toFixed(2) + 'px)';
+
+  fillEl.style.width = (ratio * 100).toFixed(1) + '%';
+  const rw = fillEl.parentElement.clientWidth || 240;
+  tipEl.style.transform = 'translateX(' + (ratio * rw).toFixed(1) + 'px)';
 });
 `,
   },
@@ -3858,211 +4534,210 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '每日步数冲刺进度胶囊',
     titleEn: 'Daily Step Goal Pill',
-    summaryZh: '每日万步冲刺胶囊条，步数数字流畅滚动推进，突破目标瞬间触发星芒里程碑爆发。',
-    summaryEn: 'Step counter pill filling smoothly toward 10,000 with radial milestone sparkle burst.',
+    summaryZh: '纯净白底全圆角胶囊步数条，冰蓝至钴蓝梯度进度条与环形滑点丝滑推进并实时同步步数百分比。',
+    summaryEn: 'Pure white full-stadium step goal capsule with ice-to-cobalt fill, gliding ring pip, and live 0–10k scale.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '能量进度色', labelEn: 'Step Accent', type: 'color', defaultValue: '#ff2d55' },
+      { key: 'accent', labelZh: '能量进度色', labelEn: 'Step Accent', type: 'color', defaultValue: '#2563eb' },
       { key: 'goal', labelZh: '每日步数目标', labelEn: 'Daily Goal', type: 'range', defaultValue: 10000, min: 4000, max: 16000, step: 1000 },
     ],
     designNotes: {
-      intentZh: '延续 Apple Fitness 活力运动基因，用冲刺填充与达标星花把日常健走转化为即时成就感。',
-      intentEn: 'Channels Apple Fitness energy with spring step progression and celebratory 10k sparkles.',
+      intentZh: '以全圆角纯白胶囊与清爽蓝阶进度条呈现每日步数冲刺进度，保留极简的苹果健康视觉留白。',
+      intentEn: 'Frames daily step progress inside a crisp full-pill white capsule with cobalt fill and clean 2.5k milestone ticks.',
       useCasesZh: ['健康仪表盘步数胶囊', '运动锁屏小组件', '企业健走打卡进度'],
       useCasesEn: ['Health dashboard step pills', 'Fitness lock-screen widgets', 'Daily walk challenges'],
-      engineeringZh: ['步数弹簧与粒子扩散弹簧分离控制，点击胶囊可模拟 +1,800 步冲刺演示。'],
-      engineeringEn: ['Decoupled step and sparkle springs allow click-to-sprint bursts across the goal threshold.'],
+      engineeringZh: ['单一步数 Spring 驱动数字滚变、胶囊填充宽度与环形指示点，支持点击与横向拖拽实时预览。'],
+      engineeringEn: ['A single Spring synchronizes formatted step count, percentage badge, bar fill, and gliding ring thumb.'],
     },
     html: `
 <div class="sgp-card" id="sgpCard">
-  <div class="sgp-burst" id="sgpBurst"></div>
   <div class="sgp-top">
-    <div class="sgp-ico" id="sgpIco">👟</div>
-    <div class="sgp-mid">
-      <div class="sgp-kicker">DAILY STEPS</div>
-      <div class="sgp-val"><span class="mono" id="sgpVal">7,840</span><span class="sgp-goal mono" id="sgpGoal">/ 10,000</span></div>
+    <div class="sgp-left">
+      <div class="sgp-kicker"><span class="sgp-kdot"></span>DAILY STEP GOAL</div>
+      <div class="sgp-val"><span class="mono" id="sgpVal">8,122</span><span class="sgp-goal mono" id="sgpGoal">/ 10k</span></div>
     </div>
-    <div class="sgp-pct mono" id="sgpPct">78%</div>
+    <div class="sgp-pct mono" id="sgpPct">81%</div>
   </div>
-  <div class="sgp-track">
-    <div class="sgp-fill" id="sgpFill"></div>
+  <div class="sgp-track-wrap" id="sgpTrack">
+    <div class="sgp-track">
+      <div class="sgp-fill" id="sgpFill"></div>
+    </div>
+    <div class="sgp-thumb" id="sgpThumb"><span class="sgp-thumb-core"></span></div>
   </div>
-  <div class="sgp-foot">
-    <span id="sgpMsg">Tap to sprint +1,800 steps</span>
-    <span class="mono" id="sgpKcal">342 kcal</span>
+  <div class="sgp-ticks mono" id="sgpTicks">
+    <span>0</span><span>2.5k</span><span>5k</span><span>7.5k</span><span id="sgpTickEnd">10k</span>
   </div>
 </div>`,
     css: `
 .sgp-card {
   position: relative;
-  width: 404px;
-  border-radius: 28px;
-  padding: 18px 22px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.09);
-  cursor: pointer;
+  width: 378px;
+  border-radius: 999px;
+  padding: 20px 34px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(37,99,235,0.08), 0 4px 14px rgba(15,23,42,0.05);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
 }
 [data-theme="dark"] .sgp-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
-}
-.sgp-burst {
-  position: absolute;
-  right: 44px;
-  top: 38px;
-  pointer-events: none;
-}
-.sgp-star {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 46px rgba(0,0,0,0.58);
 }
 .sgp-top {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
-.sgp-ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  background: rgba(255,45,85,0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  will-change: transform;
-}
-.sgp-mid { flex: 1; }
 .sgp-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 7.5px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+.sgp-kdot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .sgp-val {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  font-size: 24px;
-  font-weight: 750;
+  gap: 4px;
+  font-size: 21px;
+  font-weight: 800;
   letter-spacing: -0.03em;
+  line-height: 1;
   color: var(--ink);
 }
 .sgp-goal {
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: var(--ink-3);
+  color: #94a3b8;
 }
 .sgp-pct {
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 99px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 750;
   color: var(--accent);
-  background: rgba(255,45,85,0.12);
-  will-change: transform;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.sgp-track-wrap {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
 }
 .sgp-track {
-  height: 12px;
+  width: 100%;
+  height: 6.5px;
   border-radius: 99px;
-  background: var(--card-surface);
+  background: #eef2f7;
   overflow: hidden;
-  border: 1px solid var(--line);
+}
+[data-theme="dark"] .sgp-track {
+  background: rgba(255,255,255,0.09);
 }
 .sgp-fill {
   height: 100%;
-  width: 78%;
+  width: 81%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), #ff9500);
+  background: linear-gradient(90deg, #93c5fd, var(--accent));
 }
-.sgp-foot {
-  margin-top: 10px;
+.sgp-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  margin-left: -7.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.2px solid var(--accent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent), 0 3px 8px rgba(37,99,235,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+.sgp-thumb-core {
+  width: 3.8px;
+  height: 3.8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sgp-ticks {
+  margin-top: 5px;
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--ink-2);
+  font-size: 8px;
+  color: #94a3b8;
 }
 `,
     js: `
 const card = document.getElementById('sgpCard');
-const ico = document.getElementById('sgpIco');
+const track = document.getElementById('sgpTrack');
 const valEl = document.getElementById('sgpVal');
 const goalEl = document.getElementById('sgpGoal');
+const tickEnd = document.getElementById('sgpTickEnd');
 const pctEl = document.getElementById('sgpPct');
 const fillEl = document.getElementById('sgpFill');
-const msgEl = document.getElementById('sgpMsg');
-const kcalEl = document.getElementById('sgpKcal');
-const burstWrap = document.getElementById('sgpBurst');
-const idle = FORMA.createIdleController(card, 2300);
+const thumbEl = document.getElementById('sgpThumb');
+const idle = FORMA.createIdleController(card, 2500);
 
-const stars = [];
-for (let i = 0; i < 10; i++) {
-  const el = document.createElement('div');
-  el.className = 'sgp-star';
-  burstWrap.appendChild(el);
-  stars.push({ el, angle: (i / 10) * Math.PI * 2, dist: 24 + (i % 3) * 11 });
+const stepSp = new FORMA.Spring(8050, { stiffness: 120, damping: 20 });
+
+function scrub(clientX) {
+  const goal = Number(FORMA.params.goal) || 10000;
+  const r = track.getBoundingClientRect();
+  const ratio = FORMA.clamp((clientX - r.left) / r.width, 0.04, 1);
+  stepSp.set(ratio * goal);
 }
 
-const stepSp = new FORMA.Spring(6400, { stiffness: 150, damping: 20 });
-const pctSp = new FORMA.Spring(1, { stiffness: 340, damping: 14 });
-let sparkleP = 1;
-let hitGoal = false;
-
-card.addEventListener('pointerdown', () => {
+card.addEventListener('pointerdown', (e) => {
   idle.markInput();
-  const goal = Number(FORMA.params.goal) || 10000;
-  const next = stepSp.target >= goal ? Math.round(goal * 0.42) : Math.min(goal + 240, stepSp.target + 1800);
-  stepSp.set(next);
+  scrub(e.clientX);
+});
+card.addEventListener('pointermove', (e) => {
+  if (e.buttons > 0) {
+    idle.markInput();
+    scrub(e.clientX);
+  }
 });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   const goal = Number(FORMA.params.goal) || 10000;
-  goalEl.textContent = '/ ' + goal.toLocaleString('en-US');
+  const gk = Math.round(goal / 1000) + 'k';
+  goalEl.textContent = '/ ' + gk;
+  tickEnd.textContent = gk;
 
   if (idle.idle) {
-    const ph = (t % 5.0) / 5.0;
-    if (ph < 0.25) stepSp.set(goal * 0.56);
-    else if (ph < 0.52) stepSp.set(goal * 0.84);
-    else if (ph < 0.84) stepSp.set(goal * 1.02);
-    else stepSp.set(goal * 0.44);
+    const wave = 0.805 + Math.sin(t * 1.1 - 0.5) * 0.095 + Math.sin(t * 2.2) * 0.025;
+    stepSp.set(FORMA.clamp(wave, 0.58, 0.96) * goal);
   }
 
   const steps = Math.max(0, stepSp.step(dt));
   const ratio = FORMA.clamp(steps / goal, 0, 1);
-  const reached = steps >= goal * 0.995;
-
-  if (reached && !hitGoal) {
-    sparkleP = 0;
-    pctSp.value = 0.78;
-    pctSp.target = 1;
-    pctSp.impulse(4.8);
-  }
-  hitGoal = reached;
-
-  sparkleP = Math.min(1, sparkleP + dt * 1.6);
-  const ps = pctSp.step(dt);
 
   valEl.textContent = Math.round(steps).toLocaleString('en-US');
-  pctEl.textContent = Math.round((steps / goal) * 100) + '%';
-  pctEl.style.transform = 'scale(' + ps.toFixed(3) + ')';
+  pctEl.textContent = Math.round(ratio * 100) + '%';
   fillEl.style.width = (ratio * 100).toFixed(2) + '%';
-  kcalEl.textContent = Math.round(steps * 0.043) + ' kcal';
-  msgEl.textContent = reached ? 'Goal reached! Keep the streak alive' : (Math.max(0, Math.round(goal - steps)).toLocaleString('en-US') + ' steps to daily goal');
-  ico.style.transform = 'translateY(' + (Math.sin(t * 5) * (reached ? 2.5 : 1.2)).toFixed(1) + 'px)';
-
-  for (let i = 0; i < stars.length; i++) {
-    const s = stars[i];
-    const r = sparkleP * s.dist;
-    s.el.style.transform = 'translate(' + (Math.cos(s.angle) * r).toFixed(1) + 'px,' + (Math.sin(s.angle) * r).toFixed(1) + 'px) scale(' + (1 - sparkleP * 0.7).toFixed(2) + ') rotate(' + (sparkleP * 90).toFixed(0) + 'deg)';
-    s.el.style.opacity = sparkleP < 1 ? (1 - sparkleP).toFixed(3) : '0';
-  }
+  const tw = track.clientWidth || 310;
+  thumbEl.style.transform = 'translateX(' + (ratio * tw).toFixed(2) + 'px)';
 });
 `,
   },
@@ -4074,228 +4749,238 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: 'HIIT 间歇训练倒计时条',
     titleEn: 'HIIT Workout Interval Bar',
-    summaryZh: '高对比度暗黑 HIIT 间歇训练计时条，在 WORK 30s 与 REST 15s 之间色彩切换并伴随回合脉冲。',
-    summaryEn: 'High-contrast WORK 30s / REST 15s HIIT timer bar with round pips, pulse beacon, and phase toggle.',
+    summaryZh: '暗黑五段式 HIIT 间歇训练时间轴条，发光冰蓝进度实时推进当前训练块并同步大号等宽倒计时。',
+    summaryEn: 'Dark five-segment HIIT interval timeline card with luminous cyan active block fill, live countdown, and pause toggle.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'workSec', labelZh: '训练时长(秒)', labelEn: 'Work Sec', type: 'range', defaultValue: 30, min: 15, max: 60, step: 5 },
+      { key: 'workSec', labelZh: '训练时长(秒)', labelEn: 'Work Sec', type: 'range', defaultValue: 45, min: 15, max: 60, step: 5 },
       { key: 'restSec', labelZh: '休息时长(秒)', labelEn: 'Rest Sec', type: 'range', defaultValue: 15, min: 5, max: 30, step: 5 },
-      { key: 'rounds', labelZh: '总回合数', labelEn: 'Total Rounds', type: 'range', defaultValue: 6, min: 3, max: 10, step: 1 },
+      { key: 'rounds', labelZh: '总回合数', labelEn: 'Total Rounds', type: 'range', defaultValue: 5, min: 3, max: 7, step: 1 },
     ],
     designNotes: {
-      intentZh: '高强度训练时用户余光扫屏，需要大号等宽倒计时与强烈暖橙/冷青阶段区分。',
-      intentEn: 'Designed for peripheral legibility during intense intervals with vivid coral-vs-emerald phase contrast.',
+      intentZh: '用五个分块直观呈现整组间歇训练结构，已完成块沉静收敛，当前块以明亮流光蓝渐进填充。',
+      intentEn: 'Displays the full interval session as five sleek blocks with a luminous cyan-blue fill sweeping through the active round.',
       useCasesZh: ['HIIT / Tabata 训练计时器', '健身房电视看板条', 'Apple Watch 训练副屏'],
       useCasesEn: ['HIIT / Tabata timers', 'Gym display headers', 'Fitness companion overlays'],
-      engineeringZh: ['在平滑倒计时主循环中切换训练/休息态并施加回合圆点弹簧脉冲。'],
-      engineeringEn: ['Runs continuous phase countdown with instant click-to-skip and spring badge pulse on transitions.'],
+      engineeringZh: ['在连续倒计时循环中推进当前训练段百分比，点击暂停钮可切换计时状态并保留精确剩余秒数。'],
+      engineeringEn: ['Advances the active block fill continuously in sync with countdown seconds and supports click-to-pause.'],
     },
     html: `
 <div class="hiit-card" id="hiitCard">
+  <div class="hiit-glow" id="hiitGlow"></div>
   <div class="hiit-top">
-    <div class="hiit-phase-pill" id="hiitPill"><span class="hiit-dot" id="hiitDot"></span><span id="hiitPhase">WORK</span></div>
-    <div class="hiit-rounds" id="hiitRounds"></div>
-    <div class="hiit-round-txt mono" id="hiitRoundTxt">R3 / 6</div>
-  </div>
-  <div class="hiit-main">
-    <div class="hiit-time mono" id="hiitTime">00:24</div>
-    <div class="hiit-next">
-      <span class="hiit-next-lbl">UP NEXT</span>
-      <span class="hiit-next-val" id="hiitNext">REST · 15s</span>
+    <div class="hiit-phase-pill" id="hiitPill"><span class="hiit-dot"></span><span id="hiitPhase">Work · 3/5</span></div>
+    <div class="hiit-right">
+      <div class="hiit-time mono" id="hiitTime">00:25</div>
+      <button class="hiit-pause" id="hiitPause" aria-label="Toggle pause">
+        <svg id="hiitPauseIco" viewBox="0 0 12 12" width="9" height="9"><rect x="2.2" y="2" width="2.4" height="8" rx="0.8" fill="currentColor"/><rect x="7.4" y="2" width="2.4" height="8" rx="0.8" fill="currentColor"/></svg>
+      </button>
     </div>
   </div>
-  <div class="hiit-track">
-    <div class="hiit-fill" id="hiitFill"></div>
+  <div class="hiit-blocks" id="hiitBlocks"></div>
+  <div class="hiit-foot mono">
+    <span id="hiitNext">NEXT · REST 00:15</span>
+    <span id="hiitSpec">45S WORK / 15S REST</span>
   </div>
 </div>`,
     css: `
 .hiit-card {
-  width: 422px;
-  border-radius: 26px;
-  padding: 18px 22px 20px;
-  background: linear-gradient(160deg, #17171c, #0a0a0d);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
+  position: relative;
+  width: 374px;
+  border-radius: 18px;
+  padding: 15px 18px 13px;
+  background: linear-gradient(180deg, #111622, #090c12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.07);
   cursor: pointer;
+  user-select: none;
+  overflow: hidden;
 }
 [data-theme="light"] .hiit-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+  background: linear-gradient(180deg, #161d2c, #0c101a);
+}
+.hiit-glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 140px;
+  height: 70px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgba(56,189,248,0.34), transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
 }
 .hiit-top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
 }
 .hiit-phase-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 99px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  background: rgba(255,95,46,0.18);
-  color: #ff6b3d;
-  will-change: transform;
-}
-.hiit-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 10px currentColor;
-}
-.hiit-rounds {
-  display: flex;
-  gap: 5px;
-}
-.hiit-pip {
-  width: 14px;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(255,255,255,0.15);
-  transition: background-color 200ms ease, transform 200ms ease;
-}
-[data-theme="light"] .hiit-pip {
-  background: rgba(15,23,42,0.12);
-}
-.hiit-pip.is-done { background: #30d158; }
-.hiit-pip.is-now { background: #ff6b3d; transform: scaleY(1.3); }
-.hiit-round-txt {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-2);
-}
-.hiit-main {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.hiit-time {
-  font-size: 46px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.hiit-next {
-  text-align: right;
-}
-.hiit-next-lbl {
-  display: block;
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--ink-3);
+  color: #93c5fd;
+  background: rgba(59,130,246,0.14);
+  border: 1px solid rgba(96,165,250,0.28);
 }
-.hiit-next-val {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--ink-2);
+.hiit-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #60a5fa;
+  box-shadow: 0 0 8px #38bdf8;
 }
-.hiit-track {
-  height: 12px;
-  border-radius: 99px;
-  background: rgba(255,255,255,0.09);
+.hiit-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hiit-time {
+  font-size: 16.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+.hiit-pause {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hiit-blocks {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.hiit-blk {
+  position: relative;
+  height: 21px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.06);
   overflow: hidden;
 }
-[data-theme="light"] .hiit-track {
-  background: #e5e7eb;
+.hiit-blk.is-work { flex: 1.55; }
+.hiit-blk.is-rest { flex: 0.72; }
+.hiit-blk.is-done {
+  background: rgba(37,99,235,0.34);
+  border-color: rgba(59,130,246,0.32);
 }
-.hiit-fill {
+.hiit-blk.is-active {
+  border-color: rgba(125,211,252,0.42);
+  background: rgba(15,23,42,0.85);
+}
+.hiit-blk-fill {
+  position: relative;
   height: 100%;
-  width: 78%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ff453a, #ff9f0a);
+  width: 0%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2563eb, #60a5fa 78%, #e0f2fe 100%);
+  box-shadow: 0 0 14px rgba(56,189,248,0.75);
+}
+.hiit-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: rgba(148,163,184,0.52);
 }
 `,
     js: `
 const card = document.getElementById('hiitCard');
-const pill = document.getElementById('hiitPill');
 const phaseEl = document.getElementById('hiitPhase');
-const roundsWrap = document.getElementById('hiitRounds');
-const roundTxt = document.getElementById('hiitRoundTxt');
 const timeEl = document.getElementById('hiitTime');
+const pauseBtn = document.getElementById('hiitPause');
+const blocksWrap = document.getElementById('hiitBlocks');
 const nextEl = document.getElementById('hiitNext');
-const fillEl = document.getElementById('hiitFill');
-const idle = FORMA.createIdleController(card, 2200);
+const specEl = document.getElementById('hiitSpec');
+const idle = FORMA.createIdleController(card, 2600);
 
-let isWork = true;
-let round = 3;
-let rem = 24;
-const pillSp = new FORMA.Spring(1, { stiffness: 320, damping: 16 });
-const fillSp = new FORMA.Spring(0.8, { stiffness: 160, damping: 22 });
+let activeIdx = 2; // 3rd segment (Work 3/5)
+let paused = false;
+let rem = 26;
+let activeFill = null;
 
-function buildPips() {
-  const total = Math.round(Number(FORMA.params.rounds) || 6);
-  roundsWrap.innerHTML = '';
-  for (let i = 1; i <= total; i++) {
-    const p = document.createElement('span');
-    p.className = 'hiit-pip' + (i < round ? ' is-done' : i === round ? ' is-now' : '');
-    roundsWrap.appendChild(p);
-  }
-  roundTxt.textContent = 'R' + round + ' / ' + total;
-}
-
-function switchPhase() {
-  const total = Math.round(Number(FORMA.params.rounds) || 6);
-  const workSec = Number(FORMA.params.workSec) || 30;
+function buildBlocks() {
+  const total = Math.max(3, Math.round(Number(FORMA.params.rounds) || 5));
+  const workSec = Number(FORMA.params.workSec) || 45;
   const restSec = Number(FORMA.params.restSec) || 15;
-  isWork = !isWork;
-  if (isWork) round = (round % total) + 1;
-  rem = isWork ? workSec : restSec;
-  pillSp.value = 0.82;
-  pillSp.target = 1;
-  pillSp.impulse(4.2);
-  buildPips();
+  blocksWrap.innerHTML = '';
+  activeFill = null;
+  for (let i = 0; i < total; i++) {
+    const blk = document.createElement('div');
+    const isRestBlk = i % 2 === 1;
+    blk.className = 'hiit-blk ' + (isRestBlk ? 'is-rest' : 'is-work') + (i < activeIdx ? ' is-done' : i === activeIdx ? ' is-active' : '');
+    if (i === activeIdx) {
+      const fill = document.createElement('div');
+      fill.className = 'hiit-blk-fill';
+      blk.appendChild(fill);
+      activeFill = fill;
+    }
+    blocksWrap.appendChild(blk);
+  }
+  const isWork = activeIdx % 2 === 0;
+  phaseEl.textContent = (isWork ? 'Work · ' : 'Rest · ') + (activeIdx + 1) + '/' + total;
+  nextEl.textContent = isWork ? ('NEXT · REST 00:' + String(restSec).padStart(2, '0')) : ('NEXT · WORK 00:' + String(workSec).padStart(2, '0'));
+  specEl.textContent = workSec + 'S WORK / ' + restSec + 'S REST';
 }
+
+pauseBtn.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  idle.markInput();
+  paused = !paused;
+});
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
-  switchPhase();
+  const total = Math.max(3, Math.round(Number(FORMA.params.rounds) || 5));
+  activeIdx = (activeIdx + 1) % total;
+  const workSec = Number(FORMA.params.workSec) || 45;
+  const restSec = Number(FORMA.params.restSec) || 15;
+  rem = (activeIdx % 2 === 0 ? workSec : restSec) * 0.65;
+  buildBlocks();
 });
 
-FORMA.onUpdate(buildPips);
-buildPips();
+FORMA.onUpdate(buildBlocks);
+buildBlocks();
 
-FORMA.createLoop(({ dt, elapsed }) => {
-  const t = Math.max(0, elapsed);
-  const workSec = Number(FORMA.params.workSec) || 30;
+FORMA.createLoop(({ dt }) => {
+  const workSec = Number(FORMA.params.workSec) || 45;
   const restSec = Number(FORMA.params.restSec) || 15;
+  const isWork = activeIdx % 2 === 0;
   const dur = isWork ? workSec : restSec;
 
-  const rate = idle.idle ? 6.5 : 3.2;
-  rem -= dt * rate;
-  if (rem <= 0) switchPhase();
-
-  const ratio = FORMA.clamp(rem / dur, 0, 1);
-  fillSp.set(ratio);
-  const fp = FORMA.clamp(fillSp.step(dt), 0, 1);
-  const ps = pillSp.step(dt);
-
-  const secs = Math.max(0, Math.ceil(rem));
-  timeEl.textContent = '00:' + String(secs).padStart(2, '0');
-  phaseEl.textContent = isWork ? 'WORK ' + workSec + 'S' : 'REST ' + restSec + 'S';
-  nextEl.textContent = isWork ? ('REST · ' + restSec + 's') : ('WORK · ' + workSec + 's');
-
-  const workCol = '#ff6b3d';
-  const restCol = '#30d158';
-  pill.style.color = isWork ? workCol : restCol;
-  pill.style.background = isWork ? 'rgba(255,107,61,0.18)' : 'rgba(48,209,88,0.18)';
-  const pulse = 1 + Math.sin(t * (isWork ? 8 : 3.5)) * 0.03;
-  pill.style.transform = 'scale(' + (ps * pulse).toFixed(3) + ')';
-
-  fillEl.style.width = (fp * 100).toFixed(2) + '%';
-  fillEl.style.background = isWork
-    ? 'linear-gradient(90deg, #ff453a, #ff9f0a)'
-    : 'linear-gradient(90deg, #0ea5e9, #30d158)';
+  if (!paused) {
+    rem -= dt * 2.1;
+    if (rem <= 2) {
+      rem = dur * 0.62;
+    }
+  }
+  const progress = FORMA.clamp(1 - rem / dur, 0.14, 0.96);
+  if (activeFill) {
+    activeFill.style.width = (progress * 100).toFixed(1) + '%';
+  }
+  timeEl.textContent = '00:' + String(Math.max(0, Math.ceil(rem))).padStart(2, '0');
 });
 `,
   },
@@ -4307,161 +4992,254 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '平衡水平气泡仪控件',
     titleEn: 'Dual-Axis Balance Reticle',
-    summaryZh: '圆形双轴水平姿态仪，液态光球在 2D 弹簧下随倾角浮动，归零 0°, 0° 时触发苹果绿锁定光环。',
-    summaryEn: 'Circular dual-axis balance instrument snapping Apple-green with halo lock when centered at 0°, 0°.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底全圆角精密双轴水平仪，蓝晶液泡在同心光学靶环中随倾角滑动，归零 0.0° 时绽放同心蓝环锁定光晕。',
+    summaryEn: 'Sculpted white stadium-pill spirit level with liquid cobalt orb locking dead-center at 0.0° with concentric blue halo ripples.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '归零锁定色', labelEn: 'Level Lock Color', type: 'color', defaultValue: '#30d158' },
-      { key: 'tolerance', labelZh: '锁定容差(°)', labelEn: 'Snap Tolerance', type: 'range', defaultValue: 1.8, min: 0.8, max: 4.0, step: 0.2 },
+      { key: 'accent', labelZh: '归零锁定色', labelEn: 'Level Lock Color', type: 'color', defaultValue: '#2563eb' },
+      { key: 'tolerance', labelZh: '锁定容差(°)', labelEn: 'Snap Tolerance', type: 'range', defaultValue: 0.7, min: 0.3, max: 2.5, step: 0.1 },
       { key: 'damping', labelZh: '气泡阻尼', labelEn: 'Bubble Damping', type: 'range', defaultValue: 16, min: 8, max: 28, step: 2 },
     ],
     designNotes: {
-      intentZh: '借鉴 Apple Measure 水平仪与精密陀螺准星，在接近零点时提供磁吸锁定与色彩回馈。',
-      intentEn: 'Emulates Apple Measure spirit-level optics with magnetic dead-center snap and dual-axis readout.',
+      intentZh: '以珠光白精密胶囊与同心玻璃准星重塑双轴水平仪，左右分置俯仰细槽与倾角读数，归零瞬间点亮蓝色锁定波纹。',
+      intentEn: 'Sculpts a pearl-white pill housing with pitch groove, concentric optical reticle, glossy sapphire orb, and 0.0° halo lock.',
       useCasesZh: ['相机水平姿态校准', '坐姿与脊柱平衡监测', '摄影云台调平控件'],
       useCasesEn: ['Camera level reticles', 'Posture balance monitors', 'Gimbal calibration UI'],
-      engineeringZh: ['双轴 X/Y Spring 计算相对圆心极径，进入容差区触发磁吸归零与中心外环扩散。'],
-      engineeringEn: ['Dual X/Y Springs apply magnetic zero attraction and expand a green confirmation halo inside tolerance.'],
+      engineeringZh: ['双轴 X/Y Spring 同步驱动主靶环液泡、左侧俯仰滑点及右侧横滚细标，落入容差区触发磁吸归零。'],
+      engineeringEn: ['Dual X/Y Springs drive the optical orb, pitch rail dot, and roll bar with magnetic dead-center snap.'],
     },
     html: `
-<div class="pbd-wrap" id="pbdWrap">
+<div class="pbd-pill" id="pbdWrap">
+  <div class="pbd-pitch">
+    <div class="pbd-pitch-track">
+      <div class="pbd-pitch-mid"></div>
+      <div class="pbd-pitch-dot" id="pbdPitchDot"></div>
+    </div>
+  </div>
   <div class="pbd-scope" id="pbdScope">
     <div class="pbd-ring r1"></div>
     <div class="pbd-ring r2"></div>
+    <div class="pbd-ring r3"></div>
     <div class="pbd-cross-h"></div>
     <div class="pbd-cross-v"></div>
-    <div class="pbd-target" id="pbdTarget"></div>
-    <div class="pbd-bubble" id="pbdBubble"></div>
+    <div class="pbd-lock-halo h1" id="pbdHalo1"></div>
+    <div class="pbd-lock-halo h2" id="pbdHalo2"></div>
+    <div class="pbd-bubble" id="pbdBubble"><span class="pbd-spec"></span></div>
   </div>
-  <div class="pbd-side">
-    <div class="pbd-badge" id="pbdBadge">LEVEL LOCKED</div>
-    <div class="pbd-deg mono" id="pbdDeg">0.0°, 0.0°</div>
-    <div class="pbd-sub">Move pointer across reticle to tilt dual-axis horizon.</div>
+  <div class="pbd-read">
+    <span class="pbd-status-dot" id="pbdStatusDot"></span>
+    <span class="pbd-deg mono" id="pbdDeg">4.9°</span>
+    <div class="pbd-roll-track">
+      <div class="pbd-roll-dot" id="pbdRollDot"></div>
+    </div>
   </div>
 </div>`,
     css: `
-.pbd-wrap {
-  width: 396px;
-  border-radius: 28px;
-  padding: 18px 22px;
-  background: linear-gradient(155deg, #15161c, #090a0e);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.56);
+.pbd-pill {
+  position: relative;
+  width: 318px;
+  height: 146px;
+  border-radius: 999px;
+  padding: 0 26px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fc 100%);
+  border: 1px solid rgba(15,23,42,0.07);
+  box-shadow: 0 22px 44px rgba(15,23,42,0.09), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 #ffffff;
   display: flex;
   align-items: center;
-  gap: 22px;
+  justify-content: space-between;
   cursor: crosshair;
   touch-action: none;
+  user-select: none;
 }
-[data-theme="light"] .pbd-wrap {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+[data-theme="dark"] .pbd-pill {
+  background: linear-gradient(180deg, #161c28, #0d111a);
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.62);
+}
+.pbd-pitch {
+  width: 44px;
+  display: flex;
+  justify-content: center;
+}
+.pbd-pitch-track {
+  position: relative;
+  width: 4px;
+  height: 46px;
+  border-radius: 99px;
+  background: rgba(148,163,184,0.22);
+}
+.pbd-pitch-mid {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 1px;
+  background: rgba(148,163,184,0.45);
+}
+.pbd-pitch-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+  will-change: transform;
+}
+.pbd-pitch-dot.is-level {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 .pbd-scope {
   position: relative;
-  width: 174px;
-  height: 174px;
+  width: 118px;
+  height: 118px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.06), rgba(0,0,0,0.35));
-  border: 1.5px solid rgba(255,255,255,0.16);
-  box-shadow: inset 0 6px 20px rgba(0,0,0,0.5);
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef3f9 68%, #e2eaf4 100%);
+  border: 1px solid rgba(148,163,184,0.34);
+  box-shadow: inset 0 4px 12px rgba(15,23,42,0.08), 0 1px 0 #ffffff;
   overflow: hidden;
 }
-[data-theme="light"] .pbd-scope {
-  background: radial-gradient(circle at 50% 45%, #ffffff, #e8ecf2);
-  border-color: rgba(15,23,42,0.15);
-  box-shadow: inset 0 4px 14px rgba(15,23,42,0.09);
+[data-theme="dark"] .pbd-scope {
+  background: radial-gradient(circle at 50% 42%, #1a2234, #0d121c);
+  border-color: rgba(255,255,255,0.12);
 }
 .pbd-ring {
   position: absolute;
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(148,163,184,0.24);
   transform: translate(-50%, -50%);
+  pointer-events: none;
 }
-.pbd-ring.r1 { width: 112px; height: 112px; }
-.pbd-ring.r2 { width: 52px; height: 52px; }
+.pbd-ring.r1 { width: 88px; height: 88px; }
+.pbd-ring.r2 { width: 56px; height: 56px; }
+.pbd-ring.r3 { width: 26px; height: 26px; border-color: rgba(59,130,246,0.28); }
 .pbd-cross-h, .pbd-cross-v {
   position: absolute;
-  background: var(--line);
+  background: rgba(148,163,184,0.2);
+  pointer-events: none;
 }
-.pbd-cross-h { left: 12px; right: 12px; top: 50%; height: 1px; }
-.pbd-cross-v { top: 12px; bottom: 12px; left: 50%; width: 1px; }
-.pbd-target {
+.pbd-cross-h { left: 10px; right: 10px; top: 50%; height: 1px; }
+.pbd-cross-v { top: 10px; bottom: 10px; left: 50%; width: 1px; }
+.pbd-lock-halo {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
   border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transform: translate(-50%, -50%) scale(0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 300ms ease;
 }
-.pbd-target.is-level {
-  border-color: var(--accent);
-  box-shadow: 0 0 18px var(--accent);
+.pbd-lock-halo.h1 {
+  width: 36px;
+  height: 36px;
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, #7dd3fc);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.pbd-lock-halo.h2 {
+  width: 58px;
+  height: 58px;
+  border: 1.2px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%);
+}
+.pbd-lock-halo.is-level {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 .pbd-bubble {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #38bdf8 60%, #0284c7 100%);
-  box-shadow: 0 0 16px rgba(56,189,248,0.55);
+  background: radial-gradient(circle at 36% 32%, #93c5fd 0%, #3b82f6 48%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(37,99,235,0.45), inset 0 1px 2px rgba(255,255,255,0.7);
   will-change: transform;
-  transition: background 180ms ease, box-shadow 180ms ease;
 }
-.pbd-bubble.is-level {
-  background: radial-gradient(circle at 35% 30%, #dcfce7, var(--accent) 60%, #15803d 100%);
-  box-shadow: 0 0 22px var(--accent);
+.pbd-spec {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  transform: rotate(-25deg);
 }
-.pbd-side {
+.pbd-read {
+  width: 48px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  align-items: center;
+  gap: 5px;
 }
-.pbd-badge {
-  width: fit-content;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(48,209,88,0.16);
-  color: var(--accent);
+.pbd-status-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.pbd-status-dot.is-level {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 .pbd-deg {
-  font-size: 22px;
+  font-size: 11px;
   font-weight: 750;
-  letter-spacing: -0.02em;
   color: var(--ink);
+  transition: color 200ms ease;
 }
-.pbd-sub {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-2);
+.pbd-deg.is-level {
+  color: var(--accent);
+}
+.pbd-roll-track {
+  position: relative;
+  width: 30px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: rgba(148,163,184,0.22);
+}
+.pbd-roll-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5.5px;
+  height: 5.5px;
+  margin: -2.75px 0 0 -2.75px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: background-color 200ms ease;
+  will-change: transform;
+}
+.pbd-roll-dot.is-level {
+  background: var(--accent);
 }
 `,
     js: `
 const wrap = document.getElementById('pbdWrap');
 const scope = document.getElementById('pbdScope');
 const bubble = document.getElementById('pbdBubble');
-const target = document.getElementById('pbdTarget');
-const badge = document.getElementById('pbdBadge');
+const halo1 = document.getElementById('pbdHalo1');
+const halo2 = document.getElementById('pbdHalo2');
+const pitchDot = document.getElementById('pbdPitchDot');
+const rollDot = document.getElementById('pbdRollDot');
+const statusDot = document.getElementById('pbdStatusDot');
 const degEl = document.getElementById('pbdDeg');
-const idle = FORMA.createIdleController(wrap, 2200);
+const idle = FORMA.createIdleController(wrap, 2400);
 
-const xSp = new FORMA.Spring(0, { stiffness: 150, damping: 16 });
-const ySp = new FORMA.Spring(0, { stiffness: 150, damping: 16 });
+const xSp = new FORMA.Spring(4.4, { stiffness: 125, damping: 16 });
+const ySp = new FORMA.Spring(-2.2, { stiffness: 125, damping: 16 });
 
 FORMA.onUpdate(() => {
   const d = Number(FORMA.params.damping) || 16;
@@ -4473,39 +5251,39 @@ function aim(e) {
   const r = scope.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
-  let dx = (e.clientX - cx) / (r.width * 0.42);
-  let dy = (e.clientY - cy) / (r.height * 0.42);
+  let dx = (e.clientX - cx) / (r.width * 0.36);
+  let dy = (e.clientY - cy) / (r.height * 0.36);
   const mag = Math.hypot(dx, dy);
   if (mag > 1) { dx /= mag; dy /= mag; }
-  xSp.set(dx * 15);
-  ySp.set(dy * 15);
+  xSp.set(dx * 8.0);
+  ySp.set(dy * 8.0);
 }
 
 wrap.addEventListener('pointerdown', (e) => { idle.markInput(); aim(e); });
 wrap.addEventListener('pointermove', (e) => {
-  if (e.buttons > 0 || e.pointerType === 'mouse') {
+  if (e.buttons > 0) {
     idle.markInput();
     aim(e);
   }
 });
-wrap.addEventListener('pointerleave', () => {
-  xSp.set(0);
-  ySp.set(0);
-});
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const tol = Number(FORMA.params.tolerance) || 1.8;
+  const tol = Number(FORMA.params.tolerance) || 0.7;
 
   if (idle.idle) {
-    const ph = (t % 4.8) / 4.8;
-    if (ph < 0.62) {
-      const env = Math.sin((ph / 0.62) * Math.PI);
-      xSp.set(Math.cos(t * 2.1) * 10 * env);
-      ySp.set(Math.sin(t * 1.6) * 8 * env);
-    } else {
+    const ph = t % 4.4;
+    if (ph < 1.1) {
+      const k = 1 - ph / 1.1;
+      xSp.set(4.5 * k + 0.6);
+      ySp.set(-2.2 * k - 0.3);
+    } else if (ph < 3.4) {
       xSp.set(0);
       ySp.set(0);
+    } else {
+      const k = (ph - 3.4) / 1.0;
+      xSp.set(Math.cos(k * Math.PI * 0.5) * -4.2 + 4.2 * k);
+      ySp.set(Math.sin(k * Math.PI) * 3.0);
     }
   }
 
@@ -4514,20 +5292,25 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const dist = Math.hypot(dx, dy);
   const level = dist <= tol;
   if (level) {
-    dx *= 0.25;
-    dy *= 0.25;
+    dx *= 0.12;
+    dy *= 0.12;
   }
 
-  const px = (dx / 15) * 58;
-  const py = (dy / 15) * 58;
-  bubble.style.transform = 'translate(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px) scale(' + (level ? 1.12 : 1).toFixed(3) + ')';
-  bubble.classList.toggle('is-level', level);
-  target.classList.toggle('is-level', level);
+  const px = FORMA.clamp((dx / 8) * 34, -36, 36);
+  const py = FORMA.clamp((dy / 8) * 34, -36, 36);
+  const pulse = level ? 1 + Math.sin(t * 4.5) * 0.04 : 1;
+  bubble.style.transform = 'translate(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px) scale(' + pulse.toFixed(3) + ')';
 
-  degEl.textContent = (level ? '0.0°, 0.0°' : (dx.toFixed(1) + '°, ' + dy.toFixed(1) + '°'));
-  badge.textContent = level ? 'LEVEL LOCKED' : 'ADJUST TILT';
-  badge.style.color = level ? (FORMA.params.accent || '#30d158') : '#38bdf8';
-  badge.style.background = level ? 'rgba(48,209,88,0.16)' : 'rgba(56,189,248,0.16)';
+  halo1.classList.toggle('is-level', level);
+  halo2.classList.toggle('is-level', level);
+  pitchDot.classList.toggle('is-level', level);
+  rollDot.classList.toggle('is-level', level);
+  statusDot.classList.toggle('is-level', level);
+  degEl.classList.toggle('is-level', level);
+
+  pitchDot.style.transform = 'translateY(' + FORMA.clamp((dy / 8) * 18, -18, 18).toFixed(1) + 'px)';
+  rollDot.style.transform = 'translateX(' + FORMA.clamp((dx / 8) * 12, -12, 12).toFixed(1) + 'px)';
+  degEl.textContent = (level ? '0.0' : dist.toFixed(1)) + '°';
 });
 `,
   },
@@ -4539,159 +5322,181 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '身体恢复就绪度半环卡',
     titleEn: 'Readiness Score Semi-Arc',
-    summaryZh: '暗夜半圆形恢复就绪度仪表盘，光谱弧线平滑扫动至 88 / Optimal 并联动 HRV 与静息心率。',
-    summaryEn: 'Semi-circular recovery readiness gauge sweeping smoothly to 88 / Optimal with live HRV metrics.',
+    summaryZh: '暗夜方形体能恢复就绪环，270° 流光蓝白渐变弧线扫动至 89 并联动底部 Ready 状态徽标。',
+    summaryEn: 'Dark obsidian square readiness tile with 270° luminous blue-to-ice horseshoe arc, radial ticks, and Ready status pill.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '主弧光色', labelEn: 'Arc Accent', type: 'color', defaultValue: '#30d158' },
-      { key: 'score', labelZh: '就绪分数', labelEn: 'Readiness Score', type: 'range', defaultValue: 88, min: 25, max: 100, step: 1 },
+      { key: 'accent', labelZh: '主弧光色', labelEn: 'Arc Accent', type: 'color', defaultValue: '#3b82f6' },
+      { key: 'score', labelZh: '就绪分数', labelEn: 'Readiness Score', type: 'range', defaultValue: 89, min: 30, max: 100, step: 1 },
     ],
     designNotes: {
-      intentZh: '以极简半圆仪表盘呈现晨间体能就绪分，通过渐变弧与发光端点传达身体恢复状态。',
-      intentEn: 'Presents morning physical readiness in a dark semi-arc gauge with glowing tip and HRV context.',
+      intentZh: '致敬 Apple Watch 方形表盘复杂度美学，以 270° 开口光弧、外圈微刻度与中央超大分数呈现晨间体能就绪态。',
+      intentEn: 'Distills recovery readiness into a compact dark square tile with 270° glowing cobalt-white arc and radial bezel ticks.',
       useCasesZh: ['穿戴设备体能恢复卡', 'VO2 Max 与 HRV 汇总', '运动负荷建议面板'],
       useCasesEn: ['Wearable readiness cards', 'VO2 Max & HRV dashboards', 'Training load advisories'],
-      engineeringZh: ['半圆路径 stroke-dashoffset 与端点三角函数坐标由单一分数 Spring 精确同步。'],
-      engineeringEn: ['One score Spring synchronizes semi-arc dashoffset, glowing tip coordinates, and tier badge.'],
+      engineeringZh: ['单分数 Spring 驱动 270° 弧长、明亮前端白蓝辉光端点及 Ready / Good / Recover 徽章。'],
+      engineeringEn: ['One score Spring synchronizes the 270° arc stroke, luminous leading bloom, and readiness tier badge.'],
     },
     html: `
-<div class="vra-card" id="vraCard">
-  <div class="vra-top">
-    <span class="vra-kicker">RECOVERY READINESS</span>
-    <span class="vra-tier" id="vraTier">Optimal</span>
-  </div>
+<div class="vra-tile" id="vraCard">
+  <div class="vra-ambient"></div>
   <div class="vra-gauge" id="vraGauge">
-    <svg viewBox="0 0 280 154" width="280" height="154">
+    <svg viewBox="0 0 216 216" width="216" height="216">
       <defs>
-        <linearGradient id="vraGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#ff9f0a" />
-          <stop offset="52%" stop-color="#38bdf8" />
-          <stop offset="100%" stop-color="var(--accent)" />
+        <linearGradient id="vraGrad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1d4ed8" />
+          <stop offset="52%" stop-color="var(--accent)" />
+          <stop offset="88%" stop-color="#7dd3fc" />
+          <stop offset="100%" stop-color="#f0f9ff" />
         </linearGradient>
+        <radialGradient id="vraTipGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="40%" stop-color="#7dd3fc" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+        </radialGradient>
       </defs>
-      <path d="M 30 136 A 110 110 0 0 1 250 136" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round" id="vraTrack" />
-      <path id="vraArc" d="M 30 136 A 110 110 0 0 1 250 136" fill="none" stroke="url(#vraGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="345.6" stroke-dashoffset="42" />
-      <circle id="vraGlow" cx="235" cy="86" r="11" fill="var(--accent)" opacity="0.28" />
-      <circle id="vraDot" cx="235" cy="86" r="6" fill="#ffffff" />
+      <g id="vraTicks"></g>
+      <circle cx="108" cy="108" r="68" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" />
+      <circle id="vraArc" cx="108" cy="108" r="68" fill="none" stroke="url(#vraGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="320.4 427.3" stroke-dashoffset="48" transform="rotate(135 108 108)" style="filter:drop-shadow(0 0 10px rgba(59,130,246,0.65));" />
+      <circle id="vraGlow" cx="164" cy="144" r="14" fill="url(#vraTipGlow)" />
     </svg>
     <div class="vra-center">
-      <span class="vra-num mono" id="vraNum">88</span>
-      <span class="vra-sub">OUT OF 100</span>
+      <span class="vra-kicker">READINESS</span>
+      <span class="vra-num mono" id="vraNum">89</span>
     </div>
-  </div>
-  <div class="vra-stats mono">
-    <div><span>HRV</span><strong id="vraHrv">74 ms</strong></div>
-    <div><span>RHR</span><strong id="vraRhr">51 bpm</strong></div>
-    <div><span>VO2 MAX</span><strong>52.4</strong></div>
+    <div class="vra-pill" id="vraPill">
+      <span class="vra-pdot"></span>
+      <span id="vraTier">Ready</span>
+    </div>
   </div>
 </div>`,
     css: `
-.vra-card {
-  width: 368px;
-  border-radius: 28px;
-  padding: 16px 22px 16px;
-  background: linear-gradient(165deg, #16181f, #0a0b0f);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
-  cursor: ew-resize;
-  touch-action: none;
-}
-[data-theme="light"] .vra-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.vra-top {
+.vra-tile {
+  position: relative;
+  width: 226px;
+  height: 226px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 42%, rgba(59,130,246,0.12), transparent 64%), linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
 }
-.vra-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+[data-theme="light"] .vra-tile {
+  background: linear-gradient(180deg, #151c2c, #0a0e18);
 }
-.vra-tier {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(48,209,88,0.16);
-  color: var(--accent);
+.vra-ambient {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  opacity: 0.18;
+  filter: blur(26px);
+  pointer-events: none;
 }
 .vra-gauge {
   position: relative;
+  width: 216px;
+  height: 216px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 2px;
 }
 .vra-center {
   position: absolute;
-  bottom: 16px;
-  left: 0;
-  right: 0;
-  text-align: center;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
   pointer-events: none;
 }
+.vra-kicker {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(148,163,184,0.68);
+  margin-bottom: 3px;
+}
 .vra-num {
-  display: block;
-  font-size: 46px;
+  font-size: 38px;
   font-weight: 750;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: var(--ink);
+  color: #f8fafc;
 }
-.vra-sub {
-  font-size: 9.5px;
+.vra-pill {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 11px;
+  border-radius: 99px;
+  background: rgba(37,99,235,0.16);
+  border: 1px solid rgba(96,165,250,0.32);
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: 0.11em;
-  color: var(--ink-3);
+  color: #93c5fd;
+  pointer-events: none;
 }
-.vra-stats {
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  text-align: center;
-}
-.vra-stats span {
-  display: block;
-  font-size: 9px;
-  color: var(--ink-3);
-  letter-spacing: 0.08em;
-}
-.vra-stats strong {
-  font-size: 13px;
-  color: var(--ink);
+.vra-pdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #60a5fa;
+  box-shadow: 0 0 6px #38bdf8;
 }
 `,
     js: `
 const card = document.getElementById('vraCard');
 const gauge = document.getElementById('vraGauge');
-const track = document.getElementById('vraTrack');
+const ticksG = document.getElementById('vraTicks');
 const arc = document.getElementById('vraArc');
 const glow = document.getElementById('vraGlow');
-const dot = document.getElementById('vraDot');
 const numEl = document.getElementById('vraNum');
 const tierEl = document.getElementById('vraTier');
-const hrvEl = document.getElementById('vraHrv');
-const rhrEl = document.getElementById('vraRhr');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-const ARC_LEN = Math.PI * 110;
-const scoreSp = new FORMA.Spring(58, { stiffness: 120, damping: 18 });
+const NS = 'http://www.w3.org/2000/svg';
+for (let i = 0; i <= 36; i++) {
+  const deg = 135 + (i / 36) * 270;
+  const rad = (deg * Math.PI) / 180;
+  const major = i % 9 === 0;
+  const r1 = major ? 79 : 81;
+  const r2 = 85;
+  const l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', (108 + Math.cos(rad) * r1).toFixed(1));
+  l.setAttribute('y1', (108 + Math.sin(rad) * r1).toFixed(1));
+  l.setAttribute('x2', (108 + Math.cos(rad) * r2).toFixed(1));
+  l.setAttribute('y2', (108 + Math.sin(rad) * r2).toFixed(1));
+  l.setAttribute('stroke', major ? 'rgba(147,197,253,0.42)' : 'rgba(148,163,184,0.16)');
+  l.setAttribute('stroke-width', major ? '1.3' : '0.9');
+  l.setAttribute('stroke-linecap', 'round');
+  ticksG.appendChild(l);
+}
+
+const CIRC = 2 * Math.PI * 68;
+const ARC_MAX = CIRC * 0.75; // 270 deg
+const scoreSp = new FORMA.Spring(74, { stiffness: 115, damping: 18 });
 
 FORMA.onUpdate(() => {
-  scoreSp.set(Number(FORMA.params.score) || 88);
+  scoreSp.set(Number(FORMA.params.score) || 89);
 });
 
 function scrub(clientX) {
   const r = gauge.getBoundingClientRect();
-  const u = FORMA.clamp((clientX - r.left) / r.width, 0.1, 1);
+  const u = FORMA.clamp((clientX - r.left) / r.width, 0.15, 1);
   scoreSp.set(Math.round(u * 100));
 }
 
@@ -4700,43 +5505,28 @@ card.addEventListener('pointermove', (e) => { if (e.buttons > 0) { idle.markInpu
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const target = Number(FORMA.params.score) || 88;
+  const target = Number(FORMA.params.score) || 89;
   if (idle.idle) {
-    const ph = (t % 5.2) / 5.2;
-    if (ph < 0.25) scoreSp.set(54);
-    else if (ph < 0.78) scoreSp.set(target);
-    else scoreSp.set(71);
+    const ph = t % 4.6;
+    if (ph < 0.7) scoreSp.set(79);
+    else if (ph < 2.65) scoreSp.set(target);
+    else scoreSp.set(Math.max(68, target - 4));
   }
   const sc = FORMA.clamp(scoreSp.step(dt), 10, 100);
   const u = sc / 100;
 
-  track.setAttribute('stroke', FORMA.theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)');
-  arc.setAttribute('stroke-dashoffset', (ARC_LEN * (1 - u)).toFixed(2));
-  const ang = Math.PI + u * Math.PI;
-  const x = 140 + Math.cos(ang) * 110;
-  const y = 136 + Math.sin(ang) * 110;
-  dot.setAttribute('cx', x.toFixed(1));
-  dot.setAttribute('cy', y.toFixed(1));
-  glow.setAttribute('cx', x.toFixed(1));
-  glow.setAttribute('cy', y.toFixed(1));
-  glow.setAttribute('r', (10 + Math.sin(t * 3.4) * 2).toFixed(1));
+  const filled = ARC_MAX * u;
+  arc.setAttribute('stroke-dasharray', filled.toFixed(2) + ' ' + CIRC.toFixed(2));
+  arc.setAttribute('stroke-dashoffset', '0');
+
+  const deg = 135 + u * 270;
+  const rad = (deg * Math.PI) / 180;
+  glow.setAttribute('cx', (108 + Math.cos(rad) * 68).toFixed(1));
+  glow.setAttribute('cy', (108 + Math.sin(rad) * 68).toFixed(1));
+  glow.setAttribute('r', (13 + Math.sin(t * 3.8) * 2).toFixed(1));
 
   numEl.textContent = String(Math.round(sc));
-  hrvEl.textContent = Math.round(38 + u * 44) + ' ms';
-  rhrEl.textContent = Math.round(64 - u * 15) + ' bpm';
-  if (sc >= 82) {
-    tierEl.textContent = 'Optimal';
-    tierEl.style.color = FORMA.params.accent || '#30d158';
-    tierEl.style.background = 'rgba(48,209,88,0.16)';
-  } else if (sc >= 62) {
-    tierEl.textContent = 'Good';
-    tierEl.style.color = '#38bdf8';
-    tierEl.style.background = 'rgba(56,189,248,0.16)';
-  } else {
-    tierEl.textContent = 'Recover';
-    tierEl.style.color = '#ff9f0a';
-    tierEl.style.background = 'rgba(255,159,10,0.16)';
-  }
+  tierEl.textContent = sc >= 70 ? 'Ready' : (sc >= 50 ? 'Steady' : 'Recover');
 });
 `,
   },
@@ -4748,72 +5538,69 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '轻断食 16:8 窗口计时环',
     titleEn: '16:8 Fasting Window Ring',
-    summaryZh: '暗黑 16:8 轻断食双阶段圆形计时环，动态推进已断食时钟并点亮燃脂代谢阶段胶囊。',
-    summaryEn: 'Circular 16:8 fasting and eating window ring with live elapsed clock and fat-burn phase indicator.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底极简圆形 16:8 轻断食计时环，钴蓝至天蓝进度环配白色环形滑点实时显示已断食与距目标剩余时长。',
+    summaryEn: 'Pure white sculpted circular 16:8 fasting ring with cobalt-to-sky gradient progress arc, ring thumb, and goal countdown.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '断食弧色', labelEn: 'Fasting Glow', type: 'color', defaultValue: '#ff9f0a' },
+      { key: 'accent', labelZh: '断食弧色', labelEn: 'Fasting Glow', type: 'color', defaultValue: '#2563eb' },
       { key: 'fastHours', labelZh: '断食目标(h)', labelEn: 'Fasting Goal', type: 'range', defaultValue: 16, min: 12, max: 20, step: 1 },
     ],
     designNotes: {
-      intentZh: '用双色分段圆环清晰区分 16 小时断食与 8 小时进食窗，并实时标识代谢阶段节点。',
-      intentEn: 'Separates fasting and eating windows on one 24h ring with metabolic phase callouts.',
+      intentZh: '以苹果健康风格的纯白雕琢圆盘承载 16:8 轻断食计时，蓝色渐变弧与中心清晰时长构成克制而优雅的视觉锚点。',
+      intentEn: 'Frames 16:8 fasting progress in a standalone white circular dial with cobalt-sky sweep and crisp center time readout.',
       useCasesZh: ['轻断食 App 主仪表环', '代谢健康监测小组件', '营养计划时间窗控件'],
       useCasesEn: ['Intermittent fasting trackers', 'Metabolic health widgets', 'Nutrition window rings'],
-      engineeringZh: ['圆环支持圆周拖拽预览任意断食小时数，并自动切换燃脂/酮体/进食窗状态徽章。'],
-      engineeringEn: ['Rotary pointer scrub lets users preview any hour on the 24h circle with live metabolic stage transitions.'],
+      engineeringZh: ['圆环支持圆周拖拽预览任意断食小时数，单一时长 Spring 同步更新弧长、滑点与剩余目标时长。'],
+      engineeringEn: ['Rotary atan2 scrub updates elapsed fasting time, arc stroke, thumb angle, and goal countdown via one Spring.'],
     },
     html: `
-<div class="fwr-card" id="fwrCard">
+<div class="fwr-root" id="fwrCard">
   <div class="fwr-ring" id="fwrRing">
-    <svg viewBox="0 0 210 210" width="210" height="210">
-      <circle cx="105" cy="105" r="80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" id="fwrBg" />
-      <circle id="fwrEatArc" cx="105" cy="105" r="80" fill="none" stroke="rgba(48,209,88,0.28)" stroke-width="12" stroke-dasharray="167.5 335.1" transform="rotate(150 105 105)" />
-      <circle id="fwrProg" cx="105" cy="105" r="80" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="220" transform="rotate(-90 105 105)" />
-      <circle id="fwrKnob" cx="105" cy="25" r="7.5" fill="#ffffff" stroke="var(--accent)" stroke-width="3" />
+    <svg viewBox="0 0 216 216" width="212" height="212">
+      <defs>
+        <linearGradient id="fwrGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" />
+          <stop offset="55%" stop-color="#3b82f6" />
+          <stop offset="100%" stop-color="#38bdf8" />
+        </linearGradient>
+      </defs>
+      <circle cx="108" cy="108" r="98" fill="#ffffff" stroke="rgba(15,23,42,0.05)" stroke-width="1" id="fwrDisc" />
+      <circle cx="108" cy="108" r="87" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
+      <g id="fwrTicks"></g>
+      <circle cx="108" cy="108" r="76" fill="none" stroke="#e9eff7" stroke-width="8.5" id="fwrBg" />
+      <circle id="fwrProg" cx="108" cy="108" r="76" fill="none" stroke="url(#fwrGrad)" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="180" transform="rotate(-90 108 108)" />
+      <g id="fwrKnob" transform="translate(108 32)">
+        <circle r="9.5" fill="rgba(56,189,248,0.2)" />
+        <circle r="5.8" fill="#ffffff" stroke="#38bdf8" stroke-width="2.4" />
+        <circle r="1.8" fill="#2563eb" />
+      </g>
     </svg>
     <div class="fwr-center">
-      <span class="fwr-lbl" id="fwrPlan">16:8 FAST</span>
-      <span class="fwr-clock mono" id="fwrClock">13:42:10</span>
-      <span class="fwr-sub mono" id="fwrLeft">2h 18m left</span>
-    </div>
-  </div>
-  <div class="fwr-side">
-    <div class="fwr-pill" id="fwrPill">🔥 FAT BURN ZONE</div>
-    <div class="fwr-title" id="fwrTitle">Metabolic Switch</div>
-    <div class="fwr-desc" id="fwrDesc">Glycogen depleted; fat oxidation active.</div>
-    <div class="fwr-windows mono">
-      <span>FAST · 20:00</span>
-      <span>EAT · 12:00</span>
+      <span class="fwr-pill" id="fwrPlan">FAST · 16:8</span>
+      <span class="fwr-clock mono" id="fwrClock">14h 01m</span>
+      <span class="fwr-sub mono" id="fwrLeft">1H 59M TO GOAL</span>
     </div>
   </div>
 </div>`,
     css: `
-.fwr-card {
-  width: 422px;
-  border-radius: 28px;
-  padding: 16px 22px 16px 14px;
-  background: linear-gradient(160deg, #16171d, #090a0e);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
+.fwr-root {
+  position: relative;
+  width: 224px;
+  height: 224px;
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-[data-theme="light"] .fwr-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+  justify-content: center;
+  user-select: none;
 }
 .fwr-ring {
   position: relative;
-  width: 210px;
-  height: 210px;
-  flex-shrink: 0;
+  width: 212px;
+  height: 212px;
   cursor: grab;
   touch-action: none;
+  filter: drop-shadow(0 18px 34px rgba(37,99,235,0.09)) drop-shadow(0 4px 12px rgba(15,23,42,0.06));
 }
 .fwr-ring:active { cursor: grabbing; }
 .fwr-center {
@@ -4823,86 +5610,71 @@ FORMA.createLoop(({ dt, elapsed }) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   pointer-events: none;
 }
-.fwr-lbl {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+.fwr-pill {
+  padding: 2.5px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 7.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
 }
 .fwr-clock {
-  font-size: 24px;
-  font-weight: 750;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.03em;
+  line-height: 1.05;
   color: var(--ink);
-  margin: 2px 0;
 }
 .fwr-sub {
-  font-size: 11px;
-  color: var(--accent);
+  font-size: 6.5px;
   font-weight: 650;
-}
-.fwr-side {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.fwr-pill {
-  width: fit-content;
-  font-size: 10px;
-  font-weight: 800;
   letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(255,159,10,0.16);
-  color: var(--accent);
-}
-.fwr-title {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.fwr-desc {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink-2);
-}
-.fwr-windows {
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--ink-3);
+  color: #94a3b8;
 }
 `,
     js: `
 const card = document.getElementById('fwrCard');
 const ring = document.getElementById('fwrRing');
+const disc = document.getElementById('fwrDisc');
 const bgC = document.getElementById('fwrBg');
-const eatArc = document.getElementById('fwrEatArc');
+const ticksG = document.getElementById('fwrTicks');
 const prog = document.getElementById('fwrProg');
 const knob = document.getElementById('fwrKnob');
 const planEl = document.getElementById('fwrPlan');
 const clockEl = document.getElementById('fwrClock');
 const leftEl = document.getElementById('fwrLeft');
-const pillEl = document.getElementById('fwrPill');
-const titleEl = document.getElementById('fwrTitle');
-const descEl = document.getElementById('fwrDesc');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-const CIRC = 2 * Math.PI * 80;
-const hrSp = new FORMA.Spring(13.6, { stiffness: 160, damping: 20 });
+const NS = 'http://www.w3.org/2000/svg';
+for (let i = 0; i < 24; i++) {
+  const ang = (i / 24) * Math.PI * 2 - Math.PI / 2;
+  const major = i % 6 === 0;
+  const r1 = major ? 85 : 86.5;
+  const r2 = 89.5;
+  const l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', (108 + Math.cos(ang) * r1).toFixed(1));
+  l.setAttribute('y1', (108 + Math.sin(ang) * r1).toFixed(1));
+  l.setAttribute('x2', (108 + Math.cos(ang) * r2).toFixed(1));
+  l.setAttribute('y2', (108 + Math.sin(ang) * r2).toFixed(1));
+  l.setAttribute('stroke', major ? 'rgba(37,99,235,0.35)' : 'rgba(148,163,184,0.22)');
+  l.setAttribute('stroke-width', major ? '1.3' : '0.9');
+  l.setAttribute('stroke-linecap', 'round');
+  ticksG.appendChild(l);
+}
+
+const CIRC = 2 * Math.PI * 76;
+const hrSp = new FORMA.Spring(14.0, { stiffness: 130, damping: 20 });
 let dragging = false;
 
 function scrub(e) {
   const r = ring.getBoundingClientRect();
   let ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) + Math.PI / 2;
   if (ang < 0) ang += Math.PI * 2;
-  hrSp.set(FORMA.clamp((ang / (Math.PI * 2)) * 24, 0.5, 23.5));
+  hrSp.set(FORMA.clamp((ang / (Math.PI * 2)) * 24, 1, 22));
 }
 
 ring.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e); });
@@ -4913,53 +5685,35 @@ FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   const fastGoal = Number(FORMA.params.fastHours) || 16;
   const eatGoal = 24 - fastGoal;
-  planEl.textContent = fastGoal + ':' + eatGoal + ' FAST';
+  planEl.textContent = 'FAST · ' + fastGoal + ':' + eatGoal;
+
+  disc.setAttribute('fill', FORMA.theme === 'dark' ? '#141822' : '#ffffff');
+  bgC.setAttribute('stroke', FORMA.theme === 'dark' ? 'rgba(255,255,255,0.09)' : '#e9eff7');
 
   if (idle.idle) {
-    hrSp.set(11.5 + ((t * 1.4) % 10.5));
+    const wave = 13.55 + Math.sin(t * 1.15) * 0.85;
+    hrSp.set(FORMA.clamp(wave, 8, fastGoal - 0.3));
   }
 
-  const h = FORMA.clamp(hrSp.step(dt), 0.2, 23.8);
+  const h = FORMA.clamp(hrSp.step(dt), 0.5, 23.5);
   const ratio = h / 24;
-  const fastDeg = (fastGoal / 24) * 360;
-  eatArc.setAttribute('stroke-dasharray', ((eatGoal / 24) * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1));
-  eatArc.setAttribute('transform', 'rotate(' + (-90 + fastDeg).toFixed(1) + ' 105 105)');
-  bgC.setAttribute('stroke', FORMA.theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.09)');
-
-  const inEat = h >= fastGoal;
-  const strokeCol = inEat ? '#30d158' : (FORMA.params.accent || '#ff9f0a');
-  prog.setAttribute('stroke', strokeCol);
   prog.setAttribute('stroke-dashoffset', (CIRC * (1 - ratio)).toFixed(2));
 
   const ang = ratio * Math.PI * 2 - Math.PI / 2;
-  knob.setAttribute('cx', (105 + Math.cos(ang) * 80).toFixed(1));
-  knob.setAttribute('cy', (105 + Math.sin(ang) * 80).toFixed(1));
-  knob.setAttribute('stroke', strokeCol);
+  knob.setAttribute('transform', 'translate(' + (108 + Math.cos(ang) * 76).toFixed(1) + ' ' + (108 + Math.sin(ang) * 76).toFixed(1) + ')');
 
-  const totalSec = Math.floor(h * 3600 + t * 12) % 86400;
-  const hh = Math.floor(totalSec / 3600);
-  const mm = Math.floor((totalSec % 3600) / 60);
-  const ss = totalSec % 60;
-  clockEl.textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  const totalMin = Math.round(h * 60);
+  const hh = Math.floor(totalMin / 60);
+  const mm = totalMin % 60;
+  clockEl.textContent = hh + 'h ' + String(mm).padStart(2, '0') + 'm';
 
-  if (inEat) {
-    const remE = Math.max(0, 24 - h);
-    leftEl.textContent = Math.floor(remE) + 'h ' + Math.round((remE % 1) * 60) + 'm eating';
-    leftEl.style.color = '#30d158';
-    pillEl.textContent = '🥗 EATING WINDOW';
-    pillEl.style.color = '#30d158';
-    pillEl.style.background = 'rgba(48,209,88,0.16)';
-    titleEl.textContent = 'Nourish Window';
-    descEl.textContent = 'Balanced protein & fiber window open.';
+  const remMin = Math.max(0, Math.round(fastGoal * 60 - totalMin));
+  if (remMin === 0) {
+    leftEl.textContent = 'GOAL COMPLETE';
   } else {
-    const remF = Math.max(0, fastGoal - h);
-    leftEl.textContent = Math.floor(remF) + 'h ' + Math.round((remF % 1) * 60) + 'm left';
-    leftEl.style.color = strokeCol;
-    pillEl.textContent = h >= 12 ? '🔥 FAT BURN ZONE' : '⚡ DIGESTIVE REST';
-    pillEl.style.color = strokeCol;
-    pillEl.style.background = 'rgba(255,159,10,0.16)';
-    titleEl.textContent = h >= 12 ? 'Metabolic Switch' : 'Insulin Dropping';
-    descEl.textContent = h >= 12 ? 'Glycogen depleted; fat oxidation active.' : 'Blood glucose stabilizing smoothly.';
+    const rh = Math.floor(remMin / 60);
+    const rm = remMin % 60;
+    leftEl.textContent = rh + 'H ' + String(rm).padStart(2, '0') + 'M TO GOAL';
   }
 });
 `,
@@ -4972,99 +5726,93 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '白噪音三轨混音胶囊',
     titleEn: '3-Track Ambient Noise Mixer',
-    summaryZh: '暗黑三轨环境白噪音混音胶囊，雨声、微风与咖啡馆纵滑推子与实时声波柱同步律动。',
-    summaryEn: 'Rain / Wind / Cafe vertical faders paired with synchronized live acoustic wave spectrum bars.',
+    summaryZh: '暗黑三轨环境声景纵滑混音盘，Rain / Wind / Wave 三枚流光蓝柱与顶部 3CH 混合比例同步起伏。',
+    summaryEn: 'Dark three-channel Rain / Wind / Wave luminous blue vertical fader deck with top indicator LEDs and live 3CH mix readout.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'accent', labelZh: '声波主色', labelEn: 'Wave Accent', type: 'color', defaultValue: '#38bdf8' },
-      { key: 'master', labelZh: '总输出增益', labelEn: 'Master Gain', type: 'range', defaultValue: 0.9, min: 0.3, max: 1.3, step: 0.05 },
+      { key: 'master', labelZh: '总输出增益', labelEn: 'Master Gain', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.3, step: 0.05 },
     ],
     designNotes: {
-      intentZh: '以专业调音台手感打造专注白噪音面板，每个轨道推子即时改变声波能量形态。',
-      intentEn: 'Brings studio fader tactility to ambient focus audio with live per-channel acoustic meters.',
+      intentZh: '以极简暗黑内凹胶囊滑槽搭配冰蓝发光柱体，打造冷静沉浸的专注声景三轨调音体验。',
+      intentEn: 'Pairs recessed obsidian pill fader wells with glowing cobalt-ice vertical bars and live 3-channel average readout.',
       useCasesZh: ['专注番茄钟环境音', '助眠白噪音混音器', '冥想声景调节胶囊'],
       useCasesEn: ['Focus soundscape mixers', 'Sleep noise blends', 'Meditation audio capsules'],
-      engineeringZh: ['三条通道独立维护弹簧推子值，驱动对应频率段的实时波形柱振幅。'],
-      engineeringEn: ['Three channel Springs drive both vertical fader fill height and live multi-band wave bars.'],
+      engineeringZh: ['三条通道独立维护弹簧推子值，支持上下拖拽调节并实时汇总至顶栏 3CH 胶囊。'],
+      engineeringEn: ['Three independent channel Springs support vertical drag scrubbing while updating the top 3CH mix badge.'],
     },
     html: `
 <div class="fnm-card" id="fnmCard">
   <div class="fnm-head">
-    <div>
-      <div class="fnm-kicker">AMBIENT SOUNDSCAPE</div>
-      <div class="fnm-title">Deep Focus Mix</div>
-    </div>
-    <div class="fnm-waves" id="fnmWaves"></div>
+    <div class="fnm-kicker"><span class="fnm-kdot"></span>AMBIENT MIX</div>
+    <div class="fnm-avg mono" id="fnmAvg">3CH · 65%</div>
   </div>
   <div class="fnm-faders" id="fnmFaders">
     <div class="fnm-col" data-ch="0">
-      <div class="fnm-track"><div class="fnm-fill" style="background:linear-gradient(0deg,#0284c7,var(--accent))"></div></div>
-      <span class="fnm-pct mono">72%</span>
-      <span class="fnm-lbl">🌧 Rain</span>
+      <div class="fnm-led"><span></span></div>
+      <div class="fnm-track"><div class="fnm-fill"></div></div>
+      <span class="fnm-lbl">Rain</span>
+      <span class="fnm-pct mono">78%</span>
     </div>
     <div class="fnm-col" data-ch="1">
-      <div class="fnm-track"><div class="fnm-fill" style="background:linear-gradient(0deg,#059669,#34d399)"></div></div>
-      <span class="fnm-pct mono">46%</span>
-      <span class="fnm-lbl">🍃 Wind</span>
+      <div class="fnm-led"><span></span></div>
+      <div class="fnm-track"><div class="fnm-fill"></div></div>
+      <span class="fnm-lbl">Wind</span>
+      <span class="fnm-pct mono">50%</span>
     </div>
     <div class="fnm-col" data-ch="2">
-      <div class="fnm-track"><div class="fnm-fill" style="background:linear-gradient(0deg,#d97706,#fbbf24)"></div></div>
-      <span class="fnm-pct mono">58%</span>
-      <span class="fnm-lbl">☕ Cafe</span>
+      <div class="fnm-led"><span></span></div>
+      <div class="fnm-track"><div class="fnm-fill"></div></div>
+      <span class="fnm-lbl">Wave</span>
+      <span class="fnm-pct mono">74%</span>
     </div>
   </div>
 </div>`,
     css: `
 .fnm-card {
-  width: 392px;
-  border-radius: 28px;
-  padding: 18px 22px 18px;
-  background: linear-gradient(160deg, #161820, #0a0b0f);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
+  width: 300px;
+  border-radius: 22px;
+  padding: 15px 20px 16px;
+  background: radial-gradient(circle at 50% 60%, rgba(56,189,248,0.11), transparent 65%), linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.07);
+  user-select: none;
 }
 [data-theme="light"] .fnm-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+  background: linear-gradient(180deg, #151c2c, #0a0e18);
 }
 .fnm-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 .fnm-kicker {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  color: rgba(226,232,240,0.85);
 }
-.fnm-title {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.fnm-waves {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 28px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--line);
-}
-.fnm-bar {
-  width: 3px;
-  height: 18px;
-  border-radius: 99px;
+.fnm-kdot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
   background: var(--accent);
-  transform-origin: bottom;
-  will-change: transform;
+  box-shadow: 0 0 8px var(--accent);
+}
+.fnm-avg {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 8px;
+  font-weight: 700;
+  color: rgba(148,163,184,0.85);
 }
 .fnm-faders {
   display: grid;
@@ -5075,79 +5823,88 @@ FORMA.createLoop(({ dt, elapsed }) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
   cursor: ns-resize;
   touch-action: none;
 }
+.fnm-led {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(125,211,252,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.fnm-led span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px var(--accent);
+}
 .fnm-track {
   position: relative;
-  width: 56px;
-  height: 112px;
-  border-radius: 18px;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid var(--line);
-  overflow: hidden;
+  width: 28px;
+  height: 92px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #06080e, #0c111b);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 4px 10px rgba(0,0,0,0.75);
+  padding: 2px;
   display: flex;
   align-items: flex-end;
-}
-[data-theme="light"] .fnm-track {
-  background: #edf0f5;
+  margin-bottom: 9px;
 }
 .fnm-fill {
   width: 100%;
   height: 60%;
-  border-radius: 14px;
+  border-radius: 99px;
+  background: linear-gradient(0deg, #1d4ed8 0%, var(--accent) 72%, #e0f2fe 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
   position: relative;
 }
 .fnm-fill::after {
   content: '';
   position: absolute;
-  top: 6px;
+  top: 2px;
   left: 50%;
-  width: 22px;
-  height: 3px;
-  margin-left: -11px;
+  width: 12px;
+  height: 2.5px;
+  margin-left: -6px;
   border-radius: 99px;
-  background: rgba(255,255,255,0.85);
-}
-.fnm-pct {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink);
+  background: rgba(255,255,255,0.92);
 }
 .fnm-lbl {
-  font-size: 11.5px;
+  font-size: 9.5px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: rgba(226,232,240,0.82);
+  line-height: 1.2;
+}
+.fnm-pct {
+  font-size: 8px;
+  color: rgba(148,163,184,0.58);
+  margin-top: 1px;
 }
 `,
     js: `
 const card = document.getElementById('fnmCard');
-const wavesWrap = document.getElementById('fnmWaves');
+const avgEl = document.getElementById('fnmAvg');
 const cols = Array.from(card.querySelectorAll('.fnm-col'));
-const idle = FORMA.createIdleController(card, 2300);
-
-const barColors = ['var(--accent)', '#34d399', '#fbbf24'];
-const bars = [];
-for (let i = 0; i < 12; i++) {
-  const b = document.createElement('div');
-  b.className = 'fnm-bar';
-  b.style.background = barColors[Math.floor(i / 4)];
-  wavesWrap.appendChild(b);
-  bars.push({ el: b, ch: Math.floor(i / 4), seed: i * 1.37 });
-}
+const idle = FORMA.createIdleController(card, 2400);
 
 const chSp = [
-  new FORMA.Spring(0.74, { stiffness: 180, damping: 20 }),
-  new FORMA.Spring(0.42, { stiffness: 180, damping: 20 }),
-  new FORMA.Spring(0.58, { stiffness: 180, damping: 20 }),
+  new FORMA.Spring(0.76, { stiffness: 150, damping: 20 }),
+  new FORMA.Spring(0.52, { stiffness: 150, damping: 20 }),
+  new FORMA.Spring(0.72, { stiffness: 150, damping: 20 }),
 ];
 
 let activeCh = -1;
 function setChannel(ch, clientY) {
   const track = cols[ch].querySelector('.fnm-track');
   const r = track.getBoundingClientRect();
-  const v = FORMA.clamp(1 - (clientY - r.top) / r.height, 0.06, 1);
+  const v = FORMA.clamp(1 - (clientY - r.top) / r.height, 0.12, 1);
   chSp[ch].set(v);
 }
 
@@ -5167,24 +5924,20 @@ window.addEventListener('pointerup', () => { activeCh = -1; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const master = Number(FORMA.params.master) || 0.9;
+  const master = Number(FORMA.params.master) || 1.0;
   if (idle.idle) {
-    chSp[0].set(0.62 + Math.sin(t * 0.9) * 0.28);
-    chSp[1].set(0.45 + Math.sin(t * 1.15 + 1.8) * 0.3);
-    chSp[2].set(0.54 + Math.cos(t * 0.8 + 0.7) * 0.26);
+    chSp[0].set(FORMA.clamp((0.66 + Math.cos(t * 0.95) * 0.14) * master, 0.18, 0.95));
+    chSp[1].set(FORMA.clamp((0.58 + Math.sin(t * 1.1 - 0.8) * 0.16) * master, 0.18, 0.95));
+    chSp[2].set(FORMA.clamp((0.62 + Math.cos(t * 1.2 + 0.3) * 0.15) * master, 0.18, 0.95));
   }
-  const vals = chSp.map((sp) => FORMA.clamp(sp.step(dt), 0.04, 1));
+  const vals = chSp.map((sp) => FORMA.clamp(sp.step(dt), 0.1, 1));
   cols.forEach((col, i) => {
     col.querySelector('.fnm-fill').style.height = (vals[i] * 100).toFixed(1) + '%';
     col.querySelector('.fnm-pct').textContent = Math.round(vals[i] * 100) + '%';
+    col.querySelector('.fnm-led span').style.opacity = (0.35 + vals[i] * 0.65).toFixed(2);
   });
-
-  for (let i = 0; i < bars.length; i++) {
-    const b = bars[i];
-    const amp = vals[b.ch] * master;
-    const wave = 0.22 + amp * (0.45 + 0.55 * Math.abs(Math.sin(t * (4.2 + b.ch * 1.3) + b.seed)));
-    b.el.style.transform = 'scaleY(' + FORMA.clamp(wave, 0.14, 1.1).toFixed(3) + ')';
-  }
+  const avg = Math.round(((vals[0] + vals[1] + vals[2]) / 3) * 100);
+  avgEl.textContent = '3CH · ' + avg + '%';
 });
 `,
   },
@@ -5196,180 +5949,161 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '全屋场景模式四宫格',
     titleEn: 'Smart Home 2×2 Scene Tiles',
-    summaryZh: 'HomeKit 风格 2×2 全屋场景磁贴，切换晨起、影院、离家与夜间时逐格点亮专属环境径向辉光。',
-    summaryEn: 'Morning / Cinema / Away / Night tactile smart-home tiles illuminating custom ambient radial glow.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画', '卡片'],
+    summaryZh: '纯净白底 2×2 苹果 HomeKit 场景磁贴，切换 Morning / Focus / Cinema / Night 时点亮钴蓝描边与柔和冰蓝扩散光晕。',
+    summaryEn: 'Clean floating 2×2 white HomeKit scene tiles (Morning / Focus / Cinema / Night) illuminating a crisp cobalt border and ambient sky bloom.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'glowStrength', labelZh: '环境辉光强度', labelEn: 'Ambient Glow', type: 'range', defaultValue: 0.9, min: 0.4, max: 1.4, step: 0.1 },
+      { key: 'glowStrength', labelZh: '环境辉光强度', labelEn: 'Ambient Glow', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.5, step: 0.1 },
       { key: 'stiffness', labelZh: '按压弹性', labelEn: 'Press Spring', type: 'range', defaultValue: 340, min: 180, max: 480, step: 20 },
     ],
     designNotes: {
-      intentZh: '四组家居场景各有独特的色温与灯光情绪，点击瞬间以环境光晕与图标微动强化空间代入感。',
-      intentEn: 'Assigns each HomeKit scene a signature lighting hue and radial surface illumination on activation.',
+      intentZh: '去除厚重外框，让四枚纯白家居场景卡片直接悬浮在画布上，激活项以清晰钴蓝描边与柔和蓝晕脱颖而出。',
+      intentEn: 'Floats four minimal white HomeKit tiles directly on the canvas with a luminous cobalt outline and soft blue ambient shadow on the active scene.',
       useCasesZh: ['HomeKit 全屋中控面板', '酒店客房智能开关', '桌面氛围模式切换'],
       useCasesEn: ['HomeKit scene controls', 'Smart hotel room panels', 'Ambient lighting switchers'],
-      engineeringZh: ['每块磁贴维护独立缩放与辉光透明度 Spring，确保快速连点时状态平滑交接。'],
-      engineeringEn: ['Per-tile scale and luminance Springs blend smoothly even under rapid scene switching.'],
+      engineeringZh: ['每块磁贴维护独立按压回弹 Spring，支持点选任意场景并平滑交接蓝色描边与状态光点。'],
+      engineeringEn: ['Per-tile scale Springs deliver tactile click detents while smoothly handing off the active cobalt highlight.'],
     },
     html: `
-<div class="smt-shell" id="smtShell">
-  <div class="smt-head">
-    <span class="smt-kicker">HOME SCENES</span>
-    <span class="smt-active mono" id="smtActive">MORNING · 6 LIGHTS</span>
-  </div>
-  <div class="smt-grid" id="smtGrid">
-    <button class="smt-tile is-on" data-i="0" data-color="#fbbf24" data-meta="MORNING · 6 LIGHTS">
-      <div class="smt-glow"></div>
-      <div class="smt-ico">☀</div>
-      <div class="smt-name">Morning</div>
-      <div class="smt-sub">Warm 85% · Blinds Open</div>
-    </button>
-    <button class="smt-tile" data-i="1" data-color="#a855f7" data-meta="CINEMA · TV + BIAS">
-      <div class="smt-glow"></div>
-      <div class="smt-ico">🎬</div>
-      <div class="smt-name">Cinema</div>
-      <div class="smt-sub">Dim 12% · Bias Glow</div>
-    </button>
-    <button class="smt-tile" data-i="2" data-color="#38bdf8" data-meta="AWAY · SENTRY ARMED">
-      <div class="smt-glow"></div>
-      <div class="smt-ico">🛡</div>
-      <div class="smt-name">Away</div>
-      <div class="smt-sub">Locks On · Eco 19°C</div>
-    </button>
-    <button class="smt-tile" data-i="3" data-color="#34d399" data-meta="NIGHT · SLEEP MODE">
-      <div class="smt-glow"></div>
-      <div class="smt-ico">☾</div>
-      <div class="smt-name">Night</div>
-      <div class="smt-sub">All Off · Purifier Low</div>
-    </button>
-  </div>
+<div class="smt-grid" id="smtShell">
+  <button class="smt-tile is-on" data-i="0">
+    <div class="smt-top">
+      <span class="smt-ico"><svg viewBox="0 0 18 18" width="13" height="13"><path d="M3 12.5 H15 M5.2 12.5 A3.8 3.8 0 0 1 12.8 12.5 M9 4.5 V6.2 M4.6 7.4 L5.8 8.6 M13.4 7.4 L12.2 8.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <span class="smt-dot"></span>
+    </div>
+    <div class="smt-name">Morning</div>
+    <div class="smt-sub">Daylight 85%</div>
+  </button>
+  <button class="smt-tile" data-i="1">
+    <div class="smt-top">
+      <span class="smt-ico"><svg viewBox="0 0 18 18" width="13" height="13"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="1.8" fill="currentColor"/></svg></span>
+      <span class="smt-dot"></span>
+    </div>
+    <div class="smt-name">Focus</div>
+    <div class="smt-sub">Crisp 5200K</div>
+  </button>
+  <button class="smt-tile" data-i="2">
+    <div class="smt-top">
+      <span class="smt-ico"><svg viewBox="0 0 18 18" width="13" height="13"><rect x="3" y="4.2" width="12" height="9.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7.6 6.8 L11.4 9 L7.6 11.2 Z" fill="currentColor"/></svg></span>
+      <span class="smt-dot"></span>
+    </div>
+    <div class="smt-name">Cinema</div>
+    <div class="smt-sub">Ambient 20%</div>
+  </button>
+  <button class="smt-tile" data-i="3">
+    <div class="smt-top">
+      <span class="smt-ico"><svg viewBox="0 0 18 18" width="13" height="13"><path d="M11.8 11.8 A4.8 4.8 0 0 1 6.2 6.2 A5.2 5.2 0 1 0 11.8 11.8 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12.6" cy="5.4" r="1" fill="currentColor"/></svg></span>
+      <span class="smt-dot"></span>
+    </div>
+    <div class="smt-name">Night</div>
+    <div class="smt-sub">Standby 0%</div>
+  </button>
 </div>`,
     css: `
-.smt-shell {
-  width: 396px;
-  border-radius: 28px;
-  padding: 16px 18px 18px;
-  background: linear-gradient(160deg, #15161c, #0a0b0f);
-  border: 1px solid rgba(255,255,255,0.11);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.55);
-}
-[data-theme="light"] .smt-shell {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.smt-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  padding: 0 2px;
-}
-.smt-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
-}
-.smt-active {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-2);
-}
 .smt-grid {
+  width: 304px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
+  user-select: none;
 }
 .smt-tile {
   position: relative;
   appearance: none;
   text-align: left;
-  padding: 14px 14px 13px;
-  border-radius: 20px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.09);
+  padding: 13px 14px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.2px solid rgba(15,23,42,0.065);
+  box-shadow: 0 6px 18px rgba(15,23,42,0.04);
   cursor: pointer;
-  overflow: hidden;
   will-change: transform;
-  transition: border-color 200ms ease;
+  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
 }
-[data-theme="light"] .smt-tile {
-  background: #f4f5f8;
-  border-color: rgba(15,23,42,0.07);
+[data-theme="dark"] .smt-tile {
+  background: #141822;
+  border-color: rgba(255,255,255,0.08);
 }
-.smt-glow {
-  position: absolute;
-  inset: -24px;
-  opacity: 0;
-  pointer-events: none;
-  filter: blur(18px);
+.smt-tile.is-on {
+  background: linear-gradient(155deg, rgba(59,130,246,0.11) 0%, #ffffff 78%);
+  border-color: rgba(59,130,246,0.72);
+  box-shadow: 0 12px 28px rgba(59,130,246,0.22), 0 0 0 1px rgba(59,130,246,0.12);
+}
+[data-theme="dark"] .smt-tile.is-on {
+  background: linear-gradient(155deg, rgba(59,130,246,0.22), #141822);
+}
+.smt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
 }
 .smt-ico {
-  position: relative;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: rgba(255,255,255,0.08);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  color: #64748b;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  margin-bottom: 10px;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 220ms ease, color 220ms ease;
 }
-[data-theme="light"] .smt-ico {
-  background: rgba(15,23,42,0.06);
+[data-theme="dark"] .smt-ico {
+  background: rgba(255,255,255,0.07);
+  color: #94a3b8;
+}
+.smt-tile.is-on .smt-ico {
+  background: rgba(37,99,235,0.14);
+  color: #2563eb;
+}
+.smt-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(148,163,184,0.26);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+.smt-tile.is-on .smt-dot {
+  background: #2563eb;
+  box-shadow: 0 0 8px rgba(37,99,235,0.65);
 }
 .smt-name {
-  position: relative;
-  z-index: 2;
-  font-size: 14.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink);
+  line-height: 1.2;
 }
 .smt-sub {
-  position: relative;
-  z-index: 2;
   margin-top: 2px;
-  font-size: 11px;
-  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 550;
+  color: #94a3b8;
+  transition: color 220ms ease;
+}
+.smt-tile.is-on .smt-sub {
+  color: #2563eb;
 }
 `,
     js: `
 const shell = document.getElementById('smtShell');
-const activeEl = document.getElementById('smtActive');
 const tiles = Array.from(shell.querySelectorAll('.smt-tile'));
-const idle = FORMA.createIdleController(shell, 2300);
+const idle = FORMA.createIdleController(shell, 2500);
 
 let current = 0;
 const scaleSp = tiles.map(() => new FORMA.Spring(1, { stiffness: 340, damping: 18 }));
-const glowSp = tiles.map((_, i) => new FORMA.Spring(i === 0 ? 1 : 0, { stiffness: 180, damping: 20 }));
 
 function activate(idx) {
   current = idx;
-  const col = tiles[idx].dataset.color;
-  activeEl.textContent = tiles[idx].dataset.meta;
-  activeEl.style.color = col;
-  tiles.forEach((t, i) => {
-    const on = i === idx;
-    t.classList.toggle('is-on', on);
-    glowSp[i].set(on ? 1 : 0);
-    t.style.borderColor = on ? col : '';
-    t.querySelector('.smt-ico').style.background = on ? col : '';
-    t.querySelector('.smt-ico').style.color = on ? '#111' : '';
-  });
-  scaleSp[idx].value = 0.92;
+  tiles.forEach((t, i) => t.classList.toggle('is-on', i === idx));
+  scaleSp[idx].value = 0.94;
   scaleSp[idx].target = 1;
-  scaleSp[idx].impulse(2.6);
+  scaleSp[idx].impulse(2.4);
 }
 
 tiles.forEach((tile, i) => {
-  const c = tile.dataset.color;
-  tile.querySelector('.smt-glow').style.background = 'radial-gradient(circle at 24% 24%, ' + c + ' 0%, transparent 72%)';
   tile.addEventListener('pointerdown', () => {
     idle.markInput();
     activate(i);
@@ -5385,9 +6119,9 @@ activate(0);
 let lastStep = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const strength = Number(FORMA.params.glowStrength) || 0.9;
+  const strength = Number(FORMA.params.glowStrength) || 1.0;
   if (idle.idle) {
-    const step = Math.floor(t / 1.9);
+    const step = Math.floor(t / 1.05);
     if (step !== lastStep) {
       lastStep = step;
       activate(step % tiles.length);
@@ -5395,10 +6129,13 @@ FORMA.createLoop(({ dt, elapsed }) => {
   }
   for (let i = 0; i < tiles.length; i++) {
     const sc = scaleSp[i].step(dt);
-    const gl = glowSp[i].step(dt);
     tiles[i].style.transform = 'scale(' + sc.toFixed(3) + ')';
-    const breathe = i === current ? (0.85 + Math.sin(t * 3.2) * 0.15) : 1;
-    tiles[i].querySelector('.smt-glow').style.opacity = FORMA.clamp(gl * 0.28 * strength * breathe, 0, 0.52).toFixed(3);
+    if (i === current) {
+      const alpha = FORMA.clamp(0.22 * strength, 0.08, 0.38);
+      tiles[i].style.boxShadow = '0 12px 28px rgba(59,130,246,' + alpha.toFixed(2) + '), 0 0 0 1px rgba(59,130,246,0.14)';
+    } else {
+      tiles[i].style.boxShadow = '';
+    }
   }
 });
 `,
@@ -5411,209 +6148,234 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '多房间音响分区音量条',
     titleEn: 'Multi-Room Speaker Volume',
-    summaryZh: 'AirPlay 多房间音响音量混控条，支持客厅、工作室与卧室独立拖动、联动微调与一键静音图标。',
-    summaryEn: 'Living / Studio / Bedroom linked multi-room volume sliders with instant tactile mute icons.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗夜多房间音响分区混控卡，Studio / Living / Desk 三条流光蓝音轨支持拖拽调节与聚焦高亮。',
+    summaryEn: 'Dark obsidian multi-room speaker mix card with luminous blue Studio / Living / Desk sliders and active zone focus.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '音量条色', labelEn: 'Volume Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '音量条色', labelEn: 'Volume Accent', type: 'color', defaultValue: '#38bdf8' },
       { key: 'linked', labelZh: '多区联动', labelEn: 'Link Zones', type: 'toggle', defaultValue: true },
     ],
     designNotes: {
-      intentZh: '还原 HomePod AirPlay 分区控音的顺滑阻尼，一键静音后轨道柔和灰化并保持原音量记忆。',
-      intentEn: 'Recreates AirPlay multi-room sliders with linked adjustment and memory-preserving instant mute.',
+      intentZh: '以暗黑石板面板呈现三房间音轨，当前调节分区点亮冰蓝描边与明亮光束，顶栏实时汇总 3 ZONES 平均电平。',
+      intentEn: 'Highlights the focused audio zone with a glowing blue frame and beam while keeping secondary rooms calm and legible.',
       useCasesZh: ['全屋 AirPlay 音响控制', '家庭影院分轨音量', '智能中控台音频卡'],
       useCasesEn: ['AirPlay multi-room panels', 'Smart speaker groups', 'Home audio dashboards'],
-      engineeringZh: ['每房间独立弹簧滑条，开启联动时按比例同步平移其它未静音房间音量。'],
-      engineeringEn: ['Per-zone Springs support proportional cross-zone linking while respecting muted rooms.'],
+      engineeringZh: ['每房间独立弹簧滑条，开启联动时按比例微调其它分区并实时计算三区平均音量。'],
+      engineeringEn: ['Per-zone Springs support proportional linked dragging while updating the live 3-zone average header.'],
     },
     html: `
 <div class="szm-card" id="szmCard">
   <div class="szm-head">
-    <span class="szm-title">AirPlay Zones</span>
-    <button class="szm-link is-on" id="szmLink">🔗 Linked</button>
+    <span class="szm-kicker"><span class="szm-kdot"></span>MULTI-ROOM MIX</span>
+    <span class="szm-meta mono" id="szmMeta">3 ZONES · 62%</span>
   </div>
   <div class="szm-list">
-    <div class="szm-row" data-z="0">
-      <button class="szm-mute" aria-label="Mute">🔊</button>
-      <div class="szm-mid">
-        <div class="szm-row-top"><span>Living Room</span><span class="szm-val mono">68%</span></div>
-        <div class="szm-track"><div class="szm-fill"></div></div>
+    <div class="szm-row is-active" data-z="0">
+      <div class="szm-row-top">
+        <span class="szm-name"><span class="szm-dot"></span>Studio</span>
+        <span class="szm-val mono">77%</span>
+      </div>
+      <div class="szm-track">
+        <div class="szm-fill"></div>
+        <div class="szm-tip"></div>
       </div>
     </div>
     <div class="szm-row" data-z="1">
-      <button class="szm-mute" aria-label="Mute">🔊</button>
-      <div class="szm-mid">
-        <div class="szm-row-top"><span>Studio</span><span class="szm-val mono">82%</span></div>
-        <div class="szm-track"><div class="szm-fill"></div></div>
+      <div class="szm-row-top">
+        <span class="szm-name"><span class="szm-dot"></span>Living</span>
+        <span class="szm-val mono">48%</span>
+      </div>
+      <div class="szm-track">
+        <div class="szm-fill"></div>
+        <div class="szm-tip"></div>
       </div>
     </div>
     <div class="szm-row" data-z="2">
-      <button class="szm-mute" aria-label="Mute">🔊</button>
-      <div class="szm-mid">
-        <div class="szm-row-top"><span>Bedroom</span><span class="szm-val mono">40%</span></div>
-        <div class="szm-track"><div class="szm-fill"></div></div>
+      <div class="szm-row-top">
+        <span class="szm-name"><span class="szm-dot"></span>Desk</span>
+        <span class="szm-val mono">62%</span>
+      </div>
+      <div class="szm-track">
+        <div class="szm-fill"></div>
+        <div class="szm-tip"></div>
       </div>
     </div>
   </div>
 </div>`,
     css: `
 .szm-card {
-  width: 404px;
-  border-radius: 26px;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.09);
+  width: 356px;
+  border-radius: 18px;
+  padding: 15px 16px 15px;
+  background: linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.07);
+  user-select: none;
 }
-[data-theme="dark"] .szm-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+[data-theme="light"] .szm-card {
+  background: linear-gradient(180deg, #151c2c, #0a0e18);
 }
 .szm-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  padding: 0 2px;
 }
-.szm-title {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+.szm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7.5px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  color: rgba(226,232,240,0.85);
 }
-.szm-link {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--card-surface);
-  color: var(--ink-2);
-  padding: 5px 10px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
+.szm-kdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
 }
-.szm-link.is-on {
-  background: rgba(0,122,255,0.13);
-  border-color: rgba(0,122,255,0.3);
-  color: var(--accent);
+.szm-meta {
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  color: rgba(148,163,184,0.65);
 }
 .szm-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
 }
 .szm-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-.szm-row.is-muted .szm-fill {
-  background: var(--line-strong);
-}
-.szm-mute {
-  appearance: none;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  background: var(--card-surface);
-  font-size: 15px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 130ms ease;
-}
-.szm-mute:active { transform: scale(0.88); }
-.szm-mid {
-  flex: 1;
+  padding: 9px 12px 11px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.024);
+  border: 1px solid rgba(255,255,255,0.055);
   cursor: ew-resize;
   touch-action: none;
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.szm-row.is-active {
+  background: linear-gradient(90deg, rgba(37,99,235,0.16), rgba(15,23,42,0.55));
+  border-color: rgba(96,165,250,0.46);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.16), inset 0 1px 0 rgba(191,219,254,0.18);
 }
 .szm-row-top {
   display: flex;
   justify-content: space-between;
-  font-size: 12.5px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.szm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 5px;
+  color: rgba(148,163,184,0.82);
+  transition: color 200ms ease;
+}
+.szm-row.is-active .szm-name {
+  color: #f8fafc;
+}
+.szm-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: rgba(148,163,184,0.38);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.szm-row.is-active .szm-dot {
+  background: #60a5fa;
+  box-shadow: 0 0 8px var(--accent);
 }
 .szm-val {
-  font-size: 11.5px;
-  color: var(--ink-2);
+  font-size: 9.5px;
+  font-weight: 650;
+  color: rgba(148,163,184,0.68);
+  transition: color 200ms ease;
+}
+.szm-row.is-active .szm-val {
+  color: #e0f2fe;
 }
 .szm-track {
-  height: 11px;
+  position: relative;
+  height: 3.5px;
   border-radius: 99px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
-  overflow: hidden;
+  background: rgba(255,255,255,0.08);
 }
 .szm-fill {
   height: 100%;
   width: 65%;
   border-radius: 99px;
-  background: var(--accent);
-  transition: background-color 180ms ease;
+  background: linear-gradient(90deg, rgba(37,99,235,0.65), rgba(96,165,250,0.8));
+}
+.szm-row.is-active .szm-fill {
+  background: linear-gradient(90deg, #2563eb, var(--accent) 72%, #e0f2fe 100%);
+  box-shadow: 0 0 12px var(--accent);
+}
+.szm-tip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  opacity: 0.7;
+  will-change: transform;
+}
+.szm-row.is-active .szm-tip {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: #ffffff;
+  opacity: 1;
+  box-shadow: 0 0 12px var(--accent);
 }
 `,
     js: `
 const card = document.getElementById('szmCard');
-const linkBtn = document.getElementById('szmLink');
+const metaEl = document.getElementById('szmMeta');
 const rows = Array.from(card.querySelectorAll('.szm-row'));
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-let linked = FORMA.params.linked !== false;
-const muted = [false, false, false];
+let activeZone = 0;
 const volSp = [
-  new FORMA.Spring(0.68, { stiffness: 200, damping: 22 }),
-  new FORMA.Spring(0.82, { stiffness: 200, damping: 22 }),
-  new FORMA.Spring(0.42, { stiffness: 200, damping: 22 }),
+  new FORMA.Spring(0.77, { stiffness: 165, damping: 22 }),
+  new FORMA.Spring(0.48, { stiffness: 165, damping: 22 }),
+  new FORMA.Spring(0.62, { stiffness: 165, damping: 22 }),
 ];
 
-function syncLinkUI() {
-  linkBtn.classList.toggle('is-on', linked);
-  linkBtn.textContent = linked ? '🔗 Linked' : '⛓ Independent';
+function setFocus(idx) {
+  activeZone = idx;
+  rows.forEach((r, i) => r.classList.toggle('is-active', i === idx));
 }
-syncLinkUI();
-
-FORMA.onUpdate(() => {
-  linked = FORMA.params.linked !== false;
-  syncLinkUI();
-});
-
-linkBtn.addEventListener('pointerdown', () => {
-  idle.markInput();
-  linked = !linked;
-  syncLinkUI();
-});
 
 let dragIdx = -1;
 function dragVolume(idx, clientX) {
   const track = rows[idx].querySelector('.szm-track');
   const r = track.getBoundingClientRect();
-  const next = FORMA.clamp((clientX - r.left) / r.width, 0, 1);
+  const next = FORMA.clamp((clientX - r.left) / r.width, 0.08, 0.98);
   const delta = next - volSp[idx].target;
-  muted[idx] = false;
+  setFocus(idx);
   volSp[idx].set(next);
-  if (linked) {
+  if (FORMA.params.linked !== false) {
     for (let j = 0; j < 3; j++) {
-      if (j !== idx && !muted[j]) {
-        volSp[j].set(FORMA.clamp(volSp[j].target + delta * 0.7, 0.05, 1));
+      if (j !== idx) {
+        volSp[j].set(FORMA.clamp(volSp[j].target + delta * 0.35, 0.14, 0.95));
       }
     }
   }
 }
 
 rows.forEach((row, i) => {
-  row.querySelector('.szm-mute').addEventListener('pointerdown', () => {
-    idle.markInput();
-    muted[i] = !muted[i];
-  });
-  row.querySelector('.szm-mid').addEventListener('pointerdown', (e) => {
+  row.addEventListener('pointerdown', (e) => {
     idle.markInput();
     dragIdx = i;
     dragVolume(i, e.clientX);
@@ -5626,23 +6388,38 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', () => { dragIdx = -1; });
 
+const presets = [
+  { focus: 0, vols: [0.77, 0.48, 0.62] },
+  { focus: 2, vols: [0.46, 0.36, 0.74] },
+  { focus: 1, vols: [0.53, 0.68, 0.46] },
+];
+let lastPhase = -1;
+
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const ph = (t % 5.4) / 5.4;
-    muted[2] = ph > 0.56 && ph < 0.82;
-    volSp[0].set(0.62 + Math.sin(t * 1.1) * 0.24);
-    volSp[1].set(0.74 + Math.sin(t * 1.1 + 0.4) * 0.2);
-    volSp[2].set(0.42 + Math.cos(t * 0.9) * 0.22);
+    const cyc = t % 4.6;
+    const phase = cyc < 1.65 ? 0 : cyc < 3.4 ? 1 : 2;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      const p = presets[phase];
+      setFocus(p.focus);
+      volSp[0].set(p.vols[0]);
+      volSp[1].set(p.vols[1]);
+      volSp[2].set(p.vols[2]);
+    }
   }
+  let sum = 0;
   for (let i = 0; i < 3; i++) {
-    const v = FORMA.clamp(volSp[i].step(dt), 0, 1);
-    const displayV = muted[i] ? 0 : v;
-    rows[i].classList.toggle('is-muted', muted[i]);
-    rows[i].querySelector('.szm-mute').textContent = muted[i] ? '🔇' : (displayV > 0.5 ? '🔊' : '🔉');
-    rows[i].querySelector('.szm-fill').style.width = (displayV * 100).toFixed(1) + '%';
-    rows[i].querySelector('.szm-val').textContent = muted[i] ? 'Muted' : Math.round(v * 100) + '%';
+    const v = FORMA.clamp(volSp[i].step(dt), 0.05, 1);
+    sum += v;
+    const track = rows[i].querySelector('.szm-track');
+    const tw = track.clientWidth || 290;
+    rows[i].querySelector('.szm-fill').style.width = (v * 100).toFixed(1) + '%';
+    rows[i].querySelector('.szm-tip').style.transform = 'translateX(' + (v * tw).toFixed(1) + 'px)';
+    rows[i].querySelector('.szm-val').textContent = Math.round(v * 100) + '%';
   }
+  metaEl.textContent = '3 ZONES · ' + Math.round((sum / 3) * 100) + '%';
 });
 `,
   },
@@ -5654,161 +6431,224 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '心率实时搏动波形卡',
     titleEn: 'Live Heart BPM ECG Card',
-    summaryZh: '暗夜精准绯红心电图 ECG 实时波形卡，与弹簧搏动红心及 72 BPM 读数毫秒级同步。',
-    summaryEn: 'Scrolling precision crimson ECG waveform synchronized with pulsing heart icon and 72 BPM readout.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底苹果健康风格心率实时 ECG 波形卡，冰蓝心电曲线与搏动爱心图标毫秒同步并配渐变填充。',
+    summaryEn: 'Clean Apple Health light ECG card with live scrolling ice-blue P-QRS-T waveform, glowing lead dot, and beat-locked heart icon.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '心电波形色', labelEn: 'ECG Crimson', type: 'color', defaultValue: '#ff375f' },
-      { key: 'bpm', labelZh: '心率 (BPM)', labelEn: 'Heart Rate', type: 'range', defaultValue: 72, min: 48, max: 148, step: 2 },
+      { key: 'accent', labelZh: '心电波形色', labelEn: 'ECG Blue', type: 'color', defaultValue: '#3b82f6' },
+      { key: 'bpm', labelZh: '心率 (BPM)', labelEn: 'Heart Rate', type: 'range', defaultValue: 68, min: 48, max: 148, step: 2 },
       { key: 'gain', labelZh: '波幅增益', labelEn: 'Wave Gain', type: 'range', defaultValue: 1.0, min: 0.6, max: 1.4, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '以 Apple Watch 心电图仪为标杆，精确还原 P-QRS-T 波形脉冲并在 R 波峰值同步触发红心收缩。',
-      intentEn: 'Models an authentic P-QRS-T cardiac trace on HiDPI Canvas with beat-locked heart spring impulse.',
+      intentZh: '以极简白卡与冰蓝渐变填充重塑实时窦性心律心电图，R 波到达瞬间触发左上角蓝心轻搏与 LIVE 状态呼应。',
+      intentEn: 'Frames a real-time Sinus Rhythm ECG trace in a clean white Apple Health card with soft sky-blue area fill and beat-locked heart icon.',
       useCasesZh: ['穿戴健康心率卡片', '跑步实时心率监测', '医疗远程体征面板'],
       useCasesEn: ['Wearable heart rate cards', 'Live workout BPM tiles', 'Telehealth vitals monitors'],
-      engineeringZh: ['在 2D Canvas 滚动绘制带尾部衰减与荧光前导点的心电轨迹，支持点击切换静息/运动心率。'],
-      engineeringEn: ['Renders a sweeping phosphor-trail ECG trace with glowing lead cursor and click-to-toggle resting/cardio BPM.'],
+      engineeringZh: ['在 HiDPI Canvas 持续滚动 P-QRS-T 波形并叠加渐变面积填充与发光前导点，点击卡片可切换静息/活动心率。'],
+      engineeringEn: ['Draws scrolling HiDPI P-QRS-T trace with vertical blue gradient fill, glowing lead dot, and click-to-spike BPM.'],
     },
     html: `
 <div class="ecg-card" id="ecgCard">
   <div class="ecg-head">
     <div class="ecg-left">
-      <div class="ecg-heart" id="ecgHeart">♥</div>
+      <div class="ecg-heart" id="ecgHeart">
+        <svg viewBox="0 0 18 18" width="13" height="13"><path d="M9 15.2 C9 15.2 2.4 11 2.4 6.4 C2.4 4.3 4 2.8 6 2.8 C7.3 2.8 8.4 3.5 9 4.5 C9.6 3.5 10.7 2.8 12 2.8 C14 2.8 15.6 4.3 15.6 6.4 C15.6 11 9 15.2 9 15.2 Z" fill="currentColor"/></svg>
+      </div>
       <div>
-        <div class="ecg-kicker">LIVE ECG · SINUS</div>
-        <div class="ecg-bpm"><span class="mono" id="ecgBpm">72</span><span class="ecg-u">BPM</span></div>
+        <div class="ecg-kicker">HEART RATE</div>
+        <div class="ecg-title">Sinus Rhythm</div>
       </div>
     </div>
-    <span class="ecg-zone" id="ecgZone">Resting</span>
+    <span class="ecg-live mono"><span class="ecg-ldot"></span>LIVE</span>
+  </div>
+  <div class="ecg-kpi">
+    <div class="ecg-bpm"><span class="mono" id="ecgBpm">68</span><span class="ecg-u" id="ecgU">BPM</span></div>
+    <div class="ecg-zone-box">
+      <span class="ecg-zone mono" id="ecgZone">RESTING</span>
+      <div class="ecg-ztrack"><span class="ecg-zfill" id="ecgZfill"></span></div>
+    </div>
   </div>
   <div class="ecg-scope">
-    <canvas id="ecgCanvas" width="380" height="96"></canvas>
-  </div>
-  <div class="ecg-foot mono">
-    <span>25 mm/s · 10 mm/mV</span>
-    <span id="ecgHint">Tap card to spike BPM</span>
+    <canvas id="ecgCanvas" width="320" height="68"></canvas>
   </div>
 </div>`,
     css: `
 .ecg-card {
-  width: 420px;
-  border-radius: 26px;
-  padding: 18px 20px 14px;
-  background: radial-gradient(circle at 18% 12%, rgba(255,55,95,0.14), transparent 52%), linear-gradient(165deg, #161419, #09080b);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.56);
+  width: 356px;
+  border-radius: 20px;
+  padding: 15px 17px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
   cursor: pointer;
+  user-select: none;
 }
-[data-theme="light"] .ecg-card {
-  background: radial-gradient(circle at 18% 12%, rgba(255,55,95,0.08), transparent 52%), #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+[data-theme="dark"] .ecg-card {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
 }
 .ecg-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .ecg-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
 }
 .ecg-heart {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: rgba(255,55,95,0.16);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
   color: var(--accent);
-  font-size: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 18px rgba(255,55,95,0.28);
   will-change: transform;
 }
 .ecg-kicker {
-  font-size: 9.5px;
+  font-size: 6.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ink-3);
+  color: #94a3b8;
+  line-height: 1.2;
+}
+.ecg-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.ecg-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.ecg-ldot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ecg-kpi {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
 .ecg-bpm {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-size: 28px;
-  font-weight: 750;
+  font-size: 26px;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
 .ecg-u {
-  font-size: 11px;
+  font-size: 8.5px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  transition: color 140ms ease;
+}
+.ecg-u.is-beat {
   color: var(--accent);
+}
+.ecg-zone-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-bottom: 2px;
 }
 .ecg-zone {
-  font-size: 11px;
+  font-size: 6.5px;
   font-weight: 700;
-  padding: 4px 10px;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+.ecg-ztrack {
+  width: 46px;
+  height: 3px;
   border-radius: 99px;
-  color: var(--accent);
-  background: rgba(255,55,95,0.14);
+  background: #e2e8f0;
+  overflow: hidden;
+}
+[data-theme="dark"] .ecg-ztrack {
+  background: rgba(255,255,255,0.1);
+}
+.ecg-zfill {
+  display: block;
+  height: 100%;
+  width: 48%;
+  border-radius: 99px;
+  background: var(--accent);
 }
 .ecg-scope {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: rgba(255,55,95,0.03);
+  border: 1px solid rgba(59,130,246,0.1);
+  background: #f6faff;
+}
+[data-theme="dark"] .ecg-scope {
+  background: rgba(56,189,248,0.04);
+  border-color: rgba(255,255,255,0.07);
 }
 #ecgCanvas {
   width: 100%;
-  height: 96px;
+  height: 68px;
   display: block;
-}
-.ecg-foot {
-  margin-top: 8px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--ink-3);
 }
 `,
     js: `
 const card = document.getElementById('ecgCard');
 const heart = document.getElementById('ecgHeart');
 const bpmEl = document.getElementById('ecgBpm');
+const uEl = document.getElementById('ecgU');
 const zoneEl = document.getElementById('ecgZone');
+const zfillEl = document.getElementById('ecgZfill');
 const canvas = document.getElementById('ecgCanvas');
 const ctx = canvas.getContext('2d');
 const idle = FORMA.createIdleController(card, 3200);
 
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const W = 380;
-const H = 96;
+const W = 322;
+const H = 68;
 canvas.width = W * dpr;
 canvas.height = H * dpr;
 ctx.scale(dpr, dpr);
 
-const bpmSp = new FORMA.Spring(Number(FORMA.params.bpm) || 72, { stiffness: 120, damping: 18 });
+const bpmSp = new FORMA.Spring(Number(FORMA.params.bpm) || 68, { stiffness: 120, damping: 18 });
 const heartSp = new FORMA.Spring(1, { stiffness: 420, damping: 14 });
 let boosted = false;
+let beatFlash = 0;
 
 FORMA.onUpdate(() => {
   boosted = false;
-  bpmSp.set(Number(FORMA.params.bpm) || 72);
+  bpmSp.set(Number(FORMA.params.bpm) || 68);
 });
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
   boosted = !boosted;
-  const base = Number(FORMA.params.bpm) || 72;
-  bpmSp.set(boosted ? Math.min(156, base + 42) : base);
+  const base = Number(FORMA.params.bpm) || 68;
+  bpmSp.set(boosted ? Math.min(138, base + 36) : base);
 });
 
 function ecgWave(phase) {
@@ -5818,84 +6658,114 @@ function ecgWave(phase) {
     g(0.24, 0.011, -0.18) +
     g(0.275, 0.012, 1.0) +
     g(0.31, 0.013, -0.34) +
-    g(0.47, 0.048, 0.28)
+    g(0.47, 0.048, 0.24)
   );
 }
 
-const samples = new Float32Array(190);
-let beatPhase = 0;
-let cursor = 0;
+const N = 190;
+const samples = new Float32Array(N);
+// Pre-populate waveform so frame 0 already shows a rich live trace
+for (let i = 0; i < N; i++) {
+  const ph = (i * 0.0155) % 1;
+  samples[i] = ecgWave(ph);
+}
+let beatPhase = (N * 0.0155) % 1;
+let cursor = N - 1;
 let accum = 0;
 
-FORMA.createLoop(({ dt, elapsed }) => {
-  const t = Math.max(0, elapsed);
-  const base = Number(FORMA.params.bpm) || 72;
-  if (idle.idle && !boosted) {
-    bpmSp.set(base + Math.sin(t * 0.7) * 4);
-  }
+FORMA.createLoop(({ dt }) => {
   const bpm = FORMA.clamp(bpmSp.step(dt), 44, 165);
   const gain = Number(FORMA.params.gain) || 1.0;
 
   const prevPhase = beatPhase;
   beatPhase = (beatPhase + (bpm / 60) * dt) % 1;
   if (prevPhase < 0.27 && beatPhase >= 0.27) {
-    heartSp.value = 1.28;
+    heartSp.value = 1.24;
     heartSp.target = 1;
-    heartSp.impulse(-1.4);
+    heartSp.impulse(-1.2);
+    beatFlash = 0.28;
   }
+  beatFlash = Math.max(0, beatFlash - dt);
 
-  accum += dt * 78;
+  accum += dt * 76;
   const steps = Math.min(8, Math.floor(accum));
   accum -= steps;
   for (let s = 0; s < steps; s++) {
-    cursor = (cursor + 1) % samples.length;
+    cursor = (cursor + 1) % N;
     samples[cursor] = ecgWave(beatPhase) * gain;
   }
 
   const hs = heartSp.step(dt);
   heart.style.transform = 'scale(' + hs.toFixed(3) + ')';
   bpmEl.textContent = String(Math.round(bpm));
-  zoneEl.textContent = bpm > 110 ? 'Cardio Peak' : (bpm > 85 ? 'Active' : 'Resting');
+  uEl.classList.toggle('is-beat', beatFlash > 0);
+  zoneEl.textContent = bpm > 105 ? 'CARDIO' : (bpm > 84 ? 'ACTIVE' : 'RESTING');
+  zfillEl.style.width = FORMA.clamp(((bpm - 40) / 110) * 100, 18, 100).toFixed(0) + '%';
 
   const isDark = FORMA.theme === 'dark';
-  const accent = FORMA.params.accent || '#ff375f';
+  const accent = FORMA.params.accent || '#3b82f6';
   ctx.clearRect(0, 0, W, H);
 
-  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(59,130,246,0.07)';
   ctx.lineWidth = 1;
-  for (let x = 20; x < W; x += 20) {
+  for (let x = 22; x < W; x += 22) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
   }
-  for (let y = 24; y < H; y += 24) {
+  for (let y = 17; y < H; y += 17) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
 
-  const dx = W / (samples.length - 1);
-  const baseY = H * 0.62;
-  const ampY = H * 0.44;
-  for (let i = 1; i < samples.length; i++) {
-    const idxPrev = (cursor - samples.length + i + samples.length) % samples.length;
-    const idxCurr = (idxPrev + 1) % samples.length;
-    const age = i / samples.length;
-    if (age < 0.06) continue;
-    ctx.beginPath();
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = Math.pow(age, 1.35);
-    ctx.lineWidth = 2.1;
-    ctx.moveTo((i - 1) * dx, baseY - samples[idxPrev] * ampY);
-    ctx.lineTo(i * dx, baseY - samples[idxCurr] * ampY);
-    ctx.stroke();
+  const dx = (W - 14) / (N - 1);
+  const baseY = H * 0.68;
+  const ampY = H * 0.48;
+
+  // Area fill under ECG
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const idx = (cursor + 1 + i) % N;
+    const x = 6 + i * dx;
+    const y = baseY - samples[idx] * ampY;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
-  ctx.globalAlpha = 1;
-  const headX = (samples.length - 1) * dx;
+  ctx.lineTo(6 + (N - 1) * dx, H);
+  ctx.lineTo(6, H);
+  ctx.closePath();
+  const areaGrad = ctx.createLinearGradient(0, 8, 0, H);
+  areaGrad.addColorStop(0, isDark ? 'rgba(56,189,248,0.28)' : 'rgba(56,189,248,0.22)');
+  areaGrad.addColorStop(1, 'rgba(56,189,248,0.0)');
+  ctx.fillStyle = areaGrad;
+  ctx.fill();
+
+  // ECG stroke
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const idx = (cursor + 1 + i) % N;
+    const x = 6 + i * dx;
+    const y = baseY - samples[idx] * ampY;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  const strokeGrad = ctx.createLinearGradient(0, 0, W, 0);
+  strokeGrad.addColorStop(0, 'rgba(56,189,248,0.35)');
+  strokeGrad.addColorStop(0.75, '#38bdf8');
+  strokeGrad.addColorStop(1, accent);
+  ctx.strokeStyle = strokeGrad;
+  ctx.lineWidth = 1.65;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Glowing lead point
+  const headX = 6 + (N - 1) * dx;
   const headY = baseY - samples[cursor] * ampY;
   ctx.beginPath();
-  ctx.fillStyle = accent;
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = 12;
-  ctx.arc(headX - 3, headY, 3.6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(59,130,246,0.22)';
+  ctx.arc(headX, headY, 7.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.fillStyle = accent;
+  ctx.arc(headX, headY, 2.8, 0, Math.PI * 2);
+  ctx.fill();
 });
 `,
   },
@@ -5907,78 +6777,75 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '呼吸引导同心花环',
     titleEn: '4-4-4 Breathing Pacer Rings',
-    summaryZh: 'Apple Mindfulness 风格柔和发光同心花环，随吸气、屏息与呼气节奏优雅绽放与舒缓收敛。',
-    summaryEn: 'Soft concentric luminous rings expanding on Inhale, holding steady, and contracting on Exhale.',
+    summaryZh: '暗夜 Apple Mindfulness 风格发光同心花环，外环蓝弧彗点环绕计时，六瓣冰蓝半透花瓣随吸气屏息呼气缓缓盛放收敛。',
+    summaryEn: 'Standalone dark Apple Mindfulness lotus blooming on Inhale, holding luminous peak, and contracting on Exhale with orbiting phase comet.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '花环光色', labelEn: 'Lotus Glow', type: 'color', defaultValue: '#2dd4bf' },
-      { key: 'cycleSec', labelZh: '单相时长(s)', labelEn: 'Phase Sec', type: 'range', defaultValue: 3.2, min: 1.8, max: 5.0, step: 0.2 },
+      { key: 'accent', labelZh: '花环光色', labelEn: 'Lotus Glow', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'cycleSec', labelZh: '单相时长(s)', labelEn: 'Phase Sec', type: 'range', defaultValue: 1.5, min: 1.0, max: 4.5, step: 0.1 },
       { key: 'petals', labelZh: '花瓣层数', labelEn: 'Petal Count', type: 'range', defaultValue: 6, min: 4, max: 8, step: 1 },
     ],
     designNotes: {
-      intentZh: '通过半透明叠加花瓣与缓慢旋展曲线，让用户无需盯读秒数即可自然跟随呼吸律动。',
-      intentEn: 'Guides calm rhythmic breathing using overlapping translucent luminous petals and gentle rotation.',
+      intentZh: '致敬 Apple Watch 正念呼吸花环，外围纤细刻度环与发光相位彗点环绕六瓣叠透冰蓝花朵，中央显示简洁阶段提示。',
+      intentEn: 'Emulates Apple Watch Mindfulness lotus with overlapping frosted cyan petals, dark core label, and orbiting outer phase ring.',
       useCasesZh: ['正念冥想呼吸引导', '减压放松微件', '睡前助眠呼吸环'],
       useCasesEn: ['Mindfulness breathing guides', 'Stress-relief widgets', 'Sleep wind-down timers'],
-      engineeringZh: ['以平滑三角缓动映射吸气/屏息/呼气三段相位，点击圆环可即时切换下一呼吸阶段。'],
-      engineeringEn: ['Maps Inhale / Hold / Exhale phases via smoothstep easing with tap-to-advance phase control.'],
+      engineeringZh: ['单相位函数同步驱动花瓣外扩缩放、花朵微旋与外环 SVG 发光弧彗点角度，点击可切换呼吸阶段。'],
+      engineeringEn: ['Synchronizes petal bloom radius, gentle rotation, and outer SVG comet arc from one smoothstep breathing phase.'],
     },
     html: `
-<div class="bpr-card" id="bprCard">
-  <div class="bpr-stage" id="bprStage">
-    <div class="bpr-halo" id="bprHalo"></div>
-    <div class="bpr-flower" id="bprFlower"></div>
-    <div class="bpr-core"></div>
-  </div>
-  <div class="bpr-info">
-    <div class="bpr-kicker">4 · 4 · 4 BOX BREATH</div>
-    <div class="bpr-phase" id="bprPhase">Inhale</div>
-    <div class="bpr-timer mono" id="bprTimer">03.2s</div>
-    <div class="bpr-dots">
-      <span class="bpr-dot is-now" id="bprD0"></span>
-      <span class="bpr-dot" id="bprD1"></span>
-      <span class="bpr-dot" id="bprD2"></span>
-    </div>
+<div class="bpr-root" id="bprCard">
+  <div class="bpr-ambient" id="bprHalo"></div>
+  <svg class="bpr-dial" viewBox="0 0 232 232" width="232" height="232">
+    <defs>
+      <radialGradient id="bprCometGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="42%" stop-color="#7dd3fc" stop-opacity="0.75" />
+        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle cx="116" cy="116" r="98" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+    <circle cx="116" cy="116" r="88" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1" />
+    <g id="bprTicks"></g>
+    <path id="bprArc" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+    <g id="bprComet" transform="translate(116 28)">
+      <circle r="10" fill="url(#bprCometGlow)" />
+      <circle r="2.2" fill="#ffffff" />
+    </g>
+  </svg>
+  <div class="bpr-flower" id="bprFlower"></div>
+  <div class="bpr-core">
+    <span class="bpr-phase" id="bprPhase">INHALE</span>
+    <span class="bpr-cdot"></span>
   </div>
 </div>`,
     css: `
-.bpr-card {
-  width: 396px;
-  height: 214px;
-  border-radius: 28px;
-  padding: 18px 24px;
-  background: radial-gradient(circle at 30% 50%, rgba(45,212,191,0.14), transparent 58%), linear-gradient(160deg, #11161a, #070a0d);
-  border: 1px solid rgba(255,255,255,0.11);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.56);
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  cursor: pointer;
-}
-[data-theme="light"] .bpr-card {
-  background: radial-gradient(circle at 30% 50%, rgba(20,184,166,0.1), transparent 58%), #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.bpr-stage {
+.bpr-root {
   position: relative;
-  width: 170px;
-  height: 170px;
-  flex-shrink: 0;
+  width: 236px;
+  height: 236px;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  user-select: none;
 }
-.bpr-halo {
+.bpr-ambient {
   position: absolute;
-  width: 132px;
-  height: 132px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent), transparent 72%);
-  filter: blur(20px);
-  opacity: 0.3;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  filter: blur(28px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.bpr-dial {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   pointer-events: none;
 }
 .bpr-flower {
@@ -5991,64 +6858,48 @@ FORMA.createLoop(({ dt, elapsed }) => {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.5), var(--accent) 70%);
-  opacity: 0.36;
+  background: radial-gradient(circle at 38% 35%, rgba(224,242,254,0.42), color-mix(in srgb, var(--accent) 55%, #1e40af) 72%, rgba(30,64,175,0.22) 100%);
+  border: 1px solid rgba(186,230,253,0.46);
+  box-shadow: inset 0 1px 6px rgba(255,255,255,0.25);
+  opacity: 0.52;
   mix-blend-mode: screen;
   will-change: transform;
 }
 [data-theme="light"] .bpr-petal {
   mix-blend-mode: multiply;
-  opacity: 0.28;
+  opacity: 0.32;
 }
 .bpr-core {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 18px var(--accent);
-}
-.bpr-info {
+  background: radial-gradient(circle at 50% 35%, #162033, #070b13);
+  border: 1px solid rgba(147,197,253,0.34);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.65);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.bpr-kicker {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
 }
 .bpr-phase {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+  font-size: 6.5px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  color: #e2e8f0;
 }
-.bpr-timer {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--accent);
-}
-.bpr-dots {
-  margin-top: 8px;
-  display: flex;
-  gap: 7px;
-}
-.bpr-dot {
-  width: 22px;
-  height: 4px;
-  border-radius: 99px;
-  background: var(--line-strong);
-  transition: background-color 220ms ease;
-}
-.bpr-dot.is-now {
+.bpr-cdot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  box-shadow: 0 0 6px var(--accent);
 }
 `,
     js: `
@@ -6056,8 +6907,26 @@ const card = document.getElementById('bprCard');
 const flower = document.getElementById('bprFlower');
 const halo = document.getElementById('bprHalo');
 const phaseEl = document.getElementById('bprPhase');
-const timerEl = document.getElementById('bprTimer');
-const dots = [document.getElementById('bprD0'), document.getElementById('bprD1'), document.getElementById('bprD2')];
+const ticksG = document.getElementById('bprTicks');
+const arcPath = document.getElementById('bprArc');
+const comet = document.getElementById('bprComet');
+
+const NS = 'http://www.w3.org/2000/svg';
+for (let i = 0; i < 48; i++) {
+  const ang = (i / 48) * Math.PI * 2 - Math.PI / 2;
+  const cardinal = i % 12 === 0;
+  const r1 = cardinal ? 97 : 96;
+  const r2 = cardinal ? 105 : 99.5;
+  const l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', (116 + Math.cos(ang) * r1).toFixed(1));
+  l.setAttribute('y1', (116 + Math.sin(ang) * r1).toFixed(1));
+  l.setAttribute('x2', (116 + Math.cos(ang) * r2).toFixed(1));
+  l.setAttribute('y2', (116 + Math.sin(ang) * r2).toFixed(1));
+  l.setAttribute('stroke', cardinal ? 'rgba(147,197,253,0.48)' : 'rgba(148,163,184,0.16)');
+  l.setAttribute('stroke-width', cardinal ? '1.3' : '0.8');
+  l.setAttribute('stroke-linecap', 'round');
+  ticksG.appendChild(l);
+}
 
 let petals = [];
 function buildPetals() {
@@ -6076,13 +6945,23 @@ FORMA.onUpdate(buildPetals);
 
 let phaseOffset = 0;
 card.addEventListener('pointerdown', () => {
-  const dur = Number(FORMA.params.cycleSec) || 3.2;
-  phaseOffset += dur;
+  const dur = Number(FORMA.params.cycleSec) || 1.5;
+  phaseOffset += dur * 1.1;
 });
 
-const labels = ['Inhale', 'Hold', 'Exhale'];
+function buildArcSegment(endRad, spanRad) {
+  const r = 88;
+  const startRad = endRad - spanRad;
+  const x1 = 116 + Math.cos(startRad) * r;
+  const y1 = 116 + Math.sin(startRad) * r;
+  const x2 = 116 + Math.cos(endRad) * r;
+  const y2 = 116 + Math.sin(endRad) * r;
+  return 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' A' + r + ',' + r + ' 0 0 1 ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+}
+
+const labels = ['INHALE', 'HOLD', 'EXHALE'];
 FORMA.createLoop(({ elapsed }) => {
-  const dur = Number(FORMA.params.cycleSec) || 3.2;
+  const dur = Number(FORMA.params.cycleSec) || 1.5;
   const total = dur * 3;
   const t = (Math.max(0, elapsed) + phaseOffset) % total;
   const idx = Math.floor(t / dur);
@@ -6090,26 +6969,30 @@ FORMA.createLoop(({ elapsed }) => {
 
   let openness = 0;
   if (idx === 0) openness = FORMA.smoothstep(0, 1, local);
-  else if (idx === 1) openness = 1 + Math.sin(local * Math.PI * 2) * 0.03;
+  else if (idx === 1) openness = 1 + Math.sin(local * Math.PI * 2) * 0.025;
   else openness = 1 - FORMA.smoothstep(0, 1, local);
 
   phaseEl.textContent = labels[idx];
-  timerEl.textContent = Math.max(0.1, dur - (t - idx * dur)).toFixed(1) + 's';
-  dots.forEach((d, i) => d.classList.toggle('is-now', i === idx));
 
-  const rot = openness * 60 + elapsed * 7;
+  const rot = openness * 48 + elapsed * 5;
   flower.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
-  halo.style.transform = 'scale(' + (0.68 + openness * 0.45).toFixed(3) + ')';
-  halo.style.opacity = (0.16 + openness * 0.28).toFixed(3);
+  halo.style.transform = 'scale(' + (0.62 + openness * 0.5).toFixed(3) + ')';
+  halo.style.opacity = (0.12 + openness * 0.28).toFixed(3);
 
-  const spread = 6 + openness * 26;
-  const sc = 0.62 + openness * 0.46;
+  const spread = 12 + openness * 25;
+  const sc = 0.56 + openness * 0.5;
   for (let i = 0; i < petals.length; i++) {
     const p = petals[i];
     const x = Math.cos(p.angle) * spread;
     const y = Math.sin(p.angle) * spread;
     p.el.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + sc.toFixed(3) + ')';
   }
+
+  const orbitRad = (t / total) * Math.PI * 2 - Math.PI / 2;
+  const cx = 116 + Math.cos(orbitRad) * 88;
+  const cy = 116 + Math.sin(orbitRad) * 88;
+  comet.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')');
+  arcPath.setAttribute('d', buildArcSegment(orbitRad, 0.72));
 });
 `,
   },
@@ -6121,251 +7004,372 @@ FORMA.createLoop(({ elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '睡眠周期阶段分布条',
     titleEn: 'Sleep Stage Distribution Bar',
-    summaryZh: '暗夜睡眠周期四阶段分布条，交互式悬停或点击深睡、核心、REM 与清醒段即刻聚焦时长与占比。',
-    summaryEn: 'Segmented Deep / Core / REM / Awake sleep bar with interactive stage spotlight and duration readout.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画', '卡片'],
+    summaryZh: '纯净白底 Apple Health 三轨睡眠阶段周期图，垂直时刻游标滑过 REM / Core / Deep 色块并实时刷新顶部阶段胶囊。',
+    summaryEn: 'Clean Apple Health light 3-lane sleep hypnogram (REM / Core / Deep) with gliding time cursor and live block readout pill.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
       { key: 'totalMins', labelZh: '总睡眠(分)', labelEn: 'Sleep Minutes', type: 'range', defaultValue: 462, min: 300, max: 580, step: 12 },
-      { key: 'deepShare', labelZh: '深睡占比(%)', labelEn: 'Deep Share %', type: 'range', defaultValue: 22, min: 10, max: 35, step: 1 },
+      { key: 'deepShare', labelZh: '深睡占比(%)', labelEn: 'Deep Share %', type: 'range', defaultValue: 27, min: 14, max: 38, step: 1 },
     ],
     designNotes: {
-      intentZh: '延续 Apple Health 睡眠蓝紫光谱，将整夜睡眠结构提炼为一条可触控聚焦的占比分布条。',
-      intentEn: 'Distills overnight sleep architecture into an Apple Health-inspired interactive segmented bar.',
+      intentZh: '以苹果健康三行睡眠周期图替代简单单行堆叠条，用浅蓝、中蓝与深蓝三阶色块配悬浮暗黑时刻游标精准审阅夜间睡眠。',
+      intentEn: 'Models a three-lane Apple Health sleep hypnogram with scrubbing dark timestamp badge and active stage focus pill.',
       useCasesZh: ['穿戴睡眠晨报卡', '健康周报阶段统计', '智能床垫睡眠评分'],
       useCasesEn: ['Morning sleep recaps', 'Health stage breakdowns', 'Smart mattress analytics'],
-      engineeringZh: ['点击或悬停任一阶段平滑放大当前段高度并降低非选段透明度，同时滚动时长读数。'],
-      engineeringEn: ['Highlights the inspected stage via vertical scale Spring while dimming peers and updating hours/percentage.'],
+      engineeringZh: ['单弹簧水平游标位置自动匹配所落入的睡眠阶段块，实时更新顶部区间胶囊、轨道高亮与底部图例。'],
+      engineeringEn: ['A single horizontal scrub Spring maps cursor position to the active hypnogram block, pill text, and dot Y-lane.'],
     },
     html: `
 <div class="ssb-card" id="ssbCard">
   <div class="ssb-head">
     <div>
-      <div class="ssb-kicker">SLEEP ARCHITECTURE</div>
+      <div class="ssb-kicker">TIME ASLEEP</div>
       <div class="ssb-total mono" id="ssbTotal">7h 42m</div>
     </div>
-    <div class="ssb-focus" id="ssbFocus">
-      <span class="ssb-focus-name" id="ssbFocusName">Deep Sleep</span>
-      <span class="ssb-focus-val mono" id="ssbFocusVal">1h 42m · 22%</span>
+    <div class="ssb-pill mono" id="ssbPill">
+      <span class="ssb-pdot" id="ssbPdot"></span>
+      <span id="ssbPillTxt">Core · 01:51–03:09 (1h 18m)</span>
     </div>
   </div>
-  <div class="ssb-bar" id="ssbBar">
-    <button class="ssb-seg is-active" data-i="0" style="--seg:#4f46e5"></button>
-    <button class="ssb-seg" data-i="1" style="--seg:#0ea5e9"></button>
-    <button class="ssb-seg" data-i="2" style="--seg:#38bdf8"></button>
-    <button class="ssb-seg" data-i="3" style="--seg:#fb923c"></button>
+  <div class="ssb-chart" id="ssbChart">
+    <div class="ssb-rows">
+      <div class="ssb-lane" data-lane="0"><span class="ssb-lbl">REM</span><div class="ssb-track"></div></div>
+      <div class="ssb-lane" data-lane="1"><span class="ssb-lbl">Core</span><div class="ssb-track"></div></div>
+      <div class="ssb-lane" data-lane="2"><span class="ssb-lbl">Deep</span><div class="ssb-track"></div></div>
+    </div>
+    <div class="ssb-blocks" id="ssbBlocks"></div>
+    <div class="ssb-cursor" id="ssbCursor">
+      <span class="ssb-time-tag mono" id="ssbTimeTag">02:06</span>
+      <span class="ssb-line"></span>
+      <span class="ssb-cdot" id="ssbCdot"></span>
+    </div>
   </div>
-  <div class="ssb-legend" id="ssbLegend">
-    <button class="ssb-leg is-active" data-i="0"><i style="background:#4f46e5"></i><span>Deep</span><strong class="mono">22%</strong></button>
-    <button class="ssb-leg" data-i="1"><i style="background:#0ea5e9"></i><span>Core</span><strong class="mono">50%</strong></button>
-    <button class="ssb-leg" data-i="2"><i style="background:#38bdf8"></i><span>REM</span><strong class="mono">22%</strong></button>
-    <button class="ssb-leg" data-i="3"><i style="background:#fb923c"></i><span>Awake</span><strong class="mono">6%</strong></button>
+  <div class="ssb-axis mono">
+    <span>23:00</span><span>00:56</span><span>02:51</span><span>04:47</span><span>06:42</span>
+  </div>
+  <div class="ssb-legend mono" id="ssbLegend">
+    <span class="ssb-leg" data-lane="0"><i style="background:#7dd3fc"></i>REM <strong id="ssbRem">2h 11m</strong></span>
+    <span class="ssb-leg is-on" data-lane="1"><i style="background:#38bdf8"></i>Core <strong id="ssbCore">3h 27m</strong></span>
+    <span class="ssb-leg" data-lane="2"><i style="background:#2563eb"></i>Deep <strong id="ssbDeep">2h 04m</strong></span>
   </div>
 </div>`,
     css: `
 .ssb-card {
-  width: 424px;
-  border-radius: 26px;
-  padding: 20px 22px 18px;
-  background: linear-gradient(160deg, #131622, #090b12);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.56);
-}
-[data-theme="light"] .ssb-card {
+  width: 374px;
+  border-radius: 20px;
+  padding: 16px 18px 14px;
   background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+[data-theme="dark"] .ssb-card {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
 }
 .ssb-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .ssb-kicker {
-  font-size: 9.5px;
+  font-size: 6.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ink-3);
+  color: #94a3b8;
 }
 .ssb-total {
-  font-size: 30px;
-  font-weight: 750;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--ink);
+  line-height: 1.15;
 }
-.ssb-focus {
-  text-align: right;
-  padding: 6px 12px;
-  border-radius: 13px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--line);
-  will-change: transform;
-}
-[data-theme="light"] .ssb-focus {
-  background: #f4f6fa;
-}
-.ssb-focus-name {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #818cf8;
-}
-.ssb-focus-val {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.ssb-bar {
-  display: flex;
+.ssb-pill {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 28px;
-  margin-bottom: 14px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(59,130,246,0.06);
+  border: 1px solid rgba(59,130,246,0.26);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #1e293b;
 }
-.ssb-seg {
-  appearance: none;
-  border: none;
-  height: 18px;
-  border-radius: 9px;
-  background: var(--seg);
-  cursor: pointer;
-  opacity: 0.42;
-  will-change: transform;
-  transition: opacity 200ms ease, box-shadow 200ms ease;
+[data-theme="dark"] .ssb-pill {
+  color: #e2e8f0;
+  background: rgba(59,130,246,0.14);
 }
-.ssb-seg.is-active {
-  opacity: 1;
-  box-shadow: 0 0 18px var(--seg);
+.ssb-pdot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #38bdf8;
 }
-.ssb-legend {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+.ssb-chart {
+  position: relative;
+  height: 78px;
+  padding-top: 12px;
 }
-.ssb-leg {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 6px 6px;
-  border-radius: 11px;
+.ssb-rows {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  cursor: pointer;
-  color: var(--ink-2);
-  font-size: 11px;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  gap: 7px;
 }
-.ssb-leg.is-active {
-  background: rgba(255,255,255,0.06);
-  border-color: var(--line);
+.ssb-lane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 16px;
+}
+.ssb-lbl {
+  width: 28px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  transition: color 180ms ease;
+}
+.ssb-lane.is-on .ssb-lbl {
   color: var(--ink);
+  font-weight: 750;
 }
-[data-theme="light"] .ssb-leg.is-active {
-  background: #f3f4f6;
+.ssb-track {
+  flex: 1;
+  height: 16px;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+[data-theme="dark"] .ssb-track {
+  background: rgba(255,255,255,0.035);
+}
+.ssb-blocks {
+  position: absolute;
+  left: 36px;
+  right: 0;
+  top: 12px;
+  bottom: 0;
+  pointer-events: none;
+}
+.ssb-blk {
+  position: absolute;
+  height: 15px;
+  border-radius: 5px;
+  opacity: 0.72;
+  transition: opacity 180ms ease, box-shadow 180ms ease;
+}
+.ssb-blk.is-on {
+  opacity: 1;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.28);
+}
+.ssb-cursor {
+  position: absolute;
+  left: 36px;
+  top: 0;
+  bottom: -2px;
+  width: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.ssb-time-tag {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 7.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.ssb-line {
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: -0.6px;
+  width: 1.2px;
+  background: rgba(15,23,42,0.55);
+}
+[data-theme="dark"] .ssb-line {
+  background: rgba(226,232,240,0.6);
+}
+.ssb-cdot {
+  position: absolute;
+  left: -4.5px;
+  top: 32px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(37,99,235,0.45);
+  will-change: transform;
+}
+.ssb-axis {
+  margin-top: 6px;
+  padding-left: 36px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.5px;
+  color: #94a3b8;
+}
+.ssb-legend {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(15,23,42,0.06);
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: #94a3b8;
+}
+[data-theme="dark"] .ssb-legend {
+  border-top-color: rgba(255,255,255,0.07);
+}
+.ssb-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ssb-leg.is-on {
+  color: var(--ink);
+  font-weight: 700;
 }
 .ssb-leg i {
-  width: 14px;
-  height: 4px;
-  border-radius: 99px;
-  display: block;
-  margin-bottom: 2px;
-}
-.ssb-leg strong {
-  font-size: 12px;
-  color: var(--ink);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: inline-block;
 }
 `,
     js: `
 const card = document.getElementById('ssbCard');
+const chart = document.getElementById('ssbChart');
+const blocksWrap = document.getElementById('ssbBlocks');
+const cursorEl = document.getElementById('ssbCursor');
+const timeTag = document.getElementById('ssbTimeTag');
+const cdot = document.getElementById('ssbCdot');
 const totalEl = document.getElementById('ssbTotal');
-const focusBox = document.getElementById('ssbFocus');
-const focusName = document.getElementById('ssbFocusName');
-const focusVal = document.getElementById('ssbFocusVal');
-const segs = Array.from(card.querySelectorAll('.ssb-seg'));
+const pillTxt = document.getElementById('ssbPillTxt');
+const pdot = document.getElementById('ssbPdot');
+const lanes = Array.from(card.querySelectorAll('.ssb-lane'));
 const legs = Array.from(card.querySelectorAll('.ssb-leg'));
-const idle = FORMA.createIdleController(card, 2300);
+const remEl = document.getElementById('ssbRem');
+const coreEl = document.getElementById('ssbCore');
+const deepEl = document.getElementById('ssbDeep');
+const idle = FORMA.createIdleController(card, 2500);
 
-const stages = [
-  { name: 'Deep Sleep', color: '#818cf8' },
-  { name: 'Core Sleep', color: '#0ea5e9' },
-  { name: 'REM Stage', color: '#38bdf8' },
-  { name: 'Awake', color: '#fb923c' },
+const laneColors = ['#7dd3fc', '#38bdf8', '#2563eb'];
+const laneNames = ['REM', 'Core', 'Deep'];
+const laneY = [0, 23, 46];
+
+// Hypnogram blocks spanning 0..1 of the night (23:00 -> 06:42 = 462m)
+const hypno = [
+  { lane: 1, s: 0.00, e: 0.13 },
+  { lane: 2, s: 0.13, e: 0.28 },
+  { lane: 0, s: 0.28, e: 0.37 },
+  { lane: 1, s: 0.37, e: 0.54 },
+  { lane: 2, s: 0.54, e: 0.66 },
+  { lane: 0, s: 0.66, e: 0.80 },
+  { lane: 1, s: 0.80, e: 0.95 },
+  { lane: 0, s: 0.95, e: 1.00 },
 ];
 
-let active = 0;
-const segSp = segs.map((_, i) => new FORMA.Spring(i === 0 ? 1.38 : 1, { stiffness: 280, damping: 18 }));
-const boxSp = new FORMA.Spring(1, { stiffness: 320, damping: 16 });
+const blkEls = hypno.map((b) => {
+  const el = document.createElement('div');
+  el.className = 'ssb-blk';
+  el.style.left = (b.s * 100).toFixed(2) + '%';
+  el.style.width = ((b.e - b.s) * 100 - 0.6).toFixed(2) + '%';
+  el.style.top = laneY[b.lane] + 'px';
+  el.style.background = laneColors[b.lane];
+  blocksWrap.appendChild(el);
+  return el;
+});
 
-function getShares() {
-  const deep = FORMA.clamp(Math.round(Number(FORMA.params.deepShare) || 22), 10, 35);
-  const awake = 6;
-  const rem = 22;
-  const core = Math.max(20, 100 - deep - rem - awake);
-  return [deep, core, rem, awake];
+function fmtDur(mins) {
+  const h = Math.floor(mins / 60);
+  const m = Math.round(mins % 60);
+  return (h > 0 ? h + 'h ' : '') + String(m).padStart(h > 0 ? 2 : 1, '0') + 'm';
 }
 
-function fmtMins(m) {
-  const h = Math.floor(m / 60);
-  const r = Math.round(m % 60);
-  return (h > 0 ? h + 'h ' : '') + r + 'm';
+function fmtClock(offsetMin) {
+  const abs = (23 * 60 + Math.round(offsetMin)) % 1440;
+  const hh = Math.floor(abs / 60);
+  const mm = abs % 60;
+  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
 }
 
-function selectStage(idx) {
-  active = idx;
+function syncTotals() {
   const total = Number(FORMA.params.totalMins) || 462;
-  const shares = getShares();
-  totalEl.textContent = fmtMins(total);
+  const deepPct = Number(FORMA.params.deepShare) || 27;
+  const remPct = 28;
+  const corePct = Math.max(25, 100 - deepPct - remPct);
+  totalEl.textContent = fmtDur(total);
+  remEl.textContent = fmtDur((total * remPct) / 100);
+  coreEl.textContent = fmtDur((total * corePct) / 100);
+  deepEl.textContent = fmtDur((total * deepPct) / 100);
+}
+syncTotals();
+FORMA.onUpdate(syncTotals);
 
-  segs.forEach((s, i) => {
-    s.style.flex = String(shares[i]);
-    s.classList.toggle('is-active', i === idx);
-    segSp[i].set(i === idx ? 1.42 : 0.94);
-  });
-  legs.forEach((l, i) => {
-    l.classList.toggle('is-active', i === idx);
-    l.querySelector('strong').textContent = shares[i] + '%';
-  });
+const posSp = new FORMA.Spring(0.41, { stiffness: 130, damping: 21 });
+const dotYSp = new FORMA.Spring(23, { stiffness: 260, damping: 24 });
 
-  const stageMins = (total * shares[idx]) / 100;
-  focusName.textContent = stages[idx].name;
-  focusName.style.color = stages[idx].color;
-  focusVal.textContent = fmtMins(stageMins) + ' · ' + shares[idx] + '%';
-  boxSp.value = 0.92;
-  boxSp.target = 1;
-  boxSp.impulse(2.4);
+function scrub(clientX) {
+  const r = blocksWrap.getBoundingClientRect();
+  posSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.03, 0.97));
 }
 
-segs.forEach((s, i) => {
-  s.addEventListener('pointerenter', () => { idle.markInput(); selectStage(i); });
-  s.addEventListener('pointerdown', () => { idle.markInput(); selectStage(i); });
-});
-legs.forEach((l, i) => {
-  l.addEventListener('pointerdown', () => { idle.markInput(); selectStage(i); });
-});
+card.addEventListener('pointerdown', (e) => { idle.markInput(); scrub(e.clientX); });
+card.addEventListener('pointermove', (e) => { if (e.buttons > 0) { idle.markInput(); scrub(e.clientX); } });
 
-FORMA.onUpdate(() => selectStage(active));
-selectStage(0);
-
-let lastStep = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
+  const total = Number(FORMA.params.totalMins) || 462;
+
   if (idle.idle) {
-    const step = Math.floor(t / 1.8);
-    if (step !== lastStep) {
-      lastStep = step;
-      selectStage(step % 4);
+    const ph = t % 4.6;
+    if (ph < 1.0) posSp.set(0.41);
+    else if (ph < 1.9) posSp.set(0.82);
+    else if (ph < 2.8) posSp.set(0.92);
+    else if (ph < 3.8) posSp.set(0.61);
+    else posSp.set(0.21);
+  }
+
+  const u = FORMA.clamp(posSp.step(dt), 0.02, 0.98);
+  let activeIdx = 0;
+  for (let i = 0; i < hypno.length; i++) {
+    if (u >= hypno[i].s && u <= hypno[i].e) {
+      activeIdx = i;
+      break;
     }
   }
-  for (let i = 0; i < segs.length; i++) {
-    const sy = segSp[i].step(dt);
-    segs[i].style.transform = 'scaleY(' + sy.toFixed(3) + ')';
-  }
-  focusBox.style.transform = 'scale(' + boxSp.step(dt).toFixed(3) + ')';
+  const blk = hypno[activeIdx];
+  dotYSp.set(laneY[blk.lane] + 15);
+  const dy = dotYSp.step(dt);
+
+  const bw = blocksWrap.clientWidth || 300;
+  cursorEl.style.transform = 'translateX(' + (u * bw).toFixed(1) + 'px)';
+  cdot.style.top = dy.toFixed(1) + 'px';
+  cdot.style.background = laneColors[blk.lane];
+  pdot.style.background = laneColors[blk.lane];
+
+  timeTag.textContent = fmtClock(u * total);
+  const sStr = fmtClock(blk.s * total);
+  const eStr = fmtClock(blk.e * total);
+  const durStr = fmtDur((blk.e - blk.s) * total);
+  pillTxt.textContent = laneNames[blk.lane] + ' · ' + sStr + '–' + eStr + ' (' + durStr + ')';
+
+  blkEls.forEach((el, i) => el.classList.toggle('is-on', i === activeIdx));
+  lanes.forEach((l, i) => l.classList.toggle('is-on', i === blk.lane));
+  legs.forEach((l, i) => l.classList.toggle('is-on', i === blk.lane));
 });
 `,
   },
@@ -6377,120 +7381,159 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '饮水打卡液态加杯微件',
     titleEn: 'Liquid Hydration Glass Add',
-    summaryZh: '透亮玻璃水杯液态饮水微件，点击 +250ml 触发双层波浪晃动冲量与升腾气泡，满杯自动庆贺重置。',
-    summaryEn: 'Interactive glass vessel filling with sloshing dual-layer liquid waves and micro-bubbles on +250ml tap.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑全圆角饮水胶囊微件，内置迷你液态波浪玻璃杯、八格进度条与发光加杯按钮，每添一杯升腾涟漪。',
+    summaryEn: 'Sleek dark stadium hydration pill with miniature sloshing glass tumbler, 8-cup dash meter, and tactile glowing + button.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '水波主色', labelEn: 'Water Color', type: 'color', defaultValue: '#0ea5e9' },
+      { key: 'accent', labelZh: '水波主色', labelEn: 'Water Color', type: 'color', defaultValue: '#38bdf8' },
       { key: 'cupMl', labelZh: '单杯容量', labelEn: 'Cup Size (ml)', type: 'range', defaultValue: 250, min: 150, max: 400, step: 50, unit: 'ml' },
       { key: 'goalMl', labelZh: '每日目标', labelEn: 'Daily Goal', type: 'range', defaultValue: 2000, min: 1200, max: 3000, step: 200, unit: 'ml' },
     ],
     designNotes: {
-      intentZh: '让枯燥的每日饮水记录拥有真实倾倒晃动的水体动感，激发持续打卡意愿。',
-      intentEn: 'Turns hydration logging into a tactile glass-filling ritual with spring wave slosh and rising bubbles.',
+      intentZh: '以极简暗黑胶囊承载日常喝水记录，左侧小玻璃杯真实晃动液面，中部点亮 8 段杯数刻度，右侧一键轻按补水。',
+      intentEn: 'Condenses hydration tracking into a dark stadium capsule combining a miniature sloshing tumbler, 8-cup pips, and glowing + trigger.',
       useCasesZh: ['健康饮水打卡小组件', 'Apple Watch 喝水提醒', '运动补水记录卡片'],
       useCasesEn: ['Daily hydration trackers', 'Watch water-log widgets', 'Workout fluid intake'],
-      engineeringZh: ['液面高度 Spring 与波幅冲量 Spring 叠加双频正弦路径，在 SVG clipPath 玻璃杯内实时渲染。'],
-      engineeringEn: ['Combines level Spring and slosh-amplitude Spring to synthesize dual sine waves clipped inside the glass silhouette.'],
+      engineeringZh: ['液面高度 Spring 与波幅冲量 Spring 叠加正弦液面路径，与 8 段杯数进度格同步更新。'],
+      engineeringEn: ['Combines level and slosh Springs inside a clipped SVG tumbler synced with the 8-pip cup counter.'],
     },
     html: `
-<div class="hga-card" id="hgaCard">
+<div class="hga-pill" id="hgaCard">
+  <div class="hga-ambient"></div>
   <div class="hga-vessel">
-    <svg viewBox="0 0 116 146" width="112" height="142">
+    <svg viewBox="0 0 40 50" width="38" height="48">
       <defs>
         <clipPath id="hgaClip">
-          <path d="M16 12 L100 12 L90 130 C89 136 84 140 78 140 L38 140 C32 140 27 136 26 130 Z" />
+          <path d="M5 4 L35 4 L31.5 43 C31.2 45.2 29.4 47 27 47 L13 47 C10.6 47 8.8 45.2 8.5 43 Z" />
         </clipPath>
+        <linearGradient id="hgaLiqGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7dd3fc" />
+          <stop offset="45%" stop-color="var(--accent)" />
+          <stop offset="100%" stop-color="#1d4ed8" />
+        </linearGradient>
       </defs>
-      <path d="M16 12 L100 12 L90 130 C89 136 84 140 78 140 L38 140 C32 140 27 136 26 130 Z" fill="rgba(14,165,233,0.08)" />
+      <path d="M5 4 L35 4 L31.5 43 C31.2 45.2 29.4 47 27 47 L13 47 C10.6 47 8.8 45.2 8.5 43 Z" fill="rgba(255,255,255,0.03)" />
       <g clip-path="url(#hgaClip)">
-        <path id="hgaWaveBack" fill="var(--accent)" opacity="0.38" />
-        <path id="hgaWaveFront" fill="var(--accent)" opacity="0.88" />
-        <circle id="hgaB1" cx="44" cy="110" r="3" fill="rgba(255,255,255,0.65)" />
-        <circle id="hgaB2" cx="68" cy="122" r="2.2" fill="rgba(255,255,255,0.6)" />
-        <circle id="hgaB3" cx="56" cy="96" r="2.5" fill="rgba(255,255,255,0.55)" />
+        <path id="hgaWaveBack" fill="#60a5fa" opacity="0.38" />
+        <path id="hgaWaveFront" fill="url(#hgaLiqGrad)" opacity="0.95" />
       </g>
-      <path d="M16 12 L100 12 L90 130 C89 136 84 140 78 140 L38 140 C32 140 27 136 26 130 Z" fill="none" stroke="var(--line-strong)" stroke-width="2.4" stroke-linejoin="round" />
-      <path d="M26 24 L32 122" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" />
+      <path d="M5 4 L35 4 L31.5 43 C31.2 45.2 29.4 47 27 47 L13 47 C10.6 47 8.8 45.2 8.5 43 Z" fill="none" stroke="rgba(148,163,184,0.42)" stroke-width="1.3" stroke-linejoin="round" />
+      <path d="M9.5 10 L11.5 41" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-linecap="round" />
     </svg>
   </div>
-  <div class="hga-side">
-    <div class="hga-kicker">HYDRATION</div>
-    <div class="hga-val"><span class="mono" id="hgaMl">1,250</span><span class="hga-unit">ml</span></div>
-    <div class="hga-sub mono" id="hgaGoal">of 2,000 ml · 63%</div>
-    <button class="hga-btn" id="hgaAdd">+ 250 ml</button>
+  <div class="hga-mid">
+    <div class="hga-cups mono" id="hgaCups">4 / 8 CUPS</div>
+    <div class="hga-val"><span class="mono" id="hgaLiters">1.0</span><span class="hga-goal mono" id="hgaGoal"> / 2.0 L</span></div>
+    <div class="hga-pips" id="hgaPips"></div>
   </div>
+  <button class="hga-btn" id="hgaAdd" aria-label="Add cup">+</button>
 </div>`,
     css: `
-.hga-card {
-  width: 374px;
-  border-radius: 28px;
-  padding: 18px 24px 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 38px rgba(15,23,42,0.09);
+.hga-pill {
+  position: relative;
+  width: 288px;
+  height: 82px;
+  border-radius: 999px;
+  padding: 0 20px 0 22px;
+  background: linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
   cursor: pointer;
+  user-select: none;
 }
-[data-theme="dark"] .hga-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+[data-theme="light"] .hga-pill {
+  background: linear-gradient(180deg, #151c2c, #0a0e18);
+}
+.hga-ambient {
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  width: 120px;
+  height: 74px;
+  transform: translateY(-50%);
+  background: radial-gradient(ellipse, var(--accent) 0%, transparent 72%);
+  opacity: 0.22;
+  filter: blur(20px);
+  pointer-events: none;
 }
 .hga-vessel {
-  width: 112px;
-  height: 142px;
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 48px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.hga-side {
+.hga-mid {
+  position: relative;
+  z-index: 2;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
-.hga-kicker {
-  font-size: 10px;
+.hga-cups {
+  font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ink-3);
+  color: rgba(148,163,184,0.68);
 }
 .hga-val {
   display: flex;
   align-items: baseline;
-  gap: 4px;
-  font-size: 32px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
 }
-.hga-unit {
-  font-size: 13px;
+.hga-goal {
+  font-size: 9.5px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: rgba(148,163,184,0.62);
 }
-.hga-sub {
-  font-size: 11.5px;
-  color: var(--ink-2);
-  margin-bottom: 6px;
+.hga-pips {
+  margin-top: 3px;
+  display: flex;
+  gap: 3.5px;
+}
+.hga-pip {
+  width: 11px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.1);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.hga-pip.is-on {
+  background: linear-gradient(90deg, #3b82f6, #7dd3fc);
+  box-shadow: 0 0 8px rgba(56,189,248,0.65);
 }
 .hga-btn {
+  position: relative;
+  z-index: 2;
   appearance: none;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13.5px;
-  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(96,165,250,0.42);
+  background: radial-gradient(circle at 50% 30%, rgba(59,130,246,0.28), rgba(15,23,42,0.85));
+  color: #e0f2fe;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  width: fit-content;
-  box-shadow: 0 10px 22px rgba(14,165,233,0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(59,130,246,0.28);
   will-change: transform;
 }
 `,
@@ -6499,33 +7542,43 @@ const card = document.getElementById('hgaCard');
 const addBtn = document.getElementById('hgaAdd');
 const waveFront = document.getElementById('hgaWaveFront');
 const waveBack = document.getElementById('hgaWaveBack');
-const mlEl = document.getElementById('hgaMl');
+const cupsEl = document.getElementById('hgaCups');
+const litersEl = document.getElementById('hgaLiters');
 const goalEl = document.getElementById('hgaGoal');
-const bubbles = [document.getElementById('hgaB1'), document.getElementById('hgaB2'), document.getElementById('hgaB3')];
-const idle = FORMA.createIdleController(card, 2400);
+const pipsWrap = document.getElementById('hgaPips');
+const idle = FORMA.createIdleController(card, 2500);
 
-let ml = 1000;
+const pipEls = [];
+for (let i = 0; i < 8; i++) {
+  const p = document.createElement('span');
+  p.className = 'hga-pip';
+  pipsWrap.appendChild(p);
+  pipEls.push(p);
+}
+
+let cupCount = 4;
 const levelSp = new FORMA.Spring(0.5, { stiffness: 120, damping: 16 });
-const sloshSp = new FORMA.Spring(0, { stiffness: 180, damping: 7 });
+const sloshSp = new FORMA.Spring(0, { stiffness: 180, damping: 8 });
 const btnSp = new FORMA.Spring(1, { stiffness: 360, damping: 15 });
 
-function addCup() {
+function setCups(n) {
   const cup = Number(FORMA.params.cupMl) || 250;
   const goal = Number(FORMA.params.goalMl) || 2000;
-  ml = ml >= goal ? cup : Math.min(goal, ml + cup);
-  levelSp.set(ml / goal);
-  sloshSp.impulse(12);
-  btnSp.value = 0.88;
+  const totalCups = Math.max(4, Math.round(goal / cup));
+  cupCount = FORMA.clamp(n, 1, totalCups);
+  levelSp.set(cupCount / totalCups);
+  sloshSp.impulse(8);
+  btnSp.value = 0.86;
   btnSp.target = 1;
   btnSp.impulse(3.2);
 }
 
-function syncBtn() {
+function addCup() {
   const cup = Number(FORMA.params.cupMl) || 250;
-  addBtn.textContent = '+ ' + cup + ' ml';
+  const goal = Number(FORMA.params.goalMl) || 2000;
+  const totalCups = Math.max(4, Math.round(goal / cup));
+  setCups(cupCount >= totalCups ? 3 : cupCount + 1);
 }
-syncBtn();
-FORMA.onUpdate(syncBtn);
 
 card.addEventListener('pointerdown', () => {
   idle.markInput();
@@ -6533,49 +7586,50 @@ card.addEventListener('pointerdown', () => {
 });
 
 function buildWavePath(yBase, amp, phase) {
-  let d = 'M 10 ' + yBase.toFixed(1);
-  for (let x = 10; x <= 106; x += 6) {
-    const y = yBase + Math.sin(x * 0.085 + phase) * amp;
+  let d = 'M 2 ' + yBase.toFixed(1);
+  for (let x = 2; x <= 38; x += 3) {
+    const y = yBase + Math.sin(x * 0.24 + phase) * amp;
     d += ' L ' + x + ' ' + y.toFixed(1);
   }
-  return d + ' L 106 146 L 10 146 Z';
+  return d + ' L 38 50 L 2 50 Z';
 }
 
 let lastStep = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
+  const cup = Number(FORMA.params.cupMl) || 250;
   const goal = Number(FORMA.params.goalMl) || 2000;
+  const totalCups = Math.max(4, Math.round(goal / cup));
 
   if (idle.idle) {
-    const step = Math.floor(t / 1.9);
+    const step = Math.floor(t / 0.92);
     if (step !== lastStep) {
       lastStep = step;
-      addCup();
+      const target = 4 + (step % 4);
+      setCups(Math.min(totalCups, target));
     }
   }
 
-  const lvl = FORMA.clamp(levelSp.step(dt), 0.04, 1);
+  const lvl = FORMA.clamp(levelSp.step(dt), 0.08, 1);
   const slosh = Math.abs(sloshSp.step(dt));
   const bs = btnSp.step(dt);
 
-  const yBase = 136 - lvl * 114;
-  const amp = 2.6 + Math.min(9.5, slosh * 1.4);
-  waveFront.setAttribute('d', buildWavePath(yBase, amp, t * 3.8));
-  waveBack.setAttribute('d', buildWavePath(yBase - 2, amp * 0.85, -t * 2.9 + 1.4));
+  const yBase = 45 - lvl * 35;
+  const amp = 1.1 + Math.min(3.5, slosh * 0.45);
+  waveFront.setAttribute('d', buildWavePath(yBase, amp, t * 4.2));
+  waveBack.setAttribute('d', buildWavePath(yBase - 1.2, amp * 0.8, -t * 3.1 + 1.2));
 
-  for (let i = 0; i < bubbles.length; i++) {
-    const prog = (t * (0.45 + i * 0.14) + i * 0.37) % 1;
-    const by = 138 - prog * (132 - yBase);
-    const bx = 40 + i * 16 + Math.sin(t * 3 + i * 2) * 3;
-    bubbles[i].setAttribute('cx', bx.toFixed(1));
-    bubbles[i].setAttribute('cy', by.toFixed(1));
-    bubbles[i].setAttribute('opacity', (by > yBase + 6 ? (1 - prog) * 0.75 : 0).toFixed(2));
-  }
-
-  const shownMl = Math.round(lvl * goal);
-  mlEl.textContent = shownMl.toLocaleString('en-US');
-  goalEl.textContent = 'of ' + goal.toLocaleString('en-US') + ' ml · ' + Math.round(lvl * 100) + '%';
+  const liters = (cupCount * cup) / 1000;
+  const litStr = Number.isInteger(liters * 10) ? liters.toFixed(1) : liters.toFixed(2);
+  cupsEl.textContent = cupCount + ' / ' + totalCups + ' CUPS';
+  litersEl.textContent = litStr;
+  goalEl.textContent = ' / ' + (goal / 1000).toFixed(1) + ' L';
   addBtn.style.transform = 'scale(' + bs.toFixed(3) + ')';
+
+  const filledPips = Math.round((cupCount / totalCups) * 8);
+  for (let i = 0; i < 8; i++) {
+    pipEls[i].classList.toggle('is-on', i < filledPips);
+  }
 });
 `,
   },
@@ -6587,163 +7641,228 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '电动百叶窗开合调节盒',
     titleEn: 'Motorized Blinds Slat Slider',
-    summaryZh: '建筑感电动百叶窗开合控制盒，拖拽底杆时 8 片金属叶片在弹簧驱动下顺滑翻转并透出晴空日光。',
-    summaryEn: 'Architectural window blind slats opening and tilting smoothly via spring physics as handle drags.',
+    summaryZh: '纯净白底建筑感电动百叶窗微件，拖拽右侧钴蓝竖向滑块同步收起多层金属叶片并透出柔蓝晴空日光。',
+    summaryEn: 'Clean white HomeKit blind card pairing an architectural sunlit pane with retracting slats and vertical cobalt handle rail.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '日光色温', labelEn: 'Daylight Hue', type: 'color', defaultValue: '#38bdf8' },
-      { key: 'slatCount', labelZh: '叶片片数', labelEn: 'Slat Count', type: 'range', defaultValue: 8, min: 5, max: 11, step: 1 },
+      { key: 'accent', labelZh: '滑块主色', labelEn: 'Slider Accent', type: 'color', defaultValue: '#2563eb' },
+      { key: 'slatCount', labelZh: '叶片片数', labelEn: 'Slat Count', type: 'range', defaultValue: 9, min: 6, max: 12, step: 1 },
     ],
     designNotes: {
-      intentZh: '直接操控窗扇本身来调节开合与透光率，将物理百叶结构映射为直观可拖拉的智能家居卡片。',
-      intentEn: 'Turns the window blind itself into a direct-manipulation HomeKit control with live daylight luminance.',
+      intentZh: '去除文字冗余，直接以窗框叶片结构与右侧带微刻度的钴蓝竖向滑块呈现最直观的 HomeKit 百叶窗交互。',
+      intentEn: 'Eliminates text clutter in favor of direct architectural window-pane slats linked to a vertical ticked cobalt slider.',
       useCasesZh: ['HomeKit 电动窗帘控制', '会议室遮阳帘面板', '酒店智能遮光调节'],
       useCasesEn: ['HomeKit motorized blinds', 'Smart shade panels', 'Architectural daylight controls'],
-      engineeringZh: ['单值开合 Spring 同时驱动叶片旋转厚度、收拢高度与背景天空日光透明度。'],
-      engineeringEn: ['A single openness Spring drives slat compression, tilt thickness, and sunlit sky backdrop intensity.'],
+      engineeringZh: ['单值开合 Spring 同步驱动叶片向上收拢高度、窗面日光倾斜折射层与右侧竖向滑块胶囊位移。'],
+      engineeringEn: ['One openness Spring synchronizes slat retraction height, diagonal window sheen, and vertical cobalt thumb position.'],
     },
     html: `
 <div class="cbs-card" id="cbsCard">
   <div class="cbs-window" id="cbsWin">
-    <div class="cbs-sky" id="cbsSky"><div class="cbs-sun"></div></div>
+    <div class="cbs-sky" id="cbsSky">
+      <div class="cbs-beam"></div>
+    </div>
+    <div class="cbs-headrail">
+      <span class="cbs-hr-dot"></span>
+    </div>
     <div class="cbs-slats" id="cbsSlats"></div>
-    <div class="cbs-bar" id="cbsBar"><span class="cbs-grip"></span></div>
+    <div class="cbs-hem" id="cbsBar"><span class="cbs-hem-pill"></span></div>
   </div>
-  <div class="cbs-side">
-    <div class="cbs-kicker">LIVING WINDOW</div>
-    <div class="cbs-pct mono" id="cbsPct">58%</div>
-    <div class="cbs-state" id="cbsState">Partially Open</div>
-    <div class="cbs-sub">Drag blind bar up or down to tilt &amp; raise slats.</div>
+  <div class="cbs-rail-col" id="cbsRailCol">
+    <div class="cbs-ticks">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cbs-rail">
+      <div class="cbs-rail-fill" id="cbsRailFill"></div>
+      <div class="cbs-thumb" id="cbsThumb"><span></span></div>
+    </div>
   </div>
 </div>`,
     css: `
 .cbs-card {
-  width: 396px;
-  border-radius: 28px;
-  padding: 18px 22px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 38px rgba(15,23,42,0.09);
+  width: 274px;
+  height: 186px;
+  border-radius: 22px;
+  padding: 16px 18px 16px 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
   display: flex;
-  align-items: center;
-  gap: 22px;
+  align-items: stretch;
+  gap: 14px;
+  user-select: none;
 }
 [data-theme="dark"] .cbs-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
 }
 .cbs-window {
   position: relative;
-  width: 158px;
-  height: 174px;
-  flex-shrink: 0;
-  border-radius: 18px;
+  flex: 1;
+  border-radius: 13px;
   overflow: hidden;
-  border: 2px solid var(--line-strong);
-  background: #0f172a;
+  border: 1.4px solid rgba(148,163,184,0.28);
+  background: #f1f7fe;
   cursor: ns-resize;
   touch-action: none;
 }
 .cbs-sky {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--accent) 0%, #bae6fd 58%, #fef3c7 100%);
+  background: linear-gradient(180deg, #dbeeff 0%, #eef6ff 60%, #f8fbff 100%);
+  overflow: hidden;
 }
-.cbs-sun {
+.cbs-beam {
   position: absolute;
-  right: 22px;
-  top: 20px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #fffbeb;
-  box-shadow: 0 0 28px #fde047;
+  inset: -20px;
+  background: linear-gradient(122deg, transparent 22%, rgba(255,255,255,0.75) 36%, transparent 48%, rgba(255,255,255,0.5) 62%, transparent 72%);
 }
-.cbs-slats {
+.cbs-headrail {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  padding: 6px 6px 0;
+  height: 11px;
+  background: linear-gradient(180deg, #ffffff, #e8eef6);
+  border-bottom: 1px solid rgba(148,163,184,0.26);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 7px;
+  z-index: 3;
+}
+.cbs-hr-dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cbs-slats {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  padding: 2px 3px 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  background: rgba(241,245,249,0.55);
+  overflow: hidden;
   pointer-events: none;
+  z-index: 2;
 }
 .cbs-slat {
   width: 100%;
-  height: 14px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #f8fafc, #cbd5e1);
-  box-shadow: 0 2px 4px rgba(15,23,42,0.22);
-  transform-origin: center;
+  height: 8.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #edf2f8 78%, #d6e0ec 100%);
+  box-shadow: 0 1px 2px rgba(15,23,42,0.08);
+  flex-shrink: 0;
 }
-[data-theme="dark"] .cbs-slat {
-  background: linear-gradient(180deg, #3f4350, #232630);
-}
-.cbs-bar {
+.cbs-hem {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--card-bg);
-  border: 1px solid var(--line-strong);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(180deg, #f8fafc, #dfe7f2);
+  border-bottom: 1px solid rgba(148,163,184,0.34);
+  box-shadow: 0 3px 8px rgba(15,23,42,0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+}
+.cbs-hem-pill {
+  width: 18px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--accent);
+  opacity: 0.8;
+}
+.cbs-rail-col {
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.cbs-ticks {
+  height: 116px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.cbs-ticks span {
+  width: 4px;
+  height: 1px;
+  background: rgba(148,163,184,0.45);
+}
+.cbs-ticks span:nth-child(odd) {
+  width: 6px;
+}
+.cbs-rail {
+  position: relative;
+  width: 4px;
+  height: 124px;
+  border-radius: 99px;
+  background: #e6ecf5;
+}
+[data-theme="dark"] .cbs-rail {
+  background: rgba(255,255,255,0.12);
+}
+.cbs-rail-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  border-radius: 99px;
+  background: linear-gradient(0deg, var(--accent), #60a5fa);
+}
+.cbs-thumb {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 13px;
+  height: 24px;
+  margin-left: -6.5px;
+  margin-bottom: -12px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #60a5fa, var(--accent));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.55);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
-.cbs-grip {
-  width: 28px;
-  height: 3px;
+.cbs-thumb span {
+  width: 5px;
+  height: 1.5px;
   border-radius: 99px;
-  background: var(--ink-3);
-}
-.cbs-side {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cbs-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
-}
-.cbs-pct {
-  font-size: 38px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.cbs-state {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.cbs-sub {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-2);
+  background: rgba(255,255,255,0.85);
 }
 `,
     js: `
+const card = document.getElementById('cbsCard');
 const win = document.getElementById('cbsWin');
+const railCol = document.getElementById('cbsRailCol');
 const sky = document.getElementById('cbsSky');
 const slatsWrap = document.getElementById('cbsSlats');
 const bar = document.getElementById('cbsBar');
-const pctEl = document.getElementById('cbsPct');
-const stateEl = document.getElementById('cbsState');
-const idle = FORMA.createIdleController(document.getElementById('cbsCard'), 2300);
+const railFill = document.getElementById('cbsRailFill');
+const thumb = document.getElementById('cbsThumb');
+const idle = FORMA.createIdleController(card, 2500);
 
 let slatEls = [];
 function buildSlats() {
-  const n = Math.round(Number(FORMA.params.slatCount) || 8);
+  const n = Math.round(Number(FORMA.params.slatCount) || 9);
   slatsWrap.innerHTML = '';
   slatEls = [];
   for (let i = 0; i < n; i++) {
@@ -6756,38 +7875,42 @@ function buildSlats() {
 buildSlats();
 FORMA.onUpdate(buildSlats);
 
-const openSp = new FORMA.Spring(0.56, { stiffness: 150, damping: 20 });
+const openSp = new FORMA.Spring(0.24, { stiffness: 120, damping: 20 });
 let dragging = false;
 
 function scrub(clientY) {
   const r = win.getBoundingClientRect();
-  const closedRatio = FORMA.clamp((clientY - r.top) / r.height, 0.12, 0.96);
-  openSp.set(1 - (closedRatio - 0.12) / 0.84);
+  const ratio = FORMA.clamp(1 - (clientY - r.top) / r.height, 0.08, 0.92);
+  openSp.set(ratio);
 }
 
 win.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e.clientY); });
+railCol.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e.clientY); });
 window.addEventListener('pointermove', (e) => { if (!dragging) return; idle.markInput(); scrub(e.clientY); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    openSp.set(0.5 + Math.sin(t * 0.85) * 0.46);
+    const ph = (t % 4.0) / 4.0;
+    const wave = ph < 0.82 ? 0.16 + (ph / 0.82) * 0.72 : 0.88 - ((ph - 0.82) / 0.18) * 0.72;
+    openSp.set(FORMA.clamp(wave, 0.14, 0.9));
   }
-  const open = FORMA.clamp(openSp.step(dt), 0, 1);
+  const open = FORMA.clamp(openSp.step(dt), 0.06, 0.94);
   const closed = 1 - open;
-  const H = 170;
-  const coverH = 26 + closed * (H - 36);
-  slatsWrap.style.height = (coverH - 8).toFixed(1) + 'px';
-  bar.style.top = (coverH - 6).toFixed(1) + 'px';
 
-  const tiltScale = 0.28 + closed * 0.72;
+  const winH = win.clientHeight || 152;
+  const coverH = 18 + closed * (winH - 42);
+  slatsWrap.style.height = Math.max(10, coverH - 11).toFixed(1) + 'px';
+  bar.style.top = coverH.toFixed(1) + 'px';
+
+  const tiltScale = 0.45 + closed * 0.55;
   for (let i = 0; i < slatEls.length; i++) {
     slatEls[i].style.transform = 'scaleY(' + tiltScale.toFixed(3) + ')';
   }
-  sky.style.opacity = (0.35 + open * 0.65).toFixed(3);
-  pctEl.textContent = Math.round(open * 100) + '%';
-  stateEl.textContent = open > 0.86 ? 'Full Daylight' : (open < 0.15 ? 'Privacy Closed' : 'Partially Open');
+  sky.style.opacity = (0.5 + open * 0.5).toFixed(3);
+  railFill.style.height = (open * 100).toFixed(1) + '%';
+  thumb.style.bottom = (open * 100).toFixed(1) + '%';
 });
 `,
   },
@@ -6799,195 +7922,222 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '新风风速多档叶片控钮',
     titleEn: 'Multi-Speed Fan Blade Control',
-    summaryZh: '精密五叶新风风扇控钮，在关闭、1、2、3 与强劲档位间平滑加减速旋转并伴随气流光环。',
-    summaryEn: 'Precision 5-blade fan rotor smoothly accelerating across Off / 1 / 2 / 3 / Turbo speed levels.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗黑精密三叶涡轮新风风扇，外围双段冰蓝气流弧随 0 / 1 / 2 / 3 档位平滑提速并联动底部发光切钮。',
+    summaryEn: 'Dark metallic 3-blade turbine rotor with luminous outer airflow arcs and compact 4-speed pill selector (0 / 1 / 2 / 3).',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'accent', labelZh: '风速强调色', labelEn: 'Airflow Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '风速强调色', labelEn: 'Airflow Accent', type: 'color', defaultValue: '#38bdf8' },
       { key: 'turboRpm', labelZh: '强劲转速倍率', labelEn: 'Turbo Speed', type: 'range', defaultValue: 1.0, min: 0.6, max: 1.6, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '用真实角速度惯性代替生硬的 CSS 匀速旋转，让每一档风速切换都具备电机加减速质感。',
-      intentEn: 'Models true angular velocity inertia across five fan speeds rather than abrupt CSS animation swaps.',
+      intentZh: '以暗黑金属三叶涡轮配双段发光气流弧展现精密电机质感，底部紧凑四档胶囊滑块轻盈切换停机至三档。',
+      intentEn: 'Pairs a dark sculpted 3-blade turbine housing and glowing dual airflow arcs with a sleek 0–3 speed pill dock below.',
       useCasesZh: ['智能新风与空气净化器', '车载空调风量控件', '桌面智能风扇控制器'],
       useCasesEn: ['Air purifier fan controls', 'Smart HVAC speed pills', 'Automotive climate UI'],
-      engineeringZh: ['用角速度 Spring 积分累加旋转角度，并根据当前转速动态调制风流光环透明度与 CFM 读数。'],
-      engineeringEn: ['Integrates a spring-damped angular velocity to accumulate rotor angle and scale airflow ring opacity.'],
+      engineeringZh: ['角速度 Spring 积分驱动叶片旋转角度，并按实时转速线性增强外圈冰蓝气流弧亮度与转速。'],
+      engineeringEn: ['Integrates a spring-smoothed angular velocity to rotate the 3 blades and intensify outer cyan airflow arcs.'],
     },
     html: `
-<div class="fsb-card" id="fsbCard">
-  <div class="fsb-top">
-    <div class="fsb-rotor-box">
-      <div class="fsb-wind" id="fsbWind"></div>
-      <svg class="fsb-svg" id="fsbRotor" viewBox="0 0 120 120" width="106" height="106">
-        <g fill="var(--ink)" opacity="0.88">
-          <path d="M60 60 C52 38 42 18 60 12 C76 16 74 40 60 60 Z" transform="rotate(0 60 60)" />
-          <path d="M60 60 C52 38 42 18 60 12 C76 16 74 40 60 60 Z" transform="rotate(72 60 60)" />
-          <path d="M60 60 C52 38 42 18 60 12 C76 16 74 40 60 60 Z" transform="rotate(144 60 60)" />
-          <path d="M60 60 C52 38 42 18 60 12 C76 16 74 40 60 60 Z" transform="rotate(216 60 60)" />
-          <path d="M60 60 C52 38 42 18 60 12 C76 16 74 40 60 60 Z" transform="rotate(288 60 60)" />
+<div class="fsb-root" id="fsbCard">
+  <div class="fsb-housing">
+    <div class="fsb-ambient" id="fsbAmbient"></div>
+    <svg class="fsb-svg" viewBox="0 0 180 180" width="164" height="164">
+      <defs>
+        <radialGradient id="fsbFaceGrad" cx="50%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#171f2e" />
+          <stop offset="100%" stop-color="#070a10" />
+        </radialGradient>
+        <linearGradient id="fsbBladeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#475569" />
+          <stop offset="45%" stop-color="#1e293b" />
+          <stop offset="100%" stop-color="#0b1019" />
+        </linearGradient>
+      </defs>
+      <!-- Outer airflow arcs -->
+      <g id="fsbWind">
+        <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+        <circle cx="90" cy="90" r="76" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="68 91" opacity="0.65" style="filter:drop-shadow(0 0 6px rgba(56,189,248,0.65));" />
+        <circle cx="90" cy="90" r="69" fill="none" stroke="#93c5fd" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="36 108" stroke-dashoffset="40" opacity="0.45" />
+      </g>
+      <!-- Shroud body -->
+      <circle cx="90" cy="90" r="61" fill="url(#fsbFaceGrad)" stroke="rgba(255,255,255,0.09)" stroke-width="1.2" />
+      <circle cx="90" cy="90" r="53" fill="#070a10" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+      <!-- 3 Sculpted aerodynamic turbine blades -->
+      <g id="fsbRotor" transform="translate(90 90)">
+        <g>
+          <path d="M0 0 C-14 -14 -20 -36 -4 -46 C10 -50 18 -30 8 -8 Z" fill="url(#fsbBladeGrad)" stroke="rgba(148,163,184,0.34)" stroke-width="1" transform="rotate(0)" />
+          <path d="M0 0 C-14 -14 -20 -36 -4 -46 C10 -50 18 -30 8 -8 Z" fill="url(#fsbBladeGrad)" stroke="rgba(148,163,184,0.34)" stroke-width="1" transform="rotate(120)" />
+          <path d="M0 0 C-14 -14 -20 -36 -4 -46 C10 -50 18 -30 8 -8 Z" fill="url(#fsbBladeGrad)" stroke="rgba(148,163,184,0.34)" stroke-width="1" transform="rotate(240)" />
         </g>
-        <circle cx="60" cy="60" r="14" fill="var(--card-bg)" stroke="var(--accent)" stroke-width="3.5" />
-        <circle cx="60" cy="60" r="4.5" fill="var(--accent)" />
-      </svg>
-    </div>
-    <div class="fsb-meta">
-      <div class="fsb-kicker">FRESH AIR PURIFIER</div>
-      <div class="fsb-mode" id="fsbMode">Speed 2</div>
-      <div class="fsb-cfm mono" id="fsbCfm">240 m³/h · 31 dB</div>
-    </div>
+        <circle r="13" fill="#101622" stroke="rgba(147,197,253,0.34)" stroke-width="1.3" />
+        <circle r="3.5" fill="var(--accent)" id="fsbHubDot" />
+      </g>
+    </svg>
   </div>
   <div class="fsb-pills" id="fsbPills">
-    <button class="fsb-pill" data-lvl="0">Off</button>
-    <button class="fsb-pill" data-lvl="1">1</button>
-    <button class="fsb-pill is-active" data-lvl="2">2</button>
-    <button class="fsb-pill" data-lvl="3">3</button>
-    <button class="fsb-pill" data-lvl="4">Turbo</button>
+    <div class="fsb-slider" id="fsbSlider"></div>
+    <button class="fsb-pill" data-lvl="0"><span class="fsb-pdot"></span><span class="mono">0</span></button>
+    <button class="fsb-pill" data-lvl="1"><span class="fsb-pdot"></span><span class="mono">1</span></button>
+    <button class="fsb-pill is-active" data-lvl="2"><span class="fsb-pdot"></span><span class="mono">2</span></button>
+    <button class="fsb-pill" data-lvl="3"><span class="fsb-pdot"></span><span class="mono">3</span></button>
   </div>
 </div>`,
     css: `
-.fsb-card {
-  width: 394px;
-  border-radius: 28px;
-  padding: 18px 20px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 38px rgba(15,23,42,0.09);
-}
-[data-theme="dark"] .fsb-card {
-  box-shadow: 0 22px 46px rgba(0,0,0,0.52);
-}
-.fsb-top {
+.fsb-root {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 16px;
+  gap: 14px;
+  user-select: none;
 }
-.fsb-rotor-box {
+.fsb-housing {
   position: relative;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
+  width: 164px;
+  height: 164px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  cursor: pointer;
 }
-.fsb-wind {
+.fsb-ambient {
   position: absolute;
-  inset: -6px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
-  border: 2px dashed var(--accent);
-  opacity: 0.35;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  opacity: 0.16;
+  filter: blur(24px);
   pointer-events: none;
-  will-change: transform, opacity;
 }
 .fsb-svg {
-  will-change: transform;
-}
-.fsb-kicker {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
-}
-.fsb-mode {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  margin: 2px 0;
-}
-.fsb-cfm {
-  font-size: 12px;
-  color: var(--ink-2);
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 18px 34px rgba(0,0,0,0.72));
 }
 .fsb-pills {
+  position: relative;
+  width: 160px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  padding: 4px;
-  border-radius: 15px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #121722, #090c12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.fsb-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(59,130,246,0.42), rgba(29,78,216,0.52));
+  border: 1px solid rgba(147,197,253,0.55);
+  box-shadow: 0 0 14px rgba(59,130,246,0.45);
+  pointer-events: none;
+  will-change: transform;
 }
 .fsb-pill {
+  position: relative;
+  z-index: 2;
   appearance: none;
   border: none;
   background: transparent;
-  padding: 9px 4px;
-  border-radius: 11px;
-  font-size: 12px;
+  padding: 5px 4px;
+  border-radius: 99px;
+  font-size: 9px;
   font-weight: 700;
-  color: var(--ink-2);
+  color: rgba(148,163,184,0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, transform 130ms ease;
+  transition: color 180ms ease;
 }
-.fsb-pill:active { transform: scale(0.92); }
 .fsb-pill.is-active {
-  background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 6px 14px rgba(0,122,255,0.28);
+}
+.fsb-pdot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(148,163,184,0.35);
+}
+.fsb-pill.is-active .fsb-pdot {
+  background: #7dd3fc;
+  box-shadow: 0 0 6px var(--accent);
 }
 `,
     js: `
 const card = document.getElementById('fsbCard');
 const rotor = document.getElementById('fsbRotor');
 const wind = document.getElementById('fsbWind');
-const modeEl = document.getElementById('fsbMode');
-const cfmEl = document.getElementById('fsbCfm');
-const pills = Array.from(card.querySelectorAll('.fsb-pill'));
-const idle = FORMA.createIdleController(card, 2300);
+const ambient = document.getElementById('fsbAmbient');
+const hubDot = document.getElementById('fsbHubDot');
+const pillsWrap = document.getElementById('fsbPills');
+const slider = document.getElementById('fsbSlider');
+const pills = Array.from(pillsWrap.querySelectorAll('.fsb-pill'));
+const idle = FORMA.createIdleController(card, 2500);
 
-const specs = [
-  { name: 'Standby', rpm: 0, cfm: 0, db: 18 },
-  { name: 'Speed 1 · Quiet', rpm: 140, cfm: 120, db: 23 },
-  { name: 'Speed 2 · Auto', rpm: 280, cfm: 240, db: 31 },
-  { name: 'Speed 3 · High', rpm: 460, cfm: 390, db: 41 },
-  { name: 'Turbo Boost', rpm: 740, cfm: 560, db: 52 },
-];
-
+const rpms = [0, 150, 320, 620];
 let level = 2;
-const velSp = new FORMA.Spring(280, { stiffness: 65, damping: 14 });
-let angle = 0;
+const velSp = new FORMA.Spring(320, { stiffness: 70, damping: 14 });
+const posSp = new FORMA.Spring(2, { stiffness: 280, damping: 24 });
+let angle = 24;
+let windAng = 0;
 
 function setLevel(lvl) {
   level = lvl;
+  posSp.set(lvl);
   pills.forEach((p, i) => p.classList.toggle('is-active', i === lvl));
-  modeEl.textContent = specs[lvl].name;
-  cfmEl.textContent = specs[lvl].cfm + ' m³/h · ' + specs[lvl].db + ' dB';
 }
 
 pills.forEach((p, i) => {
-  p.addEventListener('pointerdown', () => {
+  p.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
     idle.markInput();
     setLevel(i);
   });
 });
+card.addEventListener('pointerdown', () => {
+  idle.markInput();
+  setLevel((level + 1) % 4);
+});
 setLevel(2);
 
-let lastStep = -1;
-const demoSeq = [1, 2, 4, 3, 0, 2];
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   const mult = Number(FORMA.params.turboRpm) || 1.0;
   if (idle.idle) {
-    const step = Math.floor(t / 1.9);
-    if (step !== lastStep) {
-      lastStep = step;
-      setLevel(demoSeq[step % demoSeq.length]);
+    const cyc = t % 4.6;
+    const phase = cyc < 1.8 ? 2 : cyc < 3.6 ? 3 : 0;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      setLevel(phase);
     }
   }
-  velSp.set(specs[level].rpm * mult);
+  velSp.set(rpms[level] * mult);
   const vel = Math.max(0, velSp.step(dt));
+  const x = posSp.step(dt);
+
   angle = (angle + vel * dt) % 360;
-  rotor.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
-  wind.style.transform = 'rotate(' + (-angle * 0.45).toFixed(1) + 'deg)';
-  wind.style.opacity = FORMA.clamp(vel / 620, 0, 0.72).toFixed(3);
+  windAng = (windAng - vel * 0.25 * dt) % 360;
+  rotor.setAttribute('transform', 'translate(90 90) rotate(' + angle.toFixed(1) + ')');
+  wind.setAttribute('transform', 'rotate(' + windAng.toFixed(1) + ' 90 90)');
+
+  const intensity = FORMA.clamp(vel / 540, 0.08, 1);
+  wind.setAttribute('opacity', (0.2 + intensity * 0.8).toFixed(2));
+  ambient.style.opacity = (0.06 + intensity * 0.24).toFixed(2);
+  hubDot.setAttribute('opacity', (0.25 + intensity * 0.75).toFixed(2));
+
+  const bw = (pillsWrap.clientWidth - 6 - 9) / 4;
+  slider.style.width = bw.toFixed(1) + 'px';
+  slider.style.transform = 'translateX(' + (x * (bw + 3)).toFixed(2) + 'px)';
 });
 `,
   },
@@ -6999,170 +8149,230 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '氛围台灯无级调光柱',
     titleEn: 'Ambient Lamp Dimmer Column',
-    summaryZh: 'HomeKit 风格竖向建筑氛围调光柱，随拖拉亮度百分比等比辐射温暖琥珀环境光晕。',
-    summaryEn: 'Vertical dimmer column radiating warm amber architectural glow proportionally to brightness.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底建筑吊灯调光微件，拖动底部冰蓝胶囊滑条实时调节圆顶吊灯的锥形体积光束与地面光斑。',
+    summaryEn: 'Clean white HomeKit pendant dome lamp card with volumetric conical light beam and horizontal cobalt pill dimmer.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '暖光色泽', labelEn: 'Lamp Hue', type: 'color', defaultValue: '#f59e0b' },
-      { key: 'kelvin', labelZh: '色温 (K)', labelEn: 'Color Temp', type: 'range', defaultValue: 2700, min: 2000, max: 5000, step: 100, unit: 'K' },
+      { key: 'accent', labelZh: '光束主色', labelEn: 'Lamp Hue', type: 'color', defaultValue: '#2563eb' },
+      { key: 'kelvin', labelZh: '色温 (K)', labelEn: 'Color Temp', type: 'range', defaultValue: 4800, min: 2700, max: 6500, step: 100, unit: 'K' },
     ],
     designNotes: {
-      intentZh: '以极具实体触感的竖直光柱取代细窄滑条，在拖动同时以卡片周身琥珀光晕预览室内亮度。',
-      intentEn: 'Replaces thin sliders with a sculpted HomeKit vertical dimmer column casting live ambient warmth.',
+      intentZh: '以极简建筑穹顶吊灯剪影和实时锥形体积光束可视化室内照度，底部圆润滑条提供细腻无级调光反馈。',
+      intentEn: 'Visualizes room brightness directly via a suspended dome lamp casting a dynamic conical light pool above a pill dimmer.',
       useCasesZh: ['HomeKit 卧室台灯调光', '壁灯与灯带无级控制', '酒店床头氛围控制'],
       useCasesEn: ['HomeKit dimmer controls', 'Smart lamp overlays', 'Bedside ambient panels'],
-      engineeringZh: ['亮度 Spring 同步映射光柱填充高度、外围径向环境光晕与瓦特功耗估算。'],
-      engineeringEn: ['One brightness Spring synchronizes column fill height, ambient radial glow, and wattage estimate.'],
+      engineeringZh: ['单亮度 Spring 同步驱动吊灯体积光束透明度、地面柔光椭圆强度与底部蓝条滑块位移。'],
+      engineeringEn: ['One brightness Spring synchronizes conical beam intensity, floor reflection pool, and horizontal slider fill.'],
     },
     html: `
 <div class="ald-card" id="aldCard">
-  <div class="ald-aura" id="aldAura"></div>
-  <div class="ald-col" id="aldCol">
-    <div class="ald-fill" id="aldFill"></div>
-    <div class="ald-bulb" id="aldBulb">☀</div>
+  <div class="ald-head">
+    <span class="ald-kicker"><span class="ald-kdot"></span>AMBIENT DOME</span>
+    <span class="ald-pct mono" id="aldPct">32%</span>
   </div>
-  <div class="ald-info">
-    <div class="ald-kicker">DESK AMBIENT LAMP</div>
-    <div class="ald-pct mono" id="aldPct">74%</div>
-    <div class="ald-temp mono" id="aldTemp">2700K · Warm Amber</div>
-    <div class="ald-sub" id="aldPower">6.8 W · Drag column vertically</div>
+  <div class="ald-stage">
+    <svg viewBox="0 0 244 102" width="100%" height="102">
+      <defs>
+        <linearGradient id="aldBeamGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.55" />
+          <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#bfdbfe" stop-opacity="0.02" />
+        </linearGradient>
+        <radialGradient id="aldFloorGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+          <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#93c5fd" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="aldDomeGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="#334155" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+      </defs>
+      <!-- Subtle perspective floor horizon -->
+      <line x1="8" y1="84" x2="236" y2="84" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+      <!-- Volumetric conical light beam -->
+      <polygon id="aldBeam" points="92,33 152,33 206,92 38,92" fill="url(#aldBeamGrad)" />
+      <!-- Soft floor pool -->
+      <ellipse id="aldPool" cx="122" cy="87" rx="68" ry="11" fill="url(#aldFloorGrad)" />
+      <!-- Hanging cord & dome shade -->
+      <line x1="122" y1="0" x2="122" y2="13" stroke="#334155" stroke-width="1.8" />
+      <path d="M90 33 C90 17, 105 11, 122 11 C139 11, 154 17, 154 33 Z" fill="url(#aldDomeGrad)" />
+      <ellipse id="aldBulb" cx="122" cy="33" rx="28" ry="3.5" fill="#e0f2fe" />
+    </svg>
+  </div>
+  <div class="ald-slider" id="aldCol">
+    <div class="ald-dots">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="ald-fill" id="aldFill"></div>
+    <div class="ald-thumb" id="aldThumb"><span></span></div>
   </div>
 </div>`,
     css: `
 .ald-card {
   position: relative;
-  width: 374px;
-  height: 214px;
-  border-radius: 28px;
-  padding: 20px 26px;
-  background: linear-gradient(155deg, #171512, #090807);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.58);
+  width: 282px;
+  border-radius: 20px;
+  padding: 13px 16px 15px;
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  user-select: none;
+}
+[data-theme="dark"] .ald-card {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
+}
+.ald-head {
   display: flex;
   align-items: center;
-  gap: 26px;
-  overflow: hidden;
-}
-[data-theme="light"] .ald-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.ald-aura {
-  position: absolute;
-  left: -30px;
-  top: 50%;
-  width: 240px;
-  height: 240px;
-  margin-top: -120px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-  filter: blur(26px);
-  opacity: 0.35;
-  pointer-events: none;
-}
-.ald-col {
-  position: relative;
-  z-index: 2;
-  width: 78px;
-  height: 170px;
-  flex-shrink: 0;
-  border-radius: 24px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  cursor: ns-resize;
-  touch-action: none;
-}
-[data-theme="light"] .ald-col {
-  background: #eceef2;
-  border-color: rgba(15,23,42,0.1);
-}
-.ald-fill {
-  width: 100%;
-  height: 74%;
-  background: linear-gradient(0deg, var(--accent), #fde68a);
-  box-shadow: 0 0 24px var(--accent);
-}
-.ald-bulb {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 20px;
-  color: #1c1917;
-  pointer-events: none;
-}
-.ald-info {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
 .ald-kicker {
-  font-size: 9.5px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 7px;
+  font-weight: 750;
   letter-spacing: 0.1em;
-  color: var(--ink-3);
+  color: #64748b;
+}
+.ald-kdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .ald-pct {
-  font-size: 42px;
+  font-size: 8.5px;
   font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.ald-temp {
-  font-size: 12px;
-  font-weight: 700;
   color: var(--accent);
 }
-.ald-sub {
-  font-size: 11.5px;
-  color: var(--ink-2);
+.ald-stage {
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f3f7fc 0%, #f8fbff 100%);
+  border: 1px solid rgba(148,163,184,0.16);
+  margin-bottom: 12px;
+}
+[data-theme="dark"] .ald-stage {
+  background: linear-gradient(180deg, #0d121d, #0a0e17);
+  border-color: rgba(255,255,255,0.07);
+}
+.ald-slider {
+  position: relative;
+  height: 22px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  border: 1px solid rgba(15,23,42,0.06);
+  cursor: ew-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+}
+[data-theme="dark"] .ald-slider {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.09);
+}
+.ald-dots {
+  position: absolute;
+  inset: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.ald-dots i {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(148,163,184,0.38);
+}
+.ald-fill {
+  position: relative;
+  height: 100%;
+  width: 34%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #bae6fd 0%, #38bdf8 48%, var(--accent) 100%);
+  pointer-events: none;
+}
+.ald-thumb {
+  position: absolute;
+  top: 50%;
+  left: 34%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+}
+.ald-thumb span {
+  width: 1.8px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  opacity: 0.7;
 }
 `,
     js: `
 const card = document.getElementById('aldCard');
 const col = document.getElementById('aldCol');
 const fill = document.getElementById('aldFill');
-const aura = document.getElementById('aldAura');
+const thumb = document.getElementById('aldThumb');
 const pctEl = document.getElementById('aldPct');
-const tempEl = document.getElementById('aldTemp');
-const powerEl = document.getElementById('aldPower');
-const idle = FORMA.createIdleController(card, 2300);
+const beam = document.getElementById('aldBeam');
+const pool = document.getElementById('aldPool');
+const bulb = document.getElementById('aldBulb');
+const idle = FORMA.createIdleController(card, 2500);
 
-const briSp = new FORMA.Spring(0.72, { stiffness: 180, damping: 22 });
+const briSp = new FORMA.Spring(0.32, { stiffness: 130, damping: 21 });
 let dragging = false;
 
-function scrub(clientY) {
+function scrub(clientX) {
   const r = col.getBoundingClientRect();
-  briSp.set(FORMA.clamp(1 - (clientY - r.top) / r.height, 0, 1));
+  briSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.08, 0.96));
 }
 
-col.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e.clientY); });
-window.addEventListener('pointermove', (e) => { if (!dragging) return; idle.markInput(); scrub(e.clientY); });
+col.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e.clientX); });
+card.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#aldCol')) return;
+  idle.markInput();
+  briSp.set(briSp.target > 0.65 ? 0.52 : 0.84);
+});
+window.addEventListener('pointermove', (e) => { if (!dragging) return; idle.markInput(); scrub(e.clientX); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const k = Math.round(Number(FORMA.params.kelvin) || 2700);
   if (idle.idle) {
-    briSp.set(0.54 + Math.sin(t * 0.9) * 0.42);
+    const wave = 0.54 + Math.sin(t * 1.15 - 1.1) * 0.34;
+    briSp.set(FORMA.clamp(wave, 0.2, 0.9));
   }
-  const b = FORMA.clamp(briSp.step(dt), 0, 1);
-  fill.style.height = (b * 100).toFixed(1) + '%';
-  aura.style.opacity = (b * 0.48).toFixed(3);
-  aura.style.transform = 'scale(' + (0.7 + b * 0.45).toFixed(3) + ')';
-  pctEl.textContent = b < 0.02 ? 'Off' : Math.round(b * 100) + '%';
-  const tone = k < 3000 ? 'Warm Amber' : (k < 4000 ? 'Neutral Soft' : 'Crisp Daylight');
-  tempEl.textContent = k + 'K · ' + tone;
-  powerEl.textContent = (b * 9.2).toFixed(1) + ' W · Drag column vertically';
+  const b = FORMA.clamp(briSp.step(dt), 0.06, 0.98);
+  const pct = Math.round(b * 100);
+  pctEl.textContent = pct + '%';
+
+  fill.style.width = (b * 100).toFixed(1) + '%';
+  const w = col.clientWidth || 248;
+  const tx = FORMA.clamp(b * w, 10, w - 10);
+  thumb.style.left = tx.toFixed(1) + 'px';
+
+  beam.setAttribute('opacity', (0.22 + b * 0.85).toFixed(2));
+  pool.setAttribute('opacity', (0.14 + b * 0.9).toFixed(2));
+  pool.setAttribute('rx', (48 + b * 36).toFixed(1));
+  bulb.setAttribute('opacity', (0.45 + b * 0.55).toFixed(2));
 });
 `,
   },
@@ -7174,212 +8384,198 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '空气质量 AQI 呼吸指标卡',
     titleEn: 'Breathing AQI Air Quality Card',
-    summaryZh: '清新环境空气质量卡片，翡翠呼吸指示光环配合连续光谱刻度条与 PM2.5 / 湿度读数。',
-    summaryEn: 'Clean AQI spectrum meter with softly breathing emerald AQI 24 · Good indicator and PM2.5 readout.',
-    tags: ['微交互', '弹簧动画', '卡片'],
+    summaryZh: '暗夜方形空气质量 AQI 净化光环卡，双层发光蓝环柔和呼吸并伴随微尘光点环绕，直观呈现 AQI 18 · Pure。',
+    summaryEn: 'Dark obsidian square AQI tile with breathing concentric cyan-blue halo rings, orbiting pure-air motes, and AQI 18 · Pure badge.',
+    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'aqi', labelZh: '基准 AQI', labelEn: 'Target AQI', type: 'range', defaultValue: 24, min: 5, max: 240, step: 5 },
-      { key: 'humidity', labelZh: '相对湿度(%)', labelEn: 'Humidity %', type: 'range', defaultValue: 48, min: 20, max: 85, step: 1 },
+      { key: 'aqi', labelZh: '基准 AQI', labelEn: 'Target AQI', type: 'range', defaultValue: 18, min: 5, max: 200, step: 1 },
+      { key: 'humidity', labelZh: '光环呼吸速度', labelEn: 'Breathe Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '用缓慢舒展的翡翠呼吸灯传递室内空气洁净度，拖拽光谱即可直观感受各档 AQI 风险警示。',
-      intentEn: 'Pairs a gently breathing status halo with a scrubbable EPA AQI spectrum bar.',
+      intentZh: '以极简暗黑方形表盘配纯净冰蓝呼吸环和微粒光点隐喻洁净空气循环，让室内环境状态宁静可感。',
+      intentEn: 'Conveys purified indoor air via serene breathing cyan rings and drifting micro-particles inside a dark square tile.',
       useCasesZh: ['室内环境监测面板', '天气 App 空气质量卡', '新风系统滤芯仪表'],
       useCasesEn: ['Indoor air monitors', 'Weather AQI detail cards', 'Smart purifier dashboards'],
-      engineeringZh: ['弹簧平滑 AQI 数值并映射至 EPA 五段色标，呼吸光环频率随空气恶化程度轻微提速。'],
-      engineeringEn: ['Maps spring-smoothed AQI across EPA tiers while modulating halo breathe cadence smoothly.'],
+      engineeringZh: ['在 SVG 中驱动双层呼吸同心光环与 12 枚不同相位的环绕微粒，支持点击触发脉冲扫描。'],
+      engineeringEn: ['Animates concentric SVG halo rings and 12 phase-offset orbiting air motes with click-to-pulse feedback.'],
     },
     html: `
-<div class="aqi-card" id="aqiCard">
-  <div class="aqi-top">
-    <div class="aqi-left">
-      <div class="aqi-orb">
-        <span class="aqi-halo" id="aqiHalo"></span>
-        <span class="aqi-core" id="aqiCore"></span>
-      </div>
-      <div>
-        <div class="aqi-kicker">AIR QUALITY · STUDIO</div>
-        <div class="aqi-title"><span class="mono" id="aqiVal">24</span> · <span id="aqiTier">Good</span></div>
-      </div>
+<div class="aqi-tile" id="aqiCard">
+  <div class="aqi-ambient" id="aqiHalo"></div>
+  <svg class="aqi-svg" viewBox="0 0 216 216" width="212" height="212">
+    <defs>
+      <radialGradient id="aqiRingMist" cx="50%" cy="50%" r="50%">
+        <stop offset="56%" stop-color="#38bdf8" stop-opacity="0" />
+        <stop offset="76%" stop-color="#38bdf8" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="aqiStroke" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#93c5fd" />
+        <stop offset="50%" stop-color="#38bdf8" />
+        <stop offset="100%" stop-color="#2563eb" />
+      </linearGradient>
+    </defs>
+    <circle id="aqiMist" cx="108" cy="108" r="88" fill="url(#aqiRingMist)" />
+    <circle cx="108" cy="108" r="76" fill="none" stroke="rgba(125,211,252,0.14)" stroke-width="1" />
+    <circle id="aqiMainRing" cx="108" cy="108" r="62" fill="none" stroke="url(#aqiStroke)" stroke-width="2.2" style="filter:drop-shadow(0 0 10px rgba(56,189,248,0.8));" />
+    <circle cx="108" cy="108" r="52" fill="rgba(8,12,20,0.75)" stroke="rgba(147,197,253,0.18)" stroke-width="1" />
+    <g id="aqiMotes"></g>
+  </svg>
+  <div class="aqi-center">
+    <div class="aqi-row">
+      <span class="aqi-lbl">AQI</span>
+      <span class="aqi-num mono" id="aqiVal">18</span>
     </div>
-    <span class="aqi-pm mono" id="aqiPm">PM2.5 5.8</span>
-  </div>
-  <div class="aqi-bar-wrap" id="aqiBar">
-    <div class="aqi-spectrum"></div>
-    <div class="aqi-needle" id="aqiNeedle"></div>
-  </div>
-  <div class="aqi-foot mono">
-    <span id="aqiHum">RH 48% · CO₂ 440 ppm</span>
-    <span>EPA SCALE 0–300</span>
+    <div class="aqi-pill">
+      <span class="aqi-pdot" id="aqiCore"></span>
+      <span id="aqiTier">Pure</span>
+    </div>
   </div>
 </div>`,
     css: `
-.aqi-card {
-  width: 404px;
-  border-radius: 26px;
-  padding: 20px 22px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.08);
-  cursor: ew-resize;
-  touch-action: none;
-}
-[data-theme="dark"] .aqi-card {
-  box-shadow: 0 22px 44px rgba(0,0,0,0.52);
-}
-.aqi-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-.aqi-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.aqi-orb {
+.aqi-tile {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 226px;
+  height: 226px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.12), transparent 65%), linear-gradient(180deg, #111622, #080b12);
+  border: 1px solid rgba(255,255,255,0.085);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.07);
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  user-select: none;
 }
-.aqi-halo {
+[data-theme="light"] .aqi-tile {
+  background: linear-gradient(180deg, #151c2c, #0a0e18);
+}
+.aqi-ambient {
   position: absolute;
-  inset: -4px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
-  background: #10b981;
-  opacity: 0.25;
-  will-change: transform, opacity;
+  background: radial-gradient(circle, #38bdf8 0%, transparent 72%);
+  opacity: 0.2;
+  filter: blur(26px);
+  pointer-events: none;
 }
-.aqi-core {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 12px #10b981;
+.aqi-svg {
+  position: relative;
+  z-index: 2;
 }
-.aqi-kicker {
-  font-size: 9.5px;
+.aqi-center {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.aqi-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.aqi-lbl {
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ink-3);
+  color: rgba(148,163,184,0.68);
 }
-.aqi-title {
-  font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  color: var(--ink);
+.aqi-num {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
 }
-.aqi-pm {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 99px;
-  background: var(--card-surface);
-  border: 1px solid var(--line);
-  color: var(--ink-2);
-}
-.aqi-bar-wrap {
-  position: relative;
-  height: 18px;
-  display: flex;
+.aqi-pill {
+  display: inline-flex;
   align-items: center;
-}
-.aqi-spectrum {
-  width: 100%;
-  height: 8px;
+  gap: 4.5px;
+  padding: 3px 10px;
   border-radius: 99px;
-  background: linear-gradient(90deg, #10b981 0%, #eab308 32%, #f97316 58%, #ef4444 78%, #9333ea 100%);
+  background: rgba(56,189,248,0.14);
+  border: 1px solid rgba(125,211,252,0.3);
+  font-size: 8px;
+  font-weight: 700;
+  color: #93c5fd;
 }
-.aqi-needle {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
+.aqi-pdot {
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #10b981;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.26);
-  will-change: transform;
-}
-.aqi-foot {
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
-  color: var(--ink-3);
+  background: #7dd3fc;
+  box-shadow: 0 0 6px #38bdf8;
 }
 `,
     js: `
 const card = document.getElementById('aqiCard');
-const bar = document.getElementById('aqiBar');
 const halo = document.getElementById('aqiHalo');
-const core = document.getElementById('aqiCore');
+const mist = document.getElementById('aqiMist');
+const mainRing = document.getElementById('aqiMainRing');
+const motesG = document.getElementById('aqiMotes');
 const valEl = document.getElementById('aqiVal');
 const tierEl = document.getElementById('aqiTier');
-const pmEl = document.getElementById('aqiPm');
-const needle = document.getElementById('aqiNeedle');
-const humEl = document.getElementById('aqiHum');
-const idle = FORMA.createIdleController(card, 2300);
 
-const aqiSp = new FORMA.Spring(Number(FORMA.params.aqi) || 24, { stiffness: 160, damping: 20 });
-
-FORMA.onUpdate(() => {
-  aqiSp.set(Number(FORMA.params.aqi) || 24);
-});
-
-function scrub(clientX) {
-  const r = bar.getBoundingClientRect();
-  aqiSp.set(FORMA.clamp((clientX - r.left) / r.width, 0.02, 0.98) * 280);
+const NS = 'http://www.w3.org/2000/svg';
+const motes = [];
+for (let i = 0; i < 12; i++) {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('r', (1.1 + (i % 3) * 0.55).toFixed(2));
+  c.setAttribute('fill', i % 2 === 0 ? '#e0f2fe' : '#7dd3fc');
+  motesG.appendChild(c);
+  motes.push({
+    el: c,
+    baseAng: (i / 12) * Math.PI * 2,
+    rad: 62 + (i % 4) * 5.5 - 3,
+    speed: (i % 2 === 0 ? 0.28 : -0.22) * (0.8 + (i % 3) * 0.25),
+    phase: i * 1.1
+  });
 }
 
-card.addEventListener('pointerdown', (e) => { idle.markInput(); scrub(e.clientX); });
-card.addEventListener('pointermove', (e) => { if (e.buttons > 0) { idle.markInput(); scrub(e.clientX); } });
+const pulseSp = new FORMA.Spring(1, { stiffness: 260, damping: 16 });
+card.addEventListener('pointerdown', () => {
+  pulseSp.value = 0.92;
+  pulseSp.target = 1;
+  pulseSp.impulse(2.8);
+});
 
 function getTier(v) {
-  if (v <= 50) return { label: 'Good', color: '#10b981' };
-  if (v <= 100) return { label: 'Moderate', color: '#eab308' };
-  if (v <= 150) return { label: 'Sensitive', color: '#f97316' };
-  if (v <= 200) return { label: 'Unhealthy', color: '#ef4444' };
-  return { label: 'Hazardous', color: '#9333ea' };
+  if (v <= 25) return 'Pure';
+  if (v <= 50) return 'Good';
+  if (v <= 100) return 'Moderate';
+  return 'Elevated';
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const base = Number(FORMA.params.aqi) || 24;
-  if (idle.idle) {
-    const ph = (t % 6.2) / 6.2;
-    if (ph < 0.52) aqiSp.set(base + Math.sin(t * 2) * 3);
-    else if (ph < 0.78) aqiSp.set(84);
-    else aqiSp.set(base);
+  const aqi = Math.round(Number(FORMA.params.aqi) || 18);
+  const spd = Number(FORMA.params.humidity) || 1.0;
+
+  valEl.textContent = String(aqi);
+  tierEl.textContent = getTier(aqi);
+
+  const ps = pulseSp.step(dt);
+  const breathe = 1 + Math.sin(t * 2.1 * spd) * 0.035;
+  mainRing.setAttribute('r', (62 * breathe * ps).toFixed(2));
+  mist.setAttribute('r', (86 + Math.sin(t * 2.1 * spd) * 6).toFixed(1));
+  halo.style.opacity = (0.18 + Math.sin(t * 2.1 * spd) * 0.08).toFixed(3);
+
+  for (let i = 0; i < motes.length; i++) {
+    const m = motes[i];
+    const ang = m.baseAng + t * m.speed * spd;
+    const rr = m.rad + Math.sin(t * 1.8 + m.phase) * 3.5;
+    m.el.setAttribute('cx', (108 + Math.cos(ang) * rr).toFixed(1));
+    m.el.setAttribute('cy', (108 + Math.sin(ang) * rr).toFixed(1));
+    m.el.setAttribute('opacity', (0.35 + 0.6 * (0.5 + 0.5 * Math.sin(t * 3.2 + m.phase))).toFixed(2));
   }
-  const v = FORMA.clamp(aqiSp.step(dt), 4, 280);
-  const info = getTier(v);
-  const ratio = v / 280;
-
-  valEl.textContent = String(Math.round(v));
-  tierEl.textContent = info.label;
-  tierEl.style.color = info.color;
-  core.style.background = info.color;
-  core.style.boxShadow = '0 0 12px ' + info.color;
-  halo.style.background = info.color;
-  needle.style.borderColor = info.color;
-  needle.style.transform = 'translateX(' + (ratio * bar.clientWidth).toFixed(2) + 'px)';
-
-  const breathe = 0.5 + 0.5 * Math.sin(t * 2.6);
-  halo.style.transform = 'scale(' + (0.8 + breathe * 0.62).toFixed(3) + ')';
-  halo.style.opacity = (0.14 + (1 - breathe) * 0.26).toFixed(3);
-
-  pmEl.textContent = 'PM2.5 ' + (v * 0.24).toFixed(1);
-  const hum = Math.round(Number(FORMA.params.humidity) || 48);
-  humEl.textContent = 'RH ' + hum + '% · CO₂ ' + Math.round(400 + v * 2.4) + ' ppm';
 });
 `,
   },
@@ -7391,67 +8587,68 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '电车充电上限滑轨卡',
     titleEn: 'EV Battery Charge Limit Bar',
-    summaryZh: '暗黑新能源电车电池充电上限滑轨，支持拖拽上限标尺并在 80% / 90% / 100% 档位磁吸落位。',
-    summaryEn: 'Sleek EV battery gauge with draggable 80% / 90% / 100% magnetic charge cap detent.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底 20 格电池电芯充电上限卡，钴蓝磁吸 Limit 标尺支持拖拽设定 72% / 80% / 92% 并同步估算续航与剩余时间。',
+    summaryEn: 'Clean white 20-cell EV battery gauge with draggable cobalt magnetic Limit badge, range forecast, and live time remaining.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'accent', labelZh: '电量能量色', labelEn: 'Battery Glow', type: 'color', defaultValue: '#30d158' },
-      { key: 'currentSoc', labelZh: '当前电量(%)', labelEn: 'Current SoC %', type: 'range', defaultValue: 64, min: 18, max: 95, step: 2 },
-      { key: 'maxRangeKm', labelZh: '满电续航(km)', labelEn: 'Full Range km', type: 'range', defaultValue: 560, min: 360, max: 760, step: 20 },
+      { key: 'accent', labelZh: '电量主色', labelEn: 'Battery Blue', type: 'color', defaultValue: '#2563eb' },
+      { key: 'currentSoc', labelZh: '当前电量(%)', labelEn: 'Current SoC %', type: 'range', defaultValue: 68, min: 20, max: 90, step: 2 },
+      { key: 'maxRangeKm', labelZh: '满电续航(km)', labelEn: 'Full Range km', type: 'range', defaultValue: 503, min: 360, max: 760, step: 10 },
     ],
     designNotes: {
-      intentZh: '借鉴车载中控充电设定，通过 80% 日常保护与 100% 长途满充磁吸刻度减少电池损耗焦虑。',
-      intentEn: 'Emulates EV cabin charging caps with magnetic 80% Daily / 90% / 100% Trip detents.',
+      intentZh: '以 20 枚圆角电芯单元结合悬浮钴蓝 Limit 胶囊与环形拖针，在极简白底卡片上直观设定日常/长途充电上限。',
+      intentEn: 'Pairs a 20-cell vertical battery bar with a floating cobalt Limit pill and magnetic 80% detent on a crisp white card.',
       useCasesZh: ['新能源车机充电设置', '车联网手机遥控 App', '家充桩功率调度面板'],
       useCasesEn: ['EV infotainment charge bars', 'Companion mobile EV apps', 'Wallbox charger dashboards'],
-      engineeringZh: ['使用 FORMA.magneticSnap 在 0.8 / 0.9 / 1.0 档位提供吸附阻力，同步刷新预估里程。'],
-      engineeringEn: ['Uses FORMA.magneticSnap at 0.80 / 0.90 / 1.00 detents while updating projected km range live.'],
+      engineeringZh: ['单上限 Spring 与 FORMA.magneticSnap 联动 80% 日常推荐刻度，实时计算目标续航公里数与剩余充电分钟数。'],
+      engineeringEn: ['Combines a damped cap Spring with 80% magnetic snap to recalculate target range and minutes remaining live.'],
     },
     html: `
 <div class="ev-card" id="evCard">
   <div class="ev-head">
     <div>
-      <div class="ev-kicker">⚡ CHARGING · 11.2 kW AC</div>
-      <div class="ev-soc"><span class="mono" id="evSoc">64%</span><span class="ev-range mono" id="evRange">358 km</span></div>
+      <div class="ev-kicker"><span class="ev-kdot"></span>CHARGING</div>
+      <div class="ev-soc"><span class="mono" id="evSoc">68%</span><span class="ev-kw mono">11.5 kW</span></div>
     </div>
-    <div class="ev-cap-pill mono" id="evCapPill">LIMIT 80%</div>
+    <div class="ev-right">
+      <div class="ev-rkicker">EST. RANGE</div>
+      <div class="ev-range mono" id="evRange">342 km</div>
+    </div>
   </div>
   <div class="ev-gauge" id="evGauge">
-    <div class="ev-track">
-      <div class="ev-current" id="evCurrent"></div>
-      <div class="ev-target-band" id="evBand"></div>
+    <div class="ev-cells" id="evCells"></div>
+    <div class="ev-handle" id="evHandle">
+      <div class="ev-cap-pill mono" id="evCapPill">Limit 80%</div>
+      <div class="ev-line"></div>
+      <div class="ev-knob"></div>
     </div>
     <div class="ev-ticks mono">
       <span style="left:50%">50%</span>
       <span style="left:80%" class="is-detent">80%</span>
-      <span style="left:90%" class="is-detent">90%</span>
-      <span style="left:100%" class="is-detent">100%</span>
-    </div>
-    <div class="ev-handle" id="evHandle">
-      <div class="ev-line"></div>
-      <div class="ev-knob"></div>
+      <span style="left:98%">100%</span>
     </div>
   </div>
-  <div class="ev-foot">
-    <span id="evAdvice">Daily recommended · Preserves cell health</span>
-    <span class="mono" id="evCapKm">448 km</span>
+  <div class="ev-foot mono">
+    <span id="evTarget">Daily Target · 402 km</span>
+    <span id="evLeft">~24 min left</span>
   </div>
 </div>`,
     css: `
 .ev-card {
-  width: 424px;
-  border-radius: 26px;
-  padding: 18px 22px 16px;
-  background: linear-gradient(160deg, #14171c, #090b0e);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.56);
-}
-[data-theme="light"] .ev-card {
+  width: 356px;
+  border-radius: 20px;
+  padding: 16px 18px 14px;
   background: #ffffff;
-  border-color: rgba(0,0,0,0.09);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 20px 44px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  user-select: none;
+}
+[data-theme="dark"] .ev-card {
+  background: #141822;
+  border-color: rgba(255,255,255,0.09);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
 }
 .ev-head {
   display: flex;
@@ -7460,192 +8657,209 @@ FORMA.createLoop(({ dt, elapsed }) => {
   margin-bottom: 18px;
 }
 .ev-kicker {
-  font-size: 9.5px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 6.5px;
+  font-weight: 750;
   letter-spacing: 0.1em;
   color: var(--accent);
+}
+.ev-kdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .ev-soc {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   margin-top: 3px;
-  font-size: 32px;
-  font-weight: 750;
+  font-size: 19px;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--ink);
+}
+.ev-kw {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.ev-right { text-align: right; }
+.ev-rkicker {
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
 }
 .ev-range {
+  margin-top: 4px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.ev-cap-pill {
-  padding: 5px 11px;
-  border-radius: 99px;
-  font-size: 11px;
   font-weight: 800;
   color: var(--ink);
-  background: rgba(255,255,255,0.09);
-  border: 1px solid var(--line-strong);
-}
-[data-theme="light"] .ev-cap-pill {
-  background: #f3f4f6;
 }
 .ev-gauge {
   position: relative;
-  padding: 12px 0 22px;
+  padding-top: 12px;
   cursor: ew-resize;
   touch-action: none;
 }
-.ev-track {
-  position: relative;
-  height: 26px;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid var(--line-strong);
-  overflow: hidden;
+.ev-cells {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  height: 24px;
 }
-[data-theme="light"] .ev-track {
-  background: #eaedf2;
+.ev-cell {
+  border-radius: 4px;
+  background: #eef2f7;
+  transition: background 180ms ease;
 }
-.ev-current {
+[data-theme="dark"] .ev-cell {
+  background: rgba(255,255,255,0.08);
+}
+.ev-cell.is-on {
+  background: linear-gradient(180deg, #3b82f6, var(--accent));
+}
+.ev-handle {
   position: absolute;
+  top: 6px;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 64%;
-  background: linear-gradient(90deg, #16a34a, var(--accent));
-  box-shadow: 0 0 18px rgba(48,209,88,0.45);
+  width: 0;
+  height: 36px;
+  pointer-events: none;
+  will-change: transform;
 }
-.ev-target-band {
+.ev-cap-pill {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 64%;
-  width: 16%;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(48,209,88,0.28) 0 5px,
-    rgba(48,209,88,0.08) 5px 10px
-  );
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2.5px 8px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.ev-line {
+  position: absolute;
+  top: 2px;
+  left: -0.9px;
+  width: 1.8px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: 99px;
+}
+.ev-knob {
+  position: absolute;
+  top: 12px;
+  left: -5.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.2px solid var(--accent);
+  box-shadow: 0 2px 6px rgba(37,99,235,0.38);
 }
 .ev-ticks {
   position: relative;
   height: 14px;
-  margin-top: 6px;
-  font-size: 9.5px;
-  color: var(--ink-3);
+  margin-top: 7px;
+  font-size: 7.5px;
+  color: #94a3b8;
 }
 .ev-ticks span {
   position: absolute;
   transform: translateX(-50%);
 }
 .ev-ticks .is-detent {
-  font-weight: 700;
-  color: var(--ink-2);
-}
-.ev-handle {
-  position: absolute;
-  top: 4px;
-  left: 0;
-  width: 2px;
-  height: 40px;
-  pointer-events: none;
-  will-change: transform;
-}
-.ev-line {
-  width: 2px;
-  height: 36px;
-  background: #ffffff;
-  box-shadow: 0 0 8px rgba(255,255,255,0.7);
-}
-[data-theme="light"] .ev-line {
-  background: #111111;
-}
-.ev-knob {
-  position: absolute;
-  top: -3px;
-  left: -6px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2.5px solid var(--accent);
-  box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  font-weight: 750;
+  color: var(--accent);
 }
 .ev-foot {
-  margin-top: 4px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(15,23,42,0.06);
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--ink-2);
+  font-size: 8px;
+  color: #64748b;
+}
+[data-theme="dark"] .ev-foot {
+  border-top-color: rgba(255,255,255,0.07);
 }
 `,
     js: `
 const card = document.getElementById('evCard');
 const gauge = document.getElementById('evGauge');
-const currEl = document.getElementById('evCurrent');
-const bandEl = document.getElementById('evBand');
+const cellsWrap = document.getElementById('evCells');
 const handle = document.getElementById('evHandle');
 const socEl = document.getElementById('evSoc');
 const rangeEl = document.getElementById('evRange');
 const capPill = document.getElementById('evCapPill');
-const adviceEl = document.getElementById('evAdvice');
-const capKmEl = document.getElementById('evCapKm');
-const idle = FORMA.createIdleController(card, 2300);
+const targetEl = document.getElementById('evTarget');
+const leftEl = document.getElementById('evLeft');
+const idle = FORMA.createIdleController(card, 2500);
 
-const capSp = new FORMA.Spring(0.8, { stiffness: 220, damping: 22 });
-const stops = [0.8, 0.9, 1.0];
+const cellEls = [];
+for (let i = 0; i < 20; i++) {
+  const c = document.createElement('div');
+  c.className = 'ev-cell';
+  cellsWrap.appendChild(c);
+  cellEls.push(c);
+}
+
+const capSp = new FORMA.Spring(0.72, { stiffness: 180, damping: 22 });
+const stops = [0.7, 0.8, 0.9, 1.0];
 let dragging = false;
 
 function scrub(clientX) {
   const r = gauge.getBoundingClientRect();
-  const raw = FORMA.clamp((clientX - r.left) / r.width, 0.5, 1);
-  capSp.set(FORMA.magneticSnap(raw, stops, 0.045, 0.9));
+  const raw = FORMA.clamp((clientX - r.left) / r.width, 0.55, 0.98);
+  capSp.set(FORMA.magneticSnap(raw, stops, 0.04, 0.85));
 }
 
 gauge.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true; scrub(e.clientX); });
 window.addEventListener('pointermove', (e) => { if (!dragging) return; idle.markInput(); scrub(e.clientX); });
-window.addEventListener('pointerup', () => {
-  if (!dragging) return;
-  dragging = false;
-  capSp.set(FORMA.magneticSnap(capSp.target, stops, 0.055, 1));
-});
+window.addEventListener('pointerup', () => { dragging = false; });
 
-const demoStops = [0.8, 0.9, 1.0, 0.8];
-let lastStep = -1;
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const baseSoc = (Number(FORMA.params.currentSoc) || 64) / 100;
-  const maxKm = Number(FORMA.params.maxRangeKm) || 560;
+  const soc = (Number(FORMA.params.currentSoc) || 68) / 100;
+  const maxKm = Number(FORMA.params.maxRangeKm) || 503;
 
   if (idle.idle) {
-    const step = Math.floor(t / 2.0);
-    if (step !== lastStep) {
-      lastStep = step;
-      capSp.set(demoStops[step % demoStops.length]);
+    const cyc = t % 4.4;
+    const phase = cyc < 0.85 ? 0 : cyc < 2.65 ? 1 : 2;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      const targets = [0.72, 0.80, 0.92];
+      capSp.set(targets[phase]);
     }
   }
 
-  const cap = FORMA.clamp(capSp.step(dt), 0.5, 1);
-  const soc = Math.min(cap, baseSoc + Math.sin(t * 1.4) * 0.008);
-  const w = gauge.clientWidth;
+  const cap = FORMA.clamp(capSp.step(dt), 0.55, 0.98);
+  const w = gauge.clientWidth || 320;
+  handle.style.transform = 'translateX(' + (cap * w).toFixed(1) + 'px)';
 
-  currEl.style.width = (soc * 100).toFixed(2) + '%';
-  bandEl.style.left = (soc * 100).toFixed(2) + '%';
-  bandEl.style.width = Math.max(0, (cap - soc) * 100).toFixed(2) + '%';
-  handle.style.transform = 'translateX(' + (cap * w - 1).toFixed(1) + 'px)';
+  const filledCells = Math.round(soc * 20);
+  for (let i = 0; i < 20; i++) {
+    cellEls[i].classList.toggle('is-on', i < filledCells);
+  }
 
   const capPct = Math.round(cap * 100);
   socEl.textContent = Math.round(soc * 100) + '%';
   rangeEl.textContent = Math.round(soc * maxKm) + ' km';
-  capPill.textContent = 'LIMIT ' + capPct + '%';
-  capKmEl.textContent = 'Target ' + Math.round(cap * maxKm) + ' km';
-  adviceEl.textContent = capPct <= 82
-    ? 'Daily recommended · Preserves cell health'
-    : (capPct >= 98 ? 'Long-trip mode · Full range ready' : 'Extended commute cap');
+  capPill.textContent = 'Limit ' + capPct + '%';
+  targetEl.textContent = (capPct <= 82 ? 'Daily Target · ' : 'Trip Target · ') + Math.round(cap * maxKm) + ' km';
+  const deltaPct = Math.max(0, capPct - Math.round(soc * 100));
+  leftEl.textContent = '~' + Math.round(deltaPct * 2) + ' min left';
 });
 `,
   },
@@ -7657,78 +8871,92 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '安防哨兵镜头巡检胶囊',
     titleEn: 'Security Sentry Panning Pill',
-    summaryZh: '暗黑安防哨兵状态胶囊，内凹多层镀膜光学镜头随巡检或指针平滑追踪并配脉冲 LIVE 红点。',
-    summaryEn: 'Dark obsidian camera pill with smoothly panning multi-coated lens reticle and pulsing live status dot.',
+    summaryZh: '极简暗黑硬件哨兵状态胶囊，多层蓝宝石镀膜光学镜头平滑巡检摆动，配呼吸蓝点与 Armed 状态字标。',
+    summaryEn: 'Ultra-compact dark obsidian sentry capsule with multi-coated sapphire panning lens and breathing blue Armed indicator.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'accent', labelZh: '镀膜反光色', labelEn: 'Lens Coating', type: 'color', defaultValue: '#38bdf8' },
-      { key: 'panRange', labelZh: '巡检视场幅度', labelEn: 'Pan Range', type: 'range', defaultValue: 13, min: 6, max: 18, step: 1 },
+      { key: 'panRange', labelZh: '巡检视场幅度', labelEn: 'Pan Range', type: 'range', defaultValue: 6, min: 3, max: 11, step: 1 },
     ],
     designNotes: {
-      intentZh: '用真实光学镀膜镜头景深与平稳云台摆动，将居家安防哨兵状态浓缩为灵动胶囊。',
-      intentEn: 'Distills home security camera telemetry into an obsidian capsule with an articulated multi-coated lens.',
+      intentZh: '以极度克制的紧凑黑曜石胶囊仅呈现蓝宝石光学镜头与 Armed 状态，凭借真实多层镜片视差建立高端硬件安全感。',
+      intentEn: 'Distills security sentry hardware into a minimal dark pill featuring a multi-coated sapphire optical lens and Armed status.',
       useCasesZh: ['智能门铃实时状态胶囊', '车载哨兵模式状态条', 'HomeKit 安防预览微件'],
       useCasesEn: ['Smart doorbell status pills', 'Vehicle sentry mode badges', 'HomeKit camera overlays'],
-      engineeringZh: ['双轴弹簧驱动内镜瞳孔、反光斑与十字对焦框视差位移，实现立体光学球面感。'],
-      engineeringEn: ['Dual-axis Springs drive parallax offsets across iris, coating glint, and reticle crosshair.'],
+      engineeringZh: ['双轴弹簧驱动内镜虹膜、瞳孔与反光斑视差平移，点击触发光学对焦环轻脉冲。'],
+      engineeringEn: ['Dual-axis Springs drive iris, pupil, and specular reflection parallax with tap-to-focus pulse.'],
     },
     html: `
 <div class="csp-pill" id="cspPill">
+  <div class="csp-ambient"></div>
   <div class="csp-lens" id="cspLens">
     <div class="csp-barrel">
       <div class="csp-iris" id="cspIris">
         <div class="csp-pupil"></div>
         <div class="csp-glint" id="cspGlint"></div>
       </div>
-      <div class="csp-reticle" id="cspReticle"></div>
     </div>
   </div>
-  <div class="csp-mid">
-    <div class="csp-top">
-      <span class="csp-live"><i id="cspDot"></i>LIVE</span>
-      <span class="csp-res mono">2K HDR</span>
-    </div>
-    <div class="csp-name">Front Gate Sentry</div>
-    <div class="csp-angle mono" id="cspAngle">PAN +00° · PATROL</div>
+  <div class="csp-status">
+    <span class="csp-dot" id="cspDot"></span>
+    <span class="csp-txt" id="cspTxt">Armed</span>
   </div>
 </div>`,
     css: `
 .csp-pill {
-  width: 386px;
-  height: 112px;
+  position: relative;
+  width: 232px;
+  height: 70px;
   border-radius: 999px;
-  padding: 14px 26px 14px 16px;
-  background: linear-gradient(155deg, #191b22, #090a0e);
-  border: 1px solid rgba(255,255,255,0.14);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.16);
+  padding: 0 32px 0 12px;
+  background: linear-gradient(180deg, #131823, #080b12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.09);
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   cursor: crosshair;
   touch-action: none;
+  user-select: none;
 }
 [data-theme="light"] .csp-pill {
-  background: linear-gradient(155deg, #ffffff, #f1f5f9);
-  border-color: rgba(15,23,42,0.12);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.14);
+  background: linear-gradient(180deg, #171e2d, #0b0f19);
+}
+.csp-ambient {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  opacity: 0.22;
+  filter: blur(22px);
+  pointer-events: none;
 }
 .csp-lens {
-  width: 82px;
-  height: 82px;
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 50%;
-  padding: 6px;
-  background: radial-gradient(circle at 30% 25%, #373c4a, #101218 70%);
-  box-shadow: inset 0 4px 12px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.14);
+  padding: 4px;
+  background: radial-gradient(circle at 32% 28%, #283347, #090d16 74%);
+  border: 1px solid rgba(148,163,184,0.22);
+  box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 0 16px rgba(56,189,248,0.18);
+  will-change: transform;
 }
 .csp-barrel {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #0b1220, #030407 80%);
+  background: radial-gradient(circle at 50% 50%, #0b162c, #03060c 82%);
+  border: 1px solid rgba(96,165,250,0.28);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -7736,100 +8964,66 @@ FORMA.createLoop(({ dt, elapsed }) => {
 }
 .csp-iris {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 32%, rgba(56,189,248,0.5), #0f172a 58%, #020617 100%);
-  border: 1.5px solid rgba(56,189,248,0.42);
+  background: radial-gradient(circle at 38% 35%, #93c5fd 0%, #2563eb 48%, #0b1428 84%);
+  border: 1.4px solid rgba(147,197,253,0.75);
+  box-shadow: 0 0 12px var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: transform;
 }
 .csp-pupil {
-  width: 18px;
-  height: 18px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: #02040a;
-  box-shadow: 0 0 10px var(--accent);
+  background: #030712;
+  border: 1px solid rgba(56,189,248,0.55);
 }
 .csp-glint {
   position: absolute;
-  top: 7px;
-  left: 9px;
-  width: 10px;
-  height: 6px;
+  top: 4px;
+  left: 5px;
+  width: 5px;
+  height: 3.2px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.92);
   transform: rotate(-28deg);
 }
-.csp-reticle {
-  position: absolute;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 1px dashed rgba(56,189,248,0.45);
-  pointer-events: none;
-  will-change: transform;
-}
-.csp-mid {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.csp-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.csp-live {
+.csp-status {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: #ff453a;
+  gap: 8px;
 }
-.csp-live i {
-  width: 7px;
-  height: 7px;
+.csp-dot {
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
-  background: #ff453a;
-  box-shadow: 0 0 10px #ff453a;
-  display: inline-block;
+  background: #7dd3fc;
+  box-shadow: 0 0 10px var(--accent);
 }
-.csp-res {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: var(--line);
-  color: var(--ink-2);
-}
-.csp-name {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.csp-angle {
-  font-size: 11px;
-  color: var(--ink-2);
+.csp-txt {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f1f5f9;
 }
 `,
     js: `
 const pill = document.getElementById('cspPill');
+const lens = document.getElementById('cspLens');
 const iris = document.getElementById('cspIris');
 const glint = document.getElementById('cspGlint');
-const reticle = document.getElementById('cspReticle');
 const dot = document.getElementById('cspDot');
-const angleEl = document.getElementById('cspAngle');
-const idle = FORMA.createIdleController(pill, 2200);
+const idle = FORMA.createIdleController(pill, 2400);
 
 const pxSp = new FORMA.Spring(0, { stiffness: 120, damping: 18 });
 const pySp = new FORMA.Spring(0, { stiffness: 120, damping: 18 });
+const focusSp = new FORMA.Spring(1, { stiffness: 320, damping: 16 });
 
 function track(e) {
   const r = pill.getBoundingClientRect();
@@ -7839,7 +9033,13 @@ function track(e) {
   pySp.set(ny);
 }
 
-pill.addEventListener('pointerdown', (e) => { idle.markInput(); track(e); });
+pill.addEventListener('pointerdown', (e) => {
+  idle.markInput();
+  track(e);
+  focusSp.value = 0.92;
+  focusSp.target = 1;
+  focusSp.impulse(2.6);
+});
 pill.addEventListener('pointermove', (e) => {
   if (e.buttons > 0 || e.pointerType === 'mouse') {
     idle.markInput();
@@ -7850,22 +9050,19 @@ pill.addEventListener('pointerleave', () => { pxSp.set(0); pySp.set(0); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const range = Number(FORMA.params.panRange) || 13;
+  const range = Number(FORMA.params.panRange) || 6;
   if (idle.idle) {
-    pxSp.set(Math.sin(t * 0.95) * 0.88);
-    pySp.set(Math.sin(t * 1.9) * 0.28);
+    pxSp.set(Math.sin(t * 1.15) * 0.85);
+    pySp.set(Math.sin(t * 2.1) * 0.35);
   }
   const nx = pxSp.step(dt);
   const ny = pySp.step(dt);
+  const fs = focusSp.step(dt);
 
+  lens.style.transform = 'scale(' + fs.toFixed(3) + ')';
   iris.style.transform = 'translate(' + (nx * range).toFixed(2) + 'px,' + (ny * range * 0.65).toFixed(2) + 'px)';
-  glint.style.transform = 'translate(' + (-nx * 3.5).toFixed(1) + 'px,' + (-ny * 2.5).toFixed(1) + 'px) rotate(-28deg)';
-  reticle.style.transform = 'translate(' + (nx * range * 0.55).toFixed(2) + 'px,' + (ny * range * 0.38).toFixed(2) + 'px) rotate(' + (t * 22).toFixed(1) + 'deg)';
-
-  const pulse = 0.45 + 0.55 * Math.sin(t * 4.4);
-  dot.style.opacity = pulse.toFixed(2);
-  const deg = Math.round(nx * 45);
-  angleEl.textContent = 'PAN ' + (deg >= 0 ? '+' : '') + String(deg).padStart(2, '0') + '° · ' + (idle.idle ? 'AUTO PATROL' : 'LOCKED TRACK');
+  glint.style.transform = 'translate(' + (-nx * 2.2).toFixed(1) + 'px,' + (-ny * 1.5).toFixed(1) + 'px) rotate(-28deg)';
+  dot.style.opacity = (0.55 + 0.45 * Math.sin(t * 3.4)).toFixed(2);
 });
 `,
   },
@@ -7877,79 +9074,80 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '恒温器弧形旋控盘',
     titleEn: 'Thermostat Arc Rotary Dial',
-    summaryZh: '暗黑弧形智能恒温器旋控盘，随目标温度在冷调蓝宝石与暖调琥珀光晕间丝滑渐变。',
-    summaryEn: 'Arc rotary temperature dial smoothly blending cool sapphire to warm amber halo and target °C.',
-    tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
+    summaryZh: '纯净白底雕琢圆形智能恒温旋控盘，40 道径向刻度与钴蓝温度弧随旋转逐格点亮并实时刷新中央目标温度。',
+    summaryEn: 'Sculpted pearl-white circular HomeKit thermostat dial illuminating 40 radial bezel ticks and cobalt arc smoothly with target °C.',
+    tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'targetTemp', labelZh: '目标温度(°C)', labelEn: 'Target °C', type: 'range', defaultValue: 22.5, min: 16, max: 28, step: 0.5, unit: '°C' },
-      { key: 'ambientTemp', labelZh: '室内当前(°C)', labelEn: 'Room °C', type: 'range', defaultValue: 20.5, min: 15, max: 28, step: 0.5, unit: '°C' },
+      { key: 'targetTemp', labelZh: '目标温度(°C)', labelEn: 'Target °C', type: 'range', defaultValue: 21.5, min: 16, max: 28, step: 0.5, unit: '°C' },
+      { key: 'ambientTemp', labelZh: '室内当前(°C)', labelEn: 'Room °C', type: 'range', defaultValue: 22.0, min: 15, max: 28, step: 0.5, unit: '°C' },
     ],
     designNotes: {
-      intentZh: '以 270° 硬件表盘与连续冷暖背景光晕表达室内温控意图，让制冷、恒温与制热一目了然。',
-      intentEn: 'Blends a 270° tactile hardware arc with continuous sapphire-to-amber thermal aura.',
+      intentZh: '以珠光白双层同心圆硬件表盘与精细径向蓝灰刻度呈现精密恒温器手感，旋转拖拽平滑更新目标温度。',
+      intentEn: 'Emulates a precision pearl-white rotary thermostat with 40 illuminated radial ticks, cobalt arc, and crisp center readout.',
       useCasesZh: ['全屋智能恒温器', '空调与地暖面板', '车载双区温控旋钮'],
       useCasesEn: ['Smart home thermostats', 'HVAC & radiant heating controls', 'Automotive climate dials'],
-      engineeringZh: ['通过圆周拖拽与 +/- 微调同步驱动温度弹簧，并在 RGB 空间平滑插值蓝宝石至琥珀辉光。'],
-      engineeringEn: ['Interpolates sapphire-pearl-amber halo colors smoothly from one damped temperature Spring.'],
+      engineeringZh: ['通过圆周 atan2 拖拽驱动温度 Spring，实时点亮 270° 径向刻度、内圈蓝弧与白色旋钮点位。'],
+      engineeringEn: ['Drives 40 radial tick colors, 270° cobalt arc stroke, and orbiting white knob from one damped temperature Spring.'],
     },
     html: `
-<div class="tad-card" id="tadCard">
-  <div class="tad-halo" id="tadHalo"></div>
+<div class="tad-root" id="tadCard">
   <div class="tad-dial" id="tadDial">
-    <svg viewBox="0 0 240 240" width="236" height="236">
+    <svg viewBox="0 0 216 216" width="206" height="206">
+      <defs>
+        <linearGradient id="tadArcGrad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#93c5fd" />
+          <stop offset="55%" stop-color="#3b82f6" />
+          <stop offset="100%" stop-color="#2563eb" />
+        </linearGradient>
+      </defs>
+      <!-- Outer white sculpted bezel -->
+      <circle cx="108" cy="108" r="98" fill="#ffffff" stroke="rgba(15,23,42,0.06)" stroke-width="1" id="tadOuter" />
+      <circle cx="108" cy="108" r="90" fill="#f8fafd" stroke="rgba(148,163,184,0.14)" stroke-width="1" id="tadWell" />
+      <!-- 40 radial ticks -->
       <g id="tadTicks"></g>
-      <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="11" stroke-linecap="round" stroke-dasharray="414.7 553" transform="rotate(135 120 120)" id="tadTrack" />
-      <circle id="tadArc" cx="120" cy="120" r="88" fill="none" stroke="#ff9f0a" stroke-width="11" stroke-linecap="round" stroke-dasharray="414.7 553" stroke-dashoffset="190" transform="rotate(135 120 120)" />
-      <circle id="tadKnob" cx="120" cy="32" r="9.5" fill="#ffffff" stroke="#ff9f0a" stroke-width="3.5" />
+      <!-- 270° arc track & active cobalt arc -->
+      <circle cx="108" cy="108" r="68" fill="none" stroke="#e4ecf6" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="320.4 427.3" transform="rotate(135 108 108)" id="tadTrack" />
+      <circle id="tadArc" cx="108" cy="108" r="68" fill="none" stroke="url(#tadArcGrad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="180 427.3" transform="rotate(135 108 108)" />
+      <!-- Raised center dial face -->
+      <circle cx="108" cy="108" r="54" fill="#ffffff" stroke="rgba(15,23,42,0.05)" stroke-width="1" id="tadFace" style="filter:drop-shadow(0 6px 14px rgba(15,23,42,0.08));" />
+      <!-- Min / Max gap labels -->
+      <text x="64" y="176" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="600" font-family="ui-monospace,monospace">16°</text>
+      <text x="152" y="176" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="600" font-family="ui-monospace,monospace">28°</text>
+      <!-- Orbiting thumb knob -->
+      <g id="tadKnob" transform="translate(108 40)">
+        <circle r="7.5" fill="rgba(59,130,246,0.16)" />
+        <circle r="5.2" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+        <circle r="1.5" fill="#2563eb" />
+      </g>
     </svg>
     <div class="tad-center">
-      <span class="tad-mode" id="tadMode">HEATING</span>
-      <span class="tad-temp mono" id="tadTemp">22.5°</span>
-      <span class="tad-room mono" id="tadRoom">ROOM 20.5°C</span>
+      <span class="tad-mode"><span class="tad-mdot"></span><span id="tadMode">COOLING</span></span>
+      <span class="tad-temp mono" id="tadTemp">18.9°</span>
+      <span class="tad-dash"></span>
     </div>
   </div>
 </div>`,
     css: `
-.tad-card {
+.tad-root {
   position: relative;
-  width: 274px;
-  height: 274px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #1d2029, #0b0c10 76%);
-  border: 1.5px solid rgba(255,255,255,0.14);
-  box-shadow: 0 26px 54px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.18);
+  width: 216px;
+  height: 216px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-}
-.tad-card:active { cursor: grabbing; }
-[data-theme="light"] .tad-card {
-  background: radial-gradient(circle at 50% 35%, #ffffff, #e8ecf2 80%);
-  border-color: rgba(15,23,42,0.12);
-  box-shadow: 0 20px 42px rgba(15,23,42,0.14);
-}
-.tad-halo {
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  filter: blur(26px);
-  opacity: 0.28;
-  pointer-events: none;
+  user-select: none;
 }
 .tad-dial {
   position: relative;
-  z-index: 2;
-  width: 236px;
-  height: 236px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 206px;
+  height: 206px;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 20px 38px rgba(37,99,235,0.09)) drop-shadow(0 4px 12px rgba(15,23,42,0.06));
 }
+.tad-dial:active { cursor: grabbing; }
 .tad-center {
   position: absolute;
   inset: 0;
@@ -7957,63 +9155,80 @@ FORMA.createLoop(({ dt, elapsed }) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   pointer-events: none;
 }
 .tad-mode {
-  font-size: 10px;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 6.5px;
+  font-weight: 750;
   letter-spacing: 0.12em;
-  color: #ff9f0a;
+  color: #2563eb;
+}
+.tad-mdot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #2563eb;
 }
 .tad-temp {
-  font-size: 46px;
-  font-weight: 750;
+  font-size: 22px;
+  font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   color: var(--ink);
-  margin: 2px 0;
 }
-.tad-room {
-  font-size: 10.5px;
-  color: var(--ink-2);
+.tad-dash {
+  width: 12px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(37,99,235,0.38);
+  margin-top: 2px;
 }
 `,
     js: `
 const card = document.getElementById('tadCard');
-const halo = document.getElementById('tadHalo');
+const outerC = document.getElementById('tadOuter');
+const wellC = document.getElementById('tadWell');
+const faceC = document.getElementById('tadFace');
 const ticksG = document.getElementById('tadTicks');
 const track = document.getElementById('tadTrack');
 const arc = document.getElementById('tadArc');
 const knob = document.getElementById('tadKnob');
 const modeEl = document.getElementById('tadMode');
 const tempEl = document.getElementById('tadTemp');
-const roomEl = document.getElementById('tadRoom');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
 const NS = 'http://www.w3.org/2000/svg';
-for (let i = 0; i <= 24; i++) {
-  const deg = 135 + (i / 24) * 270;
+const tickEls = [];
+const TICK_N = 40;
+for (let i = 0; i <= TICK_N; i++) {
+  const deg = 135 + (i / TICK_N) * 270;
   const rad = (deg * Math.PI) / 180;
-  const major = i % 6 === 0;
-  const r1 = major ? 102 : 105;
-  const r2 = 112;
+  const major = i % 5 === 0;
+  const r1 = major ? 75 : 76.5;
+  const r2 = major ? 84.5 : 83;
   const l = document.createElementNS(NS, 'line');
-  l.setAttribute('x1', (120 + Math.cos(rad) * r1).toFixed(1));
-  l.setAttribute('y1', (120 + Math.sin(rad) * r1).toFixed(1));
-  l.setAttribute('x2', (120 + Math.cos(rad) * r2).toFixed(1));
-  l.setAttribute('y2', (120 + Math.sin(rad) * r2).toFixed(1));
-  l.setAttribute('stroke', 'var(--line-strong)');
-  l.setAttribute('stroke-width', major ? '2' : '1.1');
+  l.setAttribute('x1', (108 + Math.cos(rad) * r1).toFixed(1));
+  l.setAttribute('y1', (108 + Math.sin(rad) * r1).toFixed(1));
+  l.setAttribute('x2', (108 + Math.cos(rad) * r2).toFixed(1));
+  l.setAttribute('y2', (108 + Math.sin(rad) * r2).toFixed(1));
+  l.setAttribute('stroke', '#d7e0ec');
+  l.setAttribute('stroke-width', major ? '1.6' : '1.1');
   l.setAttribute('stroke-linecap', 'round');
   ticksG.appendChild(l);
+  tickEls.push(l);
 }
 
-const ARC_LEN = 2 * Math.PI * 88 * 0.75;
-const tempSp = new FORMA.Spring(Number(FORMA.params.targetTemp) || 22.5, { stiffness: 170, damping: 20 });
+const CIRC = 2 * Math.PI * 68;
+const ARC_MAX = CIRC * 0.75;
+const tempSp = new FORMA.Spring(18.8, { stiffness: 120, damping: 20 });
 let dragging = false;
 
 FORMA.onUpdate(() => {
-  tempSp.set(Number(FORMA.params.targetTemp) || 22.5);
+  tempSp.set(Number(FORMA.params.targetTemp) || 21.5);
 });
 
 function setFromPointer(e) {
@@ -8031,37 +9246,35 @@ card.addEventListener('pointerdown', (e) => { idle.markInput(); dragging = true;
 window.addEventListener('pointermove', (e) => { if (!dragging) return; idle.markInput(); setFromPointer(e); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
-function thermalColor(u) {
-  const r = Math.round(FORMA.lerp(56, 255, u));
-  const g = Math.round(u < 0.5 ? FORMA.lerp(189, 200, u * 2) : FORMA.lerp(200, 145, (u - 0.5) * 2));
-  const b = Math.round(FORMA.lerp(248, 26, u));
-  return 'rgb(' + r + ',' + g + ',' + b + ')';
-}
-
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
-  const ambient = Number(FORMA.params.ambientTemp) || 20.5;
+  const ambient = Number(FORMA.params.ambientTemp) || 22.0;
   if (idle.idle) {
-    tempSp.set(22 + Math.sin(t * 0.72) * 4.8);
+    const wave = 20.6 + Math.sin(t * 1.25 - 1.1) * 2.3;
+    tempSp.set(FORMA.clamp(wave, 16.5, 27.2));
   }
   const temp = FORMA.clamp(tempSp.step(dt), 16, 28);
   const u = (temp - 16) / 12;
-  const col = thermalColor(u);
 
-  track.setAttribute('stroke', FORMA.theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)');
-  arc.setAttribute('stroke', col);
-  arc.setAttribute('stroke-dashoffset', (ARC_LEN * (1 - u)).toFixed(2));
-  knob.setAttribute('stroke', col);
+  const isDark = FORMA.theme === 'dark';
+  outerC.setAttribute('fill', isDark ? '#141822' : '#ffffff');
+  wellC.setAttribute('fill', isDark ? '#0e131e' : '#f8fafd');
+  faceC.setAttribute('fill', isDark ? '#181e2c' : '#ffffff');
+  track.setAttribute('stroke', isDark ? 'rgba(255,255,255,0.09)' : '#e4ecf6');
+
+  const filled = ARC_MAX * u;
+  arc.setAttribute('stroke-dasharray', filled.toFixed(2) + ' ' + CIRC.toFixed(2));
+
+  const activeTicks = Math.round(u * TICK_N);
+  for (let i = 0; i <= TICK_N; i++) {
+    tickEls[i].setAttribute('stroke', i <= activeTicks ? '#3b82f6' : (isDark ? 'rgba(148,163,184,0.22)' : '#d7e0ec'));
+  }
 
   const rad = ((135 + u * 270) * Math.PI) / 180;
-  knob.setAttribute('cx', (120 + Math.cos(rad) * 88).toFixed(1));
-  knob.setAttribute('cy', (120 + Math.sin(rad) * 88).toFixed(1));
+  knob.setAttribute('transform', 'translate(' + (108 + Math.cos(rad) * 68).toFixed(1) + ' ' + (108 + Math.sin(rad) * 68).toFixed(1) + ')');
 
-  halo.style.background = 'radial-gradient(circle, ' + col + ' 0%, transparent 72%)';
   tempEl.textContent = temp.toFixed(1) + '°';
-  roomEl.textContent = 'ROOM ' + ambient.toFixed(1) + '°C';
-  modeEl.style.color = col;
-  modeEl.textContent = temp > ambient + 0.6 ? 'HEATING' : (temp < ambient - 0.6 ? 'COOLING' : 'ECO HOLD');
+  modeEl.textContent = temp > ambient + 0.5 ? 'HEATING' : 'COOLING';
 });
 `,
   },
@@ -8073,186 +9286,173 @@ FORMA.createLoop(({ dt, elapsed }) => {
     group: 'lifestyle-iot',
     titleZh: '智能门锁插销启闭轨',
     titleEn: 'Smart Lock Mechanical Deadbolt',
-    summaryZh: '精密拉丝金属智能门锁插销轨，阻尼弹簧驱动圆柱锁舌在锁定（琥珀）与解锁（苹果绿）间利落启闭。',
-    summaryEn: 'Precision brushed-metal deadbolt sliding cleanly between Locked (amber) and Unlocked (Apple-green).',
+    summaryZh: '极简暗黑拉丝金属智能门锁插销胶囊，抛光银铬圆柱锁舌在阻尼弹簧下干脆插入发光蓝环锁孔并切换 Locked 状态。',
+    summaryEn: 'Compact obsidian deadbolt pill with machined chrome bolt sliding crisply into a luminous blue magnetic strike ring.',
     tags: ['微交互', '暗黑质感', '暗色模式', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'stiffness', labelZh: '锁舌弹力', labelEn: 'Bolt Stiffness', type: 'range', defaultValue: 260, min: 140, max: 420, step: 20 },
-      { key: 'damping', labelZh: '落锁阻尼', labelEn: 'Bolt Damping', type: 'range', defaultValue: 21, min: 12, max: 34, step: 1 },
+      { key: 'damping', labelZh: '落锁阻尼', labelEn: 'Bolt Damping', type: 'range', defaultValue: 20, min: 12, max: 34, step: 1 },
     ],
     designNotes: {
-      intentZh: '以机械锁舌插合金属锁孔板的物理隐喻强化门锁安全感，避免轻飘的开关误触错觉。',
-      intentEn: 'Conveys real physical door security through a machined deadbolt engaging a strike plate.',
+      intentZh: '以一体成型暗黑胶囊容纳抛光金属锁舌与蓝光锁孔，用清脆的水平机械落位与蓝晕点亮传递真实门锁安全感。',
+      intentEn: 'Houses a machined chrome bolt and glowing blue strike socket inside a sleek obsidian capsule for unmistakable tactile locking.',
       useCasesZh: ['HomeKit 智能门锁开关', '车门落锁控制条', '私密保险箱解锁滑块'],
       useCasesEn: ['HomeKit smart deadbolts', 'Car door lock controls', 'Encrypted vault latches'],
-      engineeringZh: ['支持点击与横向拖拽锁芯手柄，越过 50% 行程触发硬朗弹簧落位与状态 LED 切换。'],
-      engineeringEn: ['Supports both click and horizontal drag with a 50% snap detent and status LED color shift.'],
+      engineeringZh: ['支持点击与横向拖拽金属锁舌，越过 50% 自动落位并同步点亮右侧发光蓝环锁孔与左侧状态 LED。'],
+      engineeringEn: ['Supports click and horizontal drag with 50% snap detent, illuminating the blue strike halo and status LED on engagement.'],
     },
     html: `
-<div class="slb-card" id="slbCard">
-  <div class="slb-top">
-    <div class="slb-status"><span class="slb-led" id="slbLed"></span><span id="slbState">LOCKED · SECURE</span></div>
-    <span class="slb-door mono">FRONT ENTRY</span>
+<div class="slb-pill" id="slbCard">
+  <div class="slb-glow" id="slbGlow"></div>
+  <div class="slb-status">
+    <span class="slb-led" id="slbLed"></span>
+    <span class="slb-state" id="slbState">Unlocked</span>
   </div>
   <div class="slb-mech" id="slbMech">
-    <div class="slb-housing">
-      <div class="slb-slot">
-        <div class="slb-bolt" id="slbBolt">
-          <div class="slb-grip"><i></i><i></i><i></i></div>
-        </div>
-      </div>
+    <div class="slb-socket" id="slbStrike"></div>
+    <div class="slb-bolt" id="slbBolt">
+      <div class="slb-grip"><i></i><i></i><i></i></div>
+      <div class="slb-tip-glow" id="slbTipGlow"></div>
     </div>
-    <div class="slb-strike" id="slbStrike">
-      <div class="slb-cavity"></div>
-    </div>
-  </div>
-  <div class="slb-foot">
-    <span id="slbHint">Drag or tap deadbolt to unlock</span>
-    <span class="mono" id="slbLog">Auto-lock · 30s</span>
   </div>
 </div>`,
     css: `
-.slb-card {
-  width: 414px;
-  border-radius: 28px;
-  padding: 20px 22px 16px;
-  background: linear-gradient(160deg, #17181e, #0a0b0e);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 24px 48px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.14);
-}
-[data-theme="light"] .slb-card {
-  background: #ffffff;
-  border-color: rgba(0,0,0,0.1);
-  box-shadow: 0 18px 36px rgba(15,23,42,0.1);
-}
-.slb-top {
+.slb-pill {
+  position: relative;
+  width: 280px;
+  height: 76px;
+  border-radius: 999px;
+  padding: 0 18px 0 24px;
+  background: linear-gradient(180deg, #131823, #080b12);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 24px 52px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.09);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  gap: 16px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+[data-theme="light"] .slb-pill {
+  background: linear-gradient(180deg, #171e2d, #0b0f19);
+}
+.slb-glow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 112px;
+  height: 98px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.52) 0%, transparent 70%);
+  opacity: 0;
+  filter: blur(22px);
+  pointer-events: none;
+  transition: opacity 280ms ease;
 }
 .slb-status {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: #ff9f0a;
+  min-width: 72px;
 }
 .slb-led {
-  width: 8px;
-  height: 8px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
-  background: #ff9f0a;
-  box-shadow: 0 0 12px #ff9f0a;
-  transition: background-color 200ms ease, box-shadow 200ms ease;
+  background: rgba(148,163,184,0.38);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
 }
-.slb-door {
-  font-size: 10px;
-  color: var(--ink-3);
-  letter-spacing: 0.08em;
+.slb-led.is-locked {
+  background: #7dd3fc;
+  box-shadow: 0 0 10px #38bdf8;
+}
+.slb-state {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(148,163,184,0.68);
+  transition: color 220ms ease;
+}
+.slb-state.is-locked {
+  color: #f1f5f9;
 }
 .slb-mech {
   position: relative;
-  height: 76px;
+  z-index: 2;
+  width: 128px;
+  height: 36px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #05070c, #0c111b);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 4px 10px rgba(0,0,0,0.85);
   display: flex;
   align-items: center;
-  gap: 10px;
+  padding: 0 6px;
   cursor: grab;
-  touch-action: none;
 }
 .slb-mech:active { cursor: grabbing; }
-.slb-housing {
-  flex: 1;
-  height: 68px;
-  border-radius: 20px;
-  padding: 9px;
-  background: linear-gradient(180deg, #0b0c10, #161820);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: inset 0 6px 14px rgba(0,0,0,0.7);
-  display: flex;
-  align-items: center;
+.slb-socket {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: rgba(15,23,42,0.85);
+  border: 1.5px solid rgba(148,163,184,0.18);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+  transition: border-color 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
 }
-[data-theme="light"] .slb-housing {
-  background: linear-gradient(180deg, #dde2ea, #eceff5);
-  border-color: rgba(15,23,42,0.12);
-  box-shadow: inset 0 4px 10px rgba(15,23,42,0.14);
-}
-.slb-slot {
-  position: relative;
-  width: 100%;
-  height: 46px;
+.slb-socket.is-locked {
+  background: rgba(37,99,235,0.28);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 18px rgba(56,189,248,0.85), inset 0 0 8px rgba(186,230,253,0.55);
 }
 .slb-bolt {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 176px;
-  height: 46px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #e5e7eb 0%, #9ca3af 48%, #6b7280 54%, #d1d5db 100%);
-  border: 1px solid rgba(255,255,255,0.65);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.42), inset 0 1px 1px #ffffff;
+  position: relative;
+  z-index: 3;
+  width: 74px;
+  height: 22px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 44%, #64748b 56%, #dbe4f0 100%);
+  border: 1px solid rgba(255,255,255,0.78);
+  box-shadow: 0 5px 14px rgba(0,0,0,0.6), inset 0 1px 1px #ffffff;
   display: flex;
   align-items: center;
-  padding-left: 18px;
+  padding-left: 11px;
+  overflow: hidden;
   will-change: transform;
-  z-index: 3;
 }
 .slb-grip {
   display: flex;
-  gap: 5px;
+  gap: 3px;
 }
 .slb-grip i {
-  width: 3px;
-  height: 20px;
+  width: 1.8px;
+  height: 10px;
   border-radius: 99px;
   background: rgba(15,23,42,0.34);
-  box-shadow: 1px 0 0 rgba(255,255,255,0.5);
+  box-shadow: 0.8px 0 0 rgba(255,255,255,0.55);
   display: block;
 }
-.slb-strike {
-  width: 78px;
-  height: 74px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #272a34, #14161c);
-  border: 1.5px solid rgba(255,159,10,0.42);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 8px;
-  transition: border-color 220ms ease, box-shadow 220ms ease;
+.slb-tip-glow {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,0.65));
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
-[data-theme="light"] .slb-strike {
-  background: linear-gradient(180deg, #eef1f6, #d9dfe9);
-}
-.slb-strike.is-locked {
-  border-color: rgba(255,159,10,0.6);
-  box-shadow: 0 0 22px rgba(255,159,10,0.22);
-}
-.slb-strike.is-unlocked {
-  border-color: rgba(48,209,88,0.55);
-  box-shadow: 0 0 22px rgba(48,209,88,0.22);
-}
-.slb-cavity {
-  width: 52px;
-  height: 48px;
-  border-radius: 11px;
-  background: #060709;
-  box-shadow: inset 0 4px 10px rgba(0,0,0,0.85);
-}
-[data-theme="light"] .slb-cavity {
-  background: #94a3b8;
-}
-.slb-foot {
-  margin-top: 14px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--ink-2);
+.slb-tip-glow.is-locked {
+  opacity: 1;
 }
 `,
     js: `
@@ -8260,22 +9460,22 @@ const card = document.getElementById('slbCard');
 const mech = document.getElementById('slbMech');
 const bolt = document.getElementById('slbBolt');
 const strike = document.getElementById('slbStrike');
+const tipGlow = document.getElementById('slbTipGlow');
+const glow = document.getElementById('slbGlow');
 const led = document.getElementById('slbLed');
 const stateEl = document.getElementById('slbState');
-const hintEl = document.getElementById('slbHint');
-const logEl = document.getElementById('slbLog');
-const idle = FORMA.createIdleController(card, 2300);
+const idle = FORMA.createIdleController(card, 2500);
 
-const boltSp = new FORMA.Spring(1, { stiffness: 260, damping: 21 });
-let locked = true;
+const boltSp = new FORMA.Spring(0, { stiffness: 260, damping: 20 });
+let locked = false;
 let dragging = false;
 let startX = 0;
-let startVal = 1;
+let startVal = 0;
 let moved = false;
 
 FORMA.onUpdate(() => {
   boltSp.stiffness = Number(FORMA.params.stiffness) || 260;
-  boltSp.damping = Number(FORMA.params.damping) || 21;
+  boltSp.damping = Number(FORMA.params.damping) || 20;
 });
 
 function setLocked(next) {
@@ -8283,7 +9483,7 @@ function setLocked(next) {
   boltSp.set(locked ? 1 : 0);
 }
 
-mech.addEventListener('pointerdown', (e) => {
+card.addEventListener('pointerdown', (e) => {
   idle.markInput();
   dragging = true;
   moved = false;
@@ -8294,8 +9494,8 @@ window.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   idle.markInput();
   const dx = e.clientX - startX;
-  if (Math.abs(dx) > 6) moved = true;
-  boltSp.set(FORMA.clamp(startVal + dx / 118, 0, 1));
+  if (Math.abs(dx) > 5) moved = true;
+  boltSp.set(FORMA.clamp(startVal + dx / 42, 0, 1));
 });
 window.addEventListener('pointerup', () => {
   if (!dragging) return;
@@ -8307,31 +9507,29 @@ window.addEventListener('pointerup', () => {
   }
 });
 
-let lastStep = -1;
+let lastPhase = -1;
 FORMA.createLoop(({ dt, elapsed }) => {
   const t = Math.max(0, elapsed);
   if (idle.idle) {
-    const step = Math.floor(t / 2.4);
-    if (step !== lastStep) {
-      lastStep = step;
-      setLocked(step % 2 === 0);
+    const cyc = t % 4.2;
+    const phase = cyc < 0.85 ? 0 : 1;
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      setLocked(phase === 1);
     }
   }
 
-  const p = FORMA.clamp(boltSp.step(dt), -0.06, 1.06);
-  const travel = 122;
+  const p = FORMA.clamp(boltSp.step(dt), -0.05, 1.05);
+  const travel = 38;
   bolt.style.transform = 'translateX(' + (p * travel).toFixed(2) + 'px)';
 
   const isEngaged = p > 0.55;
-  const col = isEngaged ? '#ff9f0a' : '#30d158';
-  led.style.background = col;
-  led.style.boxShadow = '0 0 12px ' + col;
-  stateEl.parentElement.style.color = col;
-  stateEl.textContent = isEngaged ? 'LOCKED · DEADBOLT ENGAGED' : 'UNLOCKED · BOLT RETRACTED';
-  hintEl.textContent = isEngaged ? 'Drag left or tap to unlock' : 'Drag right or tap to engage lock';
-  logEl.textContent = isEngaged ? 'Secured · HomeKit' : 'Auto-lock · 30s';
+  led.classList.toggle('is-locked', isEngaged);
+  stateEl.classList.toggle('is-locked', isEngaged);
+  stateEl.textContent = isEngaged ? 'Locked' : 'Unlocked';
   strike.classList.toggle('is-locked', isEngaged);
-  strike.classList.toggle('is-unlocked', !isEngaged);
+  tipGlow.classList.toggle('is-locked', isEngaged);
+  glow.style.opacity = isEngaged ? '0.9' : '0';
 });
 `,
   },

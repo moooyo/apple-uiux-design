@@ -110,122 +110,562 @@ const COMMON_IOS_BASE = `
 }
 `;
 
-function buildTabbar(activeIndex: number, labels: [string, string, string, string], icons: [string, string, string, string]): string {
-  return `<nav class="ios-tabbar" aria-label="Navigation">${labels
-    .map(
-      (label, i) =>
-        `<div class="ios-tab${i === activeIndex ? ' active' : ''}">${icons[i]}<span>${label}</span></div>`
-    )
-    .join('')}</nav><div class="ios-home-pill"></div>`;
-}
-
 const STILL_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="light"] {
-  --app-bg: #f5f7f6;
+  --app-bg: #f5f7fa;
   --app-surface: #ffffff;
-  --app-surface-2: #e9efec;
-  --app-ink: #121c1a;
-  --app-muted: #687874;
-  --app-line: rgba(18, 28, 26, 0.08);
+  --app-surface-2: #eaedf2;
+  --app-ink: #12151c;
+  --app-muted: #7b8494;
+  --app-line: rgba(18, 21, 28, 0.06);
+  --app-shadow: 0 6px 20px rgba(18, 28, 45, 0.055), 0 1px 2px rgba(18, 28, 45, 0.03);
+  --still-accent: #2580ee;
+  --still-pill-bg: #14171f;
+  --still-pill-fg: #ffffff;
 }
 [data-theme="dark"] {
-  --app-bg: #080d0c;
-  --app-surface: #111918;
-  --app-surface-2: #1a2624;
-  --app-ink: #eef5f3;
-  --app-muted: #829691;
-  --app-line: rgba(238, 245, 243, 0.1);
+  --app-bg: #0b0e14;
+  --app-surface: #141923;
+  --app-surface-2: #1e2533;
+  --app-ink: #f1f5fb;
+  --app-muted: #8a95a8;
+  --app-line: rgba(241, 245, 251, 0.09);
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --still-accent: #3b94ff;
+  --still-pill-bg: #f1f5fb;
+  --still-pill-fg: #0b0e14;
+}
+.still-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 13px 10px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+.still-dock {
+  margin: auto auto 2px;
+  padding: 3.5px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 6;
+}
+.still-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--app-muted);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.still-tab svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.still-tab span { display: none; }
+.still-tab.active {
+  background: var(--still-pill-bg);
+  color: var(--still-pill-fg);
+  padding: 0 12px;
+}
+.still-tab.active span { display: inline; }
+.still-circle-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface);
+  color: var(--app-ink);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.still-circle-btn svg {
+  width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 `;
 
 const STILL_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M5 18V8M12 18V5M19 18v-7"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="19" cy="13" r="2"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M13 9v6M17 11v2"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M3 16l5-5 4 4 9-9"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M7.5 14c1.5-3 3-3 4.5 0s3 3 4.5 0"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 12v0M8 8v8M12 5v14M16 9v6M20 12v0"/></svg>',
 ];
+
+function buildStillDock(activeIndex: number): string {
+  const labels = ['Focus', 'Insights', 'Review', 'Sound'];
+  return `<nav class="still-dock" aria-label="Still Navigation">${labels
+    .map(
+      (label, i) =>
+        `<div class="still-tab${i === activeIndex ? ' active' : ''}">${STILL_ICONS[i]}<span>${label}</span></div>`
+    )
+    .join('')}</nav>`;
+}
 
 const VELA_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="dark"] {
-  --app-bg: #050609;
-  --app-surface: #101218;
-  --app-surface-2: #181c26;
-  --app-ink: #f4f7fb;
-  --app-muted: #818ba0;
-  --app-line: rgba(255, 255, 255, 0.1);
+  --app-bg: #090a0c;
+  --app-surface: #121418;
+  --app-surface-2: #191c22;
+  --app-ink: #f4f5f7;
+  --app-muted: #7b808b;
+  --app-subtle: #4e535d;
+  --app-line: rgba(255, 255, 255, 0.08);
+  --vela-inv-bg: #f4f5f7;
+  --vela-inv-fg: #090a0c;
 }
 [data-theme="light"] {
-  --app-bg: #f4f6fa;
+  --app-bg: #f5f6f8;
   --app-surface: #ffffff;
-  --app-surface-2: #e8ecf4;
-  --app-ink: #0f131c;
-  --app-muted: #626d82;
-  --app-line: rgba(15, 19, 28, 0.09);
+  --app-surface-2: #eaecf0;
+  --app-ink: #0f1115;
+  --app-muted: #686e7a;
+  --app-subtle: #959ba6;
+  --app-line: rgba(15, 17, 21, 0.08);
+  --vela-inv-bg: #0f1115;
+  --vela-inv-fg: #ffffff;
+}
+.vela-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 15px 10px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+.vela-dock {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--app-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 4;
+}
+.vela-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  color: var(--app-subtle);
+}
+.vela-tab svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vela-tab.active {
+  color: var(--app-ink);
 }
 `;
 
 const VELA_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 3V6z"/></svg>',
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M4 12h1.5M18.5 12H20M12 4v1.5M12 18.5V20"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M5 7l2 2 4-4M14 7h6M5 17l2 2 4-4M14 17h6"/></svg>',
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.2"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h9"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>',
 ];
+
+function buildVelaDock(activeIndex: number): string {
+  return `<nav class="vela-dock" aria-label="Vela Navigation">${VELA_ICONS.map(
+    (ico, i) => `<div class="vela-tab${i === activeIndex ? ' active' : ''}">${ico}</div>`
+  ).join('')}</nav>`;
+}
 
 const AURUM_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="light"] {
-  --app-bg: #f9f7f2;
-  --app-surface: #ffffff;
-  --app-surface-2: #efeae0;
-  --app-ink: #171512;
-  --app-muted: #7b7367;
-  --app-line: rgba(23, 21, 18, 0.09);
+  --app-bg: #ffffff;
+  --app-surface: #f5f5f7;
+  --app-surface-2: #ececef;
+  --app-ink: #111113;
+  --app-muted: #8a8a93;
+  --app-line: rgba(17, 17, 19, 0.07);
+  --au-btn-bg: #111113;
+  --au-btn-fg: #ffffff;
+  --au-green: #16a34a;
 }
 [data-theme="dark"] {
-  --app-bg: #0c0b09;
-  --app-surface: #171512;
-  --app-surface-2: #221f1a;
-  --app-ink: #f7f3ea;
-  --app-muted: #9a9183;
-  --app-line: rgba(247, 243, 234, 0.11);
+  --app-bg: #0c0c0e;
+  --app-surface: #17171b;
+  --app-surface-2: #222228;
+  --app-ink: #f6f6f8;
+  --app-muted: #8e8e98;
+  --app-line: rgba(255, 255, 255, 0.09);
+  --au-btn-bg: #f6f6f8;
+  --au-btn-fg: #0c0c0e;
+  --au-green: #22c55e;
 }
+.aurum-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 14px 10px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+.au-dock {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.au-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 7.8px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.au-tab svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.au-tab.active {
+  color: var(--app-ink);
+  font-weight: 700;
+}
+.au-back {
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: var(--app-surface); color: var(--app-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.au-back svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 `;
 
 const AURUM_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.5-2.5 1.5-2.5.6-2.5 1.5 1 1.5 2.5 1.5 2.5-.6 2.5-1.5"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M6 18v-5M10 18V8M14 18v-7M18 18v-9"/></svg>',
 ];
+
+function buildAurumDock(activeIndex: number): string {
+  const labels = ['Vault', 'Pay', 'Cards', 'Summary'];
+  return `<nav class="au-dock" aria-label="Aurum Navigation">${labels
+    .map(
+      (l, i) =>
+        `<div class="au-tab${i === activeIndex ? ' active' : ''}">${AURUM_ICONS[i]}<span>${l}</span></div>`
+    )
+    .join('')}</nav>`;
+}
+
+const DRAW_BULLION_COIN_JS = `
+function drawBullionCoin(ctx, cx, cy, R, angle, luster, showShadow) {
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const rx = Math.max(4, Math.abs(cosA) * R);
+  const edgeShift = sinA * Math.max(4, R * 0.21);
+  const dark = FORMA.theme === 'dark';
+
+  if (showShadow) {
+    const sh = ctx.createRadialGradient(cx, cy + R + 16, 2, cx, cy + R + 16, rx * 0.92 + 12);
+    sh.addColorStop(0, dark ? 'rgba(0,0,0,0.55)' : 'rgba(20,18,14,0.16)');
+    sh.addColorStop(0.55, dark ? 'rgba(0,0,0,0.22)' : 'rgba(20,18,14,0.06)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + R + 16, rx * 0.92 + 12, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Sculpted milled coin edge extrusion (layered slices for smooth 3D metallic cylinder)
+  const slices = 9;
+  for (let s = slices; s >= 1; s--) {
+    const t = s / slices;
+    const ox = cx - edgeShift * t;
+    const rimG = ctx.createLinearGradient(ox, cy - R, ox, cy + R);
+    rimG.addColorStop(0, '#cfc4ad');
+    rimG.addColorStop(0.24, '#8d8069');
+    rimG.addColorStop(0.5, '#dfd4be');
+    rimG.addColorStop(0.76, '#7b6e57');
+    rimG.addColorStop(1, '#a99b83');
+    ctx.fillStyle = rimG;
+    ctx.beginPath();
+    ctx.ellipse(ox, cy, rx, R, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Milled ridges along exposed rim
+  if (Math.abs(edgeShift) > 2.2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(72, 62, 46, 0.26)';
+    ctx.lineWidth = 0.7;
+    const sign = edgeShift >= 0 ? -1 : 1;
+    for (let k = -8; k <= 8; k++) {
+      const a = (k / 10) * (Math.PI * 0.45);
+      const y = cy + Math.sin(a) * (R - 2);
+      const xEdge = cx + sign * Math.cos(a) * rx;
+      ctx.beginPath();
+      ctx.moveTo(xEdge, y);
+      ctx.lineTo(xEdge - edgeShift * 0.88, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Main front bullion face — champagne titanium gold
+  const faceG = ctx.createLinearGradient(cx - rx, cy - R, cx + rx, cy + R);
+  faceG.addColorStop(0, '#f3ecdc');
+  faceG.addColorStop(0.32, '#d5c9b2');
+  faceG.addColorStop(0.58, '#e8dfcd');
+  faceG.addColorStop(0.84, '#b8aa90');
+  faceG.addColorStop(1, '#9c8f76');
+  ctx.fillStyle = faceG;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, R, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Outer specular bevel ring
+  ctx.strokeStyle = 'rgba(255, 252, 244, ' + Math.min(0.85, 0.58 * luster).toFixed(2) + ')';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(1, rx - 0.8), R - 0.8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (rx > 8) {
+    // Anisotropic radial brushed champagne starburst inside recessed plate
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 0.88, R * 0.88, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.translate(cx, cy);
+    ctx.scale(rx / R, 1);
+
+    // Conic-style anisotropic light wedges rotating subtly with angle
+    const wedgeRot = angle * 0.65 - 0.6;
+    for (let w = 0; w < 2; w++) {
+      ctx.save();
+      ctx.rotate(wedgeRot + w * Math.PI);
+      const wg = ctx.createLinearGradient(-R, -R * 0.3, R, R * 0.3);
+      wg.addColorStop(0, 'rgba(255,252,244,0)');
+      wg.addColorStop(0.38, 'rgba(255,252,244,0.08)');
+      wg.addColorStop(0.5, 'rgba(255,252,244,' + Math.min(0.58, 0.36 * luster).toFixed(2) + ')');
+      wg.addColorStop(0.62, 'rgba(130,115,90,0.16)');
+      wg.addColorStop(1, 'rgba(130,115,90,0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, -0.58, 0.58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle dark opposite counter-sheen for photoreal machined metal
+    for (let w = 0; w < 2; w++) {
+      ctx.save();
+      ctx.rotate(wedgeRot + Math.PI * 0.5 + w * Math.PI);
+      ctx.fillStyle = 'rgba(92, 80, 60, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, -0.42, 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Fine lathe concentric micro-grooves
+    for (let gr = R * 0.16; gr < R * 0.87; gr += 4.2) {
+      ctx.strokeStyle = 'rgba(255,252,244,0.08)';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Subtle center lathe dimple
+    const cd = ctx.createRadialGradient(-1, -1, 0.5, 0, 0, 4.5);
+    cd.addColorStop(0, 'rgba(255,253,248,0.6)');
+    cd.addColorStop(1, 'rgba(120,108,86,0.22)');
+    ctx.fillStyle = cd;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Recessed inner bevel ring (two-tone light/shadow)
+    ctx.strokeStyle = 'rgba(96, 84, 66, 0.34)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 0.86, R * 0.86, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 252, 245, 0.55)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.ellipse(cx + 0.6, cy + 0.6, rx * 0.83, R * 0.83, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+`;
 
 const KLANG_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="dark"] {
-  --app-bg: #09090b;
-  --app-surface: #141418;
-  --app-surface-2: #1e1e24;
-  --app-ink: #f5f3ef;
-  --app-muted: #8a8780;
-  --app-line: rgba(255, 255, 255, 0.1);
+  --app-bg: #0a0a0c;
+  --app-surface: #141518;
+  --app-surface-2: #1f2127;
+  --app-ink: #f4f4f6;
+  --app-muted: #767a84;
+  --app-subtle: #4c5059;
+  --app-line: rgba(255, 255, 255, 0.075);
+  --kl-orange: #f25c19;
+  --kl-white: #f5f5f7;
+  --kl-black: #0c0c0e;
 }
 [data-theme="light"] {
-  --app-bg: #f4f3ef;
+  --app-bg: #f1f0ec;
   --app-surface: #ffffff;
-  --app-surface-2: #e9e6df;
-  --app-ink: #161513;
-  --app-muted: #706d66;
-  --app-line: rgba(22, 21, 19, 0.09);
+  --app-surface-2: #e5e3dc;
+  --app-ink: #141416;
+  --app-muted: #6e6d68;
+  --app-subtle: #9a9890;
+  --app-line: rgba(20, 20, 22, 0.08);
+  --kl-orange: #e6510e;
+  --kl-white: #141416;
+  --kl-black: #ffffff;
+}
+.klang-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 14px 10px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+.kl-dock {
+  margin-top: auto;
+  padding: 3.5px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.kl-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px 6px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.kl-tab svg {
+  width: 12.5px;
+  height: 12.5px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kl-tab.active {
+  background: var(--app-surface-2);
+  color: var(--app-ink);
+  font-weight: 600;
+}
+.kl-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 2.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--kl-orange);
+  box-shadow: 0 0 5px var(--kl-orange);
+}
+.kl-led {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--kl-orange);
+  box-shadow: 0 0 6px var(--kl-orange);
+  display: inline-block;
+  flex-shrink: 0;
 }
 `;
 
 const KLANG_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 4v16"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M4 14h4M10 9h4M16 16h4M6 5v14M12 5v14M18 5v14"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h14"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M6 5v14M12 5v14M18 5v14M4 14h4M10 9h4M16 15h4"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="14" height="14" rx="2"/><circle cx="19" cy="12" r="2.5"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h13"/></svg>',
 ];
+
+function buildKlangDock(activeIndex: number): string {
+  const labels = ['Deck', 'EQ', 'Crate', 'Lyrics'];
+  return `<nav class="kl-dock" aria-label="Klang Navigation">${labels
+    .map(
+      (l, i) =>
+        `<div class="kl-tab${i === activeIndex ? ' active' : ''}">${KLANG_ICONS[i]}<span>${l}</span></div>`
+    )
+    .join('')}</nav>`;
+}
 
 export const APP_SUITES_B: AppSuiteItem[] = [
   // =========================================================================
@@ -236,536 +676,1231 @@ export const APP_SUITES_B: AppSuiteItem[] = [
     section: 'app',
     titleZh: '静流 · 深度专注与心流 App',
     titleEn: 'Still · Deep Focus & Flow App',
-    summaryZh: '以呼吸同心莲波与青瓷极简留白为核心的四屏心流专注系统，包含心流计时器、三轨声景混音、每日专注节律与禅意干扰屏蔽。',
-    summaryEn: 'A serene 4-screen deep-focus suite featuring a breathing lotus timer, 3-track acoustic soundscape mixer, daily flow rhythm blocks, and tactile distraction shield.',
+    summaryZh: '以北欧水天渐变氛围卡、呼吸同心光环与空间声景混音盘为核心的四屏心流专注系统，包含专注计时器、心流洞察、专注复盘丝带与二维空间声景。',
+    summaryEn: 'An airy 4-screen deep-focus suite featuring an atmospheric gradient timer with breathing halo rings, Bento flow insights, interactive session ribbon review, and a 2D spatial sound blender.',
     tags: ['4 屏套系', '专注冥想', '极简画廊'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    accentColor: '#0f766e',
+    accentColor: '#2580ee',
     params: [
-      { key: 'accent', labelZh: '静谧青瓷色', labelEn: 'Celadon Accent', type: 'color', defaultValue: '#0f766e' },
+      { key: 'accent', labelZh: '晴空湛蓝色', labelEn: 'Cerulean Accent', type: 'color', defaultValue: '#2580ee' },
       { key: 'breath', labelZh: '呼吸节律速率', labelEn: 'Breathing Cadence', type: 'range', defaultValue: 1, min: 0.5, max: 1.6, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '降低视觉噪声，用柔和的同心呼吸波纹与垂直声学推子帮助用户自然进入并维持深度工作状态。',
-      intentEn: 'Minimizes cognitive noise through gentle breathing geometry and tactile vertical soundscape faders.',
-      useCasesZh: ['深度专注与番茄钟 iOS App', '冥想与白噪音混音器', '数字排毒与免打扰工具'],
-      useCasesEn: ['Deep work & Pomodoro iOS apps', 'Ambient soundscape mixers', 'Digital wellbeing focus tools'],
-      engineeringZh: ['正弦呼吸包络驱动同心花瓣 Canvas 几何', '三轨垂直推子实时调制多频声波条'],
-      engineeringEn: ['Sinusoidal breathing envelope driving concentric lotus canvas', '3 vertical pointer faders modulating live acoustic wave bars'],
+      intentZh: '以大面积低饱和北欧水天渐变为视觉锚点，配以悬浮黑曜石胶囊导航与极轻盈的卡片层级，降低深度工作前的认知阻力。',
+      intentEn: 'Anchors calm attention with atmospheric sky-to-celadon-to-sand mesh gradients, floating pill navigation, and tactile spatial sound blending.',
+      useCasesZh: ['深度专注与心流计时 iOS App', '空间白噪音与环境声景混音器', '个人专注数据复盘与节律洞察'],
+      useCasesEn: ['Deep work & flow timer iOS apps', '2D spatial soundscape blenders', 'Personal focus analytics & session reviews'],
+      engineeringZh: ['正弦呼吸光环与实时弧形进度 Canvas', '可擦洗多层谐波心流丝带曲线与二维象限插值声景球'],
+      engineeringEn: ['Sinusoidal breathing concentric halo & arc progress canvas', 'Scrubbable multi-strand flow ribbon & 2D bilinear spatial sound orb'],
     },
     screens: [
-      // 01 Ambient Focus Timer
+      // 01 Focus Timer
       {
         index: '01',
         titleZh: '心流计时',
-        titleEn: 'Ambient Focus Timer',
-        subtitleZh: '呼吸同心莲波与 25:00 等宽倒计时',
-        subtitleEn: 'Breathing concentric ripples with start/pause morph & 25:00 clock',
+        titleEn: 'Focus Timer',
+        subtitleZh: '水天渐变呼吸光环、模式切换与今日双格 Bento 卡片',
+        subtitleEn: 'Atmospheric gradient timer with breathing halo, mode tabs & Bento summary',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">STILL · DEEP WORK</div>
-      <div class="ios-title">Flow Session</div>
+<div class="still-screen">
+  <header class="st-top">
+    <div class="st-brand">still<span class="st-dot">.</span></div>
+    <div class="st-top-r">
+      <div class="st-streak"><i class="st-bdot"></i><span>14d streak</span></div>
+      <button class="still-circle-btn tactile" aria-label="Sound">
+        <svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg>
+      </button>
     </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span id="breathLbl">Inhale</span></div>
   </header>
-  <div class="ios-body">
-    <div class="lotus-card">
-      <canvas id="lotusCanvas"></canvas>
-      <div class="clock-over">
-        <div class="clock-val tabular" id="clockVal">25:00</div>
-        <div class="clock-sub mono" id="clockSub">QUIET ARCHITECTURE</div>
+
+  <div class="st-seg" id="modeSeg">
+    <button class="st-seg-b tactile active" data-mode="0">Deep Work</button>
+    <button class="st-seg-b tactile" data-mode="1">Reading</button>
+    <button class="st-seg-b tactile" data-mode="2">Unwind</button>
+  </div>
+
+  <div class="st-hero" id="heroCard">
+    <canvas id="haloCanvas"></canvas>
+    <div class="st-hero-top">
+      <div class="st-sprint-pill"><i class="st-wdot"></i><span id="sprintLbl">Architecture · Sprint 04</span></div>
+      <span class="st-daily" id="dailyLbl">48% daily</span>
+    </div>
+    <div class="st-clock-center">
+      <div class="st-clock tabular" id="clockVal">25:00</div>
+      <div class="st-clock-sub" id="clockSub">Ready for deep flow</div>
+    </div>
+    <div class="st-ctrl-dock">
+      <div class="st-prog-line"><i id="heroProg" style="width:100%"></i></div>
+      <div class="st-ctrl-row">
+        <button id="minusBtn" class="st-adj tactile">-5m</button>
+        <button id="startBtn" class="st-start tactile"><span id="startIco">▶</span> <span id="startTxt">Start Session</span></button>
+        <button id="plusBtn" class="st-adj tactile">+5m</button>
       </div>
     </div>
-    <div class="dur-pills">
-      <button class="d-pill tactile active" data-min="25">25m</button>
-      <button class="d-pill tactile" data-min="45">45m</button>
-      <button class="d-pill tactile" data-min="60">60m</button>
-    </div>
-    <button id="flowBtn" class="flow-btn tactile">Pause Flow</button>
   </div>
-  ${buildTabbar(0, ['Timer', 'Mixer', 'Rhythm', 'Shield'], STILL_ICONS)}
+
+  <div class="st-bento">
+    <div class="st-card st-card-flow">
+      <div class="st-c-head">
+        <span>Today's Flow</span>
+        <i class="st-mini-ico">↗</i>
+      </div>
+      <canvas id="miniFlowCanvas"></canvas>
+      <div class="st-c-val tabular">3.8 hrs</div>
+      <div class="st-c-sub">+24% vs weekly avg</div>
+    </div>
+    <div class="st-card st-card-mix">
+      <div class="st-c-head">
+        <span>Spatial Mix</span>
+        <div class="st-eq-mini" id="eqMini"><i></i><i></i><i></i></div>
+      </div>
+      <div class="st-mix-body">
+        <div class="st-mini-pad"><i class="st-mini-orb" id="miniOrb"></i></div>
+        <div class="st-mix-meta">
+          <div class="st-c-val" style="font-size:12.5px">Rain 42%</div>
+          <div class="st-c-sub">Pine 26% · Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  ${buildStillDock(0)}
 </div>`,
         css: `
 ${STILL_THEME_CSS}
-.lotus-card {
-  position: relative; flex: 1; min-height: 225px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
+.st-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 9px; flex-shrink: 0;
 }
-#lotusCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.clock-over { position: relative; z-index: 2; text-align: center; pointer-events: none; }
-.clock-val { font-size: 38px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.clock-sub { font-size: 8.5px; letter-spacing: 0.14em; color: var(--app-muted); margin-top: 6px; }
-.dur-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex-shrink: 0; }
-.d-pill {
-  padding: 9px; border-radius: 12px;
-  border: 1.5px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-muted); font-size: 11px; font-weight: 600;
+.st-brand {
+  font-size: 16.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
 }
-.d-pill.active { border-color: var(--accent); color: var(--accent); }
-.flow-btn {
-  padding: 12px; border-radius: 15px; border: none;
-  background: var(--accent); color: #ffffff;
-  font-size: 12.5px; font-weight: 600; flex-shrink: 0;
+.st-dot { color: var(--still-accent); }
+.st-top-r { display: flex; align-items: center; gap: 6px; }
+.st-streak {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.045);
+  font-size: 9px; font-weight: 600; color: var(--app-ink);
 }
-.flow-btn.paused { background: var(--app-ink); color: var(--app-bg); }
+.st-bdot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--still-accent);
+  box-shadow: 0 0 6px var(--still-accent);
+}
+.st-seg {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  padding: 3px; border-radius: 999px;
+  background: var(--app-surface-2); margin-bottom: 10px; flex-shrink: 0;
+}
+.st-seg-b {
+  border: none; border-radius: 999px; padding: 5.5px 4px;
+  background: transparent; color: var(--app-muted);
+  font-size: 9.5px; font-weight: 600;
+}
+.st-seg-b.active {
+  background: var(--app-surface); color: var(--app-ink);
+  box-shadow: 0 2px 6px rgba(15,23,42,0.07);
+}
+.st-hero {
+  position: relative; flex: 1.38; min-height: 252px;
+  border-radius: 22px; overflow: hidden; padding: 11px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background:
+    radial-gradient(circle at 18% 24%, #2580ee 0%, rgba(37,128,238,0) 62%),
+    radial-gradient(circle at 88% 28%, #2eb89b 0%, rgba(46,184,155,0) 58%),
+    radial-gradient(circle at 72% 94%, #e5ccb3 0%, rgba(229,204,179,0) 56%),
+    linear-gradient(155deg, #2d88f0 0%, #52b7b6 54%, #c6c9be 100%);
+  box-shadow: 0 12px 28px rgba(37, 128, 238, 0.2);
+  color: #ffffff; margin-bottom: 9px;
+}
+.st-hero.mode-1 {
+  background:
+    radial-gradient(circle at 16% 24%, #4f7df3 0%, rgba(79,125,243,0) 62%),
+    radial-gradient(circle at 86% 26%, #59a8c9 0%, rgba(89,168,201,0) 58%),
+    radial-gradient(circle at 74% 94%, #edd3c0 0%, rgba(237,211,192,0) 58%),
+    linear-gradient(155deg, #4b79ea 0%, #6ea8c9 54%, #d6cabd 100%);
+}
+.st-hero.mode-2 {
+  background:
+    radial-gradient(circle at 18% 24%, #3ba696 0%, rgba(59,166,150,0) 62%),
+    radial-gradient(circle at 86% 28%, #77b8a8 0%, rgba(119,184,168,0) 58%),
+    radial-gradient(circle at 72% 94%, #f0cfb4 0%, rgba(240,207,180,0) 58%),
+    linear-gradient(155deg, #329b8e 0%, #7eb8a8 52%, #e0c9b5 100%);
+}
+#haloCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.st-hero-top {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.st-sprint-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+  border: 0.75px solid rgba(255,255,255,0.24);
+  font-size: 8.5px; font-weight: 500; color: rgba(255,255,255,0.94);
+}
+.st-wdot { width: 4px; height: 4px; border-radius: 50%; background: #ffffff; }
+.st-daily { font-size: 8.5px; font-weight: 500; color: rgba(255,255,255,0.82); }
+.st-clock-center {
+  position: relative; z-index: 2; text-align: center;
+  margin: 4px 0 2px;
+}
+.st-clock {
+  font-size: 37px; font-weight: 300; letter-spacing: -0.03em; line-height: 1;
+  text-shadow: 0 4px 18px rgba(15, 36, 68, 0.18);
+}
+.st-clock-sub {
+  font-size: 9px; font-weight: 400; color: rgba(255,255,255,0.82); margin-top: 5px;
+}
+.st-ctrl-dock {
+  position: relative; z-index: 2;
+  padding: 9px 8px 8px; border-radius: 15px;
+  background: rgba(255,255,255,0.16); backdrop-filter: blur(12px);
+  border: 0.75px solid rgba(255,255,255,0.28);
+}
+.st-prog-line {
+  height: 2px; border-radius: 999px; background: rgba(255,255,255,0.25);
+  margin: 0 3px 8px; overflow: hidden;
+}
+.st-prog-line i {
+  display: block; height: 100%; border-radius: 999px; background: rgba(255,255,255,0.88);
+  transition: width 260ms ease;
+}
+.st-ctrl-row { display: flex; align-items: center; gap: 6px; }
+.st-adj {
+  width: 34px; height: 28px; border-radius: 999px;
+  border: 0.75px solid rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.92);
+  font-size: 9px; font-weight: 600; flex-shrink: 0;
+}
+.st-start {
+  flex: 1; height: 28px; border-radius: 999px; border: none;
+  background: #ffffff; color: #12151c;
+  font-size: 10px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+.st-bento {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 8px; flex-shrink: 0;
+}
+.st-card {
+  border-radius: 16px; padding: 9px 10px;
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 92px;
+}
+.st-card-flow {
+  background: linear-gradient(160deg, var(--app-surface) 38%, rgba(37,128,238,0.12) 100%);
+}
+.st-card-mix {
+  background:
+    radial-gradient(circle at 86% 86%, rgba(240,185,140,0.22), transparent 58%),
+    radial-gradient(circle at 18% 20%, rgba(56,192,160,0.14), transparent 58%),
+    var(--app-surface);
+}
+.st-c-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 9px; font-weight: 600; color: var(--app-muted);
+}
+.st-mini-ico {
+  font-style: normal; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--app-surface-2); color: var(--app-ink);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 9px;
+}
+#miniFlowCanvas { width: 100%; height: 24px; margin: 3px 0; }
+.st-c-val { font-size: 14px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.st-c-sub { font-size: 8px; color: var(--app-muted); margin-top: 2px; }
+.st-eq-mini { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+.st-eq-mini i { width: 2.2px; height: 6px; border-radius: 2px; background: var(--still-accent); }
+.st-mix-body { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.st-mini-pad {
+  position: relative; width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(37,128,238,0.34), transparent 65%),
+    radial-gradient(circle at 80% 30%, rgba(46,184,155,0.28), transparent 65%),
+    radial-gradient(circle at 30% 80%, rgba(236,168,120,0.28), transparent 65%),
+    var(--app-surface-2);
+  border: 0.75px solid var(--app-line);
+}
+.st-mini-orb {
+  position: absolute; left: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--still-accent); box-shadow: 0 0 0 3px rgba(255,255,255,0.85);
+}
+.st-mix-meta { min-width: 0; }
 `,
         js: `
-const canvas = document.getElementById('lotusCanvas');
-const ctx = canvas.getContext('2d');
+const haloC = document.getElementById('haloCanvas');
+const hctx = haloC.getContext('2d');
+const miniC = document.getElementById('miniFlowCanvas');
+const mctx = miniC.getContext('2d');
+const heroCard = document.getElementById('heroCard');
 const clockVal = document.getElementById('clockVal');
-const breathLbl = document.getElementById('breathLbl');
-const flowBtn = document.getElementById('flowBtn');
-const pills = Array.from(document.querySelectorAll('.d-pill'));
+const clockSub = document.getElementById('clockSub');
+const sprintLbl = document.getElementById('sprintLbl');
+const dailyLbl = document.getElementById('dailyLbl');
+const heroProg = document.getElementById('heroProg');
+const startBtn = document.getElementById('startBtn');
+const startIco = document.getElementById('startIco');
+const startTxt = document.getElementById('startTxt');
+const eqBars = Array.from(document.querySelectorAll('#eqMini i'));
+const miniOrb = document.getElementById('miniOrb');
+const segBtns = Array.from(document.querySelectorAll('.st-seg-b'));
 
-let running = true;
+const MODES = [
+  { min: 25, sprint: 'Architecture · Sprint 04', daily: '48% daily', sub: 'Ready for deep flow' },
+  { min: 35, sprint: 'Essay Study · Chapter 06', daily: '64% daily', sub: 'Calm comprehension' },
+  { min: 15, sprint: 'Evening Breath · Reset', daily: '82% daily', sub: 'Soft nervous decompression' }
+];
+let modeIdx = 0;
+let totalSec = 25 * 60;
 let remaining = 25 * 60;
-const scaleS = new FORMA.Spring(1, { stiffness: 120, damping: 18 });
+let running = false;
+const pulseS = new FORMA.Spring(1, { stiffness: 120, damping: 16 });
 
-pills.forEach((p) => {
-  p.addEventListener('click', () => {
-    pills.forEach((el) => el.classList.toggle('active', el === p));
-    remaining = Number(p.dataset.min) * 60;
-    running = true;
-    flowBtn.classList.remove('paused');
-    flowBtn.textContent = 'Pause Flow';
+function syncClock() {
+  const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+  const ss = String(Math.floor(remaining % 60)).padStart(2, '0');
+  clockVal.textContent = mm + ':' + ss;
+  heroProg.style.width = ((remaining / Math.max(60, totalSec)) * 100).toFixed(1) + '%';
+}
+
+segBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    modeIdx = Number(btn.dataset.mode);
+    segBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    heroCard.className = 'st-hero' + (modeIdx > 0 ? ' mode-' + modeIdx : '');
+    totalSec = MODES[modeIdx].min * 60;
+    remaining = totalSec;
+    running = false;
+    sprintLbl.textContent = MODES[modeIdx].sprint;
+    dailyLbl.textContent = MODES[modeIdx].daily;
+    clockSub.textContent = MODES[modeIdx].sub;
+    startIco.textContent = '▶';
+    startTxt.textContent = 'Start Session';
+    pulseS.impulse(1.8);
+    syncClock();
   });
 });
 
-flowBtn.addEventListener('click', () => {
+startBtn.addEventListener('click', () => {
   running = !running;
-  flowBtn.classList.toggle('paused', !running);
-  flowBtn.textContent = running ? 'Pause Flow' : 'Resume Flow';
-  scaleS.set(running ? 1 : 0.86);
+  startIco.textContent = running ? '❚❚' : '▶';
+  startTxt.textContent = running ? 'Pause Flow' : 'Start Session';
+  clockSub.textContent = running ? 'Deep immersion active' : MODES[modeIdx].sub;
+  pulseS.set(running ? 1.04 : 1);
 });
+
+document.getElementById('minusBtn').addEventListener('click', () => {
+  totalSec = Math.max(5 * 60, totalSec - 5 * 60);
+  remaining = Math.min(remaining, totalSec);
+  if (!running) remaining = totalSec;
+  syncClock();
+});
+document.getElementById('plusBtn').addEventListener('click', () => {
+  totalSec = Math.min(90 * 60, totalSec + 5 * 60);
+  if (!running) remaining = totalSec;
+  else remaining = Math.min(totalSec, remaining + 5 * 60);
+  syncClock();
+});
+
+syncClock();
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const cadence = Number(FORMA.params.breath || 1);
   if (running) {
     remaining = Math.max(0, remaining - dt);
+    syncClock();
   }
-  const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
-  const ss = String(Math.floor(remaining % 60)).padStart(2, '0');
-  clockVal.textContent = mm + ':' + ss;
+  const ps = pulseS.step(dt);
+  const wave = Math.sin(elapsed * 1.15 * cadence);
 
-  const wave = Math.sin(elapsed * 0.9 * cadence);
-  breathLbl.textContent = running ? (wave >= 0 ? 'Inhale' : 'Exhale') : 'Paused';
-  const sc = scaleS.step(dt);
-
-  const rect = canvas.getBoundingClientRect();
+  // Breathing halo & progress ring canvas
+  const r = haloC.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 200);
+  const w = Math.max(r.width, 200), h = Math.max(r.height, 220);
+  if (haloC.width !== Math.round(w * dpr) || haloC.height !== Math.round(h * dpr)) {
+    haloC.width = Math.round(w * dpr); haloC.height = Math.round(h * dpr);
+  }
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  hctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h * 0.44;
+  const baseR = Math.min(w, h) * 0.31 * ps;
+
+  // Soft outer luminous halo rings
+  for (let i = 0; i < 3; i++) {
+    const rr = baseR * (0.94 + i * 0.14) + wave * (2.5 + i * 1.8);
+    hctx.strokeStyle = 'rgba(255,255,255,' + (0.28 - i * 0.08).toFixed(3) + ')';
+    hctx.lineWidth = i === 0 ? 1.5 : 1;
+    hctx.beginPath();
+    hctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    hctx.stroke();
+  }
+
+  // Luminous radial bloom behind clock
+  const bloom = hctx.createRadialGradient(cx, cy, 10, cx, cy, baseR * 1.35);
+  bloom.addColorStop(0, 'rgba(255,255,255,0.16)');
+  bloom.addColorStop(0.6, 'rgba(255,255,255,0.05)');
+  bloom.addColorStop(1, 'rgba(255,255,255,0)');
+  hctx.fillStyle = bloom;
+  hctx.beginPath();
+  hctx.arc(cx, cy, baseR * 1.35, 0, Math.PI * 2);
+  hctx.fill();
+
+  // Crisp active arc
+  const frac = running ? (remaining / Math.max(60, totalSec)) : (0.72 + Math.sin(elapsed * 0.5) * 0.04);
+  hctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  hctx.lineWidth = 2;
+  hctx.lineCap = 'round';
+  hctx.beginPath();
+  hctx.arc(cx, cy, baseR * 0.94 + wave * 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+  hctx.stroke();
+
+  // Mini flow sparkline canvas
+  const mr = miniC.getBoundingClientRect();
+  const mw = Math.max(mr.width, 90), mh = Math.max(mr.height, 22);
+  if (miniC.width !== Math.round(mw * dpr) || miniC.height !== Math.round(mh * dpr)) {
+    miniC.width = Math.round(mw * dpr); miniC.height = Math.round(mh * dpr);
+  }
+  mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mctx.clearRect(0, 0, mw, mh);
+
+  const acc = FORMA.params.accent || '#2580ee';
+  const pts = [0.25, 0.36, 0.32, 0.56, 0.64, 0.78, 0.84 + Math.sin(elapsed * 1.6) * 0.05];
+  const coords = pts.map((v, i) => ({ x: 3 + (i / (pts.length - 1)) * (mw - 8), y: mh - 3 - v * (mh - 8) }));
+  const fg = mctx.createLinearGradient(0, 0, 0, mh);
+  fg.addColorStop(0, acc + '38');
+  fg.addColorStop(1, acc + '00');
+  mctx.fillStyle = fg;
+  mctx.beginPath();
+  coords.forEach((c, i) => i === 0 ? mctx.moveTo(c.x, c.y) : mctx.lineTo(c.x, c.y));
+  mctx.lineTo(coords[coords.length - 1].x, mh);
+  mctx.lineTo(coords[0].x, mh);
+  mctx.closePath();
+  mctx.fill();
+
+  mctx.strokeStyle = acc;
+  mctx.lineWidth = 1.6;
+  mctx.lineCap = 'round';
+  mctx.lineJoin = 'round';
+  mctx.beginPath();
+  coords.forEach((c, i) => i === 0 ? mctx.moveTo(c.x, c.y) : mctx.lineTo(c.x, c.y));
+  mctx.stroke();
+
+  const last = coords[coords.length - 1];
+  mctx.fillStyle = acc;
+  mctx.beginPath();
+  mctx.arc(last.x, last.y, 2.5, 0, Math.PI * 2);
+  mctx.fill();
+
+  // Mini EQ & mini spatial orb gentle motion
+  eqBars.forEach((b, i) => {
+    const bh = 4 + Math.abs(Math.sin(elapsed * (3.2 + i * 1.1) + i)) * 7;
+    b.style.height = bh.toFixed(1) + 'px';
+  });
+  const ox = 8 + Math.sin(elapsed * 0.9) * 2.5;
+  const oy = 8 + Math.cos(elapsed * 0.7) * 2.5;
+  miniOrb.style.left = ox.toFixed(1) + 'px';
+  miniOrb.style.top = oy.toFixed(1) + 'px';
+});
+`,
+      },
+      // 02 Flow Insights
+      {
+        index: '02',
+        titleZh: '心流洞察',
+        titleEn: 'Flow Insights',
+        subtitleZh: '周度深度专注曲线、无干扰率竖条与高峰清醒度 Bento',
+        subtitleEn: 'Weekly deep-focus spline chart, uninterrupted meter & clarity Bento grid',
+        html: `
+<div class="still-screen">
+  <header class="ins-head">
+    <div class="ins-head-l">
+      <button class="still-circle-btn tactile" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="ins-title">Flow Insights</div>
+    </div>
+    <div class="ins-seg">
+      <button class="ins-seg-b tactile active" data-p="0">Week</button>
+      <button class="ins-seg-b tactile" data-p="1">Month</button>
+    </div>
+  </header>
+
+  <div class="ins-chart-card">
+    <div class="ins-ch-top">
+      <div>
+        <div class="ins-lbl">Total Deep Focus</div>
+        <div class="ins-hrs tabular" id="totalHrs">18.4 hrs</div>
+      </div>
+      <div class="ins-delta mono" id="totalDelta">+24%</div>
+    </div>
+    <canvas id="insCanvas"></canvas>
+    <div class="ins-days" id="insDays">
+      <span>Mon</span><span>Tue</span><span>Wed</span><b id="dayFocus">Thu · 3.8h</b><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+  </div>
+
+  <div class="ins-bento">
+    <div class="ins-tall">
+      <div class="ins-lbl">Uninterrupted Ratio</div>
+      <div class="ins-ratio-mid">
+        <div class="ins-pct tabular" id="ratioVal">86%</div>
+        <div class="ins-meter"><i id="meterFill" style="height:78%"></i></div>
+      </div>
+      <div class="ins-foot">
+        <div class="ins-f-t">Deep Immersion</div>
+        <div class="ins-f-s">Zero phone pickups during active blocks</div>
+      </div>
+    </div>
+    <div class="ins-col-r">
+      <div class="ins-mini ins-peach">
+        <div class="ins-lbl">Peak Clarity</div>
+        <div class="ins-m-val tabular" id="peakVal">09:30</div>
+        <div class="ins-f-s">Morning focus window</div>
+      </div>
+      <div class="ins-mini ins-blue">
+        <div class="ins-lbl">Completed</div>
+        <div class="ins-m-val tabular" id="blocksVal">24 blocks</div>
+        <div class="ins-f-s">Avg 38m per session</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ins-session tactile" id="sessRow">
+    <div class="ins-score tabular">94</div>
+    <div class="ins-s-meta">
+      <div class="ins-s-t">Architecture Sprint 04</div>
+      <div class="ins-s-sub">45 min uninterrupted · Tap for flow ribbon</div>
+    </div>
+    <div class="ins-s-go">↗</div>
+  </div>
+
+  ${buildStillDock(1)}
+</div>`,
+        css: `
+${STILL_THEME_CSS}
+.ins-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.ins-head-l { display: flex; align-items: center; gap: 7px; }
+.ins-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.025em; }
+.ins-seg {
+  display: inline-flex; padding: 2.5px; border-radius: 999px;
+  background: var(--app-surface-2);
+}
+.ins-seg-b {
+  border: none; border-radius: 999px; padding: 4px 9px;
+  background: transparent; color: var(--app-muted);
+  font-size: 8.5px; font-weight: 600;
+}
+.ins-seg-b.active {
+  background: var(--app-surface); color: var(--app-ink);
+  box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+}
+.ins-chart-card {
+  border-radius: 20px; padding: 12px 12px 10px;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(37,128,238,0.16), transparent 56%),
+    linear-gradient(180deg, rgba(222,238,255,0.62) 0%, var(--app-surface) 78%);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  margin-bottom: 8px; flex-shrink: 0;
+}
+[data-theme="dark"] .ins-chart-card {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(59,148,255,0.22), transparent 58%),
+    linear-gradient(180deg, rgba(26,42,68,0.65) 0%, var(--app-surface) 78%);
+}
+.ins-ch-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+.ins-lbl { font-size: 8.5px; font-weight: 600; color: var(--app-muted); }
+.ins-hrs { font-size: 21px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; margin-top: 2px; }
+.ins-delta {
+  padding: 3px 7px; border-radius: 999px; font-size: 8.5px; font-weight: 700;
+  background: rgba(37,128,238,0.14); color: var(--still-accent);
+}
+#insCanvas { width: 100%; height: 68px; cursor: ew-resize; touch-action: none; }
+.ins-days {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 7.5px; color: var(--app-muted); margin-top: 2px;
+}
+.ins-days b { color: var(--app-ink); font-weight: 700; }
+.ins-bento {
+  flex: 1; min-height: 162px;
+  display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 8px;
+  margin-bottom: 8px;
+}
+.ins-tall {
+  border-radius: 18px; padding: 11px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(46,184,114,0.22), transparent 62%),
+    radial-gradient(circle at 82% 86%, rgba(46,184,114,0.10), transparent 58%),
+    var(--app-surface);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ins-ratio-mid { display: flex; align-items: flex-end; justify-content: space-between; margin: 6px 0; }
+.ins-pct { font-size: 25px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.ins-meter {
+  width: 11px; height: 52px; border-radius: 999px; padding: 2px;
+  background: rgba(46,184,114,0.16); display: flex; align-items: flex-end;
+}
+.ins-meter i {
+  width: 100%; border-radius: 999px;
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  box-shadow: 0 2px 8px rgba(16,185,129,0.35);
+  transition: height 360ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.ins-f-t { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+.ins-f-s { font-size: 8px; color: var(--app-muted); line-height: 1.3; margin-top: 2px; }
+.ins-col-r { display: flex; flex-direction: column; gap: 8px; }
+.ins-mini {
+  flex: 1; border-radius: 18px; padding: 10px 11px;
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ins-peach {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(242,175,116,0.30), transparent 62%),
+    var(--app-surface);
+}
+.ins-blue {
+  background:
+    radial-gradient(circle at 85% 85%, rgba(37,128,238,0.16), transparent 64%),
+    var(--app-surface);
+}
+.ins-m-val { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.ins-session {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px; border-radius: 16px;
+  background:
+    linear-gradient(90deg, rgba(37,128,238,0.12) 0%, var(--app-surface) 45%);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  margin-bottom: 8px; flex-shrink: 0;
+}
+.ins-score {
+  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  background: rgba(37,128,238,0.14); color: var(--still-accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 700;
+}
+.ins-s-meta { flex: 1; min-width: 0; }
+.ins-s-t { font-size: 10px; font-weight: 700; line-height: 1.2; }
+.ins-s-sub { font-size: 7.8px; color: var(--app-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-s-go {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--still-pill-bg); color: var(--still-pill-fg);
+  display: flex; align-items: center; justify-content: center; font-size: 10px;
+}
+`,
+        js: `
+const canvas = document.getElementById('insCanvas');
+const ctx = canvas.getContext('2d');
+const totalHrs = document.getElementById('totalHrs');
+const totalDelta = document.getElementById('totalDelta');
+const ratioVal = document.getElementById('ratioVal');
+const meterFill = document.getElementById('meterFill');
+const peakVal = document.getElementById('peakVal');
+const blocksVal = document.getElementById('blocksVal');
+const dayFocus = document.getElementById('dayFocus');
+const segBtns = Array.from(document.querySelectorAll('.ins-seg-b'));
+
+const DATA = [
+  { hrs: '18.4 hrs', delta: '+24%', ratio: '86%', meter: '82%', peak: '09:30', blocks: '24 blocks', pts: [1.9, 2.6, 2.7, 3.8, 3.3, 2.9, 3.2], names: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] },
+  { hrs: '74.2 hrs', delta: '+31%', ratio: '91%', meter: '90%', peak: '09:15', blocks: '96 blocks', pts: [2.4, 3.1, 3.6, 4.2, 3.8, 4.0, 4.4], names: ['W1','W2','W3','W4','W5','W6','W7'] }
+];
+let period = 0;
+let activeIdx = 3;
+const idle = FORMA.createIdleController(stage, 3600);
+
+segBtns.forEach((b) => {
+  b.addEventListener('click', () => {
+    idle.markInput();
+    period = Number(b.dataset.p);
+    segBtns.forEach((el) => el.classList.toggle('active', el === b));
+    const d = DATA[period];
+    totalHrs.textContent = d.hrs;
+    totalDelta.textContent = d.delta;
+    ratioVal.textContent = d.ratio;
+    meterFill.style.height = d.meter;
+    peakVal.textContent = d.peak;
+    blocksVal.textContent = d.blocks;
+  });
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+  idle.markInput();
+  const r = canvas.getBoundingClientRect();
+  const nx = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
+  activeIdx = Math.round(nx * 6);
+});
+
+FORMA.createLoop(({ elapsed }) => {
+  const d = DATA[period];
+  const floatIdx = idle.idle ? (3 + Math.sin(elapsed * 0.55) * 1.4) : activeIdx;
+  const hi = FORMA.clamp(Math.round(floatIdx), 0, 6);
+  dayFocus.textContent = d.names[hi] + ' · ' + d.pts[hi].toFixed(1) + 'h';
+
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(r.width, 180), h = Math.max(r.height, 56);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h / 2;
-  const accent = FORMA.params.accent || '#0f766e';
-  const baseR = Math.min(w, h) * 0.34 * sc;
+  const acc = FORMA.params.accent || '#2580ee';
+  const minV = 1.0, maxV = 4.8;
+  const coords = d.pts.map((v, i) => ({
+    x: 6 + (i / (d.pts.length - 1)) * (w - 12),
+    y: h - 10 - ((v - minV) / (maxV - minV)) * (h - 22)
+  }));
 
-  // Breathing concentric lotus petals
-  for (let ring = 0; ring < 4; ring++) {
-    const r = baseR * (0.68 + ring * 0.16) + wave * (5 + ring * 3);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(elapsed * 0.08 * (ring % 2 === 0 ? 1 : -1) + ring * 0.5);
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = 0.28 - ring * 0.05;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    const petals = 8;
-    for (let i = 0; i <= 72; i++) {
-      const a = (i / 72) * Math.PI * 2;
-      const mod = 1 + Math.sin(a * petals) * 0.045;
-      const x = Math.cos(a) * r * mod;
-      const y = Math.sin(a) * r * mod;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Soft core halo
-  const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, baseR * 1.15);
-  halo.addColorStop(0, accent + '24');
-  halo.addColorStop(1, accent + '00');
-  ctx.fillStyle = halo;
+  // Soft vertical fill under smooth spline
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, acc + '2a');
+  grad.addColorStop(1, acc + '00');
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.arc(cx, cy, baseR * 1.15, 0, Math.PI * 2);
+  ctx.moveTo(coords[0].x, coords[0].y);
+  for (let i = 0; i < coords.length - 1; i++) {
+    const mx = (coords[i].x + coords[i + 1].x) / 2;
+    const my = (coords[i].y + coords[i + 1].y) / 2;
+    ctx.quadraticCurveTo(coords[i].x, coords[i].y, mx, my);
+  }
+  ctx.lineTo(coords[coords.length - 1].x, coords[coords.length - 1].y);
+  ctx.lineTo(coords[coords.length - 1].x, h);
+  ctx.lineTo(coords[0].x, h);
+  ctx.closePath();
   ctx.fill();
+
+  // Smooth cerulean curve
+  ctx.strokeStyle = acc;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(coords[0].x, coords[0].y);
+  for (let i = 0; i < coords.length - 1; i++) {
+    const mx = (coords[i].x + coords[i + 1].x) / 2;
+    const my = (coords[i].y + coords[i + 1].y) / 2;
+    ctx.quadraticCurveTo(coords[i].x, coords[i].y, mx, my);
+  }
+  ctx.lineTo(coords[coords.length - 1].x, coords[coords.length - 1].y);
+  ctx.stroke();
+
+  // Active point indicator
+  const p = coords[hi];
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = acc;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 });
 `,
       },
-      // 02 Soundscape Mixer
+      // 03 Session Review
       {
-        index: '02',
-        titleZh: '声景混音',
-        titleEn: 'Soundscape Mixer',
-        subtitleZh: '三轨垂直声学推子与实时谐波波形',
-        subtitleEn: '3 vertical acoustic faders (Rain, Cedar, Vinyl) & live waves',
+        index: '03',
+        titleZh: '专注复盘',
+        titleEn: 'Session Review',
+        subtitleZh: '毛玻璃悬浮复盘卡与可擦洗多层心流丝带波形',
+        subtitleEn: 'Frosted review sheet with scrubbable multi-strand luminous flow ribbon',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">STILL · ACOUSTICS</div>
-      <div class="ios-title">Soundscape</div>
+<div class="still-screen rev-screen">
+  <div class="rev-backdrop"></div>
+  <div class="rev-spacer"></div>
+
+  <div class="rev-header-pill">
+    <div class="rev-badge tabular">94</div>
+    <div class="rev-h-meta">
+      <div class="rev-h-t">Architecture Sprint 04</div>
+      <div class="rev-h-sub">Today · 09:30 – 10:15</div>
     </div>
-    <div class="ios-badge mono" id="mixPreset">SANCTUARY</div>
-  </header>
-  <div class="ios-body">
-    <div class="wave-card">
-      <canvas id="waveCanvas"></canvas>
+    <div class="rev-tag">Peak Flow</div>
+  </div>
+
+  <div class="rev-hero">
+    <div class="rev-top">
+      <div class="rev-score-wrap">
+        <span class="rev-score tabular" id="revScore">94</span>
+        <span class="rev-score-lbl" id="revMeta">flow index · 28m peak</span>
+      </div>
+      <button id="revReset" class="rev-close tactile" aria-label="Reset">×</button>
     </div>
-    <div class="faders-grid">
-      <div class="fader-col" data-f="0">
-        <div class="fader-track tactile"><div class="fader-fill" id="ff0"></div><div class="fader-knob" id="fk0"></div></div>
-        <b class="f-lbl">Rain</b>
-        <span class="mono f-pct" id="fp0">72%</span>
+    <div class="rev-desc" id="revDesc">Entered deep immersion in 6 min · Scrub ribbon to inspect</div>
+
+    <div class="rev-canvas-wrap">
+      <canvas id="ribbonCanvas"></canvas>
+    </div>
+
+    <div class="rev-axis mono">
+      <span>00m</span><span>15m</span><span>30m</span><span>45m</span>
+    </div>
+
+    <div class="rev-stats">
+      <div class="rev-stat">
+        <small>Pickups</small>
+        <b>0 times</b>
       </div>
-      <div class="fader-col" data-f="1">
-        <div class="fader-track tactile"><div class="fader-fill" id="ff1"></div><div class="fader-knob" id="fk1"></div></div>
-        <b class="f-lbl">Cedar</b>
-        <span class="mono f-pct" id="fp1">54%</span>
+      <div class="rev-stat">
+        <small>Calm HR</small>
+        <b id="revHr">58 bpm</b>
       </div>
-      <div class="fader-col" data-f="2">
-        <div class="fader-track tactile"><div class="fader-fill" id="ff2"></div><div class="fader-knob" id="fk2"></div></div>
-        <b class="f-lbl">Vinyl</b>
-        <span class="mono f-pct" id="fp2">38%</span>
+      <div class="rev-stat">
+        <small>Sound Mix</small>
+        <b>Rain + Pine</b>
       </div>
     </div>
   </div>
-  ${buildTabbar(1, ['Timer', 'Mixer', 'Rhythm', 'Shield'], STILL_ICONS)}
 </div>`,
         css: `
 ${STILL_THEME_CSS}
-.wave-card {
-  height: 108px; border-radius: 20px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  padding: 10px 12px; flex-shrink: 0;
+.rev-screen {
+  padding: 36px 12px 12px;
+  justify-content: flex-end;
+  gap: 9px;
 }
-#waveCanvas { width: 100%; height: 100%; }
-.faders-grid {
-  flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  padding: 14px 12px; border-radius: 22px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+.rev-backdrop {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 82% 28%, rgba(56,148,255,0.22), transparent 52%),
+    radial-gradient(circle at 22% 42%, rgba(46,184,155,0.16), transparent 50%),
+    radial-gradient(circle at 65% 48%, rgba(242,190,145,0.26), transparent 46%),
+    var(--app-bg);
 }
-.fader-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.fader-track {
-  position: relative; flex: 1; width: 34px; border-radius: 999px;
-  background: var(--app-surface-2); overflow: hidden; touch-action: none;
+.rev-spacer { flex: 0.44; min-height: 92px; position: relative; z-index: 1; }
+.rev-header-pill {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 11px; border-radius: 18px;
+  background: rgba(255,255,255,0.88); backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.75);
+  box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+  flex-shrink: 0;
 }
-.fader-fill {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  background: var(--accent); opacity: 0.85; border-radius: 999px;
+[data-theme="dark"] .rev-header-pill {
+  background: rgba(24,30,42,0.86);
+  border-color: rgba(255,255,255,0.1);
 }
-.fader-knob {
-  position: absolute; left: 50%; width: 24px; height: 6px; border-radius: 999px;
-  background: #ffffff; transform: translate(-50%, 50%);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.25); pointer-events: none;
+.rev-badge {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(37,128,238,0.14); color: var(--still-accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
 }
-.f-lbl { font-size: 11px; font-weight: 600; }
-.f-pct { font-size: 9.5px; color: var(--app-muted); }
+.rev-h-meta { flex: 1; min-width: 0; }
+.rev-h-t { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+.rev-h-sub { font-size: 8.2px; color: var(--app-muted); margin-top: 2px; }
+.rev-tag {
+  padding: 4px 8px; border-radius: 999px; font-size: 8.5px; font-weight: 700;
+  background: rgba(37,128,238,0.12); color: var(--still-accent); flex-shrink: 0;
+}
+.rev-hero {
+  position: relative; z-index: 2; flex: 1; min-height: 335px;
+  border-radius: 24px; padding: 15px 13px 12px;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(circle at 18% 12%, #247ee8 0%, rgba(36,126,232,0) 60%),
+    radial-gradient(circle at 86% 24%, #38b5a1 0%, rgba(56,181,161,0) 56%),
+    radial-gradient(circle at 26% 88%, #d7bf9e 0%, rgba(215,191,158,0) 58%),
+    linear-gradient(165deg, #2780e6 0%, #4da7b2 55%, #8cb1a8 100%);
+  box-shadow: 0 18px 38px rgba(24, 65, 118, 0.24);
+  color: #ffffff;
+}
+.rev-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.rev-score-wrap { display: flex; align-items: baseline; gap: 7px; }
+.rev-score { font-size: 32px; font-weight: 300; letter-spacing: -0.04em; line-height: 0.95; }
+.rev-score-lbl { font-size: 9px; color: rgba(255,255,255,0.8); font-weight: 500; }
+.rev-close {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 0.75px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.16); color: #ffffff;
+  font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+}
+.rev-desc {
+  font-size: 9.2px; line-height: 1.4; color: rgba(255,255,255,0.84);
+  margin-top: 7px; max-width: 92%;
+}
+.rev-canvas-wrap {
+  flex: 1; min-height: 130px; margin: 10px -4px 4px;
+  position: relative;
+}
+#ribbonCanvas { width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
+.rev-axis {
+  display: flex; justify-content: space-between;
+  font-size: 8px; color: rgba(255,255,255,0.68);
+  margin-bottom: 10px; padding: 0 2px;
+}
+.rev-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0;
+}
+.rev-stat {
+  padding: 8px 7px; border-radius: 13px;
+  background: rgba(255,255,255,0.16); backdrop-filter: blur(10px);
+  border: 0.75px solid rgba(255,255,255,0.22);
+}
+.rev-stat small { display: block; font-size: 7.5px; color: rgba(255,255,255,0.72); }
+.rev-stat b { display: block; font-size: 9.5px; font-weight: 700; margin-top: 2px; color: #ffffff; }
 `,
         js: `
-const canvas = document.getElementById('waveCanvas');
+const canvas = document.getElementById('ribbonCanvas');
 const ctx = canvas.getContext('2d');
-const springs = [
-  new FORMA.Spring(0.72, { stiffness: 220, damping: 24 }),
-  new FORMA.Spring(0.54, { stiffness: 220, damping: 24 }),
-  new FORMA.Spring(0.38, { stiffness: 220, damping: 24 })
-];
-const idle = FORMA.createIdleController(stage, 3600);
+const revScore = document.getElementById('revScore');
+const revMeta = document.getElementById('revMeta');
+const revHr = document.getElementById('revHr');
+const revReset = document.getElementById('revReset');
 
-document.querySelectorAll('.fader-col').forEach((col) => {
-  const idx = Number(col.dataset.f);
-  const track = col.querySelector('.fader-track');
-  let down = false;
-  const setFrom = (e) => {
-    const r = track.getBoundingClientRect();
-    const v = FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.05, 1);
-    springs[idx].set(v);
-  };
-  track.addEventListener('pointerdown', (e) => { down = true; track.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
-  track.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
-  track.addEventListener('pointerup', () => { down = false; });
-});
+const idle = FORMA.createIdleController(stage, 3600);
+const scrubS = new FORMA.Spring(0.62, { stiffness: 180, damping: 22 });
+let down = false;
+
+function sampleFlow(t) {
+  return (
+    0.34 +
+    0.36 * Math.sin(t * Math.PI * 0.92) +
+    0.16 * Math.exp(-Math.pow((t - 0.62) / 0.17, 2)) +
+    0.05 * Math.sin(t * Math.PI * 3.2)
+  );
+}
+
+function setFrom(e) {
+  const r = canvas.getBoundingClientRect();
+  scrubS.set(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.04, 0.96));
+}
+canvas.addEventListener('pointerdown', (e) => { down = true; canvas.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
+canvas.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
+canvas.addEventListener('pointerup', () => { down = false; });
+revReset.addEventListener('click', () => { idle.markInput(); scrubS.set(0.62); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    springs[0].set(0.70 + Math.sin(elapsed * 0.7) * 0.12);
-    springs[1].set(0.52 + Math.sin(elapsed * 0.6 + 1.4) * 0.14);
-    springs[2].set(0.38 + Math.sin(elapsed * 0.8 + 2.6) * 0.12);
+    scrubS.set(0.58 + Math.sin(elapsed * 0.45) * 0.24);
   }
-  const vals = springs.map((s) => FORMA.clamp(s.step(dt), 0.05, 1));
-  vals.forEach((v, i) => {
-    const pct = Math.round(v * 100);
-    document.getElementById('ff' + i).style.height = pct + '%';
-    document.getElementById('fk' + i).style.bottom = FORMA.clamp(pct, 8, 92) + '%';
-    document.getElementById('fp' + i).textContent = pct + '%';
-  });
+  const sc = FORMA.clamp(scrubS.step(dt), 0.04, 0.96);
+  const fVal = sampleFlow(sc);
+  const idx = Math.round(FORMA.clamp(68 + fVal * 31, 70, 98));
+  const mins = Math.round(sc * 45);
+  revScore.textContent = String(idx);
+  revMeta.textContent = 'flow index · ' + mins + 'm mark';
+  revHr.textContent = String(Math.round(64 - fVal * 7)) + ' bpm';
 
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 70);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const accent = FORMA.params.accent || '#0f766e';
-  const bars = 28;
-  const bw = (w - (bars - 1) * 3) / bars;
-  for (let i = 0; i < bars; i++) {
-    const t = i / bars;
-    const mix =
-      vals[0] * (0.5 + 0.5 * Math.sin(elapsed * 3.1 + i * 0.45)) +
-      vals[1] * (0.5 + 0.5 * Math.cos(elapsed * 1.9 + i * 0.28)) +
-      vals[2] * (0.5 + 0.5 * Math.sin(elapsed * 5.2 + i * 0.85));
-    const env = Math.sin(t * Math.PI);
-    const bh = Math.max(5, (mix / 3) * h * 0.92 * (0.35 + 0.65 * env));
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.35 + (bh / h) * 0.65;
-    ctx.beginPath();
-    ctx.roundRect(i * (bw + 3), (h - bh) / 2, bw, bh, 3);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-});
-`,
-      },
-      // 03 Flow Rhythm
-      {
-        index: '03',
-        titleZh: '专注节律',
-        titleEn: 'Flow Rhythm',
-        subtitleZh: '每日深度工作时间块与连续心流记录',
-        subtitleEn: 'Daily focus blocks timeline with interactive streak metric',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">STILL · CADENCE</div>
-      <div class="ios-title">Flow Rhythm</div>
-    </div>
-    <div class="ios-badge mono">12D STREAK</div>
-  </header>
-  <div class="ios-body">
-    <div class="rhythm-hero">
-      <div class="r-head">
-        <div>
-          <div class="r-total tabular">4h 35m</div>
-          <div class="r-sub mono" id="blockDetail">09:30–11:15 · System Architecture</div>
-        </div>
-        <div class="r-tag mono">91% DEEP</div>
-      </div>
-      <canvas id="rhythmCanvas"></canvas>
-    </div>
-    <div class="streak-card">
-      <div class="sk-row">
-        <span>Weekly Consistency</span>
-        <b class="mono" style="color:var(--accent)">6 / 7 Days</b>
-      </div>
-      <div class="sk-days">
-        <i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i class="on">S</i><i>S</i>
-      </div>
-    </div>
-  </div>
-  ${buildTabbar(2, ['Timer', 'Mixer', 'Rhythm', 'Shield'], STILL_ICONS)}
-</div>`,
-        css: `
-${STILL_THEME_CSS}
-.rhythm-hero {
-  flex: 1; padding: 14px; border-radius: 22px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column;
-}
-.r-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-.r-total { font-size: 30px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.r-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 4px; }
-.r-tag {
-  font-size: 9px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-  background: var(--app-surface-2); color: var(--accent);
-}
-#rhythmCanvas { flex: 1; width: 100%; cursor: pointer; }
-.streak-card {
-  padding: 13px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  flex-shrink: 0;
-}
-.sk-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 10px; }
-.sk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.sk-days i {
-  font-style: normal; height: 28px; border-radius: 9px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: 700;
-  background: var(--app-surface-2); color: var(--app-muted);
-}
-.sk-days i.on { background: var(--accent); color: #ffffff; }
-`,
-        js: `
-const canvas = document.getElementById('rhythmCanvas');
-const ctx = canvas.getContext('2d');
-const blockDetail = document.getElementById('blockDetail');
-
-const BLOCKS = [
-  { row: 0, s: 0.08, e: 0.56, label: '09:30–11:15 · System Architecture' },
-  { row: 0, s: 0.64, e: 0.90, label: '11:30–12:15 · Visual Critique' },
-  { row: 1, s: 0.14, e: 0.52, label: '14:00–15:20 · Motion Prototyping' },
-  { row: 1, s: 0.60, e: 0.88, label: '15:40–16:30 · Deep Reading' },
-  { row: 2, s: 0.24, e: 0.72, label: '20:15–21:10 · Evening Writing' }
-];
-const ROW_LBLS = ['AM', 'PM', 'EVE'];
-let selected = 0;
-
-canvas.addEventListener('pointerdown', (e) => {
   const r = canvas.getBoundingClientRect();
-  const nx = (e.clientX - r.left) / Math.max(r.width, 1);
-  const ny = (e.clientY - r.top) / Math.max(r.height, 1);
-  const row = Math.min(2, Math.floor(ny * 3));
-  const hit = BLOCKS.findIndex((b) => b.row === row && nx >= b.s - 0.05 && nx <= b.e + 0.05);
-  selected = hit >= 0 ? hit : (selected + 1) % BLOCKS.length;
-  blockDetail.textContent = BLOCKS[selected].label;
-});
-
-FORMA.createLoop(({ elapsed }) => {
-  const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 120);
+  const w = Math.max(r.width, 200), h = Math.max(r.height, 120);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const accent = FORMA.params.accent || '#0f766e';
-  const dark = FORMA.theme === 'dark';
-  const laneH = h / 3;
+  const steps = 64;
+  // Soft luminous area fill under main ribbon
+  const ag = ctx.createLinearGradient(0, h * 0.15, 0, h);
+  ag.addColorStop(0, 'rgba(255,255,255,0.24)');
+  ag.addColorStop(1, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = ag;
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const y = h - 14 - sampleFlow(t) * (h - 32) + Math.sin(t * 7 + elapsed * 1.4) * 2.2;
+    const x = 6 + t * (w - 12);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w - 6, h);
+  ctx.lineTo(6, h);
+  ctx.closePath();
+  ctx.fill();
 
-  ROW_LBLS.forEach((lbl, r) => {
-    const cy = r * laneH + laneH / 2;
-    ctx.fillStyle = dark ? '#7e938e' : '#687874';
-    ctx.font = '700 8.5px ui-monospace, SFMono-Regular, monospace';
-    ctx.fillText(lbl, 0, cy + 3);
-    ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(18,28,26,0.06)';
+  // Multi-strand silky harmonic ribbons
+  for (let s = 0; s < 5; s++) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (s === 0 ? 0.92 : 0.34 - s * 0.055).toFixed(3) + ')';
+    ctx.lineWidth = s === 0 ? 1.8 : 1;
     ctx.beginPath();
-    ctx.roundRect(26, cy - 11, w - 26, 22, 8);
-    ctx.fill();
-  });
-
-  BLOCKS.forEach((b, i) => {
-    const cy = b.row * laneH + laneH / 2;
-    const bx = 26 + b.s * (w - 26);
-    const bw = (b.e - b.s) * (w - 26);
-    const isSel = i === selected;
-    ctx.save();
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = isSel ? 0.96 : 0.42 + Math.sin(elapsed * 1.4 + i) * 0.08;
-    if (isSel) {
-      ctx.shadowColor = accent;
-      ctx.shadowBlur = 10;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const spread = (s - 2) * (3.2 + 3.8 * Math.sin(t * Math.PI));
+      const ripple = Math.sin(t * 8 + elapsed * (1.3 + s * 0.22) + s * 0.9) * (1.8 + s * 0.45);
+      const y = h - 14 - sampleFlow(t) * (h - 32) + spread + ripple;
+      const x = 6 + t * (w - 12);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.beginPath();
-    ctx.roundRect(bx, cy - 11, bw, 22, 8);
-    ctx.fill();
-    ctx.restore();
-  });
+    ctx.stroke();
+  }
+
+  // Vertical dashed inspection line & glowing white dot
+  const px = 6 + sc * (w - 12);
+  const py = h - 14 - fVal * (h - 32) + Math.sin(sc * 7 + elapsed * 1.4) * 2.2;
+  ctx.save();
+  ctx.setLineDash([2.5, 3.5]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(px, py + 6);
+  ctx.lineTo(px, h - 4);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
 });
 `,
       },
-      // 04 Distraction Shield
+      // 04 Spatial Sound
       {
         index: '04',
-        titleZh: '禅意屏蔽',
-        titleEn: 'Distraction Shield',
-        subtitleZh: '触感应用屏蔽开关与静音时段计划',
-        subtitleEn: 'Tactile app-blocking switches & quiet-mode schedule',
+        titleZh: '空间声景',
+        titleEn: 'Spatial Sound',
+        subtitleZh: '拖拽二维声景球混合四象限环境音与精选预设',
+        subtitleEn: 'Draggable 2D spatial orb blending 4 environments & curated presets',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">STILL · SANCTUARY</div>
-      <div class="ios-title">Zen Shield</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span id="shieldCount" class="mono">3 ACTIVE</span></div>
-  </header>
-  <div class="ios-body">
-    <div class="shield-banner">
-      <div class="aura-ring" id="auraRing"></div>
+<div class="still-screen">
+  <header class="sp-head">
+    <div class="sp-head-l">
+      <button class="still-circle-btn tactile" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
       <div>
-        <div class="sb-title">Quiet Schedule</div>
-        <div class="sb-sub mono">09:00 – 12:30 · Mon–Fri</div>
+        <div class="sp-title">Spatial Sound</div>
+        <div class="sp-sub">Drag orb to blend 4 environments</div>
       </div>
     </div>
-    <div class="sw-list" id="swList">
-      <button class="sw-row tactile on" data-s="0"><span>Social Feeds</span><i class="sw-pill"><b></b></i></button>
-      <button class="sw-row tactile on" data-s="1"><span>Breaking News</span><i class="sw-pill"><b></b></i></button>
-      <button class="sw-row tactile on" data-s="2"><span>Work Mail</span><i class="sw-pill"><b></b></i></button>
-      <button class="sw-row tactile" data-s="3"><span>Unknown Calls</span><i class="sw-pill"><b></b></i></button>
-    </div>
+    <button id="timerPill" class="sp-timer mono tactile">25m</button>
+  </header>
+
+  <div class="sp-pad" id="spPad">
+    <canvas id="spCanvas"></canvas>
+    <span class="sp-corner tl">Rain</span>
+    <span class="sp-corner tr">Pine Wind</span>
+    <span class="sp-corner bl">Hearth</span>
+    <span class="sp-corner br">Brown Noise</span>
   </div>
-  ${buildTabbar(3, ['Timer', 'Mixer', 'Rhythm', 'Shield'], STILL_ICONS)}
+
+  <div class="sp-readout">
+    <div class="sp-tile"><b class="tabular" id="pct0">42%</b><span>Rain</span></div>
+    <div class="sp-tile"><b class="tabular" id="pct1">26%</b><span>Pine</span></div>
+    <div class="sp-tile"><b class="tabular" id="pct2">20%</b><span>Hearth</span></div>
+    <div class="sp-tile"><b class="tabular" id="pct3">12%</b><span>Brown</span></div>
+  </div>
+
+  <div class="sp-curated-lbl">Curated Blends</div>
+  <div class="sp-presets">
+    <button class="sp-pre tactile active" data-x="0.34" data-y="0.32">Deep Code</button>
+    <button class="sp-pre tactile" data-x="0.70" data-y="0.28">Nordic Air</button>
+    <button class="sp-pre tactile" data-x="0.32" data-y="0.72">Warm Study</button>
+  </div>
+
+  <div class="sp-player">
+    <div class="sp-pl-l"><i class="st-bdot" id="plDot"></i><span id="plTxt">Spatial Mix · Playing</span></div>
+    <button id="plBtn" class="sp-pl-btn tactile" aria-label="Toggle playback">❚❚</button>
+  </div>
+
+  ${buildStillDock(3)}
 </div>`,
         css: `
 ${STILL_THEME_CSS}
-.shield-banner {
-  padding: 15px 14px; border-radius: 20px;
+.sp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 9px; flex-shrink: 0;
+}
+.sp-head-l { display: flex; align-items: center; gap: 7px; }
+.sp-title { font-size: 13px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+.sp-sub { font-size: 7.8px; color: var(--app-muted); margin-top: 2px; }
+.sp-timer {
+  padding: 4px 8px; border-radius: 999px;
   background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; align-items: center; gap: 13px; flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  color: var(--app-ink); font-size: 8.5px; font-weight: 700;
 }
-.aura-ring {
-  width: 36px; height: 36px; border-radius: 50%;
-  border: 2.5px solid var(--accent); position: relative;
-  box-shadow: 0 0 14px var(--accent); flex-shrink: 0;
+.sp-pad {
+  position: relative; flex: 1; min-height: 215px;
+  border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  background:
+    radial-gradient(circle at 14% 14%, rgba(56,144,248,0.34), transparent 56%),
+    radial-gradient(circle at 86% 14%, rgba(56,196,154,0.30), transparent 56%),
+    radial-gradient(circle at 14% 88%, rgba(242,174,120,0.32), transparent 56%),
+    radial-gradient(circle at 86% 88%, rgba(164,174,198,0.28), transparent 56%),
+    var(--app-surface);
+  margin-bottom: 8px; touch-action: none; cursor: grab;
 }
-.sb-title { font-size: 13px; font-weight: 600; }
-.sb-sub { font-size: 10px; color: var(--app-muted); margin-top: 2px; }
-.sw-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.sw-row {
-  flex: 1; display: flex; align-items: center; justify-content: space-between;
-  padding: 0 14px; border-radius: 16px;
+#spCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-corner {
+  position: absolute; z-index: 2; pointer-events: none;
+  padding: 3.5px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.82); backdrop-filter: blur(8px);
+  border: 0.75px solid rgba(255,255,255,0.7);
+  font-size: 8px; font-weight: 600; color: #1b2230;
+}
+[data-theme="dark"] .sp-corner {
+  background: rgba(20,25,35,0.78); border-color: rgba(255,255,255,0.12); color: #eef3fb;
+}
+.sp-corner.tl { top: 9px; left: 9px; }
+.sp-corner.tr { top: 9px; right: 9px; }
+.sp-corner.bl { bottom: 9px; left: 9px; }
+.sp-corner.br { bottom: 9px; right: 9px; }
+.sp-readout {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 8px; flex-shrink: 0;
+}
+.sp-tile {
+  padding: 8px 4px; border-radius: 13px; text-align: center;
   background: var(--app-surface); border: 1px solid var(--app-line);
-  color: var(--app-ink); font-size: 12px; font-weight: 600;
+  box-shadow: var(--app-shadow);
 }
-.sw-pill {
-  width: 40px; height: 22px; border-radius: 999px; padding: 2px;
-  background: var(--app-surface-2); display: flex; align-items: center;
-  transition: background-color 200ms ease;
+.sp-tile b { display: block; font-size: 11px; font-weight: 700; line-height: 1.1; }
+.sp-tile span { display: block; font-size: 7.5px; color: var(--app-muted); margin-top: 2px; }
+.sp-curated-lbl { font-size: 8.5px; font-weight: 600; color: var(--app-muted); margin-bottom: 5px; flex-shrink: 0; }
+.sp-presets {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  margin-bottom: 8px; flex-shrink: 0;
 }
-.sw-pill b {
-  width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.22);
-  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+.sp-pre {
+  padding: 7.5px 4px; border-radius: 12px;
+  border: 1px solid var(--app-line); background: var(--app-surface);
+  color: var(--app-ink); font-size: 8.5px; font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.04);
 }
-.sw-row.on .sw-pill { background: var(--accent); }
-.sw-row.on .sw-pill b { transform: translateX(18px); }
+.sp-pre.active {
+  background: var(--still-pill-bg); color: var(--still-pill-fg); border-color: transparent;
+}
+.sp-player {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 8px 7px 12px; border-radius: 15px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  margin-bottom: 8px; flex-shrink: 0;
+}
+.sp-pl-l { display: flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 600; }
+.sp-pl-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: var(--still-pill-bg); color: var(--still-pill-fg);
+  font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+}
 `,
         js: `
-const rows = Array.from(document.querySelectorAll('.sw-row'));
-const shieldCount = document.getElementById('shieldCount');
-const auraRing = document.getElementById('auraRing');
+const pad = document.getElementById('spPad');
+const canvas = document.getElementById('spCanvas');
+const ctx = canvas.getContext('2d');
+const pcts = [0, 1, 2, 3].map((i) => document.getElementById('pct' + i));
+const presets = Array.from(document.querySelectorAll('.sp-pre'));
+const plBtn = document.getElementById('plBtn');
+const plTxt = document.getElementById('plTxt');
+const plDot = document.getElementById('plDot');
+const timerPill = document.getElementById('timerPill');
 
-function updateCount() {
-  const n = rows.filter((r) => r.classList.contains('on')).length;
-  shieldCount.textContent = n + ' ACTIVE';
-}
-rows.forEach((r) => {
-  r.addEventListener('click', () => {
-    r.classList.toggle('on');
-    updateCount();
+const oxS = new FORMA.Spring(0.36, { stiffness: 210, damping: 22 });
+const oyS = new FORMA.Spring(0.34, { stiffness: 210, damping: 22 });
+const idle = FORMA.createIdleController(stage, 3800);
+let playing = true;
+let down = false;
+const TIMERS = ['15m', '25m', '45m', '60m'];
+let tIdx = 1;
+
+timerPill.addEventListener('click', () => {
+  tIdx = (tIdx + 1) % TIMERS.length;
+  timerPill.textContent = TIMERS[tIdx];
+});
+
+plBtn.addEventListener('click', () => {
+  playing = !playing;
+  plBtn.textContent = playing ? '❚❚' : '▶';
+  plTxt.textContent = playing ? 'Spatial Mix · Playing' : 'Spatial Mix · Paused';
+  plDot.style.opacity = playing ? '1' : '0.28';
+});
+
+presets.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    idle.markInput();
+    presets.forEach((b) => b.classList.toggle('active', b === btn));
+    oxS.set(Number(btn.dataset.x));
+    oyS.set(Number(btn.dataset.y));
   });
 });
 
-FORMA.createLoop(({ elapsed }) => {
-  const s = 1 + Math.sin(elapsed * 2.2) * 0.08;
-  auraRing.style.transform = 'scale(' + s.toFixed(3) + ')';
+function setOrb(e) {
+  const r = pad.getBoundingClientRect();
+  oxS.set(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.1, 0.9));
+  oyS.set(FORMA.clamp((e.clientY - r.top) / Math.max(r.height, 1), 0.1, 0.9));
+}
+pad.addEventListener('pointerdown', (e) => { down = true; pad.setPointerCapture(e.pointerId); idle.markInput(); setOrb(e); });
+pad.addEventListener('pointermove', (e) => { if (down) setOrb(e); });
+pad.addEventListener('pointerup', () => { down = false; });
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (idle.idle && playing) {
+    oxS.set(0.38 + Math.sin(elapsed * 0.55) * 0.12);
+    oyS.set(0.36 + Math.cos(elapsed * 0.42) * 0.10);
+  }
+  const ox = FORMA.clamp(oxS.step(dt), 0.08, 0.92);
+  const oy = FORMA.clamp(oyS.step(dt), 0.08, 0.92);
+
+  // Bilinear quadrant blend weights
+  const w0 = (1 - ox) * (1 - oy);
+  const w1 = ox * (1 - oy);
+  const w2 = (1 - ox) * oy;
+  const w3 = ox * oy;
+  const sum = w0 + w1 + w2 + w3 || 1;
+  const vals = [w0, w1, w2, w3].map((v) => Math.round((v / sum) * 100));
+  vals[3] = Math.max(0, 100 - vals[0] - vals[1] - vals[2]);
+  vals.forEach((v, i) => { pcts[i].textContent = v + '%'; });
+
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(r.width, 180), h = Math.max(r.height, 180);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle quadrant crosshair
+  ctx.strokeStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(18,21,28,0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 14); ctx.lineTo(w / 2, h - 14);
+  ctx.moveTo(14, h / 2); ctx.lineTo(w - 14, h / 2);
+  ctx.stroke();
+
+  const px = ox * w, py = oy * h;
+  const acc = FORMA.params.accent || '#2580ee';
+  const breath = playing ? Math.sin(elapsed * 2.4) * 3 : 0;
+
+  // Soft outer aura
+  const aura = ctx.createRadialGradient(px, py, 8, px, py, 44 + breath);
+  aura.addColorStop(0, acc + '38');
+  aura.addColorStop(0.55, acc + '16');
+  aura.addColorStop(1, acc + '00');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(px, py, 44 + breath, 0, Math.PI * 2); ctx.fill();
+
+  // Concentric frosted orb shell
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.shadowColor = 'rgba(37,128,238,0.22)';
+  ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(px, py, 19 + breath * 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Inner bright core
+  ctx.fillStyle = acc;
+  ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill();
 });
 `,
       },
@@ -780,480 +1915,735 @@ FORMA.createLoop(({ elapsed }) => {
     section: 'app',
     titleZh: 'Vela · 极简暗黑随身助手',
     titleEn: 'Vela · Minimalist Dark AI Companion',
-    summaryZh: '面向下一代原生 AI 随身助手的暗黑地平线四屏设计系统，包含流式推理对话、无边框流体声波球、对话提取行动清单与硬件音色偏好。',
-    summaryEn: 'A dark horizon 4-screen AI companion system featuring streaming reasoning chat, frameless fluid voice orb, elastic thread checklist, and monochrome model settings.',
+    summaryZh: '致敬徕卡单色菜单与纸质专著排版的暗黑极简 AI 随身助手四屏系统，包含微光地平线主页、歌词流声波语音、对话线程索引与单色硬件偏好。',
+    summaryEn: 'A Leica-monochrome 4-screen dark AI companion suite featuring an atmospheric horizon home, lyric-flow bar-waveform voice mode, editorial thread archive, and monochrome model/voice preferences.',
     tags: ['4 屏套系', 'AI 交互', '暗黑质感'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
-    accentColor: '#38bdf8',
+    accentColor: '#e4e6eb',
     params: [
-      { key: 'accent', labelZh: '地平线光色', labelEn: 'Horizon Glow', type: 'color', defaultValue: '#38bdf8' },
-      { key: 'energy', labelZh: '流体活跃度', labelEn: 'Orb Energy', type: 'range', defaultValue: 1, min: 0.5, max: 1.8, step: 0.1 },
+      { key: 'accent', labelZh: '银辉微光色', labelEn: 'Silver Horizon', type: 'color', defaultValue: '#e4e6eb' },
+      { key: 'energy', labelZh: '声波活跃度', labelEn: 'Voice Cadence', type: 'range', defaultValue: 1, min: 0.5, max: 1.8, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '去除冗余聊天气泡边框，用底部微弱地平线光晕与无边框声波流体球营造安静而敏锐的随身智能存在感。',
-      intentEn: 'Eliminates heavy chat chrome in favor of an atmospheric horizon glow and frameless kinetic voice orb.',
-      useCasesZh: ['AI 语音对话助手 App', '多模态推理随身客户端', '智能硬件伴侣应用'],
-      useCasesEn: ['Native AI voice companion apps', 'Reasoning chat clients', 'AI wearable companion UIs'],
-      engineeringZh: ['多谐波叠加 Canvas 流体声波球与实时包络调制', '弹性删除线勾选动画与流式快捷提示芯片'],
-      engineeringEn: ['Multi-harmonic fluid plasma voice orb canvas', 'Elastic strikethrough task animation & streaming prompt chips'],
+      intentZh: '彻底摒弃浮夸霓虹装饰，以 #090A0C 哑光炭黑、#F4F5F7 象牙白正文与 1px 银辉地平线微光营造安静克制的夜间思考空间。',
+      intentEn: 'Trades neon chrome for Leica-inspired #090A0C obsidian charcoal, #F4F5F7 ivory typography, and a quiet 1px silver horizon glow.',
+      useCasesZh: ['极简 AI 语音对话助手 App', '夜间专注写作与思考客户端', '端侧隐私 AI 硬件伴侣应用'],
+      useCasesEn: ['Minimalist dark AI companion apps', 'Night-first writing & reasoning clients', 'Local-first privacy AI assistants'],
+      engineeringZh: ['高斯包络 42 轨实时声波柱 Canvas', '微光地平线呼吸光束与交互式思考深度滑块'],
+      engineeringEn: ['Gaussian-enveloped 42-bar real-time voice cadence canvas', 'Breathing silver horizon beam & interactive thinking-depth slider'],
     },
     screens: [
-      // 01 Horizon Chat
+      // 01 Home
       {
         index: '01',
-        titleZh: '地平线对话',
-        titleEn: 'Horizon Chat',
-        subtitleZh: '暗黑流式推理胶囊与快捷提示芯片',
-        subtitleEn: 'Editorial dark AI thread with streaming reasoning pill & chips',
+        titleZh: '微光主页',
+        titleEn: 'Home',
+        subtitleZh: '暗黑静谧开场、微光地平线与快捷思考芯片',
+        subtitleEn: 'Quiet dark editorial home with luminous silver horizon & quick prompt chips',
         html: `
-<div class="ios-screen">
-  <div class="horizon-glow"></div>
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VELA · PRO REASONING</div>
-      <div class="ios-title">Horizon</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span class="mono">LIVE</span></div>
+<div class="vela-screen v-home">
+  <header class="vh-top">
+    <div class="vh-brand">Vela</div>
+    <div class="vh-avatar">L</div>
   </header>
-  <div class="ios-body">
-    <div class="chat-feed" id="chatFeed">
-      <div class="msg-user">Distill my Kyoto studio notes into a 3-point itinerary.</div>
-      <div class="reason-pill mono" id="reasonPill"><i class="r-pulse"></i><span>Reasoned · 1.2s · 3 sources</span></div>
-      <div class="msg-ai" id="aiReply">01. Morning light walk at Nanzen-ji brick aqueduct.<br/>02. Pour-over tasting & ceramic study in Higashiyama.<br/>03. Sunset timber courtyard sketch before 17:40.</div>
+
+  <div class="vh-center">
+    <div class="vh-title" id="vhTitle">What's on your mind?</div>
+    <div class="vh-sub" id="vhSub">A quiet space to think, write, and continue your threads.</div>
+
+    <div class="vh-horizon-wrap">
+      <canvas id="horizonCanvas"></canvas>
     </div>
-    <div class="chip-row">
-      <button class="q-chip tactile" data-q="Add dining spots">Add dining</button>
-      <button class="q-chip tactile" data-q="Check rain forecast">Weather</button>
-      <button class="q-chip tactile" data-q="Export checklist">To tasks</button>
+
+    <div class="vh-reply" id="vhReply"></div>
+
+    <div class="vh-continue tactile" id="contRow">
+      <span>Continue yesterday's architecture notes</span><i>›</i>
     </div>
-    <div class="composer">
-      <span class="comp-placeholder">Ask Vela anything…</span>
-      <span class="comp-orb"></span>
+    <div class="vh-chips">
+      <button class="vh-chip tactile" data-q="Morning notes">Morning notes</button>
+      <button class="vh-chip tactile" data-q="Tighten headline">Tighten headline</button>
+      <button class="vh-chip tactile" data-q="3-min brief">3-min brief</button>
     </div>
   </div>
-  ${buildTabbar(0, ['Chat', 'Voice', 'Tasks', 'Prefs'], VELA_ICONS)}
+
+  <div class="vh-composer">
+    <span class="vh-ph" id="vhPh">Ask Vela...</span>
+    <div class="vh-comp-r">
+      <span class="vh-mic" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </span>
+      <button id="sendBtn" class="vh-send tactile" aria-label="Send">↑</button>
+    </div>
+  </div>
+
+  ${buildVelaDock(0)}
 </div>`,
         css: `
 ${VELA_THEME_CSS}
-.horizon-glow {
-  position: absolute; left: -20%; right: -20%; bottom: 42px; height: 150px;
-  background: radial-gradient(ellipse at 50% 100%, var(--accent), transparent 72%);
-  opacity: 0.22; pointer-events: none;
+.v-home { padding-bottom: 10px; }
+.vh-top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; margin-bottom: 12px;
 }
-.chat-feed {
-  flex: 1; display: flex; flex-direction: column; gap: 9px;
-  overflow: hidden; position: relative; z-index: 2;
+.vh-brand { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.vh-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 9.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
 }
-.msg-user {
-  align-self: flex-end; max-width: 86%; padding: 9px 12px;
-  border-radius: 15px 15px 4px 15px;
-  background: var(--app-surface-2); border: 1px solid var(--app-line);
-  font-size: 11.5px; line-height: 1.4;
+.vh-center {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding-bottom: 18px; min-height: 0;
 }
-.reason-pill {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 9px; border-radius: 999px; font-size: 9.5px;
-  background: var(--app-surface); border: 1px solid var(--app-line); color: var(--accent);
+.vh-title {
+  font-size: 19.5px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2;
+  color: var(--app-ink);
 }
-.r-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.msg-ai {
-  font-size: 12px; line-height: 1.55; color: var(--app-ink);
-  padding: 2px 2px; letter-spacing: -0.005em;
+.vh-sub {
+  font-size: 9.5px; line-height: 1.48; color: var(--app-muted);
+  margin-top: 7px; max-width: 82%;
 }
-.chip-row { display: flex; gap: 6px; position: relative; z-index: 2; flex-shrink: 0; }
-.q-chip {
-  flex: 1; padding: 7px 6px; border-radius: 999px;
-  border: 1px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-muted); font-size: 10px; font-weight: 600;
+.vh-horizon-wrap {
+  position: relative; height: 64px; margin: 18px -15px 14px;
+  pointer-events: none;
 }
-.q-chip:hover { color: var(--app-ink); border-color: var(--accent); }
-.composer {
-  position: relative; z-index: 2; height: 38px; padding: 0 8px 0 13px;
-  border-radius: 999px; background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+#horizonCanvas { width: 100%; height: 100%; display: block; }
+.vh-reply {
+  font-size: 9.5px; line-height: 1.5; color: var(--app-ink); opacity: 0.88;
+  min-height: 0; margin-bottom: 0; transition: margin 200ms ease;
 }
-.comp-placeholder { font-size: 11px; color: var(--app-muted); }
-.comp-orb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); opacity: 0.9; }
+.vh-reply.show { margin-bottom: 12px; }
+.vh-continue {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 500; color: var(--app-ink); opacity: 0.78;
+  margin-bottom: 9px;
+}
+.vh-continue i { font-style: normal; color: var(--app-muted); font-size: 11px; }
+.vh-chips { display: flex; gap: 5px; flex-wrap: nowrap; }
+.vh-chip {
+  padding: 5.5px 8px; border-radius: 999px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 8.2px; font-weight: 500; white-space: nowrap;
+}
+.vh-chip.active, .vh-chip:hover { color: var(--app-ink); border-color: rgba(255,255,255,0.22); }
+.vh-composer {
+  height: 36px; border-radius: 999px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  padding: 0 5px 0 13px; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.vh-ph { font-size: 9.5px; color: var(--app-subtle); }
+.vh-comp-r { display: flex; align-items: center; gap: 8px; }
+.vh-mic svg { width: 12px; height: 12px; stroke: var(--app-muted); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.vh-send {
+  width: 26px; height: 26px; border-radius: 50%; border: none;
+  background: var(--vela-inv-bg); color: var(--vela-inv-fg);
+  font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
 `,
         js: `
-const aiReply = document.getElementById('aiReply');
-const reasonPill = document.getElementById('reasonPill');
-const RESPONSES = {
-  'Add dining spots': 'Added two quiet counters near Okazaki: Monk (wood-fired seasonal menu, 18:30) and Kōhī Atelier for morning espresso.',
-  'Check rain forecast': 'Kyoto tomorrow: 14°C · Clear dawn mist clearing by 08:30. Soft diffused sunlight ideal for courtyard photography.',
-  'Export checklist': 'Extracted 4 actionable reminders into your Vela Checklist with local walking times pinned.'
+const canvas = document.getElementById('horizonCanvas');
+const ctx = canvas.getContext('2d');
+const vhReply = document.getElementById('vhReply');
+const vhPh = document.getElementById('vhPh');
+const chips = Array.from(document.querySelectorAll('.vh-chip'));
+
+const NOTES = {
+  'Morning notes': 'Captured 3 priorities: finalize 48px mobile canvas rhythm, review Q4 Day-7 retention lift, and lock ivory contrast tokens.',
+  'Tighten headline': 'Option A: “Quiet intelligence, held in your palm.” — Option B: “Think clearly, without the noise.”',
+  '3-min brief': 'Retention +18% after two-step onboarding · Voice latency 1.2s · Local encryption active.'
 };
 
-let streamTarget = aiReply.textContent;
-let streamIdx = streamTarget.length;
-let streamAcc = 0;
+let targetText = '';
+let streamIdx = 0;
+let acc = 0;
+const glowS = new FORMA.Spring(1, { stiffness: 120, damping: 18 });
 
-document.querySelectorAll('.q-chip').forEach((chip) => {
+chips.forEach((chip) => {
   chip.addEventListener('click', () => {
+    chips.forEach((c) => c.classList.toggle('active', c === chip));
     const q = chip.dataset.q;
-    streamTarget = RESPONSES[q] || streamTarget;
+    targetText = NOTES[q] || '';
     streamIdx = 0;
-    aiReply.textContent = '';
-    reasonPill.querySelector('span').textContent = 'Streaming · 0.6s · ' + q;
+    vhReply.textContent = '';
+    vhReply.classList.add('show');
+    vhPh.textContent = q + '...';
+    glowS.impulse(2.4);
   });
 });
 
+document.getElementById('contRow').addEventListener('click', () => {
+  targetText = 'Architecture Notes · Locked 4-screen mobile canvas spacing at 48px and tuned matte charcoal contrast.';
+  streamIdx = 0;
+  vhReply.textContent = '';
+  vhReply.classList.add('show');
+  glowS.impulse(2.0);
+});
+
+document.getElementById('sendBtn').addEventListener('click', () => {
+  targetText = '';
+  streamIdx = 0;
+  vhReply.textContent = '';
+  vhReply.classList.remove('show');
+  vhPh.textContent = 'Ask Vela...';
+  chips.forEach((c) => c.classList.remove('active'));
+  glowS.impulse(1.8);
+});
+
 FORMA.createLoop(({ dt, elapsed }) => {
-  const pulse = reasonPill.querySelector('.r-pulse');
-  if (pulse) pulse.style.opacity = (0.4 + 0.6 * Math.abs(Math.sin(elapsed * 3))).toFixed(2);
-  if (streamIdx < streamTarget.length) {
-    streamAcc += dt * 52;
-    const step = Math.floor(streamAcc);
+  if (streamIdx < targetText.length) {
+    acc += dt * 58;
+    const step = Math.floor(acc);
     if (step > 0) {
-      streamAcc -= step;
-      streamIdx = Math.min(streamTarget.length, streamIdx + step);
-      aiReply.textContent = streamTarget.slice(0, streamIdx);
+      acc -= step;
+      streamIdx = Math.min(targetText.length, streamIdx + step);
+      vhReply.textContent = targetText.slice(0, streamIdx);
     }
   }
-});
-`,
-      },
-      // 02 Lyric Voice Mode
-      {
-        index: '02',
-        titleZh: '声波语音',
-        titleEn: 'Lyric Voice Mode',
-        subtitleZh: '无边框流体声波球与动态字幕流',
-        subtitleEn: 'Frameless luminous voice orb with kinetic waveform captions',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VELA · LIVE VOICE</div>
-      <div class="ios-title">Listening</div>
-    </div>
-    <div class="ios-badge mono" id="voiceState">24kHz</div>
-  </header>
-  <div class="ios-body">
-    <div class="orb-stage">
-      <canvas id="orbCanvas"></canvas>
-    </div>
-    <div class="lyric-box">
-      <div class="lyric-txt" id="lyricTxt">“Summarizing your three Kyoto architectural notes…”</div>
-    </div>
-    <div class="voice-ctrls">
-      <button id="muteBtn" class="v-btn tactile">Mute</button>
-      <button id="talkBtn" class="v-btn tactile active">Active</button>
-    </div>
-  </div>
-  ${buildTabbar(1, ['Chat', 'Voice', 'Tasks', 'Prefs'], VELA_ICONS)}
-</div>`,
-        css: `
-${VELA_THEME_CSS}
-.orb-stage {
-  position: relative; flex: 1; min-height: 220px;
-  display: flex; align-items: center; justify-content: center;
-}
-#orbCanvas { width: 100%; height: 100%; cursor: pointer; }
-.lyric-box {
-  padding: 12px 14px; border-radius: 16px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  min-height: 58px; display: flex; align-items: center; justify-content: center;
-  text-align: center; flex-shrink: 0;
-}
-.lyric-txt { font-size: 12px; font-weight: 500; line-height: 1.45; color: var(--app-ink); }
-.voice-ctrls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.v-btn {
-  padding: 11px; border-radius: 999px;
-  border: 1px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-muted); font-size: 11.5px; font-weight: 600;
-}
-.v-btn.active { background: var(--accent); color: #041019; border-color: transparent; }
-`,
-        js: `
-const canvas = document.getElementById('orbCanvas');
-const ctx = canvas.getContext('2d');
-const lyricTxt = document.getElementById('lyricTxt');
-const muteBtn = document.getElementById('muteBtn');
-const talkBtn = document.getElementById('talkBtn');
 
-const LINES = [
-  '“Summarizing your three Kyoto architectural notes…”',
-  '“Nanzen-ji light peaks around 07:45 with gentle mist.”',
-  '“Shall I pin the ceramic gallery to your morning route?”'
-];
-let active = true;
-let lineIdx = 0;
-let lastLine = 0;
-const ampS = new FORMA.Spring(1, { stiffness: 140, damping: 16 });
-
-function setActive(v) {
-  active = v;
-  talkBtn.classList.toggle('active', active);
-  muteBtn.classList.toggle('active', !active);
-  ampS.set(active ? 1 : 0.18);
-  if (!active) lyricTxt.textContent = '“Microphone muted · Tap Active to resume”';
-  else lyricTxt.textContent = LINES[lineIdx];
-}
-talkBtn.addEventListener('click', () => setActive(true));
-muteBtn.addEventListener('click', () => setActive(false));
-canvas.addEventListener('click', () => {
-  if (!active) { setActive(true); return; }
-  ampS.impulse(2.4);
-  lineIdx = (lineIdx + 1) % LINES.length;
-  lyricTxt.textContent = LINES[lineIdx];
-});
-
-FORMA.createLoop(({ dt, elapsed }) => {
-  if (active && elapsed - lastLine > 4.2) {
-    lastLine = elapsed;
-    lineIdx = (lineIdx + 1) % LINES.length;
-    lyricTxt.textContent = LINES[lineIdx];
-  }
-  const amp = ampS.step(dt) * Number(FORMA.params.energy || 1);
-  const rect = canvas.getBoundingClientRect();
+  const gMul = glowS.step(dt);
+  const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 200);
+  const w = Math.max(r.width, 240), h = Math.max(r.height, 56);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h / 2;
-  const accent = FORMA.params.accent || '#38bdf8';
-  const baseR = Math.min(w, h) * 0.27;
+  const midY = h * 0.5;
+  const breath = 0.72 + Math.sin(elapsed * 1.1) * 0.22;
+  const dark = FORMA.theme !== 'light';
+  const col = dark ? '228,232,240' : '25,28,34';
 
-  // Atmospheric outer halo
-  const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, baseR * 1.9);
-  bg.addColorStop(0, accent + '55');
-  bg.addColorStop(0.5, '#6366f128');
-  bg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = bg;
+  // Soft vertical horizon bloom
+  const rad = ctx.createRadialGradient(w * 0.5, midY, 2, w * 0.5, midY, w * 0.36);
+  rad.addColorStop(0, 'rgba(' + col + ',' + (0.20 * breath * gMul).toFixed(3) + ')');
+  rad.addColorStop(0.45, 'rgba(' + col + ',' + (0.06 * breath).toFixed(3) + ')');
+  rad.addColorStop(1, 'rgba(' + col + ',0)');
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Razor-thin luminous horizontal line
+  const lg = ctx.createLinearGradient(0, midY, w, midY);
+  lg.addColorStop(0, 'rgba(' + col + ',0.03)');
+  lg.addColorStop(0.5, 'rgba(' + col + ',' + (0.42 * breath).toFixed(3) + ')');
+  lg.addColorStop(1, 'rgba(' + col + ',0.03)');
+  ctx.strokeStyle = lg;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(cx, cy, baseR * 1.9, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(w, midY);
+  ctx.stroke();
+});
+`,
+      },
+      // 02 Voice
+      {
+        index: '02',
+        titleZh: '声波语音',
+        titleEn: 'Voice',
+        subtitleZh: '静谧歌词流实时转写、高斯竖条声波与一键打断',
+        subtitleEn: 'Editorial lyric transcript, Gaussian vertical bar waveform & interrupt control',
+        html: `
+<div class="vela-screen v-voice">
+  <div class="vv-mist"></div>
+  <header class="vv-top">
+    <span class="vv-ico">‹</span>
+    <div class="vv-status"><i class="vv-dot" id="vvDot"></i><span id="vvTimer" class="tabular">Speaking · 00:42</span></div>
+    <span class="vv-ico">◎</span>
+  </header>
 
-  // Layered kinetic voice ribbons
-  const palette = [accent, '#818cf8', '#e0f2fe'];
-  for (let layer = 0; layer < 3; layer++) {
-    ctx.save();
-    ctx.strokeStyle = palette[layer];
-    ctx.lineWidth = 2.2 - layer * 0.4;
-    ctx.globalAlpha = 0.85 - layer * 0.2;
-    ctx.shadowColor = palette[layer];
-    ctx.shadowBlur = 14;
+  <div class="vv-lyrics">
+    <div class="vv-quote">“Compare Q4 retention across iOS and web onboarding.”</div>
+    <div class="vv-active" id="vvActive">Mobile Day-7 retention climbed 18% after trimming onboarding down to two steps.</div>
+    <div class="vv-follow" id="vvFollow">Would you like me to save a clean summary to your architecture thread?</div>
+    <button id="saveEx" class="vv-save tactile">+ Save excerpt to Threads</button>
+  </div>
+
+  <div class="vv-wave-sec">
+    <canvas id="voiceWave"></canvas>
+    <div class="vv-meta">
+      <span>Voice · Sol</span>
+      <span id="cadenceLbl">Natural cadence</span>
+    </div>
+  </div>
+
+  <div class="vv-ctrls">
+    <button id="micBtn" class="vv-round tactile" aria-label="Mic">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <button id="intBtn" class="vv-pill tactile">Interrupt</button>
+    <button id="endBtn" class="vv-round tactile" aria-label="Close">×</button>
+  </div>
+</div>`,
+        css: `
+${VELA_THEME_CSS}
+.v-voice { justify-content: space-between; padding-bottom: 14px; }
+.vv-mist {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 24%, rgba(255,255,255,0.065), transparent 58%);
+}
+.vv-top {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.vv-ico { color: var(--app-muted); font-size: 14px; width: 20px; text-align: center; }
+.vv-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 9px; font-weight: 500; color: var(--app-muted);
+}
+.vv-dot {
+  width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--app-ink);
+}
+.vv-lyrics {
+  position: relative; z-index: 2;
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  gap: 13px; padding: 8px 2px;
+}
+.vv-quote { font-size: 11px; line-height: 1.48; color: var(--app-subtle); }
+.vv-active {
+  font-size: 14.5px; font-weight: 600; line-height: 1.42;
+  letter-spacing: -0.02em; color: var(--app-ink);
+}
+.vv-follow { font-size: 10px; line-height: 1.5; color: var(--app-muted); }
+.vv-save {
+  align-self: flex-start; border: none; background: transparent; padding: 2px 0;
+  color: var(--app-muted); font-size: 8.5px; font-weight: 500;
+}
+.vv-save.saved { color: var(--app-ink); }
+.vv-wave-sec { position: relative; z-index: 2; flex-shrink: 0; margin-bottom: 14px; }
+#voiceWave { width: 100%; height: 54px; display: block; cursor: pointer; }
+.vv-meta {
+  display: flex; justify-content: space-between;
+  font-size: 8px; color: var(--app-subtle); margin-top: 10px;
+}
+.vv-ctrls {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.vv-round {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-ink); font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.vv-round svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.vv-round.muted { opacity: 0.45; }
+.vv-pill {
+  flex: 1; height: 36px; border-radius: 999px; border: none;
+  background: var(--vela-inv-bg); color: var(--vela-inv-fg);
+  font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em;
+}
+`,
+        js: `
+const canvas = document.getElementById('voiceWave');
+const ctx = canvas.getContext('2d');
+const vvTimer = document.getElementById('vvTimer');
+const vvDot = document.getElementById('vvDot');
+const intBtn = document.getElementById('intBtn');
+const micBtn = document.getElementById('micBtn');
+const saveEx = document.getElementById('saveEx');
+const cadenceLbl = document.getElementById('cadenceLbl');
+
+let speaking = true;
+let sec = 42;
+const ampS = new FORMA.Spring(1, { stiffness: 140, damping: 18 });
+
+intBtn.addEventListener('click', () => {
+  speaking = !speaking;
+  intBtn.textContent = speaking ? 'Interrupt' : 'Resume';
+  cadenceLbl.textContent = speaking ? 'Natural cadence' : 'Listening quietly';
+  ampS.set(speaking ? 1 : 0.16);
+});
+micBtn.addEventListener('click', () => micBtn.classList.toggle('muted'));
+saveEx.addEventListener('click', () => {
+  const s = saveEx.classList.toggle('saved');
+  saveEx.textContent = s ? '✓ Saved excerpt to Threads' : '+ Save excerpt to Threads';
+});
+canvas.addEventListener('click', () => { ampS.impulse(2.2); });
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (speaking) sec += dt;
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(Math.floor(sec % 60)).padStart(2, '0');
+  vvTimer.textContent = (speaking ? 'Speaking · ' : 'Paused · ') + mm + ':' + ss;
+  vvDot.style.opacity = speaking ? (0.45 + 0.55 * Math.abs(Math.sin(elapsed * 2.6))).toFixed(2) : '0.25';
+
+  const amp = ampS.step(dt) * Number(FORMA.params.energy || 1);
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(r.width, 200), h = Math.max(r.height, 48);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const dark = FORMA.theme !== 'light';
+  const baseRgb = dark ? '244,245,247' : '15,17,21';
+  const bars = 43;
+  const step = w / (bars - 1);
+  const midY = h / 2;
+
+  for (let i = 0; i < bars; i++) {
+    const u = (i / (bars - 1)) * 2 - 1; // -1..1
+    const env = Math.exp(-u * u * 3.1);
+    const speech =
+      0.46 +
+      0.32 * Math.sin(elapsed * 6.2 + i * 0.58) +
+      0.22 * Math.cos(elapsed * 3.8 - i * 0.92);
+    const bh = Math.max(2.5, env * Math.abs(speech) * h * 0.94 * amp);
+    const x = i * step;
+    ctx.fillStyle = 'rgba(' + baseRgb + ',' + (0.22 + env * 0.72).toFixed(3) + ')';
     ctx.beginPath();
-    const voiceEnv = 0.55 + 0.45 * Math.sin(elapsed * 4.2 + layer * 1.3);
-    for (let i = 0; i <= 96; i++) {
-      const a = (i / 96) * Math.PI * 2;
-      const d =
-        Math.sin(a * 3 + elapsed * (2.2 + layer * 0.6)) * 7 * amp * voiceEnv +
-        Math.cos(a * 5 - elapsed * 1.7 + layer) * 4 * amp;
-      const r = baseR + d + layer * 5;
-      const x = cx + Math.cos(a) * r;
-      const y = cy + Math.sin(a) * r;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
+    ctx.roundRect(x - 0.85, midY - bh / 2, 1.7, bh, 1);
+    ctx.fill();
   }
 });
 `,
       },
-      // 03 Thread Checklist
+      // 03 Threads
       {
         index: '03',
-        titleZh: '行动清单',
-        titleEn: 'Thread Checklist',
-        subtitleZh: 'AI 提取任务与弹性删除线完成动效',
-        subtitleEn: 'AI-extracted tasks with elastic strikethrough completion',
+        titleZh: '对话线程',
+        titleEn: 'Threads',
+        subtitleZh: '纸质专著感单色对话列表、置顶索引与语音转录标识',
+        subtitleEn: 'Monochrome editorial thread list with pinned & voice transcript filters',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VELA · EXTRACTED</div>
-      <div class="ios-title">Action List</div>
-    </div>
-    <div class="ios-badge mono" id="progBadge">2 / 4 DONE</div>
+<div class="vela-screen v-threads">
+  <header class="vt-top">
+    <div class="vt-top-l"><span class="vt-chev">‹</span><span class="vt-title">Threads</span></div>
+    <span class="vt-plus">+</span>
   </header>
-  <div class="ios-body">
-    <div class="prog-bar"><i id="progFill" style="width:50%"></i></div>
-    <div class="task-list" id="taskList">
-      <button class="t-row tactile done"><span class="t-chk">✓</span><span class="t-txt">Book Nanzen-ji morning entry</span></button>
-      <button class="t-row tactile done"><span class="t-chk">✓</span><span class="t-txt">Reserve ceramic studio slot</span></button>
-      <button class="t-row tactile"><span class="t-chk">✓</span><span class="t-txt">Download offline Kyoto transit map</span></button>
-      <button class="t-row tactile"><span class="t-chk">✓</span><span class="t-txt">Share sketch deck with team</span></button>
-    </div>
-    <button id="addTask" class="ext-btn tactile">+ Re-Extract from Thread</button>
+
+  <div class="vt-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span>Search threads, voice notes...</span>
   </div>
-  ${buildTabbar(2, ['Chat', 'Voice', 'Tasks', 'Prefs'], VELA_ICONS)}
+
+  <div class="vt-tabs" id="vtTabs">
+    <button class="vt-tab tactile active" data-f="all">All</button>
+    <button class="vt-tab tactile" data-f="pin">Pinned</button>
+    <button class="vt-tab tactile" data-f="voice">Voice Notes</button>
+  </div>
+
+  <div class="vt-list" id="vtList">
+    <div class="vt-sec">TODAY</div>
+    <article class="vt-item tactile" data-pin="1" data-voice="0">
+      <div class="vt-row-h"><b><i class="vt-dot"></i>Architecture Notes</b><time>09:30</time></div>
+      <p>Locked 4-screen mobile canvas spacing at 48px and moved gallery trays to light matte contrast.</p>
+      <small>14 messages · Updated 11m ago</small>
+    </article>
+    <article class="vt-item tactile" data-pin="1" data-voice="1">
+      <div class="vt-row-h"><b><i class="vt-dot"></i>Q4 Retention Briefing</b><time>08:15</time></div>
+      <p>Mobile Day-7 retention rose 18% after trimming onboarding down to two calm steps.</p>
+      <small>Voice · 04:18 · Transcribed</small>
+    </article>
+
+    <div class="vt-sec">EARLIER THIS WEEK</div>
+    <article class="vt-item tactile" data-pin="0" data-voice="0">
+      <div class="vt-row-h"><b>Launch Positioning Draft</b><time>Dec 07</time></div>
+      <p>Shortened homepage hero to five crisp words and removed redundant feature grids.</p>
+      <small>8 messages</small>
+    </article>
+    <article class="vt-item tactile" data-pin="0" data-voice="1">
+      <div class="vt-row-h"><b>Evening Walk Reflection</b><time>Dec 05</time></div>
+      <p>Ideas for monochrome dark typography inspired by Leica camera menus and print monographs.</p>
+      <small>Voice · 02:54 · Transcribed</small>
+    </article>
+    <article class="vt-item tactile" data-pin="0" data-voice="0">
+      <div class="vt-row-h"><b>Typography &amp; Contrast Audit</b><time>Dec 03</time></div>
+      <p>Standardized ivory #F4F5F7 primary text over #090A0C charcoal for effortless night reading.</p>
+      <small>6 messages</small>
+    </article>
+  </div>
+
+  ${buildVelaDock(2)}
 </div>`,
         css: `
 ${VELA_THEME_CSS}
-.prog-bar {
-  height: 5px; border-radius: 999px; background: var(--app-surface-2);
-  overflow: hidden; flex-shrink: 0;
+.vt-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
 }
-.prog-bar i {
-  display: block; height: 100%; border-radius: 999px;
-  background: var(--accent); transition: width 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+.vt-top-l { display: flex; align-items: center; gap: 7px; }
+.vt-chev { color: var(--app-muted); font-size: 14px; line-height: 1; }
+.vt-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.vt-plus { color: var(--app-muted); font-size: 15px; font-weight: 400; }
+.vt-search {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 10px; border-radius: 10px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-subtle); font-size: 9px;
+  margin-bottom: 10px; flex-shrink: 0;
 }
-.task-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.t-row {
-  display: flex; align-items: center; gap: 10px; padding: 12px;
-  border-radius: 15px; background: var(--app-surface); border: 1px solid var(--app-line);
-  color: var(--app-ink); text-align: left;
+.vt-search svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+.vt-tabs {
+  display: flex; gap: 13px; border-bottom: 1px solid var(--app-line);
+  margin-bottom: 8px; flex-shrink: 0;
 }
-.t-chk {
-  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
-  border: 1.5px solid var(--app-muted); color: transparent;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 800;
-  transition: all 220ms cubic-bezier(0.2, 1.3, 0.3, 1);
+.vt-tab {
+  position: relative; border: none; background: transparent;
+  padding: 0 0 6px; color: var(--app-muted); font-size: 9px; font-weight: 600;
 }
-.t-txt { position: relative; font-size: 11.5px; font-weight: 500; transition: color 200ms ease; }
-.t-txt::after {
-  content: ""; position: absolute; left: 0; top: 52%; height: 1.4px; width: 0%;
-  background: var(--app-muted); transition: width 260ms cubic-bezier(0.2, 0.9, 0.2, 1);
+.vt-tab.active { color: var(--app-ink); }
+.vt-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 1.5px; background: var(--app-ink);
 }
-.t-row.done .t-chk { background: var(--accent); border-color: var(--accent); color: #041019; transform: scale(1.06); }
-.t-row.done .t-txt { color: var(--app-muted); }
-.t-row.done .t-txt::after { width: 100%; }
-.ext-btn {
-  padding: 11px; border-radius: 14px; border: 1px dashed var(--app-line);
-  background: var(--app-surface); color: var(--accent);
-  font-size: 11px; font-weight: 600; flex-shrink: 0;
+.vt-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.vt-sec {
+  font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--app-subtle); margin: 6px 0 4px;
 }
+.vt-item {
+  padding: 6.5px 0; border-bottom: 1px solid var(--app-line);
+}
+.vt-item.hidden { display: none; }
+.vt-row-h {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.vt-row-h b {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600; color: var(--app-ink);
+}
+.vt-dot {
+  width: 4px; height: 4px; border-radius: 50%; background: var(--app-ink); display: inline-block;
+}
+.vt-row-h time { font-size: 8px; color: var(--app-subtle); flex-shrink: 0; }
+.vt-item p {
+  margin: 3px 0 3px; font-size: 8.2px; line-height: 1.38; color: var(--app-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.vt-item small { display: block; font-size: 7.5px; color: var(--app-subtle); }
 `,
         js: `
-const list = document.getElementById('taskList');
-const progBadge = document.getElementById('progBadge');
-const progFill = document.getElementById('progFill');
-const addTask = document.getElementById('addTask');
+const tabs = Array.from(document.querySelectorAll('.vt-tab'));
+const items = Array.from(document.querySelectorAll('.vt-item'));
+const dots = Array.from(document.querySelectorAll('.vt-dot'));
 
-function syncProgress() {
-  const rows = Array.from(list.querySelectorAll('.t-row'));
-  const done = rows.filter((r) => r.classList.contains('done')).length;
-  progBadge.textContent = done + ' / ' + rows.length + ' DONE';
-  progFill.style.width = ((done / Math.max(1, rows.length)) * 100).toFixed(1) + '%';
-}
-
-list.addEventListener('click', (e) => {
-  const row = e.target.closest('.t-row');
-  if (!row) return;
-  row.classList.toggle('done');
-  syncProgress();
-});
-
-addTask.addEventListener('click', () => {
-  const rows = Array.from(list.querySelectorAll('.t-row'));
-  rows.forEach((r, i) => r.classList.toggle('done', i === 0));
-  syncProgress();
-  addTask.textContent = 'Synced with Horizon Thread ✓';
-  setTimeout(() => { addTask.textContent = '+ Re-Extract from Thread'; }, 1500);
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const f = tab.dataset.f;
+    tabs.forEach((t) => t.classList.toggle('active', t === tab));
+    items.forEach((it) => {
+      const show = f === 'all' || (f === 'pin' && it.dataset.pin === '1') || (f === 'voice' && it.dataset.voice === '1');
+      it.classList.toggle('hidden', !show);
+    });
+  });
 });
 
 FORMA.createLoop(({ elapsed }) => {
-  progFill.style.boxShadow = '0 0 ' + (6 + Math.sin(elapsed * 2.4) * 4).toFixed(1) + 'px var(--accent)';
+  dots.forEach((d, i) => {
+    d.style.opacity = (0.45 + 0.55 * Math.abs(Math.sin(elapsed * 1.8 + i))).toFixed(2);
+  });
 });
 `,
       },
-      // 04 Monochrome Settings
+      // 04 Preferences
       {
         index: '04',
-        titleZh: '硬件偏好',
-        titleEn: 'Monochrome Settings',
-        subtitleZh: 'Fast/Pro 模型切换、音色滑块与隐私开关',
-        subtitleEn: 'Model selector (Fast/Pro), voice timbre slider & privacy switches',
+        titleZh: '偏好设置',
+        titleEn: 'Preferences',
+        subtitleZh: '单色模型切换、思考深度滑块、音色试听与端侧隐私开关',
+        subtitleEn: 'Monochrome model selector, thinking-depth slider, voice cadence & privacy toggles',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VELA · PREFERENCES</div>
-      <div class="ios-title">Engine & Voice</div>
-    </div>
-    <div class="ios-badge mono" id="modTag">PRO</div>
+<div class="vela-screen v-prefs">
+  <header class="vp-top">
+    <div class="vp-top-l"><span class="vp-chev">‹</span><span class="vp-title">Preferences</span></div>
+    <span class="vp-done">Done</span>
   </header>
-  <div class="ios-body">
-    <div class="seg-card">
-      <div class="seg-lbl">INTELLIGENCE ENGINE</div>
-      <div class="seg-ctrl">
-        <button class="seg-b tactile" data-m="FAST">Vela Fast</button>
-        <button class="seg-b tactile active" data-m="PRO">Vela Pro</button>
+
+  <div class="vp-body">
+    <div class="vp-sec">MODEL</div>
+    <div class="vp-card">
+      <div class="vp-seg">
+        <button class="vp-seg-b tactile active" data-m="0">Vela 4.2</button>
+        <button class="vp-seg-b tactile" data-m="1">Fast</button>
+        <button class="vp-seg-b tactile" data-m="2">Local</button>
       </div>
+      <div class="vp-depth-head">
+        <span>Thinking depth</span>
+        <small id="depthLbl" class="tabular">Balanced · 1.2s</small>
+      </div>
+      <div id="depthTrack" class="vp-slider tactile">
+        <div id="depthFill" class="vp-s-fill"></div>
+        <div id="depthThumb" class="vp-s-thumb"></div>
+      </div>
+      <div class="vp-axis"><span>Brief</span><span>Balanced</span><span>Thorough</span></div>
     </div>
-    <div class="timbre-card">
-      <div class="t-head"><span>Voice Timbre</span><b class="mono" id="timbreVal">Warm · 0.62</b></div>
-      <div id="timTrack" class="tim-track tactile"><div id="timFill" class="tim-fill"></div><div id="timThumb" class="tim-thumb"></div></div>
-      <div class="tim-axis mono"><span>Velvet</span><span>Neutral</span><span>Crisp</span></div>
+
+    <div class="vp-sec">VOICE</div>
+    <div class="vp-card vp-list">
+      <button class="vp-vrow tactile active" data-v="0">
+        <div><b>Sol</b><small>Warm, unhurried cadence</small></div>
+        <div class="vp-vr"><span class="vp-eq"><i></i><i></i><i></i></span><span class="vp-chk">✓</span></div>
+      </button>
+      <button class="vp-vrow tactile" data-v="1">
+        <div><b>Kael</b><small>Clear, studio crispness</small></div>
+        <div class="vp-vr"><span class="vp-eq"><i></i><i></i><i></i></span><span class="vp-chk">✓</span></div>
+      </button>
+      <button class="vp-vrow tactile" data-v="2">
+        <div><b>Nyx</b><small>Low, quiet evening tone</small></div>
+        <div class="vp-vr"><span class="vp-eq"><i></i><i></i><i></i></span><span class="vp-chk">✓</span></div>
+      </button>
     </div>
-    <div class="priv-card">
-      <button class="p-row tactile on"><span>Local-First Memory</span><i class="p-sw"><b></b></i></button>
-      <button class="p-row tactile on"><span>Zero Data Retention</span><i class="p-sw"><b></b></i></button>
-      <button class="p-row tactile"><span>Haptic Voice Pulse</span><i class="p-sw"><b></b></i></button>
+
+    <div class="vp-sec">PRIVACY &amp; MEMORY</div>
+    <div class="vp-card vp-list">
+      <button class="vp-trow tactile on">
+        <div><b>On-device memory</b><small>Keep personal context encrypted locally</small></div>
+        <i class="vp-sw"><b></b></i>
+      </button>
+      <button class="vp-trow tactile on">
+        <div><b>Save voice transcripts</b><small>Archive voice sessions inside Threads</small></div>
+        <i class="vp-sw"><b></b></i>
+      </button>
+      <button class="vp-trow tactile">
+        <div><b>Subtle haptics</b><small>Tactile feedback on voice handoff</small></div>
+        <i class="vp-sw"><b></b></i>
+      </button>
     </div>
   </div>
-  ${buildTabbar(3, ['Chat', 'Voice', 'Tasks', 'Prefs'], VELA_ICONS)}
+
+  ${buildVelaDock(3)}
 </div>`,
         css: `
 ${VELA_THEME_CSS}
-.seg-card, .timbre-card, .priv-card {
-  padding: 12px 13px; border-radius: 18px;
+.vp-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.vp-top-l { display: flex; align-items: center; gap: 7px; }
+.vp-chev { color: var(--app-muted); font-size: 14px; line-height: 1; }
+.vp-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.vp-done { font-size: 10px; font-weight: 600; color: var(--app-ink); }
+.vp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.vp-sec {
+  font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--app-subtle); margin-top: 3px;
+}
+.vp-card {
+  border-radius: 14px; padding: 9px 10px;
   background: var(--app-surface); border: 1px solid var(--app-line);
 }
-.seg-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--app-muted); margin-bottom: 8px; }
-.seg-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 3px; border-radius: 12px; background: var(--app-surface-2); }
-.seg-b { padding: 8px; border-radius: 9px; border: none; background: transparent; color: var(--app-muted); font-size: 11px; font-weight: 600; }
-.seg-b.active { background: var(--accent); color: #041019; }
-.t-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 9px; }
-.t-head b { color: var(--accent); }
-.tim-track { position: relative; height: 18px; border-radius: 999px; background: var(--app-surface-2); touch-action: none; }
-.tim-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); opacity: 0.85; }
-.tim-thumb { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transform: translate(-50%, -50%); }
-.tim-axis { display: flex; justify-content: space-between; font-size: 8.5px; color: var(--app-muted); margin-top: 6px; }
-.priv-card { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
-.p-row {
-  display: flex; align-items: center; justify-content: space-between;
-  border: none; background: transparent; color: var(--app-ink);
-  font-size: 11.5px; font-weight: 500; padding: 4px 0;
+.vp-card.vp-list { padding: 2px 10px; }
+.vp-seg {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  padding: 2.5px; border-radius: 10px; background: var(--app-bg);
+  border: 1px solid var(--app-line); margin-bottom: 10px;
 }
-.p-sw { width: 36px; height: 20px; border-radius: 999px; padding: 2px; background: var(--app-surface-2); display: flex; align-items: center; }
-.p-sw b { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transition: transform 200ms ease; }
-.p-row.on .p-sw { background: var(--accent); }
-.p-row.on .p-sw b { transform: translateX(16px); }
+.vp-seg-b {
+  border: none; border-radius: 8px; padding: 5.5px 4px;
+  background: transparent; color: var(--app-muted); font-size: 9px; font-weight: 600;
+}
+.vp-seg-b.active { background: var(--vela-inv-bg); color: var(--vela-inv-fg); }
+.vp-depth-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 9.2px; font-weight: 600; margin-bottom: 8px;
+}
+.vp-depth-head small { font-size: 8.2px; font-weight: 500; color: var(--app-muted); }
+.vp-slider {
+  position: relative; height: 14px; display: flex; align-items: center;
+  touch-action: none;
+}
+.vp-slider::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 3px;
+  border-radius: 999px; background: rgba(255,255,255,0.14);
+}
+.vp-s-fill {
+  position: absolute; left: 0; height: 3px; border-radius: 999px;
+  background: rgba(255,255,255,0.45);
+}
+.vp-s-thumb {
+  position: absolute; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--vela-inv-bg); transform: translateX(-50%);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+.vp-axis {
+  display: flex; justify-content: space-between;
+  font-size: 7.5px; color: var(--app-subtle); margin-top: 4px;
+}
+.vp-vrow, .vp-trow {
+  width: 100%; border: none; background: transparent; color: var(--app-ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7.5px 0; text-align: left;
+  border-bottom: 1px solid var(--app-line);
+}
+.vp-vrow:last-child, .vp-trow:last-child { border-bottom: none; }
+.vp-vrow b, .vp-trow b { display: block; font-size: 9.5px; font-weight: 600; line-height: 1.2; }
+.vp-vrow small, .vp-trow small { display: block; font-size: 7.5px; color: var(--app-muted); margin-top: 1.5px; }
+.vp-vr { display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity 180ms ease; }
+.vp-vrow.active .vp-vr { opacity: 1; }
+.vp-eq { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+.vp-eq i { width: 1.6px; height: 4px; border-radius: 1px; background: var(--app-ink); }
+.vp-chk { font-size: 9.5px; font-weight: 700; color: var(--app-ink); }
+.vp-sw {
+  width: 30px; height: 16px; border-radius: 999px; padding: 2px; flex-shrink: 0;
+  background: #282c34; display: inline-flex; align-items: center;
+  transition: background-color 200ms ease;
+}
+.vp-sw b {
+  width: 12px; height: 12px; border-radius: 50%; background: #7b808b;
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1), background-color 200ms ease;
+}
+.vp-trow.on .vp-sw { background: var(--vela-inv-bg); }
+.vp-trow.on .vp-sw b { transform: translateX(14px); background: var(--vela-inv-fg); }
 `,
         js: `
-const modTag = document.getElementById('modTag');
-const timTrack = document.getElementById('timTrack');
-const timFill = document.getElementById('timFill');
-const timThumb = document.getElementById('timThumb');
-const timbreVal = document.getElementById('timbreVal');
+const depthTrack = document.getElementById('depthTrack');
+const depthFill = document.getElementById('depthFill');
+const depthThumb = document.getElementById('depthThumb');
+const depthLbl = document.getElementById('depthLbl');
+const vRows = Array.from(document.querySelectorAll('.vp-vrow'));
 
-document.querySelectorAll('.seg-b').forEach((b) => {
+document.querySelectorAll('.vp-seg-b').forEach((b) => {
   b.addEventListener('click', () => {
-    document.querySelectorAll('.seg-b').forEach((el) => el.classList.toggle('active', el === b));
-    modTag.textContent = b.dataset.m;
+    document.querySelectorAll('.vp-seg-b').forEach((el) => el.classList.toggle('active', el === b));
   });
 });
-document.querySelectorAll('.p-row').forEach((r) => r.addEventListener('click', () => r.classList.toggle('on')));
+vRows.forEach((r) => {
+  r.addEventListener('click', () => {
+    vRows.forEach((el) => el.classList.toggle('active', el === r));
+  });
+});
+document.querySelectorAll('.vp-trow').forEach((r) => {
+  r.addEventListener('click', () => r.classList.toggle('on'));
+});
 
-const timS = new FORMA.Spring(0.62, { stiffness: 240, damping: 24 });
+const depthS = new FORMA.Spring(0.56, { stiffness: 220, damping: 24 });
 const idle = FORMA.createIdleController(stage, 3600);
 let down = false;
-function setTim(e) {
-  const r = timTrack.getBoundingClientRect();
-  timS.set(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.06, 0.96));
+function setD(e) {
+  const r = depthTrack.getBoundingClientRect();
+  depthS.set(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.06, 0.94));
 }
-timTrack.addEventListener('pointerdown', (e) => { down = true; timTrack.setPointerCapture(e.pointerId); idle.markInput(); setTim(e); });
-timTrack.addEventListener('pointermove', (e) => { if (down) setTim(e); });
-timTrack.addEventListener('pointerup', () => { down = false; });
+depthTrack.addEventListener('pointerdown', (e) => { down = true; depthTrack.setPointerCapture(e.pointerId); idle.markInput(); setD(e); });
+depthTrack.addEventListener('pointermove', (e) => { if (down) setD(e); });
+depthTrack.addEventListener('pointerup', () => { down = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) timS.set(0.56 + Math.sin(elapsed * 0.7) * 0.22);
-  const v = FORMA.clamp(timS.step(dt), 0.05, 0.98);
-  timFill.style.width = (v * 100).toFixed(1) + '%';
-  timThumb.style.left = FORMA.clamp(v * 100, 7, 93).toFixed(1) + '%';
-  const lbl = v < 0.36 ? 'Velvet' : v < 0.68 ? 'Warm' : 'Crisp';
-  timbreVal.textContent = lbl + ' · ' + v.toFixed(2);
+  if (idle.idle) depthS.set(0.56 + Math.sin(elapsed * 0.55) * 0.16);
+  const v = FORMA.clamp(depthS.step(dt), 0.05, 0.95);
+  depthFill.style.width = (v * 100).toFixed(1) + '%';
+  depthThumb.style.left = (v * 100).toFixed(1) + '%';
+  const lbl = v < 0.34 ? 'Brief' : v < 0.72 ? 'Balanced' : 'Thorough';
+  const sec = (0.5 + v * 1.4).toFixed(1);
+  depthLbl.textContent = lbl + ' · ' + sec + 's';
+
+  const activeEq = document.querySelectorAll('.vp-vrow.active .vp-eq i');
+  activeEq.forEach((bar, i) => {
+    const h = 3 + Math.abs(Math.sin(elapsed * (4.2 + i * 1.3) + i)) * 7;
+    bar.style.height = h.toFixed(1) + 'px';
+  });
 });
 `,
       },
@@ -1267,590 +2657,940 @@ FORMA.createLoop(({ dt, elapsed }) => {
     slug: 'app-nord-bank',
     section: 'app',
     titleZh: 'Aurum · 极简实体金币银行',
-    titleEn: 'Aurum · Minimalist Physical Gold Coin Bank',
-    summaryZh: '融合实体贵金属雕塑感与极简画廊排版的四屏私人银行套件，包含 3D 旋转金币滑动支付、可翻转拉丝金卡、可擦洗金库资产走势与实时账本。',
-    summaryEn: 'A gallery-minimalist 4-screen private banking suite featuring a rotating 3D titanium-gold coin with slide-to-pay, flippable metallic card, scrubbable vault sparkline, and live ledger.',
+    titleEn: 'Aurum · Minimal Bullion Banking',
+    summaryZh: '纯白画廊光影舞台与拉丝香槟钛金实体货币雕塑融合的四屏私人银行套件，包含金库金币总览、黑曜石滑动支付卡、缎面钛金可翻转卡片与三联金币月度结清页。',
+    summaryEn: 'A pure-white studio 4-screen bullion banking suite featuring a 3D brushed champagne-gold bullion coin vault, obsidian swipe-to-pay deck, flippable satin titanium card, and triple-coin monthly settlement summary.',
     tags: ['4 屏套系', '金融科技', '极简画廊'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    accentColor: '#b45309',
+    accentColor: '#b8aa90',
     params: [
-      { key: 'accent', labelZh: '精锻赤金色', labelEn: 'Burnished Gold', type: 'color', defaultValue: '#b45309' },
+      { key: 'accent', labelZh: '香槟钛金色', labelEn: 'Champagne Gold', type: 'color', defaultValue: '#b8aa90' },
       { key: 'luster', labelZh: '金属光泽度', labelEn: 'Metallic Luster', type: 'range', defaultValue: 1, min: 0.5, max: 1.6, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '用实体锻造金币的旋转惯性与拉丝金属卡面传递私人银行的信任厚重感，同时保持金融数字的极致清晰。',
-      intentEn: 'Translates physical bullion trust into digital finance through inertial coin rotation, brushed metal cards, and crisp tabular balances.',
-      useCasesZh: ['高端数字银行与理财 App', '贵金属与跨境资产钱包', '私人财富管理移动端'],
-      useCasesEn: ['Premium digital banking apps', 'Private wealth & bullion wallets', 'Fintech payment flows'],
-      engineeringZh: ['Canvas 伪 3D 椭圆硬币厚边铣齿与定向镜面高光', '真实指针拖拽滑动确认条与可擦洗历史资产折线'],
-      engineeringEn: ['Canvas 3D coin perspective with milled edge & directional sheen', 'Draggable slide-to-transfer track & scrubbable balance sparkline'],
+      intentZh: '以苹果工业设计级的纯白摄影棚留白托举精雕香槟钛金硬币与哑光黑曜石金融排版，克制且极具私人银行信任厚重感。',
+      intentEn: 'Pairs pure studio-white gallery negative space with lathe-brushed champagne-titanium bullion coins and crisp matte-black financial typography.',
+      useCasesZh: ['高端数字银行与私人财富 App', '贵金属与跨境零汇损钱包', 'Apple Card 级金融交互系统'],
+      useCasesEn: ['Private digital banking apps', 'Bullion & zero-FX multi-currency wallets', 'Minimalist fintech payment flows'],
+      engineeringZh: ['Canvas 3D 圆柱分层铣齿硬币与各向异性星芒拉丝高光', '弹性水平拖拽支付卡与 3D 缎面金属卡翻转'],
+      engineeringEn: ['Canvas 3D multi-slice milled bullion coin with anisotropic brushed sheen', 'Spring-driven horizontal swipe payment card & 3D satin card flip'],
     },
     screens: [
-      // 01 Swipe-to-Pay
+      // 01 Vault
       {
         index: '01',
-        titleZh: '滑动支付',
-        titleEn: 'Swipe-to-Pay',
-        subtitleZh: '3D 旋转钛金硬币与实体滑动转账确认条',
-        subtitleEn: 'Rotating 3D titanium-gold coin & tactile slide-to-transfer bar',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">AURUM · INSTANT WIRE</div>
-      <div class="ios-title">Transfer</div>
-    </div>
-    <div class="ios-badge mono">0% FEE</div>
-  </header>
-  <div class="ios-body">
-    <div class="coin-stage">
-      <canvas id="coinCanvas"></canvas>
-      <div class="pay-meta">
-        <div class="pay-amt tabular">$1,250.00</div>
-        <div class="pay-to mono">TO STUDIO NORD · SEPA</div>
-      </div>
-    </div>
-    <div id="slideTrack" class="slide-track">
-      <div id="slideFill" class="slide-fill"></div>
-      <span id="slideLbl" class="slide-lbl">Slide to Transfer →</span>
-      <div id="slideKnob" class="slide-knob tactile">→</div>
-    </div>
-  </div>
-  ${buildTabbar(0, ['Pay', 'Card', 'Vault', 'Ledger'], AURUM_ICONS)}
-</div>`,
-        css: `
-${AURUM_THEME_CSS}
-.coin-stage {
-  position: relative; flex: 1; min-height: 255px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end;
-}
-#coinCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.pay-meta { position: relative; z-index: 2; padding: 14px; text-align: center; pointer-events: none; }
-.pay-amt { font-size: 30px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.pay-to { font-size: 9px; color: var(--app-muted); letter-spacing: 0.12em; margin-top: 4px; }
-.slide-track {
-  position: relative; height: 48px; border-radius: 999px;
-  background: var(--app-surface); border: 1.5px solid var(--app-line);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden; flex-shrink: 0; touch-action: none;
-}
-.slide-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); opacity: 0.18; width: 0; }
-.slide-lbl { font-size: 11.5px; font-weight: 600; color: var(--app-muted); letter-spacing: 0.02em; pointer-events: none; }
-.slide-knob {
-  position: absolute; left: 4px; top: 4px; width: 38px; height: 38px;
-  border-radius: 50%; background: var(--accent); color: #ffffff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 700; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-}
-.slide-track.settled { border-color: var(--accent); background: var(--accent); }
-.slide-track.settled .slide-lbl { color: #ffffff; }
-`,
-        js: `
-const canvas = document.getElementById('coinCanvas');
-const ctx = canvas.getContext('2d');
-const track = document.getElementById('slideTrack');
-const fill = document.getElementById('slideFill');
-const knob = document.getElementById('slideKnob');
-const lbl = document.getElementById('slideLbl');
-
-let angle = 0.4;
-let vel = 1.1;
-let spinning = false;
-let lastX = 0;
-
-canvas.addEventListener('pointerdown', (e) => { spinning = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => {
-  if (!spinning) return;
-  const dx = e.clientX - lastX; lastX = e.clientX;
-  angle += dx * 0.028; vel = dx * 0.16;
-});
-canvas.addEventListener('pointerup', () => { spinning = false; });
-
-const knobS = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
-let sliding = false;
-let settled = false;
-
-function resetSlide() {
-  settled = false;
-  track.classList.remove('settled');
-  lbl.textContent = 'Slide to Transfer →';
-  knob.textContent = '→';
-  knobS.set(0);
-}
-
-knob.addEventListener('pointerdown', (e) => {
-  if (settled) { resetSlide(); return; }
-  sliding = true; knob.setPointerCapture(e.pointerId);
-});
-knob.addEventListener('pointermove', (e) => {
-  if (!sliding) return;
-  const r = track.getBoundingClientRect();
-  const maxTravel = Math.max(1, r.width - 48);
-  const ratio = FORMA.clamp((e.clientX - r.left - 24) / maxTravel, 0, 1);
-  knobS.snap(ratio);
-  if (ratio > 0.88) {
-    sliding = false;
-    settled = true;
-    knobS.set(1);
-    vel = 9;
-    track.classList.add('settled');
-    lbl.textContent = 'Transferred · Settled ✓';
-    knob.textContent = '✓';
-    setTimeout(resetSlide, 2200);
-  }
-});
-knob.addEventListener('pointerup', () => {
-  if (sliding) { sliding = false; if (!settled) knobS.set(0); }
-});
-
-FORMA.createLoop(({ dt }) => {
-  if (!spinning) {
-    vel = FORMA.lerp(vel, 0.95, 1 - Math.exp(-dt * 2.2));
-    angle += vel * dt;
-  }
-  const kr = FORMA.clamp(knobS.step(dt), 0, 1);
-  const maxT = Math.max(1, track.getBoundingClientRect().width - 48);
-  knob.style.transform = 'translateX(' + (kr * maxT).toFixed(1) + 'px)';
-  fill.style.width = (kr * 100).toFixed(1) + '%';
-
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 220);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const cx = w / 2, cy = h * 0.41;
-  const R = Math.min(w, h) * 0.30;
-  const cosA = Math.cos(angle);
-  const rx = Math.max(5, Math.abs(cosA) * R);
-  const edgeW = Math.sin(angle) * 11;
-  const luster = Number(FORMA.params.luster || 1);
-
-  // Soft studio shadow
-  ctx.fillStyle = FORMA.theme === 'dark' ? 'rgba(0,0,0,0.45)' : 'rgba(23,21,18,0.12)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + R + 18, rx * 0.85 + 10, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Coin rim thickness
-  const rimGrad = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
-  rimGrad.addColorStop(0, '#78350f');
-  rimGrad.addColorStop(0.5, '#f59e0b');
-  rimGrad.addColorStop(1, '#451a03');
-  ctx.fillStyle = rimGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx - edgeW, cy, rx, R, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Coin front face
-  const face = ctx.createLinearGradient(cx - rx, cy - R, cx + rx, cy + R);
-  face.addColorStop(0, '#fef3c7');
-  face.addColorStop(0.32, '#d97706');
-  face.addColorStop(0.58, '#fde68a');
-  face.addColorStop(0.85, '#92400e');
-  face.addColorStop(1, '#451a03');
-  ctx.fillStyle = face;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, R, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Inner engraved ring & Au emblem
-  if (rx > 14) {
-    ctx.strokeStyle = 'rgba(255,251,235,' + (0.55 * luster).toFixed(2) + ')';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 0.78, R * 0.78, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(Math.abs(cosA), 1);
-    ctx.fillStyle = '#451a03';
-    ctx.font = '700 22px -apple-system, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Au', 0, 1);
-    ctx.restore();
-  }
-});
-`,
-      },
-      // 02 3D Metallic Card
-      {
-        index: '02',
-        titleZh: '金属卡片',
-        titleEn: '3D Metallic Card',
-        subtitleZh: '可翻转拉丝金卡、冻结开关与卡号显隐',
-        subtitleEn: 'Flippable brushed-gold card with freeze & number reveal',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">AURUM · BULLION METAL</div>
-      <div class="ios-title">Gold Card</div>
-    </div>
-    <div class="ios-badge mono" id="cardStat">ACTIVE</div>
-  </header>
-  <div class="ios-body">
-    <div class="card-stage" id="cardStage">
-      <div class="card-3d" id="card3d">
-        <div class="c-face c-front">
-          <div class="c-top"><span class="c-brand">AURUM</span><span class="c-chip"></span></div>
-          <div class="c-num mono" id="cardNum">•••• •••• •••• 8842</div>
-          <div class="c-bot mono"><span>H. LINDBERG</span><span>09/29</span></div>
-        </div>
-        <div class="c-face c-back">
-          <div class="c-mag"></div>
-          <div class="c-cvv mono"><span>24K TITANIUM COMPOSITE</span><b>CVV 419</b></div>
-        </div>
-      </div>
-      <div class="flip-hint mono">TAP CARD TO FLIP</div>
-    </div>
-    <div class="card-ctrls">
-      <button id="revealBtn" class="cc-btn tactile">Reveal Number</button>
-      <button id="freezeBtn" class="cc-btn tactile">Freeze Card</button>
-    </div>
-  </div>
-  ${buildTabbar(1, ['Pay', 'Card', 'Vault', 'Ledger'], AURUM_ICONS)}
-</div>`,
-        css: `
-${AURUM_THEME_CSS}
-.card-stage {
-  position: relative; flex: 1; min-height: 225px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; align-items: center; justify-content: center;
-  perspective: 800px;
-}
-.card-3d {
-  position: relative; width: 214px; height: 132px;
-  transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.2, 0.9, 0.25, 1), filter 260ms ease;
-  cursor: pointer;
-}
-.card-3d.flipped { transform: rotateY(180deg); }
-.card-3d.frozen { filter: saturate(0.15) brightness(1.08); }
-.c-face {
-  position: absolute; inset: 0; border-radius: 16px; padding: 14px 15px;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background: linear-gradient(135deg, #f3d082 0%, #b47b27 48%, #f8dfa3 100%);
-  color: #271a07; border: 1px solid rgba(255,255,255,0.45);
-  box-shadow: 0 16px 30px rgba(120, 72, 12, 0.24);
-  display: flex; flex-direction: column; justify-content: space-between;
-}
-.c-back { transform: rotateY(180deg); padding: 16px 0; }
-.c-top { display: flex; justify-content: space-between; align-items: center; }
-.c-brand { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; }
-.c-chip { width: 24px; height: 18px; border-radius: 4px; background: rgba(39,26,7,0.22); border: 1px solid rgba(39,26,7,0.3); }
-.c-num { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
-.c-bot { display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; opacity: 0.8; }
-.c-mag { height: 26px; background: #1e1914; width: 100%; }
-.c-cvv { padding: 0 15px; display: flex; justify-content: space-between; font-size: 9.5px; }
-.flip-hint { position: absolute; bottom: 10px; font-size: 8.5px; color: var(--app-muted); letter-spacing: 0.12em; }
-.card-ctrls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.cc-btn {
-  padding: 12px 8px; border-radius: 14px;
-  border: 1.5px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-ink); font-size: 11px; font-weight: 600;
-}
-.cc-btn.on { border-color: var(--accent); color: var(--accent); }
-`,
-        js: `
-const card3d = document.getElementById('card3d');
-const cardNum = document.getElementById('cardNum');
-const cardStat = document.getElementById('cardStat');
-const revealBtn = document.getElementById('revealBtn');
-const freezeBtn = document.getElementById('freezeBtn');
-
-let flipped = false, revealed = false, frozen = false;
-
-card3d.addEventListener('click', () => {
-  flipped = !flipped;
-  card3d.classList.toggle('flipped', flipped);
-});
-revealBtn.addEventListener('click', () => {
-  revealed = !revealed;
-  revealBtn.classList.toggle('on', revealed);
-  revealBtn.textContent = revealed ? 'Hide Number' : 'Reveal Number';
-  cardNum.textContent = revealed ? '4921 8840 1209 8842' : '•••• •••• •••• 8842';
-});
-freezeBtn.addEventListener('click', () => {
-  frozen = !frozen;
-  freezeBtn.classList.toggle('on', frozen);
-  card3d.classList.toggle('frozen', frozen);
-  freezeBtn.textContent = frozen ? 'Unfreeze Card' : 'Freeze Card';
-  cardStat.textContent = frozen ? 'FROZEN' : 'ACTIVE';
-});
-
-FORMA.createLoop(({ elapsed }) => {
-  if (!flipped) {
-    const ry = Math.sin(elapsed * 0.9) * 8;
-    const rx = Math.cos(elapsed * 0.7) * 4;
-    card3d.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-  } else {
-    card3d.style.transform = 'rotateY(180deg)';
-  }
-});
-`,
-      },
-      // 03 Vault Balance
-      {
-        index: '03',
         titleZh: '金库资产',
-        titleEn: 'Vault Balance',
-        subtitleZh: '净值总览与可擦洗历史资产走势图',
-        subtitleEn: 'Tabular $148,920.40 asset total with interactive sparkline scrub',
+        titleEn: 'Vault',
+        subtitleZh: '3D 拉丝香槟金币、多币种净值与单色走势曲线',
+        subtitleEn: '3D brushed champagne bullion coin, multi-currency balance & crisp sparkline',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">AURUM · PRIVATE VAULT</div>
-      <div class="ios-title">Portfolio</div>
-    </div>
-    <div class="ios-badge mono" style="color:var(--accent)">+2.34%</div>
-  </header>
-  <div class="ios-body">
-    <div class="vault-hero">
-      <div class="v-amt tabular" id="vAmt">$148,920.40</div>
-      <div class="v-delta mono" id="vDelta">+$3,412.80 · Today</div>
-      <canvas id="sparkCanvas"></canvas>
-      <div class="tf-row">
-        <button class="tf-b tactile" data-tf="0">1W</button>
-        <button class="tf-b tactile active" data-tf="1">1M</button>
-        <button class="tf-b tactile" data-tf="2">1Y</button>
-        <button class="tf-b tactile" data-tf="3">ALL</button>
+<div class="aurum-screen">
+  <header class="au-top">
+    <div class="au-brand">aurum.</div>
+    <div class="au-top-r">
+      <div class="au-cur" id="curSeg">
+        <button class="au-cur-b tactile active" data-c="0">USD</button>
+        <button class="au-cur-b tactile" data-c="1">EUR</button>
+        <button class="au-cur-b tactile" data-c="2">JPY</button>
       </div>
+      <button id="eyeBtn" class="au-eye tactile" aria-label="Toggle privacy">
+        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      </button>
     </div>
-    <div class="alloc-row">
-      <div class="al-box"><span>Physical Gold</span><b class="mono">62%</b></div>
-      <div class="al-box"><span>Cash Reserve</span><b class="mono">38%</b></div>
+  </header>
+
+  <div class="au-coin-wrap">
+    <canvas id="vaultCoin"></canvas>
+  </div>
+
+  <div class="au-bal-block">
+    <div class="au-bal tabular" id="balMain">$48,920<span class="au-cents" id="balCents">.40</span></div>
+    <div class="au-delta"><b id="balDelta">+$4,280.00 (+9.6%)</b> <span>Past month</span></div>
+  </div>
+
+  <div class="au-spark-wrap">
+    <canvas id="vaultSpark"></canvas>
+    <div class="au-tf-row">
+      <div class="au-tfs">
+        <button class="au-tf tactile" data-tf="0">1D</button>
+        <button class="au-tf tactile" data-tf="1">1W</button>
+        <button class="au-tf tactile active" data-tf="2">1M</button>
+        <button class="au-tf tactile" data-tf="3">1Y</button>
+      </div>
+      <span class="au-au mono">999.9 Au · 4.85%</span>
     </div>
   </div>
-  ${buildTabbar(2, ['Pay', 'Card', 'Vault', 'Ledger'], AURUM_ICONS)}
+
+  <div class="au-acts">
+    <button id="payQuick" class="au-act-dark tactile">↑ Pay</button>
+    <button id="addQuick" class="au-act-soft tactile">+ Add Money</button>
+    <button id="moreQuick" class="au-act-round tactile">✳</button>
+  </div>
+
+  ${buildAurumDock(0)}
 </div>`,
         css: `
 ${AURUM_THEME_CSS}
-.vault-hero {
-  flex: 1; padding: 14px; border-radius: 22px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column;
+.au-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; flex-shrink: 0;
 }
-.v-amt { font-size: 27px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
-.v-delta { font-size: 10px; color: var(--accent); margin-top: 4px; font-weight: 600; }
-#sparkCanvas { flex: 1; width: 100%; min-height: 120px; margin: 10px 0; cursor: ew-resize; touch-action: none; }
-.tf-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.tf-b {
-  padding: 6px; border-radius: 9px; border: 1px solid var(--app-line);
-  background: var(--app-surface-2); color: var(--app-muted); font-size: 10px; font-weight: 700;
+.au-brand { font-size: 14px; font-weight: 800; letter-spacing: -0.04em; }
+.au-top-r { display: flex; align-items: center; gap: 5px; }
+.au-cur {
+  display: inline-flex; padding: 2px; border-radius: 999px;
+  background: var(--app-surface);
 }
-.tf-b.active { background: var(--accent); color: #ffffff; border-color: transparent; }
-.alloc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.al-box {
-  padding: 11px 12px; border-radius: 15px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+.au-cur-b {
+  border: none; border-radius: 999px; padding: 3px 6.5px;
+  background: transparent; color: var(--app-muted);
+  font-size: 7.5px; font-weight: 700; letter-spacing: 0.02em;
 }
-.al-box span { color: var(--app-muted); }
+.au-cur-b.active {
+  background: var(--app-bg); color: var(--app-ink);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.au-eye {
+  width: 22px; height: 22px; border-radius: 50%; border: none;
+  background: var(--app-surface); color: var(--app-muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.au-eye svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.au-coin-wrap {
+  position: relative; height: 158px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+#vaultCoin { width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.au-bal-block { text-align: center; margin-bottom: 10px; flex-shrink: 0; }
+.au-bal {
+  font-size: 27px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05;
+}
+.au-cents { font-size: 16px; font-weight: 500; color: var(--app-muted); }
+.au-delta { font-size: 8.5px; margin-top: 4px; color: var(--app-muted); }
+.au-delta b { color: var(--au-green); font-weight: 700; }
+.au-spark-wrap {
+  flex: 1; min-height: 98px; display: flex; flex-direction: column;
+  justify-content: flex-end; margin-bottom: 12px;
+}
+#vaultSpark { width: 100%; height: 68px; cursor: ew-resize; touch-action: none; }
+.au-tf-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 6px;
+}
+.au-tfs { display: inline-flex; gap: 3px; }
+.au-tf {
+  border: none; border-radius: 6px; padding: 3px 6px;
+  background: transparent; color: var(--app-muted);
+  font-size: 8px; font-weight: 600;
+}
+.au-tf.active { background: var(--app-surface); color: var(--app-ink); font-weight: 700; }
+.au-au { font-size: 7.8px; color: var(--app-muted); }
+.au-acts {
+  display: flex; align-items: center; gap: 7px; margin-bottom: 12px; flex-shrink: 0;
+}
+.au-act-dark {
+  flex: 1; height: 34px; border-radius: 999px; border: none;
+  background: var(--au-btn-bg); color: var(--au-btn-fg);
+  font-size: 10px; font-weight: 700;
+}
+.au-act-soft {
+  flex: 1.15; height: 34px; border-radius: 999px; border: none;
+  background: var(--app-surface); color: var(--app-ink);
+  font-size: 10px; font-weight: 600;
+}
+.au-act-round {
+  width: 34px; height: 34px; border-radius: 50%; border: none; flex-shrink: 0;
+  background: var(--app-surface); color: var(--app-ink);
+  font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+}
 `,
         js: `
-const canvas = document.getElementById('sparkCanvas');
-const ctx = canvas.getContext('2d');
-const vAmt = document.getElementById('vAmt');
-const vDelta = document.getElementById('vDelta');
-const tfs = Array.from(document.querySelectorAll('.tf-b'));
+${DRAW_BULLION_COIN_JS}
+const coinC = document.getElementById('vaultCoin');
+const cctx = coinC.getContext('2d');
+const sparkC = document.getElementById('vaultSpark');
+const sctx = sparkC.getContext('2d');
+const balMain = document.getElementById('balMain');
+const balDelta = document.getElementById('balDelta');
+const curBtns = Array.from(document.querySelectorAll('.au-cur-b'));
+const tfBtns = Array.from(document.querySelectorAll('.au-tf'));
 
-const SERIES = [
-  [146200, 146850, 146400, 147300, 147900, 148420, 148920.4],
-  [141800, 142500, 144100, 143600, 145500, 146900, 147800, 148920.4],
-  [124500, 128900, 131400, 136200, 139800, 144100, 146200, 148920.4],
-  [92000, 104200, 118500, 126400, 134900, 141200, 148920.4]
+const CUR = [
+  { sym: '$', mul: 1, delta: '+$4,280.00 (+9.6%)' },
+  { sym: '€', mul: 0.92, delta: '+€3,938.00 (+9.6%)' },
+  { sym: '¥', mul: 151.4, delta: '+¥648,000 (+9.6%)' }
 ];
-let tfIdx = 1;
-let scrub = 1;
-const idle = FORMA.createIdleController(stage, 3600);
+const SERIES = [
+  [48520, 48610, 48580, 48700, 48790, 48850, 48920.4],
+  [47400, 47680, 47550, 47920, 48200, 48650, 48920.4],
+  [44640, 45020, 44890, 45520, 45680, 46340, 46880, 47480, 48120, 48920.4],
+  [38200, 39800, 41200, 42400, 43900, 45800, 47100, 48920.4]
+];
+let curIdx = 0, tfIdx = 2, hidden = false;
+let coinAngle = -0.34, coinVel = 0, draggingCoin = false, lastX = 0;
 
-tfs.forEach((b) => {
+function renderBalance(val) {
+  if (hidden) {
+    balMain.innerHTML = '••••••';
+    return;
+  }
+  const c = CUR[curIdx];
+  const conv = val * c.mul;
+  const whole = Math.floor(conv).toLocaleString('en-US');
+  const dec = c.sym === '¥' ? '' : ('.' + (conv % 1).toFixed(2).slice(2));
+  balMain.innerHTML = c.sym + whole + (dec ? '<span class="au-cents">' + dec + '</span>' : '');
+  balDelta.textContent = c.delta;
+}
+
+curBtns.forEach((b) => {
   b.addEventListener('click', () => {
-    idle.markInput();
-    tfIdx = Number(b.dataset.tf);
-    tfs.forEach((el) => el.classList.toggle('active', el === b));
-    scrub = 1;
+    curIdx = Number(b.dataset.c);
+    curBtns.forEach((el) => el.classList.toggle('active', el === b));
+    coinVel = 4.5;
+    renderBalance(48920.4);
   });
 });
+tfBtns.forEach((b) => {
+  b.addEventListener('click', () => {
+    tfIdx = Number(b.dataset.tf);
+    tfBtns.forEach((el) => el.classList.toggle('active', el === b));
+  });
+});
+document.getElementById('eyeBtn').addEventListener('click', () => {
+  hidden = !hidden;
+  renderBalance(48920.4);
+});
+document.getElementById('payQuick').addEventListener('click', () => { coinVel = 7.5; });
+document.getElementById('addQuick').addEventListener('click', () => { coinVel = -6.5; });
 
-function setScrub(e) {
-  const r = canvas.getBoundingClientRect();
+coinC.addEventListener('pointerdown', (e) => { draggingCoin = true; lastX = e.clientX; coinC.setPointerCapture(e.pointerId); });
+coinC.addEventListener('pointermove', (e) => {
+  if (!draggingCoin) return;
+  const dx = e.clientX - lastX; lastX = e.clientX;
+  coinAngle += dx * 0.026;
+  coinVel = dx * 0.14;
+});
+coinC.addEventListener('pointerup', () => { draggingCoin = false; });
+
+let scrub = 1;
+sparkC.addEventListener('pointerdown', (e) => {
+  const r = sparkC.getBoundingClientRect();
   scrub = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
-}
-canvas.addEventListener('pointerdown', (e) => { idle.markInput(); setScrub(e); });
-canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) setScrub(e); });
+});
+sparkC.addEventListener('pointermove', (e) => {
+  if (e.buttons <= 0) return;
+  const r = sparkC.getBoundingClientRect();
+  scrub = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
+});
 
-FORMA.createLoop(({ elapsed }) => {
-  if (idle.idle) scrub = 0.55 + Math.sin(elapsed * 0.55) * 0.42;
-  const pts = SERIES[tfIdx];
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 110);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+renderBalance(48920.4);
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (!draggingCoin) {
+    coinVel *= Math.exp(-dt * 2.6);
+    coinAngle += coinVel * dt;
+    if (Math.abs(coinVel) < 0.08) {
+      const target = -0.34 + Math.sin(elapsed * 0.85) * 0.24;
+      coinAngle = FORMA.lerp(coinAngle, target, 1 - Math.exp(-dt * 2.4));
+    }
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const minV = Math.min(...pts) * 0.992;
-  const maxV = Math.max(...pts) * 1.005;
-  const accent = FORMA.params.accent || '#b45309';
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cr = coinC.getBoundingClientRect();
+  const cw = Math.max(cr.width, 200), ch = Math.max(cr.height, 140);
+  if (coinC.width !== Math.round(cw * dpr) || coinC.height !== Math.round(ch * dpr)) {
+    coinC.width = Math.round(cw * dpr); coinC.height = Math.round(ch * dpr);
+  }
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cctx.clearRect(0, 0, cw, ch);
 
+  const floatY = Math.sin(elapsed * 1.4) * 2.6;
+  const luster = Number(FORMA.params.luster || 1);
+  drawBullionCoin(cctx, cw / 2, ch * 0.44 + floatY, Math.min(cw, ch) * 0.34, coinAngle, luster, true);
+
+  // Monochrome crisp sparkline
+  const sr = sparkC.getBoundingClientRect();
+  const sw = Math.max(sr.width, 180), sh = Math.max(sr.height, 56);
+  if (sparkC.width !== Math.round(sw * dpr) || sparkC.height !== Math.round(sh * dpr)) {
+    sparkC.width = Math.round(sw * dpr); sparkC.height = Math.round(sh * dpr);
+  }
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.clearRect(0, 0, sw, sh);
+
+  const pts = SERIES[tfIdx];
+  const minV = Math.min(...pts) * 0.996;
+  const maxV = Math.max(...pts) * 1.003;
   const coords = pts.map((v, i) => ({
-    x: (i / (pts.length - 1)) * (w - 8) + 4,
-    y: h - 10 - ((v - minV) / Math.max(1, maxV - minV)) * (h - 22)
+    x: 4 + (i / (pts.length - 1)) * (sw - 10),
+    y: sh - 8 - ((v - minV) / Math.max(1, maxV - minV)) * (sh - 16)
   }));
 
-  // Gradient area
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, accent + '38');
-  grad.addColorStop(1, accent + '00');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
-  ctx.lineTo(coords[coords.length - 1].x, h);
-  ctx.lineTo(coords[0].x, h);
-  ctx.closePath();
-  ctx.fill();
+  const ink = FORMA.theme === 'dark' ? '#f6f6f8' : '#111113';
+  const fillG = sctx.createLinearGradient(0, 0, 0, sh);
+  fillG.addColorStop(0, FORMA.theme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(17,17,19,0.065)');
+  fillG.addColorStop(1, 'rgba(0,0,0,0)');
+  sctx.fillStyle = fillG;
+  sctx.beginPath();
+  coords.forEach((c, i) => i === 0 ? sctx.moveTo(c.x, c.y) : sctx.lineTo(c.x, c.y));
+  sctx.lineTo(coords[coords.length - 1].x, sh);
+  sctx.lineTo(coords[0].x, sh);
+  sctx.closePath();
+  sctx.fill();
 
-  // Line
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 2.2;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
-  ctx.stroke();
+  sctx.strokeStyle = ink;
+  sctx.lineWidth = 1.45;
+  sctx.lineJoin = 'round';
+  sctx.lineCap = 'round';
+  sctx.beginPath();
+  coords.forEach((c, i) => i === 0 ? sctx.moveTo(c.x, c.y) : sctx.lineTo(c.x, c.y));
+  sctx.stroke();
 
-  // Scrubbed point interpolation
   const fIdx = scrub * (pts.length - 1);
   const i0 = Math.floor(fIdx), i1 = Math.min(pts.length - 1, i0 + 1);
-  const frac = fIdx - i0;
-  const val = FORMA.lerp(pts[i0], pts[i1], frac);
-  const sx = FORMA.lerp(coords[i0].x, coords[i1].x, frac);
-  const sy = FORMA.lerp(coords[i0].y, coords[i1].y, frac);
+  const fr = fIdx - i0;
+  const px = FORMA.lerp(coords[i0].x, coords[i1].x, fr);
+  const py = FORMA.lerp(coords[i0].y, coords[i1].y, fr);
+  const curVal = FORMA.lerp(pts[i0], pts[i1], fr);
+  if (scrub < 0.99) renderBalance(curVal);
 
-  ctx.strokeStyle = accent + '66';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(sx, 6); ctx.lineTo(sx, h - 4);
-  ctx.stroke();
-
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  vAmt.textContent = '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const diff = val - pts[0];
-  vDelta.textContent = (diff >= 0 ? '+$' : '-$') + Math.abs(diff).toFixed(2) + ' · Period Change';
+  sctx.fillStyle = ink;
+  sctx.strokeStyle = FORMA.theme === 'dark' ? '#0c0c0e' : '#ffffff';
+  sctx.lineWidth = 2;
+  sctx.beginPath();
+  sctx.arc(px, py, 3.2, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.stroke();
 });
 `,
       },
-      // 04 Live Ledger
+      // 02 Swipe Pay
       {
-        index: '04',
-        titleZh: '实时账本',
-        titleEn: 'Live Ledger',
-        subtitleZh: '分类交易流、即时筛选胶囊与入账徽章',
-        subtitleEn: 'Categorized transaction rows with filter pills & settled badges',
+        index: '02',
+        titleZh: '滑动支付',
+        titleEn: 'Swipe Pay',
+        subtitleZh: '悬浮金币与可拖拽黑曜石账单卡一键核准付款',
+        subtitleEn: 'Floating bullion coin above draggable matte-black bill card with instant approve',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">AURUM · REAL-TIME</div>
-      <div class="ios-title">Live Ledger</div>
-    </div>
-    <div class="ios-badge mono" id="sumBadge">−$1,794</div>
+<div class="aurum-screen spay-screen">
+  <header class="spay-top">
+    <button class="au-back tactile" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="spay-pend tabular" id="pendLbl">4 pending · $48,920</div>
   </header>
-  <div class="ios-body">
-    <div class="flt-row">
-      <button class="flt-p tactile active" data-cat="all">All</button>
-      <button class="flt-p tactile" data-cat="card">Card</button>
-      <button class="flt-p tactile" data-cat="wire">Transfer</button>
-    </div>
-    <div class="tx-list" id="txList">
-      <div class="tx-row" data-cat="wire" data-amt="-1250">
-        <div class="tx-ico">SN</div>
-        <div class="tx-info"><b>Studio Nord</b><small class="mono">SEPA · Settled ✓</small></div>
-        <span class="tx-amt mono">−$1,250.00</span>
+
+  <div class="spay-coin">
+    <canvas id="payCoin"></canvas>
+  </div>
+
+  <div class="spay-deck">
+    <div class="spay-card" id="payCard">
+      <div class="spay-plate">
+        <div class="spay-mono" id="billMono">ML</div>
+        <div class="spay-amt tabular" id="billAmt">$240</div>
+        <div class="spay-note" id="billNote">Dinner Split · Zero fee</div>
       </div>
-      <div class="tx-row" data-cat="card" data-amt="-420">
-        <div class="tx-ico">AP</div>
-        <div class="tx-info"><b>Apple Flagship</b><small class="mono">Gold Card · Settled ✓</small></div>
-        <span class="tx-amt mono">−$420.00</span>
-      </div>
-      <div class="tx-row" data-cat="card" data-amt="-24">
-        <div class="tx-ico">KH</div>
-        <div class="tx-info"><b>Kōhī Roasters</b><small class="mono">Gold Card · Settled ✓</small></div>
-        <span class="tx-amt mono">−$24.00</span>
-      </div>
-      <div class="tx-row" data-cat="wire" data-amt="-100">
-        <div class="tx-ico">AU</div>
-        <div class="tx-info"><b>Bullion Vault Fee</b><small class="mono">Auto · Settled ✓</small></div>
-        <span class="tx-amt mono">−$100.00</span>
+      <div class="spay-foot">
+        <div>
+          <div class="spay-name" id="billName">Maya Lind</div>
+          <div class="spay-hint" id="billHint">Swipe right or tap ✓</div>
+        </div>
+        <button id="tipBtn" class="spay-tip tactile">+$50</button>
       </div>
     </div>
   </div>
-  ${buildTabbar(3, ['Pay', 'Card', 'Vault', 'Ledger'], AURUM_ICONS)}
+
+  <div class="spay-btns">
+    <button id="skipBtn" class="spay-no tactile" aria-label="Skip">×</button>
+    <button id="okBtn" class="spay-ok tactile" aria-label="Approve">✓</button>
+  </div>
 </div>`,
         css: `
 ${AURUM_THEME_CSS}
-.flt-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex-shrink: 0; }
-.flt-p {
-  padding: 8px; border-radius: 999px; border: 1px solid var(--app-line);
-  background: var(--app-surface); color: var(--app-muted); font-size: 10.5px; font-weight: 600;
+.spay-screen { padding-bottom: 18px; }
+.spay-top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; margin-bottom: 4px;
 }
-.flt-p.active { background: var(--accent); color: #ffffff; border-color: transparent; }
-.tx-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.tx-row {
-  display: flex; align-items: center; gap: 10px; padding: 11px 12px;
-  border-radius: 16px; background: var(--app-surface); border: 1px solid var(--app-line);
-}
-.tx-row.hidden { display: none; }
-.tx-ico {
-  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
-  background: var(--app-surface-2); color: var(--accent);
+.spay-pend { font-size: 8.5px; color: var(--app-muted); font-weight: 500; }
+.spay-coin {
+  height: 112px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 10.5px; font-weight: 800;
 }
-.tx-info { flex: 1; min-width: 0; }
-.tx-info b { display: block; font-size: 12px; font-weight: 600; }
-.tx-info small { font-size: 9px; color: var(--app-muted); }
-.tx-amt { font-size: 11.5px; font-weight: 700; }
+#payCoin { width: 100%; height: 100%; }
+.spay-deck {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 6px 2px 10px;
+}
+.spay-card {
+  width: 100%; border-radius: 22px; padding: 9px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-line);
+  box-shadow: 0 16px 38px rgba(17, 17, 19, 0.08), 0 2px 6px rgba(17, 17, 19, 0.04);
+  cursor: grab; touch-action: none; user-select: none;
+  will-change: transform;
+}
+[data-theme="dark"] .spay-card {
+  background: var(--app-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.spay-plate {
+  border-radius: 16px; padding: 26px 14px 24px;
+  background: linear-gradient(160deg, #17171a 0%, #0d0d0f 100%);
+  color: #ffffff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.spay-mono {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+}
+.spay-amt { font-size: 29px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.spay-note { font-size: 8.5px; color: rgba(255,255,255,0.58); }
+.spay-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 6px 6px;
+}
+.spay-name { font-size: 11px; font-weight: 700; line-height: 1.2; }
+.spay-hint { font-size: 8px; color: var(--app-muted); margin-top: 2px; }
+.spay-tip {
+  border: none; border-radius: 999px; padding: 5px 9px;
+  background: var(--app-surface); color: var(--app-ink);
+  font-size: 8.5px; font-weight: 700;
+}
+.spay-btns {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding-bottom: 16px; flex-shrink: 0;
+}
+.spay-no {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: var(--app-surface); color: var(--app-muted);
+  font-size: 15px; display: inline-flex; align-items: center; justify-content: center;
+}
+.spay-ok {
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: var(--au-btn-bg); color: var(--au-btn-fg);
+  font-size: 15px; font-weight: 700;
+  box-shadow: 0 8px 20px rgba(17,17,19,0.22);
+  display: inline-flex; align-items: center; justify-content: center;
+}
 `,
         js: `
-const pills = Array.from(document.querySelectorAll('.flt-p'));
-const rows = Array.from(document.querySelectorAll('.tx-row'));
-const sumBadge = document.getElementById('sumBadge');
+${DRAW_BULLION_COIN_JS}
+const coinC = document.getElementById('payCoin');
+const cctx = coinC.getContext('2d');
+const card = document.getElementById('payCard');
+const billMono = document.getElementById('billMono');
+const billAmt = document.getElementById('billAmt');
+const billNote = document.getElementById('billNote');
+const billName = document.getElementById('billName');
+const billHint = document.getElementById('billHint');
+const pendLbl = document.getElementById('pendLbl');
+
+const BILLS = [
+  { mono: 'ML', amt: 240, note: 'Dinner Split · Zero fee', name: 'Maya Lind' },
+  { mono: 'SN', amt: 1250, note: 'Studio Retainer · SEPA', name: 'Studio Nord' },
+  { mono: 'KR', amt: 38, note: 'Single Origin Beans · Zero fee', name: 'Kōhī Roasters' },
+  { mono: 'AN', amt: 410, note: 'Copenhagen Return · Zero FX', name: 'Air Nordic' }
+];
+let idx = 0;
+let balance = 48920;
+let extra = 0;
+let coinAngle = -0.32, coinVel = 0;
+const xS = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
+let down = false, startX = 0;
+
+function syncBill() {
+  const b = BILLS[idx];
+  billMono.textContent = b.mono;
+  billAmt.textContent = '$' + (b.amt + extra).toLocaleString('en-US');
+  billNote.textContent = b.note;
+  billName.textContent = b.name;
+  billHint.textContent = 'Swipe right or tap ✓';
+  pendLbl.textContent = (4 - idx) + ' pending · $' + balance.toLocaleString('en-US');
+}
+
+function advance(approved) {
+  if (approved) {
+    balance = Math.max(1000, balance - (BILLS[idx].amt + extra));
+    coinVel = 11;
+    billHint.textContent = 'Settled instantaneously ✓';
+  } else {
+    coinVel = -4;
+  }
+  xS.snap(approved ? 95 : -95);
+  extra = 0;
+  idx = (idx + 1) % BILLS.length;
+  setTimeout(() => {
+    syncBill();
+    xS.set(0);
+  }, 150);
+}
+
+document.getElementById('okBtn').addEventListener('click', () => advance(true));
+document.getElementById('skipBtn').addEventListener('click', () => advance(false));
+document.getElementById('tipBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  extra += 50;
+  syncBill();
+  coinVel = 3.2;
+});
+
+card.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  down = true; startX = e.clientX; card.setPointerCapture(e.pointerId);
+});
+card.addEventListener('pointermove', (e) => {
+  if (!down) return;
+  xS.snap(FORMA.clamp(e.clientX - startX, -110, 110));
+});
+card.addEventListener('pointerup', () => {
+  if (!down) return;
+  down = false;
+  if (xS.value > 55) advance(true);
+  else if (xS.value < -55) advance(false);
+  else xS.set(0);
+});
+
+syncBill();
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  const x = xS.step(dt);
+  card.style.transform = 'translateX(' + x.toFixed(1) + 'px) rotate(' + (x * 0.06).toFixed(2) + 'deg)';
+
+  coinVel *= Math.exp(-dt * 2.8);
+  coinAngle += coinVel * dt;
+  if (Math.abs(coinVel) < 0.08) {
+    coinAngle = FORMA.lerp(coinAngle, -0.32 + Math.sin(elapsed * 0.9) * 0.22, 1 - Math.exp(-dt * 2.5));
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = coinC.getBoundingClientRect();
+  const w = Math.max(r.width, 180), h = Math.max(r.height, 96);
+  if (coinC.width !== Math.round(w * dpr) || coinC.height !== Math.round(h * dpr)) {
+    coinC.width = Math.round(w * dpr); coinC.height = Math.round(h * dpr);
+  }
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cctx.clearRect(0, 0, w, h);
+
+  const floatY = Math.sin(elapsed * 1.5) * 2;
+  drawBullionCoin(cctx, w / 2, h * 0.43 + floatY, Math.min(w, h) * 0.36, coinAngle, Number(FORMA.params.luster || 1), true);
+});
+`,
+      },
+      // 03 Cards
+      {
+        index: '03',
+        titleZh: '金属卡片',
+        titleEn: 'Cards',
+        subtitleZh: '缎面钛金 3D 可翻转卡片、月度额度滑块与冻结控制',
+        subtitleEn: 'Flippable satin titanium 3D card, monthly limit slider & instant freeze',
+        html: `
+<div class="aurum-screen">
+  <header class="ac-top">
+    <div class="ac-top-l">
+      <button class="au-back tactile" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="ac-title">Cards</span>
+    </div>
+    <button id="addVirt" class="ac-virt tactile">+ Virtual</button>
+  </header>
+
+  <div class="ac-pills">
+    <button class="ac-pill tactile active" data-k="0">Titanium ··4829</button>
+    <button class="ac-pill tactile" data-k="1">Black ··1094</button>
+    <button class="ac-pill tactile" data-k="2">Virtual ··7731</button>
+  </div>
+
+  <div class="ac-stage">
+    <div class="ac-card3d" id="acCard">
+      <div class="ac-face ac-front" id="acFront">
+        <div class="ac-f-top">
+          <span class="ac-f-brand">aurum.</span>
+          <span class="ac-chip"></span>
+        </div>
+        <div class="ac-f-num mono" id="acNum">••••  ••••  ••••  4829</div>
+        <div class="ac-f-bot">
+          <span id="acTier">Titanium Card</span>
+          <span id="acStat">09/29 · Active</span>
+        </div>
+      </div>
+      <div class="ac-face ac-back">
+        <div class="ac-mag"></div>
+        <div class="ac-cvv mono"><span>24K BULLION BACKED</span><b>CVV 842</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ac-actions">
+    <button id="flipBtn" class="ac-act tactile">Flip Card</button>
+    <button id="copyBtn" class="ac-act tactile">Copy #</button>
+    <button id="pinBtn" class="ac-act tactile">Hold PIN</button>
+  </div>
+
+  <div class="ac-limit">
+    <div class="ac-lim-h">
+      <span>Monthly Limit</span>
+      <b class="tabular" id="limVal">$8,000</b>
+    </div>
+    <div id="limTrack" class="ac-slider tactile">
+      <div id="limFill" class="ac-s-fill"></div>
+      <div id="limThumb" class="ac-s-thumb"></div>
+    </div>
+    <div class="ac-lim-f">
+      <span class="tabular">$3,420 spent</span>
+      <span id="limPct" class="tabular">43% of limit</span>
+    </div>
+  </div>
+
+  <div class="ac-toggles">
+    <button id="freezeRow" class="ac-trow tactile">
+      <div><b>Freeze Card</b><small>Pause all charges immediately</small></div>
+      <i class="ac-sw"><b></b></i>
+    </button>
+    <button id="fxRow" class="ac-trow tactile on">
+      <div><b>Contactless &amp; 0% FX</b><small>Apple Pay worldwide</small></div>
+      <i class="ac-sw"><b></b></i>
+    </button>
+  </div>
+
+  ${buildAurumDock(2)}
+</div>`,
+        css: `
+${AURUM_THEME_CSS}
+.ac-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.ac-top-l { display: flex; align-items: center; gap: 7px; }
+.ac-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.ac-virt {
+  border: none; border-radius: 999px; padding: 5px 9px;
+  background: var(--au-btn-bg); color: var(--au-btn-fg);
+  font-size: 8.5px; font-weight: 700;
+}
+.ac-pills {
+  display: flex; gap: 5px; margin-bottom: 11px; flex-shrink: 0;
+}
+.ac-pill {
+  border: none; border-radius: 999px; padding: 5px 8px;
+  background: var(--app-surface); color: var(--app-muted);
+  font-size: 7.8px; font-weight: 600; white-space: nowrap;
+}
+.ac-pill.active { background: var(--au-btn-bg); color: var(--au-btn-fg); }
+.ac-stage {
+  height: 146px; display: flex; align-items: center; justify-content: center;
+  perspective: 900px; margin-bottom: 10px; flex-shrink: 0;
+}
+.ac-card3d {
+  position: relative; width: 100%; height: 140px;
+  transform-style: preserve-3d; cursor: pointer;
+  transition: transform 520ms cubic-bezier(0.2, 0.9, 0.25, 1), filter 240ms ease;
+}
+.ac-card3d.frozen { filter: saturate(0.2) opacity(0.65); }
+.ac-face {
+  position: absolute; inset: 0; border-radius: 17px; padding: 14px 15px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(142deg, #ffffff 0%, #f4f5f7 44%, #e5e7ec 100%);
+  color: #16161a; border: 1px solid rgba(17,17,19,0.08);
+  box-shadow: 0 12px 26px rgba(17, 17, 19, 0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.ac-card3d.dark-card .ac-face {
+  background: linear-gradient(142deg, #24252a 0%, #131417 58%, #0a0a0c 100%);
+  color: #f5f5f7; border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+.ac-card3d.virt-card .ac-face {
+  background: linear-gradient(142deg, #f9f6ef 0%, #ebe4d5 56%, #dfd5c2 100%);
+  color: #1f1b14;
+}
+.ac-back { transform: rotateY(180deg); padding: 16px 0; }
+.ac-f-top { display: flex; align-items: center; justify-content: space-between; }
+.ac-f-brand { font-size: 11px; font-weight: 800; letter-spacing: -0.03em; }
+.ac-chip {
+  width: 24px; height: 17px; border-radius: 4px;
+  background: linear-gradient(135deg, rgba(160,164,172,0.45), rgba(210,213,220,0.75));
+  border: 0.75px solid rgba(0,0,0,0.08);
+}
+.ac-f-num { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; opacity: 0.78; }
+.ac-f-bot { display: flex; justify-content: space-between; font-size: 8.5px; opacity: 0.65; font-weight: 500; }
+.ac-mag { height: 24px; background: #141418; width: 100%; }
+.ac-cvv { padding: 0 15px; display: flex; justify-content: space-between; font-size: 8.5px; }
+.ac-actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.ac-act {
+  border: none; border-radius: 10px; padding: 7.5px 4px;
+  background: var(--app-surface); color: var(--app-ink);
+  font-size: 8.5px; font-weight: 600;
+}
+.ac-limit { margin-bottom: 12px; flex-shrink: 0; }
+.ac-lim-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.ac-lim-h span { font-size: 9px; color: var(--app-muted); font-weight: 500; }
+.ac-lim-h b { font-size: 12px; font-weight: 700; }
+.ac-slider {
+  position: relative; height: 14px; display: flex; align-items: center; touch-action: none;
+}
+.ac-slider::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 2.5px;
+  border-radius: 999px; background: var(--app-surface-2);
+}
+.ac-s-fill {
+  position: absolute; left: 0; height: 2.5px; border-radius: 999px; background: var(--app-ink);
+}
+.ac-s-thumb {
+  position: absolute; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--app-bg); border: 1.8px solid var(--app-ink);
+  transform: translateX(-50%);
+}
+.ac-lim-f {
+  display: flex; justify-content: space-between;
+  font-size: 7.8px; color: var(--app-muted); margin-top: 5px;
+}
+.ac-toggles { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.ac-trow {
+  border: none; background: transparent; color: var(--app-ink);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 0; text-align: left;
+}
+.ac-trow b { display: block; font-size: 9.5px; font-weight: 700; line-height: 1.2; }
+.ac-trow small { display: block; font-size: 7.6px; color: var(--app-muted); margin-top: 1.5px; }
+.ac-sw {
+  width: 30px; height: 17px; border-radius: 999px; padding: 2px; flex-shrink: 0;
+  background: var(--app-surface-2); display: inline-flex; align-items: center;
+  transition: background-color 200ms ease;
+}
+.ac-sw b {
+  width: 13px; height: 13px; border-radius: 50%; background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.ac-trow.on .ac-sw { background: var(--au-btn-bg); }
+.ac-trow.on .ac-sw b { transform: translateX(13px); background: var(--au-btn-fg); }
+`,
+        js: `
+const card = document.getElementById('acCard');
+const acNum = document.getElementById('acNum');
+const acTier = document.getElementById('acTier');
+const acStat = document.getElementById('acStat');
+const flipBtn = document.getElementById('flipBtn');
+const copyBtn = document.getElementById('copyBtn');
+const pinBtn = document.getElementById('pinBtn');
+const freezeRow = document.getElementById('freezeRow');
+const fxRow = document.getElementById('fxRow');
+const limTrack = document.getElementById('limTrack');
+const limFill = document.getElementById('limFill');
+const limThumb = document.getElementById('limThumb');
+const limVal = document.getElementById('limVal');
+const limPct = document.getElementById('limPct');
+const pills = Array.from(document.querySelectorAll('.ac-pill'));
+
+const CARDS = [
+  { cls: '', num: '••••  ••••  ••••  4829', tier: 'Titanium Card', exp: '09/29' },
+  { cls: 'dark-card', num: '••••  ••••  ••••  1094', tier: 'Obsidian Metal', exp: '11/28' },
+  { cls: 'virt-card', num: '••••  ••••  ••••  7731', tier: 'Bullion Virtual', exp: '04/30' }
+];
+let cIdx = 0, flipped = false, frozen = false;
+
+function syncCard() {
+  const c = CARDS[cIdx];
+  card.className = 'ac-card3d' + (c.cls ? ' ' + c.cls : '') + (frozen ? ' frozen' : '');
+  acNum.textContent = c.num;
+  acTier.textContent = c.tier;
+  acStat.textContent = c.exp + ' · ' + (frozen ? 'Frozen' : 'Active');
+}
 
 pills.forEach((p) => {
   p.addEventListener('click', () => {
-    const cat = p.dataset.cat;
+    cIdx = Number(p.dataset.k);
     pills.forEach((el) => el.classList.toggle('active', el === p));
-    let total = 0;
-    rows.forEach((r) => {
-      const show = cat === 'all' || r.dataset.cat === cat;
-      r.classList.toggle('hidden', !show);
-      if (show) total += Number(r.dataset.amt);
-    });
-    sumBadge.textContent = '−$' + Math.abs(total).toLocaleString('en-US');
+    syncCard();
   });
 });
+function toggleFlip() { flipped = !flipped; }
+card.addEventListener('click', toggleFlip);
+flipBtn.addEventListener('click', toggleFlip);
+copyBtn.addEventListener('click', () => {
+  copyBtn.textContent = 'Copied ✓';
+  setTimeout(() => { copyBtn.textContent = 'Copy #'; }, 1200);
+});
+pinBtn.addEventListener('click', () => {
+  pinBtn.textContent = 'PIN 4829';
+  setTimeout(() => { pinBtn.textContent = 'Hold PIN'; }, 1400);
+});
+freezeRow.addEventListener('click', () => {
+  frozen = freezeRow.classList.toggle('on');
+  syncCard();
+});
+fxRow.addEventListener('click', () => fxRow.classList.toggle('on'));
 
-FORMA.createLoop(({ elapsed }) => {
-  const first = rows[0];
-  if (first) first.style.borderColor = Math.sin(elapsed * 2) > 0.6 ? 'var(--accent)' : 'var(--app-line)';
+const limS = new FORMA.Spring(0.46, { stiffness: 220, damping: 24 });
+const idle = FORMA.createIdleController(stage, 3800);
+let down = false;
+function setLim(e) {
+  const r = limTrack.getBoundingClientRect();
+  limS.set(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.12, 0.94));
+}
+limTrack.addEventListener('pointerdown', (e) => { down = true; limTrack.setPointerCapture(e.pointerId); idle.markInput(); setLim(e); });
+limTrack.addEventListener('pointermove', (e) => { if (down) setLim(e); });
+limTrack.addEventListener('pointerup', () => { down = false; });
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (idle.idle) limS.set(0.46 + Math.sin(elapsed * 0.5) * 0.1);
+  const v = FORMA.clamp(limS.step(dt), 0.1, 0.95);
+  const limit = Math.round((4000 + v * 8700) / 500) * 500;
+  const pct = Math.min(100, Math.round((3420 / limit) * 100));
+  limFill.style.width = (v * 100).toFixed(1) + '%';
+  limThumb.style.left = (v * 100).toFixed(1) + '%';
+  limVal.textContent = '$' + limit.toLocaleString('en-US');
+  limPct.textContent = pct + '% of limit';
+
+  if (flipped) {
+    card.style.transform = 'rotateY(180deg)';
+  } else {
+    const ry = Math.sin(elapsed * 0.85) * 5.5;
+    const rx = Math.cos(elapsed * 0.7) * 2.5;
+    card.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+  }
+});
+`,
+      },
+      // 04 Summary
+      {
+        index: '04',
+        titleZh: '月度结清',
+        titleEn: 'Summary',
+        subtitleZh: '三联拉丝金币雕塑、极简月度统计与分类支出明细',
+        subtitleEn: 'Triple 3D bullion coin fan, monthly settlement metrics & category breakdown',
+        html: `
+<div class="aurum-screen sum-screen">
+  <div class="sum-coins">
+    <canvas id="trioCoins"></canvas>
+  </div>
+
+  <div class="sum-head">
+    <div class="sum-title">All settled.</div>
+    <div class="sum-date">Nov 2026</div>
+  </div>
+
+  <div class="sum-kpis">
+    <div class="sum-kpi"><b class="tabular">4</b><span>Bills paid</span></div>
+    <div class="sum-kpi"><b class="tabular">64%</b><span>Saved</span></div>
+    <div class="sum-kpi"><b class="tabular">$0</b><span>FX fees</span></div>
+  </div>
+
+  <div class="sum-list">
+    <div class="sum-row tactile">
+      <div class="sum-ico dark">
+        <svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>
+      </div>
+      <div class="sum-meta"><b>Travel</b><small>34% · Under cap</small></div>
+      <span class="sum-amt tabular">$1,163</span>
+    </div>
+    <div class="sum-row tactile">
+      <div class="sum-ico">
+        <svg viewBox="0 0 24 24"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4zM16 11h2a2 2 0 0 1 0 4h-2"/></svg>
+      </div>
+      <div class="sum-meta"><b>Dining</b><small>26% · On track</small></div>
+      <span class="sum-amt tabular">$889</span>
+    </div>
+    <div class="sum-row tactile">
+      <div class="sum-ico">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+      </div>
+      <div class="sum-meta"><b>Software</b><small>24% · Recurring</small></div>
+      <span class="sum-amt tabular">$821</span>
+    </div>
+  </div>
+
+  <button id="backVault" class="sum-cta tactile">Back to Vault</button>
+</div>`,
+        css: `
+${AURUM_THEME_CSS}
+.sum-screen { padding-bottom: 16px; }
+.sum-coins {
+  height: 158px; flex-shrink: 0; margin-top: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+#trioCoins { width: 100%; height: 100%; cursor: pointer; }
+.sum-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 6px 0 12px; flex-shrink: 0;
+}
+.sum-title { font-size: 20px; font-weight: 700; letter-spacing: -0.035em; }
+.sum-date {
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--app-surface); color: var(--app-muted);
+  font-size: 8px; font-weight: 600;
+}
+.sum-kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.sum-kpi {
+  padding: 11px 10px; border-radius: 13px;
+  background: var(--app-surface);
+}
+.sum-kpi b { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.sum-kpi span { display: block; font-size: 7.8px; color: var(--app-muted); margin-top: 3px; }
+.sum-list { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.sum-row {
+  display: flex; align-items: center; gap: 9px; padding: 3px 0;
+}
+.sum-ico {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: var(--app-surface); color: var(--app-muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.sum-ico.dark { background: var(--au-btn-bg); color: var(--au-btn-fg); }
+.sum-ico svg { width: 11.5px; height: 11.5px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sum-meta { flex: 1; min-width: 0; }
+.sum-meta b { display: block; font-size: 10px; font-weight: 700; line-height: 1.2; }
+.sum-meta small { display: block; font-size: 7.8px; color: var(--app-muted); margin-top: 1.5px; }
+.sum-amt { font-size: 10.5px; font-weight: 700; }
+.sum-cta {
+  width: 100%; height: 38px; border-radius: 999px; border: none;
+  background: var(--au-btn-bg); color: var(--au-btn-fg);
+  font-size: 10.5px; font-weight: 700; margin-top: auto; flex-shrink: 0;
+}
+`,
+        js: `
+${DRAW_BULLION_COIN_JS}
+const canvas = document.getElementById('trioCoins');
+const ctx = canvas.getContext('2d');
+let burst = 0;
+
+function triggerSpin() { burst = 5.5; }
+canvas.addEventListener('click', triggerSpin);
+document.getElementById('backVault').addEventListener('click', triggerSpin);
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  burst *= Math.exp(-dt * 2.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  const w = Math.max(r.width, 220), h = Math.max(r.height, 140);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const luster = Number(FORMA.params.luster || 1);
+  const cy = h * 0.50;
+  const R = Math.min(w, h) * 0.31;
+  const sway = Math.sin(elapsed * 0.9) * 0.16;
+
+  // Left rear coin
+  drawBullionCoin(ctx, w * 0.27, cy + 4 + Math.sin(elapsed * 1.2 + 1) * 1.8, R * 0.80, -0.46 + sway + burst * 0.5, luster * 0.92, false);
+  // Right rear coin
+  drawBullionCoin(ctx, w * 0.72, cy + 1 + Math.sin(elapsed * 1.2 + 2.2) * 1.8, R * 0.88, 0.32 + sway + burst * 0.6, luster * 0.96, false);
+  // Center hero front coin
+  drawBullionCoin(ctx, w * 0.49, cy - 2 + Math.sin(elapsed * 1.2) * 2.2, R * 1.04, -0.24 + sway + burst * 0.8, luster * 1.05, false);
 });
 `,
       },
@@ -1864,603 +3604,1123 @@ FORMA.createLoop(({ elapsed }) => {
     slug: 'app-klang-vinyl',
     section: 'app',
     titleZh: 'Klang · 触感黑胶唱机',
-    titleEn: 'Klang · Tactile Vinyl Turntable',
-    summaryZh: '致敬 Dieter Rams 与模拟 Hi-Fi 音频器物的暗黑四屏黑胶播放器，包含微纹唱盘与可动唱臂、透视唱片箱架、胆机前级五段 EQ 与聆听档案。',
-    summaryEn: 'A tactile dark Hi-Fi 4-screen vinyl turntable suite featuring a spinning micro-groove platter with articulated tonearm, stacked album crate, rotary analog preamp EQ, and listening history.',
+    titleEn: 'Klang · Tactile Vinyl Deck',
+    summaryZh: '致敬 Dieter Rams 与 Braun 工业器物美学的暗黑四屏黑胶播放器，包含微纹唱盘与拉丝直臂、双声道 LED 峰值电平与五段实体均衡器、建筑摄影唱片箱架与同步歌词队列。',
+    summaryEn: 'A Braun-inspired tactile dark Hi-Fi 4-screen vinyl deck featuring a photorealistic micro-groove platter & aluminum tonearm, stereo LED VU meter & 5-band hardware EQ, architectural album crate with peeking vinyl, and synced lyrics/queue.',
     tags: ['4 屏套系', '音频器物', '暗黑质感'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
-    accentColor: '#f59e0b',
+    accentColor: '#f25c19',
     params: [
-      { key: 'accent', labelZh: '胆机暖琥珀', labelEn: 'Tube Amber', type: 'color', defaultValue: '#f59e0b' },
+      { key: 'accent', labelZh: '信号橙色', labelEn: 'Signal Orange', type: 'color', defaultValue: '#f25c19' },
       { key: 'warmth', labelZh: '模拟暖光', labelEn: 'Analog Glow', type: 'range', defaultValue: 1, min: 0.4, max: 1.6, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '以哑光枪灰铝板与真空管暖琥珀光晕重现模拟唱机的机械仪式感，每次点按、旋转和推拉均有物理惯性反馈。',
-      intentEn: 'Recreates analog Hi-Fi ritual with matte anodized gunmetal, warm tube amber glow, and inertial mechanical controls.',
-      useCasesZh: ['发烧级无损音乐与黑胶 App', '播客与数字音频播放器', '桌面 Hi-Fi 解码耳放伴侣客户端'],
+      intentZh: '以哑光阳极氧化黑铝机箱与 Braun 信号橙 LED 指示灯重现模拟黑胶唱机的机械仪式感，每次点按、旋转与推拉皆具物理阻尼。',
+      intentEn: 'Reimagines Braun industrial Hi-Fi rituals with matte anodized obsidian aluminum, signal-orange LED indicators, and inertial mechanical controls.',
+      useCasesZh: ['发烧级无损音乐与黑胶 App', '播客与数字音频播放器', 'Hi-Fi DAC 解码耳放硬件伴侣'],
       useCasesEn: ['Audiophile & lossless music players', 'Vinyl collection & playback apps', 'Hi-Fi DAC hardware companion UIs'],
-      engineeringZh: ['Canvas 黑胶微纹各向异性反光与 S 型唱臂关节插值', '五段 EQ 实时贝塞尔频响曲线与旋转增益电位器'],
-      engineeringEn: ['Canvas micro-groove anisotropic vinyl sheen & articulated tonearm', '5-band EQ Bezier frequency curve & rotary preamp gain knob'],
+      engineeringZh: ['Canvas 180g 黑胶微纹斜向各向异性反光与两色标签旋转', '22 段双声道 LED 峰值电平表与标尺五段实体推子'],
+      engineeringEn: ['Canvas 180g vinyl micro-groove anisotropic sheen & two-tone spinning label', '22-segment stereo LED VU meter & ruled 5-band hardware faders'],
     },
     screens: [
-      // 01 Vinyl Turntable
+      // 01 Turntable
       {
         index: '01',
         titleZh: '黑胶唱盘',
-        titleEn: 'Vinyl Turntable',
-        subtitleZh: '旋转微纹黑胶、可动唱臂与 33/45 RPM 切换',
-        subtitleEn: 'Spinning micro-groove vinyl with movable tonearm & 33/45 RPM',
+        titleEn: 'Turntable',
+        subtitleZh: '微纹黑胶唱盘、可动拉丝唱臂与实体旋钮音量控制',
+        subtitleEn: 'Spinning micro-groove vinyl platter, aluminum tonearm & rotary volume dial',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KLANG · DIRECT DRIVE</div>
-      <div class="ios-title">Nocturne IV</div>
-    </div>
-    <button id="rpmBtn" class="ios-badge mono tactile">33⅓ RPM</button>
+<div class="klang-screen">
+  <header class="kd-top">
+    <div class="kd-brand"><i class="kl-led"></i><span>klang.</span></div>
+    <button id="rpmBtn" class="kd-rpm mono tactile"><i class="kl-led"></i><span id="rpmTxt">33.3 RPM</span></button>
   </header>
-  <div class="ios-body">
-    <div class="platter-card">
-      <canvas id="vinylCanvas"></canvas>
+
+  <div class="kd-plinth">
+    <canvas id="vinylCanvas"></canvas>
+  </div>
+
+  <div class="kd-time-row">
+    <span class="mono" id="curTime">01:36</span>
+    <div class="kd-mini-eq" id="kdEq"><i></i><i></i><i></i><i></i></div>
+    <span class="mono">04:38</span>
+  </div>
+
+  <div class="kd-meta">
+    <div>
+      <div class="kd-title">Glass Pavilion</div>
+      <div class="kd-art">Nils Frahm &amp; Co.</div>
     </div>
-    <div class="track-bar">
-      <div>
-        <div class="tr-name">Side A · Track 02 — Amber Mist</div>
-        <div class="tr-art mono">Klang Quartet · 180g Pressing</div>
-      </div>
-      <button id="playBtn" class="play-btn tactile">❚❚</button>
+    <button id="favBtn" class="kd-fav on tactile" aria-label="Favorite">♥</button>
+  </div>
+
+  <div class="kd-trans">
+    <div class="kd-tr-l">
+      <button id="prevBtn" class="kd-sm-btn tactile" aria-label="Previous">⏮</button>
+      <button id="playBtn" class="kd-play tactile" aria-label="Play Pause">❚❚</button>
+      <button id="nextBtn" class="kd-sm-btn tactile" aria-label="Next">⏭</button>
+    </div>
+    <div class="kd-vol">
+      <span class="mono" id="volTxt">74%</span>
+      <canvas id="volKnob" width="68" height="68"></canvas>
     </div>
   </div>
-  ${buildTabbar(0, ['Deck', 'Crate', 'Preamp', 'Archive'], KLANG_ICONS)}
+
+  ${buildKlangDock(0)}
 </div>`,
         css: `
 ${KLANG_THEME_CSS}
-.platter-card {
-  position: relative; flex: 1; min-height: 255px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
+.kd-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.kd-brand {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700; letter-spacing: -0.025em;
+}
+.kd-rpm {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 7.8px; font-weight: 600;
+}
+.kd-plinth {
+  position: relative; width: 100%; aspect-ratio: 1 / 0.96; max-height: 252px;
+  border-radius: 20px; overflow: hidden;
+  background: linear-gradient(155deg, #16171b 0%, #0e0f12 100%);
+  border: 1px solid var(--app-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 14px 30px rgba(0,0,0,0.45);
+  margin-bottom: 12px; flex-shrink: 0;
 }
 #vinylCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.track-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line); flex-shrink: 0;
+.kd-time-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 8px; color: var(--app-muted); margin-bottom: 16px; flex-shrink: 0;
 }
-.tr-name { font-size: 12px; font-weight: 600; }
-.tr-art { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
-.play-btn {
-  width: 38px; height: 38px; border-radius: 50%; border: none;
-  background: var(--accent); color: #140d03; font-size: 12px; font-weight: 800; flex-shrink: 0;
+.kd-mini-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+.kd-mini-eq i { width: 2px; height: 4px; border-radius: 1px; background: var(--kl-orange); }
+.kd-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: auto; margin-bottom: 14px; flex-shrink: 0;
 }
+.kd-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.kd-art { font-size: 9px; color: var(--app-muted); margin-top: 3px; }
+.kd-fav {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kd-fav.on { color: var(--kl-orange); }
+.kd-trans {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; flex-shrink: 0;
+}
+.kd-tr-l { display: flex; align-items: center; gap: 9px; }
+.kd-sm-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-ink); font-size: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kd-play {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: var(--kl-white); color: var(--kl-black);
+  font-size: 12px; font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kd-vol { display: flex; align-items: center; gap: 7px; font-size: 8.5px; color: var(--app-muted); }
+#volKnob { width: 34px; height: 34px; cursor: ns-resize; touch-action: none; }
 `,
         js: `
 const canvas = document.getElementById('vinylCanvas');
 const ctx = canvas.getContext('2d');
+const volC = document.getElementById('volKnob');
+const vctx = volC.getContext('2d');
 const rpmBtn = document.getElementById('rpmBtn');
+const rpmTxt = document.getElementById('rpmTxt');
 const playBtn = document.getElementById('playBtn');
+const favBtn = document.getElementById('favBtn');
+const curTime = document.getElementById('curTime');
+const volTxt = document.getElementById('volTxt');
+const eqBars = Array.from(document.querySelectorAll('#kdEq i'));
 
-let playing = true;
-let rpm = 33.3;
-let angle = 0;
-let scratchVel = 0;
-let dragging = false;
-let lastX = 0;
-const armS = new FORMA.Spring(1, { stiffness: 130, damping: 18 }); // 1 = on groove, 0 = parked
+let playing = true, rpm = 33.3, angle = 0.7, vel = 1.85, trackSec = 96;
+let dragging = false, lastX = 0;
+const armS = new FORMA.Spring(1, { stiffness: 120, damping: 18 });
+const volS = new FORMA.Spring(0.74, { stiffness: 220, damping: 24 });
 
 rpmBtn.addEventListener('click', () => {
-  rpm = rpm < 40 ? 45 : 33.3;
-  rpmBtn.textContent = rpm < 40 ? '33⅓ RPM' : '45 RPM';
+  rpm = rpm < 40 ? 45.0 : 33.3;
+  rpmTxt.textContent = rpm.toFixed(1) + ' RPM';
 });
 playBtn.addEventListener('click', () => {
   playing = !playing;
   playBtn.textContent = playing ? '❚❚' : '▶';
   armS.set(playing ? 1 : 0);
 });
+favBtn.addEventListener('click', () => favBtn.classList.toggle('on'));
+document.getElementById('prevBtn').addEventListener('click', () => { trackSec = Math.max(0, trackSec - 15); vel = -3; });
+document.getElementById('nextBtn').addEventListener('click', () => { trackSec = (trackSec + 15) % 278; vel = 4; });
 
 canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   const dx = e.clientX - lastX; lastX = e.clientX;
-  angle += dx * 0.02; scratchVel = dx * 0.08;
+  angle += dx * 0.022; vel = dx * 0.09;
 });
 canvas.addEventListener('pointerup', () => { dragging = false; });
 
-FORMA.createLoop(({ dt }) => {
+let vDown = false, vLastY = 0;
+volC.addEventListener('pointerdown', (e) => { vDown = true; vLastY = e.clientY; volC.setPointerCapture(e.pointerId); });
+volC.addEventListener('pointermove', (e) => {
+  if (!vDown) return;
+  const dy = vLastY - e.clientY; vLastY = e.clientY;
+  volS.set(FORMA.clamp(volS.target + dy * 0.009, 0.05, 1));
+});
+volC.addEventListener('pointerup', () => { vDown = false; });
+
+FORMA.createLoop(({ dt, elapsed }) => {
   const targetOmega = playing ? (rpm / 60) * Math.PI * 1.15 : 0;
   if (!dragging) {
-    scratchVel = FORMA.lerp(scratchVel, targetOmega, 1 - Math.exp(-dt * 4));
-    angle += scratchVel * dt;
+    vel = FORMA.lerp(vel, targetOmega, 1 - Math.exp(-dt * 4));
+    angle += vel * dt;
   }
-  const armPos = armS.step(dt);
+  if (playing) trackSec = (trackSec + dt) % 278;
+  const mm = String(Math.floor(trackSec / 60)).padStart(2, '0');
+  const ss = String(Math.floor(trackSec % 60)).padStart(2, '0');
+  curTime.textContent = mm + ':' + ss;
 
-  const rect = canvas.getBoundingClientRect();
+  const armPos = armS.step(dt);
+  const vv = FORMA.clamp(volS.step(dt), 0.05, 1);
+  volTxt.textContent = Math.round(vv * 100) + '%';
+
+  eqBars.forEach((b, i) => {
+    const h = playing ? (3 + Math.abs(Math.sin(elapsed * (4.6 + i * 1.2) + i * 0.9)) * 7) : 2.5;
+    b.style.height = h.toFixed(1) + 'px';
+  });
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 220);
+  const acc = FORMA.params.accent || '#f25c19';
+  const r = canvas.getBoundingClientRect();
+  const w = Math.max(r.width, 200), h = Math.max(r.height, 200);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w * 0.45, cy = h * 0.52;
-  const R = Math.min(w, h) * 0.40;
-  const accent = FORMA.params.accent || '#f59e0b';
+  const cx = w * 0.48, cy = h * 0.51;
+  const R = Math.min(w, h) * 0.42;
 
-  // Aluminum platter edge
-  ctx.fillStyle = '#24242a';
+  // Recessed platter shadow well
+  ctx.fillStyle = '#070709';
+  ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.fill();
+
+  // Subtle orange progress arc around outer platter bevel
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 5.5, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = acc;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy, R + 5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(cx, cy, R + 5.5, -Math.PI * 0.42, -Math.PI * 0.42 + Math.PI * 2 * (0.28 + (trackSec / 278) * 0.3));
+  ctx.stroke();
 
-  // Black vinyl disc
-  ctx.fillStyle = '#0d0d10';
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fill();
+  // 180g Deep black vinyl disc
+  const discG = ctx.createRadialGradient(cx, cy, R * 0.28, cx, cy, R);
+  discG.addColorStop(0, '#141518');
+  discG.addColorStop(0.5, '#0b0c0e');
+  discG.addColorStop(1, '#121317');
+  ctx.fillStyle = discG;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
 
-  // Micro-grooves
-  for (let r = R * 0.4; r < R - 4; r += 3.5) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.055)';
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Anisotropic vinyl sheen wedges
+  // Dramatic diagonal studio anisotropic reflection wedges (top-left & bottom-right)
   ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 1, 0, Math.PI * 2); ctx.clip();
   ctx.translate(cx, cy);
-  ctx.rotate(0.55);
-  const sheen = ctx.createLinearGradient(-R, 0, R, 0);
-  sheen.addColorStop(0, 'rgba(255,255,255,0)');
-  sheen.addColorStop(0.45, 'rgba(255,255,255,0.09)');
-  sheen.addColorStop(0.5, 'rgba(255,255,255,0.16)');
-  sheen.addColorStop(0.55, 'rgba(255,255,255,0.09)');
-  sheen.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sheen;
-  ctx.beginPath();
-  ctx.arc(0, 0, R - 2, 0, Math.PI * 2);
-  ctx.fill();
+  for (let side = 0; side < 2; side++) {
+    ctx.save();
+    ctx.rotate(-2.15 + side * Math.PI);
+    const wg = ctx.createLinearGradient(0, -R, 0, R);
+    wg.addColorStop(0, 'rgba(255,255,255,0)');
+    wg.addColorStop(0.35, 'rgba(255,255,255,0.06)');
+    wg.addColorStop(0.5, 'rgba(255,255,255,0.28)');
+    wg.addColorStop(0.65, 'rgba(255,255,255,0.06)');
+    wg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R, -0.52, 0.52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.restore();
 
-  // Rotating center amber label
+  // Concentric fine micro-grooves
+  for (let gr = R * 0.39; gr < R - 2; gr += 2.6) {
+    ctx.strokeStyle = gr % 7.8 < 2.6 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.032)';
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Signature Braun two-tone spinning center label
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.arc(0, 0, R * 0.34, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#140d03';
-  ctx.font = '800 7.5px ui-monospace, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('KLANG', 0, -R * 0.14);
-  ctx.fillText('SIDE A', 0, R * 0.21);
-  // Spindle hole
-  ctx.fillStyle = '#d4d4d8';
-  ctx.beginPath();
-  ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
-  ctx.fill();
+  const lr = R * 0.33;
+  ctx.fillStyle = '#18181b';
+  ctx.beginPath(); ctx.arc(0, 0, lr, 0, Math.PI * 2); ctx.fill();
+
+  // Two opposing signal-orange quadrants
+  ctx.fillStyle = acc;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, -Math.PI * 0.95, -Math.PI * 0.35); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, lr, Math.PI * 0.05, Math.PI * 0.65); ctx.closePath(); ctx.fill();
+
+  // Dark inner ring + steel spindle
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, 0, lr * 0.45, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.fillStyle = '#09090b';
+  ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#a1a1aa';
+  ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
-  // Articulated S-curve tonearm (top-right pivot)
-  const px = w - 26, py = 34;
-  ctx.fillStyle = '#3f3f46';
-  ctx.beginPath();
-  ctx.arc(px, py, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 1.2;
+  // Machined aluminum tonearm gimbal & straight tube (top-right)
+  const px = w - 28, py = 30;
+  const gBase = ctx.createRadialGradient(px - 3, py - 3, 2, px, py, 14);
+  gBase.addColorStop(0, '#52525b');
+  gBase.addColorStop(0.6, '#27272a');
+  gBase.addColorStop(1, '#121215');
+  ctx.fillStyle = gBase;
+  ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 1;
   ctx.stroke();
 
-  const armAngle = FORMA.lerp(0.14, 0.56, armPos);
+  const armA = FORMA.lerp(0.06, 0.38, armPos);
   ctx.save();
   ctx.translate(px, py);
-  ctx.rotate(armAngle);
-  ctx.strokeStyle = '#d4d4d8';
-  ctx.lineWidth = 3.2;
+  ctx.rotate(armA);
+  // Subtle drop shadow
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(2, R * 1.15); ctx.stroke();
+
+  // Brushed silver straight aluminum arm
+  const armG = ctx.createLinearGradient(-2, 0, 2, 0);
+  armG.addColorStop(0, '#a1a1aa');
+  armG.addColorStop(0.5, '#f4f4f5');
+  armG.addColorStop(1, '#71717a');
+  ctx.strokeStyle = armG;
+  ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(-8, R * 0.72, 2, R * 1.18);
-  ctx.stroke();
-  // Cartridge headshell
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.roundRect(-3, R * 1.14, 10, 16, 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, R * 1.14); ctx.stroke();
+
+  // Pivot center cap
+  ctx.fillStyle = '#e4e4e7';
+  ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+
+  // Headshell cartridge & orange stylus LED
+  ctx.fillStyle = '#1f2026';
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.roundRect(-4.5, R * 1.06, 9, 18, 2.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = acc;
+  ctx.fillRect(-2.5, R * 1.16, 5, 2.5);
   ctx.restore();
+
+  // Rotary volume knob
+  const kw = 34, kh = 34;
+  if (volC.width !== Math.round(kw * dpr) || volC.height !== Math.round(kh * dpr)) {
+    volC.width = Math.round(kw * dpr); volC.height = Math.round(kh * dpr);
+  }
+  vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  vctx.clearRect(0, 0, kw, kh);
+  const kcx = 17, kcy = 17, st = Math.PI * 0.75, sp = Math.PI * 1.5;
+  vctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  vctx.lineWidth = 2;
+  vctx.beginPath(); vctx.arc(kcx, kcy, 14, st, st + sp); vctx.stroke();
+  vctx.strokeStyle = acc;
+  vctx.lineCap = 'round';
+  vctx.beginPath(); vctx.arc(kcx, kcy, 14, st, st + vv * sp); vctx.stroke();
+  vctx.fillStyle = '#1b1c22';
+  vctx.beginPath(); vctx.arc(kcx, kcy, 11, 0, Math.PI * 2); vctx.fill();
+  const ka = st + vv * sp;
+  vctx.strokeStyle = acc;
+  vctx.lineWidth = 1.6;
+  vctx.beginPath();
+  vctx.moveTo(kcx + Math.cos(ka) * 4, kcy + Math.sin(ka) * 4);
+  vctx.lineTo(kcx + Math.cos(ka) * 9, kcy + Math.sin(ka) * 9);
+  vctx.stroke();
 });
 `,
       },
-      // 02 Crate Album Shelf
+      // 02 Analog EQ
       {
         index: '02',
-        titleZh: '唱片箱架',
-        titleEn: 'Crate Album Shelf',
-        subtitleZh: '透视堆叠极简唱片封套与点击抽拉',
-        subtitleEn: 'Perspective stacked minimalist sleeves sliding forward on tap',
+        titleZh: '模拟均衡',
+        titleEn: 'Analog EQ',
+        subtitleZh: '双声道 LED 峰值电平表、四预设与五段标尺实体推子',
+        subtitleEn: 'Stereo 22-LED peak VU meter, 4 curve presets & ruled 5-band tactile faders',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KLANG · COLLECTION</div>
-      <div class="ios-title">Vinyl Crate</div>
-    </div>
-    <div class="ios-badge mono">4 PRESSINGS</div>
+<div class="klang-screen">
+  <header class="ke-top">
+    <button class="ke-back tactile" aria-label="Back">‹</button>
+    <div class="ke-title">Analog EQ</div>
+    <span style="width:24px"></span>
   </header>
-  <div class="ios-body">
-    <div class="crate-stack" id="crateStack">
-      <button class="sleeve active" data-i="0" style="--s-bg:linear-gradient(135deg,#2a2117,#0f0c09);--s-dot:#f59e0b">
-        <span class="sl-art"><i></i></span>
-        <div class="sl-meta"><b>Nocturne IV</b><small class="mono">Klang Quartet · 1978 · 180g</small></div>
-      </button>
-      <button class="sleeve" data-i="1" style="--s-bg:linear-gradient(135deg,#182430,#0a1017);--s-dot:#38bdf8">
-        <span class="sl-art"><i></i></span>
-        <div class="sl-meta"><b>Tokyo Rain</b><small class="mono">S. Takahashi · 1984 · Japan</small></div>
-      </button>
-      <button class="sleeve" data-i="2" style="--s-bg:linear-gradient(135deg,#291c24,#110a0e);--s-dot:#fb7185">
-        <span class="sl-art"><i></i></span>
-        <div class="sl-meta"><b>Glass Etudes</b><small class="mono">M. Lind · 2021 · Half-Speed</small></div>
-      </button>
-      <button class="sleeve" data-i="3" style="--s-bg:linear-gradient(135deg,#1d261f,#0c110d);--s-dot:#34d399">
-        <span class="sl-art"><i></i></span>
-        <div class="sl-meta"><b>Cedar Dub</b><small class="mono">Nordic Echo · 2024 · Mono</small></div>
-      </button>
-    </div>
-    <button id="loadBtn" class="load-btn tactile">Load “Nocturne IV” to Platter</button>
+
+  <div class="ke-vu-card">
+    <div class="ke-vu-row"><span class="mono">L</span><div class="ke-leds" id="vuL"></div></div>
+    <div class="ke-vu-row"><span class="mono">R</span><div class="ke-leds" id="vuR"></div></div>
   </div>
-  ${buildTabbar(1, ['Deck', 'Crate', 'Preamp', 'Archive'], KLANG_ICONS)}
-</div>`,
-        css: `
-${KLANG_THEME_CSS}
-.crate-stack {
-  position: relative; flex: 1; min-height: 265px;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  perspective: 700px;
-}
-.sleeve {
-  position: absolute; left: 6px; right: 6px; height: 146px;
-  border-radius: 18px; padding: 14px;
-  background: var(--s-bg); border: 1px solid rgba(255,255,255,0.14);
-  color: #f5f3ef; text-align: left; cursor: pointer;
-  display: flex; flex-direction: column; justify-content: space-between;
-  box-shadow: 0 -10px 26px rgba(0,0,0,0.45);
-  transition: transform 340ms cubic-bezier(0.2, 0.9, 0.25, 1), border-color 220ms ease;
-}
-.sleeve.active { border-color: var(--accent); }
-.sl-art {
-  width: 44px; height: 44px; border-radius: 10px;
-  background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center;
-}
-.sl-art i { width: 22px; height: 22px; border-radius: 50%; background: var(--s-dot); box-shadow: 0 0 14px var(--s-dot); }
-.sl-meta b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
-.sl-meta small { font-size: 9.5px; opacity: 0.72; }
-.load-btn {
-  padding: 12px; border-radius: 14px; border: none;
-  background: var(--accent); color: #140d03;
-  font-size: 11.5px; font-weight: 700; flex-shrink: 0;
-}
-`,
-        js: `
-const sleeves = Array.from(document.querySelectorAll('.sleeve'));
-const loadBtn = document.getElementById('loadBtn');
-const TITLES = ['Nocturne IV', 'Tokyo Rain', 'Glass Etudes', 'Cedar Dub'];
-let active = 0;
-const idle = FORMA.createIdleController(stage, 4400);
-let lastCycle = 0;
 
-function layout(idx) {
-  active = idx;
-  sleeves.forEach((el, i) => {
-    const order = (i - active + sleeves.length) % sleeves.length;
-    el.classList.toggle('active', order === 0);
-    el.style.zIndex = String(10 - order);
-    const y = -order * 38;
-    const sc = 1 - order * 0.055;
-    el.style.bottom = '8px';
-    el.style.transform = 'translateY(' + y + 'px) scale(' + sc.toFixed(3) + ')';
-  });
-  loadBtn.textContent = 'Load “' + TITLES[active] + '” to Platter';
-}
+  <div class="ke-presets">
+    <button class="ke-pre tactile" data-p="0">Flat</button>
+    <button class="ke-pre tactile active" data-p="1">Warm</button>
+    <button class="ke-pre tactile" data-p="2">Night</button>
+    <button class="ke-pre tactile" data-p="3">Club</button>
+  </div>
 
-sleeves.forEach((el) => {
-  el.addEventListener('click', () => {
-    idle.markInput();
-    layout(Number(el.dataset.i));
-  });
-});
-
-loadBtn.addEventListener('click', () => {
-  idle.markInput();
-  loadBtn.textContent = 'Loaded on Direct-Drive Deck ✓';
-  setTimeout(() => layout(active), 1400);
-});
-
-layout(0);
-FORMA.createLoop(({ elapsed }) => {
-  if (idle.idle && elapsed - lastCycle > 3.6) {
-    lastCycle = elapsed;
-    layout((active + 1) % sleeves.length);
-  }
-});
-`,
-      },
-      // 03 Analog Preamp & EQ
-      {
-        index: '03',
-        titleZh: '模拟前级',
-        titleEn: 'Analog Preamp & EQ',
-        subtitleZh: '胆机暖光增益旋钮与五段 EQ 频响曲线',
-        subtitleEn: 'Rotary tube gain knob & 5-band tactile EQ frequency curve',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KLANG · TUBE PREAMP</div>
-      <div class="ios-title">Analog EQ</div>
+  <div class="ke-bank">
+    <div class="ke-col" data-b="0">
+      <span class="ke-db mono" id="db0">+2.5</span>
+      <div class="ke-slot tactile"><div class="ke-ticks"></div><div class="ke-glow" id="gl0"></div><div class="ke-cap" id="cp0"><i></i></div></div>
+      <span class="ke-hz mono">60Hz</span>
     </div>
-    <div class="ios-badge mono" id="gainTag">+3.5 dB</div>
-  </header>
-  <div class="ios-body">
-    <div class="eq-top">
-      <canvas id="curveCanvas"></canvas>
-      <div class="knob-wrap">
-        <canvas id="knobCanvas"></canvas>
-        <span class="mono k-cap">TUBE GAIN</span>
+    <div class="ke-col" data-b="1">
+      <span class="ke-db mono" id="db1">+1.0</span>
+      <div class="ke-slot tactile"><div class="ke-ticks"></div><div class="ke-glow" id="gl1"></div><div class="ke-cap" id="cp1"><i></i></div></div>
+      <span class="ke-hz mono">250Hz</span>
+    </div>
+    <div class="ke-col" data-b="2">
+      <span class="ke-db mono" id="db2">-0.5</span>
+      <div class="ke-slot tactile"><div class="ke-ticks"></div><div class="ke-glow" id="gl2"></div><div class="ke-cap" id="cp2"><i></i></div></div>
+      <span class="ke-hz mono">1kHz</span>
+    </div>
+    <div class="ke-col" data-b="3">
+      <span class="ke-db mono" id="db3">+1.5</span>
+      <div class="ke-slot tactile"><div class="ke-ticks"></div><div class="ke-glow" id="gl3"></div><div class="ke-cap" id="cp3"><i></i></div></div>
+      <span class="ke-hz mono">4kHz</span>
+    </div>
+    <div class="ke-col" data-b="4">
+      <span class="ke-db mono" id="db4">+3.0</span>
+      <div class="ke-slot tactile"><div class="ke-ticks"></div><div class="ke-glow" id="gl4"></div><div class="ke-cap" id="cp4"><i></i></div></div>
+      <span class="ke-hz mono">12kHz</span>
+    </div>
+  </div>
+
+  <div class="ke-foot">
+    <div class="ke-f-l">
+      <canvas id="eqKnob" width="76" height="76"></canvas>
+      <div>
+        <div class="ke-f-pct tabular" id="eqPct">74%</div>
+        <div class="ke-f-sub">Glass Pavilion</div>
       </div>
     </div>
-    <div class="eq-bands" id="eqBands">
-      <div class="eq-col" data-b="0"><div class="eq-tr tactile"><div class="eq-fl" id="ef0"></div></div><span class="mono">60</span></div>
-      <div class="eq-col" data-b="1"><div class="eq-tr tactile"><div class="eq-fl" id="ef1"></div></div><span class="mono">250</span></div>
-      <div class="eq-col" data-b="2"><div class="eq-tr tactile"><div class="eq-fl" id="ef2"></div></div><span class="mono">1k</span></div>
-      <div class="eq-col" data-b="3"><div class="eq-tr tactile"><div class="eq-fl" id="ef3"></div></div><span class="mono">4k</span></div>
-      <div class="eq-col" data-b="4"><div class="eq-tr tactile"><div class="eq-fl" id="ef4"></div></div><span class="mono">12k</span></div>
-    </div>
+    <div class="ke-spin"><i class="kl-led"></i><span>Spinning</span></div>
   </div>
-  ${buildTabbar(2, ['Deck', 'Crate', 'Preamp', 'Archive'], KLANG_ICONS)}
+
+  ${buildKlangDock(1)}
 </div>`,
         css: `
 ${KLANG_THEME_CSS}
-.eq-top {
-  height: 146px; display: grid; grid-template-columns: 1fr 94px; gap: 8px; flex-shrink: 0;
+.ke-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; flex-shrink: 0;
 }
-#curveCanvas {
-  width: 100%; height: 100%; border-radius: 18px;
+.ke-back {
+  width: 24px; height: 24px; border-radius: 50%;
   background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.knob-wrap {
-  border-radius: 18px; background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 6px; position: relative;
-}
-#knobCanvas { width: 76px; height: 76px; cursor: ns-resize; touch-action: none; }
-.k-cap { font-size: 8px; color: var(--app-muted); letter-spacing: 0.1em; margin-top: 4px; }
-.eq-bands {
-  flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-  padding: 12px 10px; border-radius: 20px;
+.ke-title { font-size: 12px; font-weight: 700; letter-spacing: -0.01em; }
+.ke-vu-card {
+  padding: 10px 10px; border-radius: 13px;
   background: var(--app-surface); border: 1px solid var(--app-line);
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 10px; flex-shrink: 0;
 }
-.eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.eq-tr {
-  position: relative; flex: 1; width: 22px; border-radius: 999px;
-  background: var(--app-surface-2); overflow: hidden; touch-action: none;
+.ke-vu-row { display: flex; align-items: center; gap: 7px; }
+.ke-vu-row span { font-size: 7.5px; color: var(--app-muted); width: 8px; }
+.ke-leds { flex: 1; display: grid; grid-template-columns: repeat(22, 1fr); gap: 2.5px; }
+.ke-leds i {
+  height: 7px; border-radius: 1.5px; background: rgba(255,255,255,0.08);
+  transition: background-color 60ms linear;
 }
-.eq-fl { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); border-radius: 999px; opacity: 0.88; }
-.eq-col span { font-size: 8.5px; color: var(--app-muted); }
+.ke-leds i.lit { background: #e8e9ee; }
+.ke-leds i.hot { background: var(--kl-orange); box-shadow: 0 0 6px var(--kl-orange); }
+.ke-presets {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.ke-pre {
+  padding: 6.5px 4px; border-radius: 999px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); font-size: 8.5px; font-weight: 600;
+}
+.ke-pre.active { background: var(--kl-white); color: var(--kl-black); border-color: transparent; font-weight: 700; }
+.ke-bank {
+  flex: 1; min-height: 224px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  padding: 12px 8px 10px; border-radius: 18px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  margin-bottom: 10px;
+}
+.ke-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ke-db { font-size: 8px; font-weight: 700; color: var(--app-ink); opacity: 0.9; }
+.ke-hz { font-size: 7.5px; color: var(--app-muted); }
+.ke-slot {
+  position: relative; flex: 1; width: 32px; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.ke-slot::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; width: 3px;
+  border-radius: 999px; background: #09090b;
+  box-shadow: inset 0 0 2px rgba(0,0,0,0.9);
+}
+.ke-ticks {
+  position: absolute; inset: 8px 4px; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(255,255,255,0.12) 0 1px, transparent 1px 14px);
+  mask-image: linear-gradient(90deg, #000 0 6px, transparent 6px 18px, #000 18px 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0 6px, transparent 6px 18px, #000 18px 100%);
+}
+.ke-glow {
+  position: absolute; width: 3px; border-radius: 999px;
+  background: var(--kl-orange); box-shadow: 0 0 7px var(--kl-orange);
+  pointer-events: none;
+}
+.ke-cap {
+  position: absolute; left: 50%; width: 22px; height: 11px; border-radius: 3.5px;
+  transform: translate(-50%, 50%);
+  background: linear-gradient(180deg, #353740 0%, #1d1f26 55%, #121318 100%);
+  border: 0.75px solid rgba(255,255,255,0.18);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.ke-cap i {
+  width: 12px; height: 1.6px; border-radius: 1px;
+  background: var(--kl-orange); box-shadow: 0 0 4px var(--kl-orange);
+}
+.ke-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 11px; border-radius: 15px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.ke-f-l { display: flex; align-items: center; gap: 9px; }
+#eqKnob { width: 34px; height: 34px; cursor: ns-resize; touch-action: none; }
+.ke-f-pct { font-size: 13px; font-weight: 700; line-height: 1.1; }
+.ke-f-sub { font-size: 8px; color: var(--app-muted); margin-top: 1px; }
+.ke-spin {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 999px;
+  background: var(--app-surface-2); border: 1px solid var(--app-line);
+  font-size: 8px; font-weight: 600; color: var(--app-ink);
+}
 `,
         js: `
-const curveC = document.getElementById('curveCanvas');
-const cctx = curveC.getContext('2d');
-const knobC = document.getElementById('knobCanvas');
-const kctx = knobC.getContext('2d');
-const gainTag = document.getElementById('gainTag');
+const vuL = document.getElementById('vuL');
+const vuR = document.getElementById('vuR');
+const eqKnob = document.getElementById('eqKnob');
+const kctx = eqKnob.getContext('2d');
+const eqPct = document.getElementById('eqPct');
 
-const bands = [0.68, 0.56, 0.48, 0.64, 0.74].map((v) => new FORMA.Spring(v, { stiffness: 220, damping: 24 }));
-const gainS = new FORMA.Spring(0.64, { stiffness: 220, damping: 24 });
-const idle = FORMA.createIdleController(stage, 3600);
+for (let i = 0; i < 22; i++) {
+  vuL.appendChild(document.createElement('i'));
+  vuR.appendChild(document.createElement('i'));
+}
+const ledsL = Array.from(vuL.children);
+const ledsR = Array.from(vuR.children);
 
-document.querySelectorAll('.eq-col').forEach((col) => {
+const PRESETS = [
+  [0.50, 0.50, 0.50, 0.50, 0.50], // Flat
+  [0.71, 0.58, 0.46, 0.62, 0.75], // Warm (+2.5, +1.0, -0.5, +1.5, +3.0)
+  [0.64, 0.54, 0.42, 0.38, 0.34], // Night
+  [0.84, 0.70, 0.44, 0.66, 0.78]  // Club
+];
+const bands = PRESETS[1].map((v) => new FORMA.Spring(v, { stiffness: 220, damping: 24 }));
+const gainS = new FORMA.Spring(0.74, { stiffness: 220, damping: 24 });
+const idle = FORMA.createIdleController(stage, 3800);
+
+document.querySelectorAll('.ke-pre').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    idle.markInput();
+    document.querySelectorAll('.ke-pre').forEach((b) => b.classList.toggle('active', b === btn));
+    const arr = PRESETS[Number(btn.dataset.p)];
+    arr.forEach((v, i) => bands[i].set(v));
+  });
+});
+
+document.querySelectorAll('.ke-col').forEach((col) => {
   const i = Number(col.dataset.b);
-  const tr = col.querySelector('.eq-tr');
+  const slot = col.querySelector('.ke-slot');
   let down = false;
   const setFrom = (e) => {
-    const r = tr.getBoundingClientRect();
-    bands[i].set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.1, 0.96));
+    const r = slot.getBoundingClientRect();
+    bands[i].set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.08, 0.92));
   };
-  tr.addEventListener('pointerdown', (e) => { down = true; tr.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
-  tr.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
-  tr.addEventListener('pointerup', () => { down = false; });
+  slot.addEventListener('pointerdown', (e) => { down = true; slot.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
+  slot.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
+  slot.addEventListener('pointerup', () => { down = false; });
 });
 
 let kDown = false, kLastY = 0;
-knobC.addEventListener('pointerdown', (e) => { kDown = true; kLastY = e.clientY; knobC.setPointerCapture(e.pointerId); idle.markInput(); });
-knobC.addEventListener('pointermove', (e) => {
+eqKnob.addEventListener('pointerdown', (e) => { kDown = true; kLastY = e.clientY; eqKnob.setPointerCapture(e.pointerId); idle.markInput(); });
+eqKnob.addEventListener('pointermove', (e) => {
   if (!kDown) return;
   const dy = kLastY - e.clientY; kLastY = e.clientY;
-  gainS.set(FORMA.clamp(gainS.target + dy * 0.008, 0, 1));
+  gainS.set(FORMA.clamp(gainS.target + dy * 0.008, 0.05, 1));
 });
-knobC.addEventListener('pointerup', () => { kDown = false; });
+eqKnob.addEventListener('pointerup', () => { kDown = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) {
-    gainS.set(0.62 + Math.sin(elapsed * 0.6) * 0.15);
-    bands[0].set(0.66 + Math.sin(elapsed * 0.8) * 0.09);
-    bands[3].set(0.62 + Math.cos(elapsed * 0.7) * 0.1);
-  }
-  const vals = bands.map((b) => FORMA.clamp(b.step(dt), 0.08, 0.98));
-  vals.forEach((v, i) => { document.getElementById('ef' + i).style.height = (v * 100).toFixed(1) + '%'; });
-  const gv = FORMA.clamp(gainS.step(dt), 0, 1);
-  const db = (gv - 0.5) * 24;
-  gainTag.textContent = (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+  const vals = bands.map((b) => FORMA.clamp(b.step(dt), 0.08, 0.92));
+  vals.forEach((v, i) => {
+    const db = (v - 0.5) * 12;
+    document.getElementById('db' + i).textContent = (db >= 0 ? '+' : '') + db.toFixed(1);
+    const pct = v * 100;
+    document.getElementById('cp' + i).style.bottom = pct.toFixed(1) + '%';
+    const gl = document.getElementById('gl' + i);
+    const lo = Math.min(50, pct), hi = Math.max(50, pct);
+    gl.style.bottom = lo.toFixed(1) + '%';
+    gl.style.height = Math.max(2, hi - lo).toFixed(1) + '%';
+  });
 
+  // Live stereo VU meter bounce
+  const lvlL = Math.round(13 + Math.sin(elapsed * 4.8) * 3.2 + Math.cos(elapsed * 8.3) * 1.8);
+  const lvlR = Math.round(12 + Math.sin(elapsed * 4.5 + 0.7) * 3.0 + Math.cos(elapsed * 7.6 + 1.1) * 1.6);
+  ledsL.forEach((el, i) => {
+    el.className = i < lvlL ? (i >= 15 ? 'hot' : 'lit') : '';
+  });
+  ledsR.forEach((el, i) => {
+    el.className = i < lvlR ? (i >= 15 ? 'hot' : 'lit') : '';
+  });
+
+  // Rotary knob
+  const gv = FORMA.clamp(gainS.step(dt), 0.05, 1);
+  eqPct.textContent = Math.round(gv * 100) + '%';
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const accent = FORMA.params.accent || '#f59e0b';
-  const warm = Number(FORMA.params.warmth || 1);
-
-  // Curve canvas
-  const cr = curveC.getBoundingClientRect();
-  const cw = Math.max(cr.width, 130), ch = Math.max(cr.height, 120);
-  if (curveC.width !== Math.round(cw * dpr) || curveC.height !== Math.round(ch * dpr)) {
-    curveC.width = Math.round(cw * dpr); curveC.height = Math.round(ch * dpr);
-  }
-  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cctx.clearRect(0, 0, cw, ch);
-
-  cctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  cctx.beginPath(); cctx.moveTo(10, ch / 2); cctx.lineTo(cw - 10, ch / 2); cctx.stroke();
-
-  const pts = vals.map((v, i) => ({ x: 12 + (i / 4) * (cw - 24), y: ch - 14 - v * (ch - 28) }));
-  cctx.save();
-  cctx.strokeStyle = accent;
-  cctx.lineWidth = 2.2;
-  cctx.shadowColor = accent;
-  cctx.shadowBlur = 10 * warm;
-  cctx.beginPath();
-  cctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 0; i < pts.length - 1; i++) {
-    const mx = (pts[i].x + pts[i + 1].x) / 2;
-    const my = (pts[i].y + pts[i + 1].y) / 2;
-    cctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-  }
-  cctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-  cctx.stroke();
-  cctx.restore();
-
-  // Rotary tube gain knob
-  const kw = 76, kh = 76;
-  if (knobC.width !== Math.round(kw * dpr) || knobC.height !== Math.round(kh * dpr)) {
-    knobC.width = Math.round(kw * dpr); knobC.height = Math.round(kh * dpr);
+  const acc = FORMA.params.accent || '#f25c19';
+  const kw = 34, kh = 34;
+  if (eqKnob.width !== Math.round(kw * dpr) || eqKnob.height !== Math.round(kh * dpr)) {
+    eqKnob.width = Math.round(kw * dpr); eqKnob.height = Math.round(kh * dpr);
   }
   kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   kctx.clearRect(0, 0, kw, kh);
-  const kcx = kw / 2, kcy = kh / 2;
-  const start = Math.PI * 0.75, span = Math.PI * 1.5;
-
-  kctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  kctx.lineWidth = 4;
-  kctx.beginPath(); kctx.arc(kcx, kcy, 30, start, start + span); kctx.stroke();
-
-  kctx.strokeStyle = accent;
-  kctx.lineCap = 'round';
-  kctx.beginPath(); kctx.arc(kcx, kcy, 30, start, start + gv * span); kctx.stroke();
-
-  const knG = kctx.createRadialGradient(kcx - 6, kcy - 6, 2, kcx, kcy, 22);
-  knG.addColorStop(0, '#3f3f46'); knG.addColorStop(1, '#18181b');
-  kctx.fillStyle = knG;
-  kctx.beginPath(); kctx.arc(kcx, kcy, 22, 0, Math.PI * 2); kctx.fill();
-
-  const a = start + gv * span;
-  kctx.strokeStyle = accent;
-  kctx.lineWidth = 2.4;
+  const cx = 17, cy = 17, st = Math.PI * 0.75, sp = Math.PI * 1.5;
+  kctx.strokeStyle = 'rgba(255,255,255,0.1)'; kctx.lineWidth = 2;
+  kctx.beginPath(); kctx.arc(cx, cy, 14, st, st + sp); kctx.stroke();
+  kctx.strokeStyle = acc; kctx.lineCap = 'round';
+  kctx.beginPath(); kctx.arc(cx, cy, 14, st, st + gv * sp); kctx.stroke();
+  kctx.fillStyle = '#1b1c22';
+  kctx.beginPath(); kctx.arc(cx, cy, 11, 0, Math.PI * 2); kctx.fill();
+  const a = st + gv * sp;
+  kctx.strokeStyle = acc; kctx.lineWidth = 1.6;
   kctx.beginPath();
-  kctx.moveTo(kcx + Math.cos(a) * 6, kcy + Math.sin(a) * 6);
-  kctx.lineTo(kcx + Math.cos(a) * 18, kcy + Math.sin(a) * 18);
+  kctx.moveTo(cx + Math.cos(a) * 4, cy + Math.sin(a) * 4);
+  kctx.lineTo(cx + Math.cos(a) * 9, cy + Math.sin(a) * 9);
   kctx.stroke();
 });
 `,
       },
-      // 04 Listening History
+      // 03 Vinyl Crate
       {
-        index: '04',
-        titleZh: '聆听档案',
-        titleEn: 'Listening History',
-        subtitleZh: '实时播放均衡器柱条与触感红心收藏',
-        subtitleEn: 'Track history rows with live playing EQ bars & favorite toggle',
+        index: '03',
+        titleZh: '唱片箱架',
+        titleEn: 'Vinyl Crate',
+        subtitleZh: '建筑光影唱片封套、侧探旋转黑胶与四张发烧压片列表',
+        subtitleEn: 'Architectural album sleeve with peeking spinning vinyl & 4-record crate list',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KLANG · ARCHIVE</div>
-      <div class="ios-title">Listening Log</div>
-    </div>
-    <div class="ios-badge mono">24-BIT / 96K</div>
+<div class="klang-screen">
+  <header class="kc-top">
+    <div class="kc-title">Vinyl Crate</div>
   </header>
-  <div class="ios-body">
-    <div class="hist-list" id="histList">
-      <div class="h-row tactile playing" data-t="0">
-        <div class="eq-mini"><i></i><i></i><i></i></div>
-        <div class="h-info"><b>Amber Mist (Side A)</b><small class="mono">Klang Quartet · 04:18</small></div>
-        <button class="heart on tactile" aria-label="Favorite">♥</button>
-      </div>
-      <div class="h-row tactile" data-t="1">
-        <div class="eq-mini"><i></i><i></i><i></i></div>
-        <div class="h-info"><b>Midnight Shinkansen</b><small class="mono">S. Takahashi · 05:04</small></div>
-        <button class="heart tactile" aria-label="Favorite">♥</button>
-      </div>
-      <div class="h-row tactile" data-t="2">
-        <div class="eq-mini"><i></i><i></i><i></i></div>
-        <div class="h-info"><b>Etude No. 6 in D</b><small class="mono">M. Lind · 03:42</small></div>
-        <button class="heart on tactile" aria-label="Favorite">♥</button>
-      </div>
-      <div class="h-row tactile" data-t="3">
-        <div class="eq-mini"><i></i><i></i><i></i></div>
-        <div class="h-info"><b>Cedar Echoes</b><small class="mono">Nordic Echo · 06:11</small></div>
-        <button class="heart tactile" aria-label="Favorite">♥</button>
-      </div>
-    </div>
-    <div class="stat-foot mono"><span>THIS WEEK · 14.2 HRS</span><span style="color:var(--accent)">ANALOG DIRECT</span></div>
+
+  <div class="kc-hero">
+    <canvas id="crateCanvas"></canvas>
   </div>
-  ${buildTabbar(3, ['Deck', 'Crate', 'Preamp', 'Archive'], KLANG_ICONS)}
+
+  <div class="kc-sel-row">
+    <b id="selTitle">Glass Pavilion</b>
+    <span class="mono" id="selDur">04:38</span>
+  </div>
+
+  <div class="kc-act-row">
+    <button id="spinBtn" class="kc-spin-pill tactile"><i class="kl-led"></i><span id="spinTxt">Spinning on Platter</span></button>
+    <button id="nextRec" class="kc-go tactile" aria-label="Next record">›</button>
+  </div>
+
+  <div class="kc-list" id="kcList">
+    <button class="kc-row tactile active" data-i="0">
+      <span class="kc-th th-0"></span>
+      <div class="kc-rmeta"><b>Glass Pavilion</b><small>Nils Frahm &amp; Co.</small></div>
+      <div class="kc-rdur mono"><i class="kl-led"></i><span>04:38</span></div>
+    </button>
+    <button class="kc-row tactile" data-i="1">
+      <span class="kc-th th-1"></span>
+      <div class="kc-rmeta"><b>Koto in Rain</b><small>Ryuichi Studio</small></div>
+      <div class="kc-rdur mono"><i class="kl-led"></i><span>05:12</span></div>
+    </button>
+    <button class="kc-row tactile" data-i="2">
+      <span class="kc-th th-2"></span>
+      <div class="kc-rmeta"><b>Nocturne 09</b><small>Braun Tape Lab</small></div>
+      <div class="kc-rdur mono"><i class="kl-led"></i><span>03:54</span></div>
+    </button>
+    <button class="kc-row tactile" data-i="3">
+      <span class="kc-th th-3"></span>
+      <div class="kc-rmeta"><b>Sub-Zero Drift</b><small>Klangwerk Berlin</small></div>
+      <div class="kc-rdur mono"><i class="kl-led"></i><span>06:05</span></div>
+    </button>
+  </div>
+
+  ${buildKlangDock(2)}
 </div>`,
         css: `
 ${KLANG_THEME_CSS}
-.hist-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.h-row {
-  display: flex; align-items: center; gap: 11px; padding: 12px;
-  border-radius: 16px; background: var(--app-surface); border: 1.5px solid var(--app-line);
+.kc-top { margin-bottom: 10px; flex-shrink: 0; }
+.kc-title { font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
+.kc-hero {
+  position: relative; height: 172px; flex-shrink: 0;
+  margin: 0 -2px 10px;
 }
-.h-row.playing { border-color: var(--accent); }
-.eq-mini {
-  width: 24px; height: 20px; display: flex; align-items: flex-end; justify-content: center; gap: 2.5px;
-  flex-shrink: 0;
+#crateCanvas { width: 100%; height: 100%; cursor: pointer; }
+.kc-sel-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 8px; flex-shrink: 0;
 }
-.eq-mini i {
-  width: 3.5px; height: 4px; border-radius: 2px;
-  background: var(--app-muted); opacity: 0.4;
+.kc-sel-row b { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+.kc-sel-row span { font-size: 8.5px; color: var(--app-muted); }
+.kc-act-row { display: flex; gap: 7px; margin-bottom: 10px; flex-shrink: 0; }
+.kc-spin-pill {
+  flex: 1; height: 32px; border-radius: 999px;
+  background: var(--app-surface-2); border: 1px solid var(--app-line);
+  color: var(--app-ink); font-size: 9px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
-.h-row.playing .eq-mini i { background: var(--accent); opacity: 1; }
-.h-info { flex: 1; min-width: 0; }
-.h-info b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-info small { font-size: 9.5px; color: var(--app-muted); }
-.heart {
-  width: 28px; height: 28px; border-radius: 50%; border: none;
-  background: transparent; color: var(--app-muted); font-size: 14px;
-  transition: transform 200ms cubic-bezier(0.2, 1.4, 0.3, 1), color 180ms ease;
-}
-.heart.on { color: var(--accent); transform: scale(1.15); }
-.stat-foot {
-  padding: 10px 12px; border-radius: 12px;
+.kc-go {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; justify-content: space-between; font-size: 9px; color: var(--app-muted); flex-shrink: 0;
+  color: var(--app-muted); font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kc-list { flex: 1; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.kc-row {
+  border: 1px solid transparent; background: transparent; color: var(--app-ink);
+  display: flex; align-items: center; gap: 9px;
+  padding: 6px 8px; border-radius: 12px; text-align: left;
+}
+.kc-row.active { background: var(--app-surface); border-color: var(--app-line); }
+.kc-th {
+  width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+  border: 0.75px solid rgba(255,255,255,0.12);
+}
+.th-0 { background: linear-gradient(135deg, #252b30 0%, #3d515b 48%, #d96b27 100%); }
+.th-1 { background: linear-gradient(135deg, #1b242c 0%, #324a5e 60%, #7aa5c2 100%); }
+.th-2 { background: linear-gradient(135deg, #2b211a 0%, #634935 55%, #e59956 100%); }
+.th-3 { background: linear-gradient(135deg, #171c22 0%, #4b5c6e 60%, #a8c0d6 100%); }
+.kc-rmeta { flex: 1; min-width: 0; }
+.kc-rmeta b { display: block; font-size: 9.5px; font-weight: 600; line-height: 1.2; }
+.kc-rmeta small { display: block; font-size: 7.5px; color: var(--app-muted); margin-top: 1.5px; }
+.kc-rdur { display: inline-flex; align-items: center; gap: 5px; font-size: 8px; color: var(--app-muted); }
+.kc-rdur .kl-led { opacity: 0; }
+.kc-row.active .kc-rdur .kl-led { opacity: 1; }
+`,
+        js: `
+const canvas = document.getElementById('crateCanvas');
+const ctx = canvas.getContext('2d');
+const selTitle = document.getElementById('selTitle');
+const selDur = document.getElementById('selDur');
+const spinTxt = document.getElementById('spinTxt');
+const rows = Array.from(document.querySelectorAll('.kc-row'));
+
+const RECORDS = [
+  { title: 'Glass Pavilion', dur: '04:38', wall: '#2c3135', glass: '#36525c', beam: '#e86f24', lbl: '#f25c19' },
+  { title: 'Koto in Rain', dur: '05:12', wall: '#1f2830', glass: '#3a576d', beam: '#7db5d8', lbl: '#38bdf8' },
+  { title: 'Nocturne 09', dur: '03:54', wall: '#2d241d', glass: '#584434', beam: '#e79e54', lbl: '#f59e0b' },
+  { title: 'Sub-Zero Drift', dur: '06:05', wall: '#1d2228', glass: '#4c5f72', beam: '#b6cce0', lbl: '#94a3b8' }
+];
+let active = 0;
+let vinylAngle = 0;
+const peekS = new FORMA.Spring(1, { stiffness: 160, damping: 20 });
+
+function selectRec(i) {
+  active = i % RECORDS.length;
+  rows.forEach((r, idx) => r.classList.toggle('active', idx === active));
+  selTitle.textContent = RECORDS[active].title;
+  selDur.textContent = RECORDS[active].dur;
+  spinTxt.textContent = 'Spinning on Platter';
+  peekS.snap(0.45);
+  peekS.set(1);
+}
+
+rows.forEach((r) => r.addEventListener('click', () => selectRec(Number(r.dataset.i))));
+document.getElementById('nextRec').addEventListener('click', () => selectRec(active + 1));
+document.getElementById('spinBtn').addEventListener('click', () => {
+  peekS.impulse(2.5);
+  spinTxt.textContent = 'Cued on Direct-Drive ✓';
+  setTimeout(() => { spinTxt.textContent = 'Spinning on Platter'; }, 1300);
+});
+canvas.addEventListener('click', () => selectRec(active + 1));
+
+FORMA.createLoop(({ dt }) => {
+  vinylAngle += dt * 1.65;
+  const peek = FORMA.clamp(peekS.step(dt), 0.3, 1.12);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  const w = Math.max(r.width, 220), h = Math.max(r.height, 150);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const rec = RECORDS[active];
+  const sq = Math.min(h - 10, w * 0.62);
+  const sx = 6, sy = (h - sq) / 2;
+
+  // Peeking spinning vinyl disc behind right edge of sleeve
+  const vR = sq * 0.48;
+  const vcx = sx + sq * (0.64 + 0.34 * peek);
+  const vcy = sy + sq / 2;
+
+  ctx.fillStyle = '#0d0e11';
+  ctx.beginPath(); ctx.arc(vcx, vcy, vR, 0, Math.PI * 2); ctx.fill();
+
+  // Sheen on exposed vinyl
+  ctx.save();
+  ctx.beginPath(); ctx.arc(vcx, vcy, vR - 1, 0, Math.PI * 2); ctx.clip();
+  const sh = ctx.createLinearGradient(vcx - vR, vcy - vR, vcx + vR, vcy + vR);
+  sh.addColorStop(0, 'rgba(255,255,255,0)');
+  sh.addColorStop(0.5, 'rgba(255,255,255,0.20)');
+  sh.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sh;
+  ctx.fillRect(vcx - vR, vcy - vR, vR * 2, vR * 2);
+  ctx.restore();
+
+  for (let gr = vR * 0.4; gr < vR - 2; gr += 3.2) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.065)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.arc(vcx, vcy, gr, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Spinning center label
+  ctx.save();
+  ctx.translate(vcx, vcy);
+  ctx.rotate(vinylAngle);
+  ctx.fillStyle = '#18181b';
+  ctx.beginPath(); ctx.arc(0, 0, vR * 0.34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = rec.lbl;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, vR * 0.34, -0.7, 0.9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, vR * 0.34, Math.PI - 0.7, Math.PI + 0.9); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // Architectural square album sleeve (Brutalist concrete + glass pavilion + amber sunbeam)
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetX = 6;
+  ctx.beginPath();
+  ctx.roundRect(sx, sy, sq, sq, 10);
+  ctx.fillStyle = '#141619';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(sx, sy, sq, sq, 10);
+  ctx.clip();
+
+  // Ambient twilight concrete backdrop
+  const bg = ctx.createLinearGradient(sx, sy, sx + sq, sy + sq);
+  bg.addColorStop(0, rec.wall);
+  bg.addColorStop(0.55, '#191d22');
+  bg.addColorStop(1, '#0c0d10');
+  ctx.fillStyle = bg;
+  ctx.fillRect(sx, sy, sq, sq);
+
+  // Brutalist left concrete monolith
+  const monG = ctx.createLinearGradient(sx, sy, sx + sq * 0.56, sy);
+  monG.addColorStop(0, '#3a3e42');
+  monG.addColorStop(1, '#1d2024');
+  ctx.fillStyle = monG;
+  ctx.fillRect(sx + sq * 0.08, sy + sq * 0.22, sq * 0.44, sq * 0.60);
+
+  // Glass pavilion facade right
+  const glG = ctx.createLinearGradient(sx + sq * 0.52, sy + sq * 0.14, sx + sq, sy + sq * 0.85);
+  glG.addColorStop(0, rec.glass);
+  glG.addColorStop(0.52, '#24343c');
+  glG.addColorStop(1, '#12181c');
+  ctx.fillStyle = glG;
+  ctx.beginPath();
+  ctx.moveTo(sx + sq * 0.52, sy + sq * 0.18);
+  ctx.lineTo(sx + sq, sy + sq * 0.08);
+  ctx.lineTo(sx + sq, sy + sq * 0.88);
+  ctx.lineTo(sx + sq * 0.52, sy + sq * 0.80);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm interior architectural glow inside glass
+  const inG = ctx.createRadialGradient(sx + sq * 0.68, sy + sq * 0.58, 2, sx + sq * 0.68, sy + sq * 0.58, sq * 0.34);
+  inG.addColorStop(0, rec.beam + 'aa');
+  inG.addColorStop(0.5, rec.beam + '28');
+  inG.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = inG;
+  ctx.fillRect(sx + sq * 0.5, sy + sq * 0.12, sq * 0.5, sq * 0.78);
+
+  // Crisp steel glass mullions
+  ctx.strokeStyle = 'rgba(10,12,15,0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(sx + sq * 0.52, sy + sq * 0.18); ctx.lineTo(sx + sq * 0.52, sy + sq * 0.80);
+  ctx.moveTo(sx + sq * 0.76, sy + sq * 0.13); ctx.lineTo(sx + sq * 0.76, sy + sq * 0.84);
+  ctx.stroke();
+
+  // Dramatic warm afternoon sunbeam across concrete courtyard floor
+  const bm = ctx.createLinearGradient(sx, sy + sq * 0.94, sx + sq * 0.78, sy + sq * 0.76);
+  bm.addColorStop(0, rec.beam);
+  bm.addColorStop(0.65, rec.beam + 'cc');
+  bm.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bm;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy + sq * 0.90);
+  ctx.lineTo(sx + sq * 0.68, sy + sq * 0.76);
+  ctx.lineTo(sx + sq * 0.78, sy + sq * 0.80);
+  ctx.lineTo(sx, sy + sq * 0.97);
+  ctx.closePath();
+  ctx.fill();
+
+  // Paper sleeve specular top/left hairline
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(sx + 0.5, sy + 0.5, sq - 1, sq - 1);
+  ctx.restore();
+});
+`,
+      },
+      // 04 Lyrics & Queue
+      {
+        index: '04',
+        titleZh: '歌词队列',
+        titleEn: 'Lyrics & Queue',
+        subtitleZh: '紧凑迷你唱盘顶栏、同步歌词流与橙光进度滑条',
+        subtitleEn: 'Mini spinning disc header, synced editorial lyrics/queue toggle & orange scrubber',
+        html: `
+<div class="klang-screen">
+  <div class="kl-mini-bar">
+    <div class="kl-mb-l">
+      <div class="kl-mini-disc" id="miniDisc"><i></i></div>
+      <div>
+        <div class="kl-mb-t">Glass Pavilion</div>
+        <div class="kl-mb-s">Nils Frahm &amp; Co.</div>
+      </div>
+    </div>
+    <button id="lqPlay" class="kl-mb-btn tactile" aria-label="Play Pause">❚❚</button>
+  </div>
+
+  <div class="kl-seg">
+    <button class="kl-seg-b tactile active" data-v="lyrics">Lyrics</button>
+    <button class="kl-seg-b tactile" data-v="queue">Queue</button>
+  </div>
+
+  <div class="kl-lyrics" id="lyricsPane">
+    <div class="kl-line tactile" data-l="0">Soft felt hammers in a quiet room</div>
+    <div class="kl-line tactile" data-l="1">Dust suspended in the late afternoon</div>
+    <div class="kl-line tactile active" data-l="2"><i class="kl-led"></i><span>Needle settles on the warm obsidian groove</span></div>
+    <div class="kl-line tactile" data-l="3">Every harmonic begins to breathe and move</div>
+    <div class="kl-line tactile" data-l="4">Analog shimmer through the glass pavilion</div>
+    <div class="kl-line tactile" data-l="5">Thirty-three turns, a slow steady rhythm</div>
+    <div class="kl-line tactile" data-l="6">Hold the silence till the final chord fades</div>
+  </div>
+
+  <div class="kl-queue hidden" id="queuePane">
+    <div class="kl-q-lbl mono">UP NEXT · SIDE A</div>
+    <div class="kl-q-row"><b>02 · Koto in Rain</b><span class="mono">05:12</span></div>
+    <div class="kl-q-row"><b>03 · Nocturne 09</b><span class="mono">03:54</span></div>
+    <div class="kl-q-row"><b>04 · Sub-Zero Drift</b><span class="mono">06:05</span></div>
+  </div>
+
+  <div class="kl-prog-sec">
+    <div id="lqTrack" class="kl-ptrack tactile">
+      <div id="lqFill" class="kl-pfill"></div>
+      <div id="lqThumb" class="kl-pthumb"></div>
+    </div>
+    <div class="kl-ptimes mono">
+      <span id="lqCur">01:34</span>
+      <span>04:38</span>
+    </div>
+  </div>
+
+  ${buildKlangDock(3)}
+</div>`,
+        css: `
+${KLANG_THEME_CSS}
+.kl-mini-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 9px; border-radius: 14px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  margin-bottom: 9px; flex-shrink: 0;
+}
+.kl-mb-l { display: flex; align-items: center; gap: 8px; }
+.kl-mini-disc {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle, #18181b 32%, #0a0a0c 34%, #1e1f24 68%, #0c0d10 100%);
+  border: 0.75px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: center;
+}
+.kl-mini-disc i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: conic-gradient(var(--kl-orange) 0 90deg, #1b1b1f 90deg 180deg, var(--kl-orange) 180deg 270deg, #1b1b1f 270deg);
+}
+.kl-mb-t { font-size: 9.5px; font-weight: 700; line-height: 1.15; }
+.kl-mb-s { font-size: 7.5px; color: var(--app-muted); margin-top: 1px; }
+.kl-mb-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: var(--kl-white); color: var(--kl-black);
+  font-size: 8.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kl-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+  padding: 3px; border-radius: 11px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.kl-seg-b {
+  border: none; border-radius: 8px; padding: 5.5px 4px;
+  background: transparent; color: var(--app-muted); font-size: 8.5px; font-weight: 600;
+}
+.kl-seg-b.active { background: var(--app-surface-2); color: var(--app-ink); }
+.kl-lyrics {
+  flex: 1; display: flex; flex-direction: column; justify-content: flex-start;
+  gap: 14px; padding: 6px 2px 0; min-height: 0;
+}
+.kl-line {
+  font-size: 12.2px; font-weight: 500; line-height: 1.38;
+  color: var(--app-subtle); transition: color 220ms ease;
+}
+.kl-line.active {
+  color: var(--app-ink); font-weight: 700;
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.kl-line.active .kl-led { margin-top: 5px; }
+.kl-line:not(.active) .kl-led { display: none; }
+.kl-queue { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.kl-queue.hidden, .kl-lyrics.hidden { display: none; }
+.kl-q-lbl { font-size: 8px; letter-spacing: 0.12em; color: var(--app-muted); margin-bottom: 2px; }
+.kl-q-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 12px; border-radius: 12px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  font-size: 10px;
+}
+.kl-q-row span { font-size: 8.5px; color: var(--app-muted); }
+.kl-prog-sec { margin: 12px 0 12px; flex-shrink: 0; }
+.kl-ptrack {
+  position: relative; height: 12px; display: flex; align-items: center; touch-action: none;
+}
+.kl-ptrack::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 2.5px;
+  border-radius: 999px; background: rgba(255,255,255,0.12);
+}
+.kl-pfill {
+  position: absolute; left: 0; height: 2.5px; border-radius: 999px;
+  background: var(--kl-orange); box-shadow: 0 0 6px var(--kl-orange);
+}
+.kl-pthumb {
+  position: absolute; width: 7.5px; height: 7.5px; border-radius: 50%;
+  background: #ffffff; transform: translateX(-50%);
+  box-shadow: 0 0 6px rgba(255,255,255,0.6);
+}
+.kl-ptimes {
+  display: flex; justify-content: space-between;
+  font-size: 7.8px; color: var(--app-muted); margin-top: 4px;
 }
 `,
         js: `
-const list = document.getElementById('histList');
-const rows = Array.from(list.querySelectorAll('.h-row'));
+const miniDisc = document.getElementById('miniDisc');
+const lqPlay = document.getElementById('lqPlay');
+const lqTrack = document.getElementById('lqTrack');
+const lqFill = document.getElementById('lqFill');
+const lqThumb = document.getElementById('lqThumb');
+const lqCur = document.getElementById('lqCur');
+const lines = Array.from(document.querySelectorAll('.kl-line'));
+const lyricsPane = document.getElementById('lyricsPane');
+const queuePane = document.getElementById('queuePane');
 
-list.addEventListener('click', (e) => {
-  const heart = e.target.closest('.heart');
-  if (heart) {
-    e.stopPropagation();
-    heart.classList.toggle('on');
-    return;
-  }
-  const row = e.target.closest('.h-row');
-  if (!row) return;
-  rows.forEach((r) => r.classList.toggle('playing', r === row));
+let playing = true;
+let sec = 94;
+const total = 278;
+let discDeg = 0;
+
+lqPlay.addEventListener('click', () => {
+  playing = !playing;
+  lqPlay.textContent = playing ? '❚❚' : '▶';
 });
 
-FORMA.createLoop(({ elapsed }) => {
-  rows.forEach((row) => {
-    const bars = row.querySelectorAll('.eq-mini i');
-    const active = row.classList.contains('playing');
-    bars.forEach((bar, idx) => {
-      const h = active ? (5 + Math.abs(Math.sin(elapsed * (5.2 + idx * 1.4) + idx * 1.1)) * 14) : 4;
-      bar.style.height = h.toFixed(1) + 'px';
-    });
+document.querySelectorAll('.kl-seg-b').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.kl-seg-b').forEach((el) => el.classList.toggle('active', el === b));
+    const isL = b.dataset.v === 'lyrics';
+    lyricsPane.classList.toggle('hidden', !isL);
+    queuePane.classList.toggle('hidden', isL);
   });
+});
+
+function setLine(idx) {
+  lines.forEach((l, i) => {
+    const on = i === idx;
+    l.classList.toggle('active', on);
+    if (on && !l.querySelector('.kl-led')) {
+      const txt = l.textContent;
+      l.innerHTML = '<i class="kl-led"></i><span>' + txt + '</span>';
+    }
+  });
+}
+
+lines.forEach((l) => {
+  l.addEventListener('click', () => {
+    const idx = Number(l.dataset.l);
+    setLine(idx);
+    sec = Math.round((idx / lines.length) * total + 14);
+  });
+});
+
+let down = false;
+function scrub(e) {
+  const r = lqTrack.getBoundingClientRect();
+  const frac = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
+  sec = frac * total;
+}
+lqTrack.addEventListener('pointerdown', (e) => { down = true; lqTrack.setPointerCapture(e.pointerId); scrub(e); });
+lqTrack.addEventListener('pointermove', (e) => { if (down) scrub(e); });
+lqTrack.addEventListener('pointerup', () => { down = false; });
+
+FORMA.createLoop(({ dt }) => {
+  if (playing) {
+    sec = (sec + dt) % total;
+    discDeg = (discDeg + dt * 110) % 360;
+    miniDisc.style.transform = 'rotate(' + discDeg.toFixed(1) + 'deg)';
+  }
+  const frac = FORMA.clamp(sec / total, 0, 1);
+  lqFill.style.width = (frac * 100).toFixed(1) + '%';
+  lqThumb.style.left = (frac * 100).toFixed(1) + '%';
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(Math.floor(sec % 60)).padStart(2, '0');
+  lqCur.textContent = mm + ':' + ss;
 });
 `,
       },

@@ -1,12 +1,12 @@
 /**
- * Clean-room Single-Pass WebGL2 SDF Physical Liquid Glass Optical Engine.
- * Features:
- * - Analytical Capsule / Circle / RoundedBox SDF + Smooth-Min Metaball Fusion
- * - Convex Edge Normal Refraction (pow(edgeT, 2.05)) + Radial Convex Magnification
- * - Restrained RGB Chromatic Dispersion (1.12 / 1.00 / 0.88)
- * - Dual-Direction Fresnel Rim Specular Highlights & Inner Caustic Glow
- * - DPR-aware Offscreen 2D Canvas Texture Baking for razor-sharp vectors & typography
- * - Automatic Canvas 2D optical fallback if WebGL2 is unavailable
+ * Clean-room Single-Pass WebGL2 SDF Physical Liquid Glass Optical Engine (v2 Museum-Grade).
+ * Upgrades:
+ * - Decoupled stage theme (uDark) vs glass body material (uGlassDark: crystal light or obsidian dark)
+ * - Gravity-offset 3-layer physical shadows (tight contact + soft drop + reactive colored ambient aura)
+ * - Precision narrow bevel refraction (uBevelWidth default 0.032, pow 3.2) keeping interior crisp & legible
+ * - True radial convex magnification for circular lenses (zero diagonal gradient tearing on boxes)
+ * - 9-tap radial smooth frosted sampling + crisp specular white inner rim (zero dark muddy border on light glass)
+ * - Up to 8 smooth-min metaball SDF primitives + DPR-aware 2x texture baking + Canvas 2D fallback
  */
 export const LIQUID_GLASS_RUNTIME_JS = `
 (function(global) {
@@ -30,17 +30,21 @@ export const LIQUID_GLASS_RUNTIME_JS = `
   uniform vec2 uResolution;
   uniform float uTime;
   uniform float uDark;
+  uniform float uGlassDark;
   uniform float uSmoothK;
+  uniform float uBevelWidth;
   uniform float uRefract;
   uniform float uDispersion;
+  uniform float uBlurRadius;
   uniform float uTintAlpha;
   uniform vec3 uAccent;
+  uniform vec3 uGlowColor;
+  uniform float uGlowStrength;
   uniform int uCount;
-  // Each glass primitive:
-  // uPosSize[i] = (cx, cy, halfW, halfH) in normalized aspect-corrected coords
+  // uPosSize[i] = (cx, cy, halfW, halfH) in aspect-corrected centered coords
   // uMeta[i]    = (radius, bevelPower, stretchX, type: 0=roundBox/capsule, 1=circle)
-  uniform vec4 uPosSize[6];
-  uniform vec4 uMeta[6];
+  uniform vec4 uPosSize[8];
+  uniform vec4 uMeta[8];
 
   float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + vec2(r);
@@ -59,7 +63,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
 
   float mapSDF(vec2 p) {
     float d = 1e5;
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 8; i++) {
       if (i >= uCount) break;
       vec4 ps = uPosSize[i];
       vec4 mt = uMeta[i];
@@ -74,7 +78,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
   }
 
   vec2 calcNormal(vec2 p) {
-    vec2 e = vec2(0.0018, 0.0);
+    vec2 e = vec2(0.0014, 0.0);
     return normalize(vec2(
       mapSDF(p + e.xy) - mapSDF(p - e.xy),
       mapSDF(p + e.yx) - mapSDF(p - e.yx)
@@ -82,8 +86,42 @@ export const LIQUID_GLASS_RUNTIME_JS = `
   }
 
   vec3 sampleBg(vec2 uv) {
-    vec2 clamped = clamp(uv, vec2(0.002), vec2(0.998));
+    vec2 clamped = clamp(uv, vec2(0.001), vec2(0.999));
     return texture(uBgTex, vec2(clamped.x, 1.0 - clamped.y)).rgb;
+  }
+
+  vec3 sampleFrosted(vec2 uv, float pxRadius) {
+    if (pxRadius <= 0.1) return sampleBg(uv);
+    vec2 stepUv = vec2(pxRadius) / uResolution;
+    vec3 acc = sampleBg(uv) * 0.24;
+    acc += sampleBg(uv + vec2(stepUv.x, 0.0)) * 0.10;
+    acc += sampleBg(uv - vec2(stepUv.x, 0.0)) * 0.10;
+    acc += sampleBg(uv + vec2(0.0, stepUv.y)) * 0.10;
+    acc += sampleBg(uv - vec2(0.0, stepUv.y)) * 0.10;
+    vec2 diag = stepUv * 0.7071;
+    acc += sampleBg(uv + vec2(diag.x, diag.y)) * 0.09;
+    acc += sampleBg(uv + vec2(-diag.x, diag.y)) * 0.09;
+    acc += sampleBg(uv + vec2(diag.x, -diag.y)) * 0.09;
+    acc += sampleBg(uv + vec2(-diag.x, -diag.y)) * 0.09;
+    return acc;
+  }
+
+  // Smooth radial magnification vector for circular water-drop lenses only
+  vec2 calcCircleMag(vec2 p, float aspect) {
+    vec2 total = vec2(0.0);
+    for (int i = 0; i < 8; i++) {
+      if (i >= uCount) break;
+      vec4 mt = uMeta[i];
+      if (mt.w > 0.5) {
+        vec4 ps = uPosSize[i];
+        vec2 rel = p - ps.xy;
+        float r = max(mt.x, 0.001);
+        float dist = length(rel);
+        float w = smoothstep(r * 1.15, 0.0, dist);
+        total += (-rel * 0.14 * w) / vec2(aspect, 1.0);
+      }
+    }
+    return total;
   }
 
   void main() {
@@ -92,66 +130,92 @@ export const LIQUID_GLASS_RUNTIME_JS = `
     float d = mapSDF(p);
 
     vec3 baseBg = sampleBg(vUv);
+    vec3 col = baseBg;
 
-    // Soft physical drop shadow under glass
-    float shadowMask = smoothstep(0.055, -0.005, d - 0.012);
-    vec3 shadowTint = mix(vec3(0.0, 0.02, 0.06), vec3(0.0), uDark);
-    float shadowStrength = mix(0.095, 0.34, uDark);
-    vec3 col = mix(baseBg, shadowTint, shadowMask * shadowStrength * smoothstep(-0.006, 0.016, d));
+    // 1) Reactive colored ambient aura beneath the floating glass (strictly outside/underneath)
+    if (uGlowStrength > 0.001) {
+      float dAura = mapSDF(p + vec2(0.0, 0.022));
+      float aura = exp(-max(dAura, 0.0) * 8.5) * uGlowStrength;
+      if (uDark < 0.5) {
+        col = mix(col, uGlowColor, clamp(aura * 0.42, 0.0, 0.55));
+      } else {
+        col += uGlowColor * aura * 0.36;
+      }
+    }
 
-    // Inside liquid glass lens
-    float aa = fwidth(d) * 1.15 + 0.0015;
+    // 2) Gravity-offset physical 2-tier drop shadow (tight contact + soft elevation shadow)
+    float dTight = mapSDF(p + vec2(0.0, 0.007));
+    float dDrop = mapSDF(p + vec2(0.0, 0.024));
+    float tightSh = exp(-max(dTight, 0.0) * 72.0);
+    float softSh = exp(-max(dDrop, 0.0) * 18.5);
+    float outsideMask = smoothstep(-0.004, 0.008, d);
+    float shAlpha = (tightSh * 0.085 + softSh * 0.075) * mix(1.0, 1.85, uDark) * mix(1.0, 1.45, uGlassDark * (1.0 - uDark));
+    vec3 shColor = mix(vec3(0.04, 0.06, 0.12), vec3(0.0), uDark);
+    col = mix(col, shColor, clamp(shAlpha * outsideMask, 0.0, 0.55));
+
+    // 3) Inside liquid glass body
+    float aa = fwidth(d) * 1.1 + 0.0012;
     float inside = 1.0 - smoothstep(-aa, aa, d);
 
     if (inside > 0.001) {
       vec2 n = calcNormal(p);
-      float thickness = clamp(-d / 0.085, 0.0, 1.0);
+      float bw = max(uBevelWidth, 0.008);
+      float thickness = clamp(-d / bw, 0.0, 1.0);
       float edgeT = 1.0 - thickness;
-      float bevel = pow(edgeT, 2.05);
+      float bevel = pow(edgeT, 3.15);
 
-      // Analytical convex edge refraction + subtle center radial magnification
+      // Analytical edge-bevel refraction + safe circular lens magnification
       vec2 refractOffset = n * bevel * uRefract / vec2(aspect, 1.0);
-      vec2 centerMag = -n * (1.0 - bevel) * (uRefract * 0.16) / vec2(aspect, 1.0);
-      vec2 uvBase = vUv + refractOffset + centerMag;
+      vec2 magOffset = calcCircleMag(p, aspect);
+      vec2 uvBase = vUv + refractOffset + magOffset;
 
-      // Restrained RGB chromatic dispersion (1.12 / 1.00 / 0.88)
+      // Restrained RGB chromatic dispersion strictly along outer bevel
       vec2 disp = n * bevel * uDispersion / vec2(aspect, 1.0);
       float r = sampleBg(uvBase + disp * 1.12).r;
       float g = sampleBg(uvBase + disp * 1.00).g;
       float b = sampleBg(uvBase - disp * 0.88).b;
 
-      // Subtle frosted multi-tap blur near glass interior
-      vec2 blurStep = vec2(1.4) / uResolution;
-      vec3 blurAvg = (
-        sampleBg(uvBase + vec2(blurStep.x, blurStep.y)) +
-        sampleBg(uvBase + vec2(-blurStep.x, blurStep.y)) +
-        sampleBg(uvBase + vec2(blurStep.x, -blurStep.y)) +
-        sampleBg(uvBase + vec2(-blurStep.x, -blurStep.y))
-      ) * 0.25;
+      vec3 sharpRefract = vec3(r, g, b);
+      vec3 frosted = sampleFrosted(uvBase, uBlurRadius);
+      vec3 refracted = mix(sharpRefract, frosted, uBlurRadius > 0.1 ? 0.48 : 0.0);
 
-      vec3 refracted = mix(vec3(r, g, b), blurAvg, 0.22);
+      if (uGlassDark < 0.5) {
+        // Crystal Light Liquid Glass (pure gallery clarity + airy white frost)
+        vec3 glassBody = mix(vec3(0.99, 0.995, 1.0), vec3(0.16, 0.18, 0.23), uDark * 0.72);
+        refracted = mix(refracted, glassBody, uTintAlpha);
 
-      // Glass body tint
-      vec3 glassBody = mix(vec3(1.0, 1.0, 1.0), vec3(0.14, 0.16, 0.22), uDark);
-      refracted = mix(refracted, glassBody, uTintAlpha);
+        // Dual-direction Fresnel specular rim (crisp overhead light + subtle bottom bounce)
+        vec2 lightA = normalize(vec2(-0.35, 0.94));
+        vec2 lightB = normalize(vec2(0.42, -0.91));
+        float rimBand = smoothstep(0.42, 0.98, edgeT);
+        float specA = pow(max(dot(n, lightA), 0.0), 2.4) * rimBand;
+        float specB = pow(max(dot(n, lightB), 0.0), 3.4) * rimBand * 0.45;
+        float innerWhiteRim = smoothstep(0.008, 0.001, -d) * 0.72;
 
-      // Dual-direction Fresnel specular rims (top-left primary + bottom-right bounce)
-      vec2 lightA = normalize(vec2(-0.62, 0.78));
-      vec2 lightB = normalize(vec2(0.55, -0.83));
-      float rimBand = smoothstep(0.52, 0.99, edgeT);
-      float specA = pow(max(dot(n, lightA), 0.0), 2.8) * rimBand;
-      float specB = pow(max(dot(n, lightB), 0.0), 3.6) * rimBand * 0.48;
+        refracted += vec3(1.0) * (specA * 0.78 + specB * 0.35 + innerWhiteRim * 0.42);
+        refracted += uAccent * pow(edgeT, 4.5) * 0.08;
 
-      // Micro inner caustic accent shimmer
-      float caustic = pow(edgeT, 4.0) * 0.16;
-      vec3 rimCol = mix(vec3(1.0), vec3(0.86, 0.94, 1.0), 0.35);
-      refracted += rimCol * (specA * mix(0.82, 0.58, uDark) + specB * 0.42);
-      refracted += uAccent * caustic * mix(0.32, 0.48, uDark);
+        // Ultra-delicate outer physical contour (never muddy black)
+        float outerRing = smoothstep(0.0038, 0.0, abs(d));
+        vec3 ringCol = mix(vec3(0.12, 0.16, 0.24), vec3(1.0), uDark);
+        refracted = mix(refracted, ringCol, outerRing * mix(0.065, 0.22, uDark));
+      } else {
+        // Obsidian Hardware Liquid Glass (deep mirror black + crisp ice-white top catchlight)
+        vec3 obsidianBase = vec3(0.035, 0.04, 0.055);
+        // Subtle vertical studio gradient inside obsidian glass
+        float topLight = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 obsidianGrad = mix(obsidianBase, vec3(0.10, 0.11, 0.14), pow(topLight, 2.2) * 0.45);
+        // Keep slight edge refraction of background while center is deep glossy obsidian
+        refracted = mix(obsidianGrad, refracted * 0.45 + obsidianBase * 0.55, bevel * 0.55);
 
-      // Hairline physical glass rim
-      float outerRing = smoothstep(0.0055, 0.0, abs(d));
-      vec3 ringCol = mix(vec3(0.0, 0.0, 0.0), vec3(1.0, 1.0, 1.0), uDark);
-      refracted = mix(refracted, ringCol, outerRing * mix(0.11, 0.22, uDark));
+        float rimBand = smoothstep(0.45, 0.99, edgeT);
+        float topSpec = pow(max(dot(n, normalize(vec2(-0.18, 0.98))), 0.0), 2.6) * rimBand;
+        float botBounce = pow(max(dot(n, normalize(vec2(0.25, -0.96))), 0.0), 3.5) * rimBand;
+        float innerRim = smoothstep(0.006, 0.001, -d);
+
+        refracted += vec3(0.92, 0.96, 1.0) * (topSpec * 0.62 + innerRim * 0.14);
+        refracted += mix(vec3(0.45, 0.58, 0.78), uAccent, 0.35) * botBounce * 0.28;
+      }
 
       col = mix(col, refracted, inside);
     }
@@ -225,7 +289,12 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-      const names = ['uBgTex', 'uResolution', 'uTime', 'uDark', 'uSmoothK', 'uRefract', 'uDispersion', 'uTintAlpha', 'uAccent', 'uCount', 'uPosSize', 'uMeta'];
+      const names = [
+        'uBgTex', 'uResolution', 'uTime', 'uDark', 'uGlassDark',
+        'uSmoothK', 'uBevelWidth', 'uRefract', 'uDispersion', 'uBlurRadius',
+        'uTintAlpha', 'uAccent', 'uGlowColor', 'uGlowStrength',
+        'uCount', 'uPosSize', 'uMeta'
+      ];
       names.forEach(n => {
         this.uniforms[n] = gl.getUniformLocation(prog, n);
       });
@@ -246,9 +315,6 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       return { width: this.width, height: this.height, dpr: this.dpr };
     }
 
-    /**
-     * Draw crisp 2D scene behind the glass onto the DPR-scaled offscreen canvas.
-     */
     bakeBackground(drawFn) {
       const ctx = this.bgCtx;
       ctx.save();
@@ -264,10 +330,6 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       }
     }
 
-    /**
-     * Render glass lenses.
-     * Each item in lenses: { x, y, w, h, r, stretchX, circle } in CSS pixels relative to canvas.
-     */
     render(lenses, config = {}) {
       const w = this.width;
       const h = this.height;
@@ -286,10 +348,12 @@ export const LIQUID_GLASS_RUNTIME_JS = `
           } else {
             ctx.roundRect(l.x - l.w / 2, l.y - l.h / 2, l.w, l.h, l.r);
           }
-          ctx.fillStyle = config.dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.42)';
+          ctx.fillStyle = config.glassDark
+            ? 'rgba(12,14,18,0.92)'
+            : config.dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.62)';
           ctx.fill();
-          ctx.lineWidth = 1.25;
-          ctx.strokeStyle = config.dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = config.glassDark || config.dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.07)';
           ctx.stroke();
           ctx.restore();
         }
@@ -307,18 +371,26 @@ export const LIQUID_GLASS_RUNTIME_JS = `
       gl.uniform2f(this.uniforms.uResolution, this.canvas.width, this.canvas.height);
       gl.uniform1f(this.uniforms.uTime, config.time || 0);
       gl.uniform1f(this.uniforms.uDark, config.dark ? 1.0 : 0.0);
-      gl.uniform1f(this.uniforms.uSmoothK, config.smoothK ?? 0.032);
-      gl.uniform1f(this.uniforms.uRefract, config.refract ?? 0.042);
-      gl.uniform1f(this.uniforms.uDispersion, config.dispersion ?? 0.0085);
-      gl.uniform1f(this.uniforms.uTintAlpha, config.tintAlpha ?? (config.dark ? 0.14 : 0.16));
+      gl.uniform1f(this.uniforms.uGlassDark, config.glassDark ? 1.0 : 0.0);
+      gl.uniform1f(this.uniforms.uSmoothK, config.smoothK ?? 0.026);
+      gl.uniform1f(this.uniforms.uBevelWidth, config.bevelWidth ?? 0.032);
+      gl.uniform1f(this.uniforms.uRefract, config.refract ?? 0.022);
+      gl.uniform1f(this.uniforms.uDispersion, config.dispersion ?? 0.0038);
+      gl.uniform1f(this.uniforms.uBlurRadius, config.blurRadius ?? 2.2);
+      gl.uniform1f(this.uniforms.uTintAlpha, config.tintAlpha ?? (config.dark ? 0.16 : 0.24));
+
       const rgb = hexToRgbNorm(config.accent || '#0284c7');
       gl.uniform3f(this.uniforms.uAccent, rgb[0], rgb[1], rgb[2]);
 
-      const count = Math.min(lenses.length, 6);
+      const glowRgb = hexToRgbNorm(config.glowColor || config.accent || '#0284c7');
+      gl.uniform3f(this.uniforms.uGlowColor, glowRgb[0], glowRgb[1], glowRgb[2]);
+      gl.uniform1f(this.uniforms.uGlowStrength, config.glowStrength ?? 0.0);
+
+      const count = Math.min(lenses.length, 8);
       gl.uniform1i(this.uniforms.uCount, count);
 
-      const posData = new Float32Array(24);
-      const metaData = new Float32Array(24);
+      const posData = new Float32Array(32);
+      const metaData = new Float32Array(32);
       for (let i = 0; i < count; i++) {
         const l = lenses[i];
         const nx = (l.x / w - 0.5) * aspect;
@@ -331,7 +403,7 @@ export const LIQUID_GLASS_RUNTIME_JS = `
         posData[i * 4 + 2] = hw;
         posData[i * 4 + 3] = hh;
         metaData[i * 4 + 0] = l.circle ? (l.r / h) : nr;
-        metaData[i * 4 + 1] = 2.05;
+        metaData[i * 4 + 1] = 3.15;
         metaData[i * 4 + 2] = l.stretchX || 1.0;
         metaData[i * 4 + 3] = l.circle ? 1.0 : 0.0;
       }

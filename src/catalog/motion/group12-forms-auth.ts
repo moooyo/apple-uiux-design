@@ -8,152 +8,176 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '液态聚焦六位验证码框',
     titleEn: 'Liquid Focus 6-Digit OTP',
-    summaryZh: '六位安全验证码槽位配备弹簧滑行液态聚焦光环，支持自动键入演示、键盘输入与验证通过后的绿色光晕。',
-    summaryEn: '6-digit OTP boxes featuring a spring-gliding liquid focus halo, autonomous typing demo, and verified Apple-green glow.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '六位悬浮白玻璃安全验证码槽位，配备弹簧滑行液态蓝光聚焦环与居中分隔短横，支持键盘录入与验证通过光晕。',
+    summaryEn: 'Floating 6-digit white-glass OTP slots with a spring-gliding liquid blue focus halo, center dash divider, and verified glow.',
+    tags: ['微交互', '弹簧动画', '交互'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'typeSpeed', labelZh: '键入节奏', labelEn: 'Typing Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.2, step: 0.1, unit: 'x' },
       { key: 'haloStiffness', labelZh: '光环刚度', labelEn: 'Halo Stiffness', type: 'range', defaultValue: 320, min: 160, max: 500, step: 20 },
-      { key: 'accent', labelZh: '聚焦光环色', labelEn: 'Focus Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '聚焦光环色', labelEn: 'Focus Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="lo-card" id="loCard" tabindex="0">
-        <div class="lo-head">
-          <div class="lo-title">Verify Security Code</div>
-          <div class="lo-badge mono" id="loBadge">6-DIGIT OTP</div>
-        </div>
+      <div class="lo-wrap" id="loWrap" tabindex="0">
+        <div class="lo-ambient" id="loAmbient"></div>
         <div class="lo-row" id="loRow">
           <div class="lo-halo" id="loHalo"></div>
           <div class="lo-box tabular" data-i="0"></div>
           <div class="lo-box tabular" data-i="1"></div>
           <div class="lo-box tabular" data-i="2"></div>
+          <div class="lo-dash" aria-hidden="true">–</div>
           <div class="lo-box tabular" data-i="3"></div>
           <div class="lo-box tabular" data-i="4"></div>
           <div class="lo-box tabular" data-i="5"></div>
         </div>
-        <div class="lo-foot">
-          <span class="lo-hint" id="loHint">Click any slot or type digits</span>
-          <button class="lo-reset" id="loReset" type="button">Replay</button>
-        </div>
       </div>
     `,
     css: `
-      .lo-card {
-        width: 404px;
-        padding: 22px 22px 18px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        outline: none;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      [data-theme="dark"] .lo-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      }
-      .lo-head, .lo-foot {
+      .lo-wrap {
+        position: relative;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
+        padding: 28px 24px;
+        outline: none;
       }
-      .lo-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-      .lo-badge {
-        font-size: 10.5px;
-        font-weight: 700;
-        padding: 3px 9px;
+      .lo-ambient {
+        position: absolute;
+        width: 340px;
+        height: 120px;
         border-radius: 999px;
-        background: var(--card-surface);
-        color: var(--ink-2);
-        transition: all 220ms ease;
-      }
-      .lo-badge.ok {
-        background: color-mix(in srgb, var(--apple-green) 16%, transparent);
-        color: var(--apple-green);
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 72%);
+        filter: blur(22px);
+        pointer-events: none;
+        will-change: transform, opacity;
       }
       .lo-row {
         position: relative;
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .lo-dash {
+        width: 14px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 500;
+        color: color-mix(in srgb, var(--ink) 26%, transparent);
+        user-select: none;
+        pointer-events: none;
       }
       .lo-halo {
         position: absolute;
-        top: -3px;
-        left: -3px;
-        height: calc(100% + 6px);
+        top: -2px;
+        left: 0;
+        height: calc(100% + 4px);
         border-radius: 16px;
         border: 2px solid var(--accent);
-        background: color-mix(in srgb, var(--accent) 8%, transparent);
-        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent);
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
+          0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent);
         pointer-events: none;
-        will-change: transform, opacity;
+        z-index: 3;
+        will-change: transform, width, opacity;
       }
       .lo-box {
         position: relative;
         z-index: 2;
-        height: 54px;
-        border-radius: 14px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        width: 56px;
+        height: 62px;
+        border-radius: 15px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow:
+          0 6px 18px rgba(15, 23, 42, 0.05),
+          0 1px 3px rgba(15, 23, 42, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 24px;
         font-weight: 700;
+        color: #0f172a;
         cursor: pointer;
-        transition: border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+        transition: border-color 240ms ease, box-shadow 240ms ease, background 240ms ease;
+        will-change: transform;
+      }
+      [data-theme="dark"] .lo-box {
+        background: rgba(28, 32, 42, 0.92);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .lo-box.empty::after {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: rgba(148, 163, 184, 0.48);
+      }
+      .lo-box.caret::after {
+        content: '';
+        width: 2px;
+        height: 24px;
+        border-radius: 2px;
+        background: var(--accent);
+        animation: loBlink 900ms ease-in-out infinite;
+      }
+      @keyframes loBlink {
+        0%, 45% { opacity: 1; }
+        55%, 100% { opacity: 0.15; }
       }
       .lo-box.verified {
-        border-color: color-mix(in srgb, var(--apple-green) 60%, transparent);
-        box-shadow: 0 0 14px color-mix(in srgb, var(--apple-green) 22%, transparent);
-        color: var(--apple-green);
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 6%, #ffffff);
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent),
+          0 8px 22px color-mix(in srgb, var(--accent) 20%, transparent);
       }
-      .lo-hint { font-size: 11.5px; color: var(--ink-2); }
-      .lo-reset {
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink);
-        padding: 5px 11px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
+      [data-theme="dark"] .lo-box.verified {
+        background: color-mix(in srgb, var(--accent) 14%, rgba(28, 32, 42, 0.95));
       }
     `,
     js: `
-      const card = document.getElementById('loCard');
+      const wrap = document.getElementById('loWrap');
       const row = document.getElementById('loRow');
       const halo = document.getElementById('loHalo');
-      const badge = document.getElementById('loBadge');
-      const hint = document.getElementById('loHint');
-      const resetBtn = document.getElementById('loReset');
+      const ambient = document.getElementById('loAmbient');
       const boxes = Array.from(row.querySelectorAll('.lo-box'));
 
-      const demoCode = ['4', '8', '2', '9', '1', '0'];
-      const vals = ['', '', '', '', '', ''];
+      const demoCode = ['4', '8', '2', '9', '1', '6'];
+      const vals = ['4', '', '', '', '', ''];
       let cursor = 0;
       let verified = false;
 
-      const idle = FORMA.createIdleController(card, 2600);
+      const idle = FORMA.createIdleController(wrap, 2800);
       const haloX = new FORMA.Spring(0, { stiffness: 320, damping: 24 });
+      const haloW = new FORMA.Spring(60, { stiffness: 340, damping: 24 });
       const popSprings = boxes.map(() => new FORMA.Spring(1, { stiffness: 420, damping: 18 }));
+
+      function getSlotRect(idx) {
+        const b = boxes[FORMA.clamp(idx, 0, 5)];
+        return { x: b.offsetLeft - 2, w: b.offsetWidth + 4 };
+      }
 
       function renderBoxes() {
         verified = vals.every((v) => v !== '');
         boxes.forEach((b, i) => {
-          b.textContent = vals[i];
+          const v = vals[i];
+          b.textContent = v;
+          b.classList.toggle('empty', v === '' && i !== cursor);
+          b.classList.toggle('caret', v === '' && i === cursor && !verified);
           b.classList.toggle('verified', verified);
         });
-        badge.textContent = verified ? 'VERIFIED ✓' : '6-DIGIT OTP';
-        badge.classList.toggle('ok', verified);
-        hint.textContent = verified ? 'Code confirmed · Signing in…' : 'Click any slot or type digits';
-        haloX.stiffness = Number(FORMA.params.haloStiffness) || 320;
-        haloX.set(Math.min(cursor, 5));
+        const st = Number(FORMA.params.haloStiffness) || 320;
+        haloX.stiffness = st;
+        haloW.stiffness = st;
+        const target = getSlotRect(cursor);
+        haloX.set(target.x);
+        haloW.set(target.w);
       }
 
       function clearAll() {
@@ -165,16 +189,24 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       boxes.forEach((b, i) => {
         b.addEventListener('click', () => {
           idle.markInput();
-          card.focus();
+          wrap.focus();
+          if (verified) {
+            clearAll();
+            vals[0] = demoCode[0];
+            cursor = 1;
+            popSprings[0].impulse(3.2);
+            renderBoxes();
+            return;
+          }
           cursor = i;
           vals[i] = String((Number(vals[i] || demoCode[i]) + 1) % 10);
-          popSprings[i].impulse(3.5);
+          popSprings[i].impulse(3.6);
           cursor = Math.min(5, i + 1);
           renderBoxes();
         });
       });
 
-      card.addEventListener('keydown', (e) => {
+      wrap.addEventListener('keydown', (e) => {
         if (e.key >= '0' && e.key <= '9') {
           idle.markInput();
           vals[cursor] = e.key;
@@ -189,9 +221,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         }
       });
 
-      resetBtn.addEventListener('click', () => {
-        idle.markInput();
-        clearAll();
+      FORMA.onUpdate(() => renderBoxes());
+      requestAnimationFrame(() => {
+        const r0 = getSlotRect(0);
+        haloX.snap(r0.x);
+        haloW.snap(r0.w);
+        renderBoxes();
       });
 
       let demoStep = -1;
@@ -200,26 +235,42 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const spd = Number(FORMA.params.typeSpeed) || 1.0;
 
         if (idle.idle) {
-          const tick = Math.floor(t * 2.1 * spd) % 10;
+          // 10-step loop: 0..5 fill 6 digits smoothly (~0.42s per digit), 6..8 hold verified glow, 9 reset
+          const tick = Math.floor(t * 2.3 * spd) % 10;
           if (tick !== demoStep) {
             demoStep = tick;
             if (tick === 0) {
-              clearAll();
-            } else if (tick <= 6) {
-              const idx = tick - 1;
-              vals[idx] = demoCode[idx];
-              popSprings[idx].impulse(3.4);
-              cursor = Math.min(5, idx + 1);
+              for (let i = 0; i < 6; i++) vals[i] = i === 0 ? demoCode[0] : '';
+              cursor = 0;
+              popSprings[0].impulse(3.2);
               renderBoxes();
+            } else if (tick >= 1 && tick <= 5) {
+              for (let i = 0; i <= tick; i++) vals[i] = demoCode[i];
+              cursor = tick;
+              popSprings[tick].impulse(3.4);
+              renderBoxes();
+            } else if (tick === 6) {
+              for (let i = 0; i < 6; i++) vals[i] = demoCode[i];
+              cursor = 5;
+              renderBoxes();
+            } else if (tick === 9) {
+              clearAll();
             }
           }
         }
 
         const hx = haloX.step(dt);
-        const boxW = (row.clientWidth - 40) / 6;
-        halo.style.width = (boxW + 6).toFixed(2) + 'px';
-        halo.style.transform = 'translate3d(' + (hx * (boxW + 8)).toFixed(2) + 'px, 0, 0)';
-        halo.style.opacity = verified ? '0' : '1';
+        const hw = haloW.step(dt);
+        const stretch = FORMA.clamp(Math.abs(haloX.velocity) * 0.018, 0, 18);
+        const drawW = hw + stretch;
+        const drawX = hx - stretch * 0.5;
+        halo.style.width = drawW.toFixed(2) + 'px';
+        halo.style.transform = 'translate3d(' + drawX.toFixed(2) + 'px, 0, 0)';
+        halo.style.opacity = verified ? '0.92' : '1';
+
+        const ambShift = (hx - 160) * 0.28;
+        ambient.style.transform = 'translate3d(' + ambShift.toFixed(1) + 'px, 0, 0) scale(' + (verified ? 1.15 : 1) + ')';
+        ambient.style.opacity = verified ? '0.95' : '0.68';
 
         for (let i = 0; i < 6; i++) {
           const sc = popSprings[i].step(dt);
@@ -236,82 +287,161 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '冷光谱密码强度检测条',
     titleEn: 'Cool-Spectrum Password Strength',
-    summaryZh: '密码强度检测条平滑点亮四段冷光谱色阶（弱 → 良 → 强），同步弹性勾选字符长度、数字与符号校验项。',
-    summaryEn: 'Password strength meter cycling Weak -> Good -> Strong across cool spectral segments with live rule ticks.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '深邃曜石玻璃密码胶囊与四段冷光谱冰蓝强度光条，随密钥长度与复杂度流畅点亮弱/良/强等级徽章与底部辉光。',
+    summaryEn: 'Obsidian glass password capsule paired with four luminous cool-spectrum ice-blue strength segments and live grade pill.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'barStiffness', labelZh: '光谱刚度', labelEn: 'Bar Stiffness', type: 'range', defaultValue: 260, min: 140, max: 420, step: 20 },
-      { key: 'accent', labelZh: '强密码绿', labelEn: 'Strong Accent', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '强密码蓝', labelEn: 'Spectrum Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="pm-card" id="pmCard">
-        <div class="pm-head">
-          <span class="pm-label">Create Password</span>
-          <span class="pm-grade mono" id="pmGrade">STRONG</span>
+      <div class="pm-wrap" id="pmWrap">
+        <div class="pm-glow" id="pmGlow"></div>
+        <div class="pm-bar" id="pmBar">
+          <div class="pm-lock" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+          </div>
+          <div class="pm-dots-wrap" id="pmDotsWrap">
+            <div class="pm-dots" id="pmDots"></div>
+            <span class="pm-caret" id="pmCaret"></span>
+          </div>
+          <input class="pm-hidden-input" id="pmInput" type="password" value="Nova#2026!Qx" spellcheck="false" autocomplete="off" aria-label="Password" />
+          <div class="pm-badge mono" id="pmGrade">STRONG</div>
         </div>
-        <div class="pm-input-wrap">
-          <input class="pm-input mono" id="pmInput" type="text" value="Nova#2026!Qx" spellcheck="false" autocomplete="off" />
-        </div>
-        <div class="pm-bars">
+        <div class="pm-segs">
           <div class="pm-seg"><i id="pmB0"></i></div>
           <div class="pm-seg"><i id="pmB1"></i></div>
           <div class="pm-seg"><i id="pmB2"></i></div>
           <div class="pm-seg"><i id="pmB3"></i></div>
         </div>
-        <div class="pm-rules">
-          <span class="pm-rule" id="pmR0"><i>✓</i> 8+ chars</span>
-          <span class="pm-rule" id="pmR1"><i>✓</i> Number</span>
-          <span class="pm-rule" id="pmR2"><i>✓</i> Symbol</span>
-        </div>
       </div>
     `,
     css: `
-      .pm-card {
-        width: 396px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+      .pm-wrap {
+        position: relative;
+        width: 420px;
+        max-width: calc(100vw - 48px);
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 13px;
+        cursor: text;
       }
-      [data-theme="dark"] .pm-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      .pm-glow {
+        position: absolute;
+        left: 10%;
+        right: 10%;
+        top: 6px;
+        bottom: -18px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 72%);
+        filter: blur(26px);
+        pointer-events: none;
+        will-change: opacity, transform;
       }
-      .pm-head {
+      .pm-bar {
+        position: relative;
+        height: 58px;
+        padding: 0 14px 0 18px;
+        border-radius: 17px;
+        background: linear-gradient(180deg, rgba(28, 36, 48, 0.92), rgba(16, 20, 28, 0.96));
+        border: 1px solid rgba(148, 184, 224, 0.18);
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.11),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.35);
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        gap: 13px;
+        overflow: hidden;
       }
-      .pm-label { font-size: 14px; font-weight: 700; }
-      .pm-grade { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
-      .pm-input {
-        width: 100%;
-        padding: 11px 14px;
-        border-radius: 14px;
-        border: 1px solid var(--line-strong);
-        background: var(--card-surface);
-        color: var(--ink);
-        font-size: 15px;
-        outline: none;
-        user-select: text;
-        -webkit-user-select: text;
+      [data-theme="light"] .pm-bar {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.96));
+        border-color: rgba(15, 23, 42, 0.11);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
       }
-      .pm-bars {
+      .pm-lock {
+        color: rgba(186, 206, 230, 0.62);
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      [data-theme="light"] .pm-lock { color: rgba(71, 85, 105, 0.72); }
+      .pm-dots-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .pm-dots {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .pm-dot {
+        width: 6.5px;
+        height: 6.5px;
+        border-radius: 50%;
+        background: #e2f1ff;
+        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+        animation: pmPop 220ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      [data-theme="light"] .pm-dot { background: #0f172a; box-shadow: none; }
+      @keyframes pmPop {
+        0% { transform: scale(0.2); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .pm-caret {
+        width: 1.5px;
+        height: 20px;
+        margin-left: 6px;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--accent) 85%, #ffffff);
+        animation: pmBlink 900ms ease-in-out infinite;
+        flex-shrink: 0;
+      }
+      @keyframes pmBlink {
+        0%, 45% { opacity: 0.95; }
+        55%, 100% { opacity: 0.12; }
+      }
+      .pm-hidden-input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: text;
+      }
+      .pm-badge {
+        position: relative;
+        z-index: 2;
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(125, 211, 252, 0.28);
+        color: #93c5fd;
+        flex-shrink: 0;
+        transition: all 240ms ease;
+      }
+      .pm-segs {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 6px;
+        gap: 10px;
+        padding: 0 2px;
       }
       .pm-seg {
-        height: 7px;
+        height: 6px;
         border-radius: 999px;
-        background: var(--card-surface);
+        background: rgba(148, 163, 184, 0.14);
         overflow: hidden;
+        position: relative;
       }
       .pm-seg i {
         display: block;
@@ -319,38 +449,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         width: 0%;
         border-radius: 999px;
         will-change: width;
+        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
       }
-      .pm-rules {
-        display: flex;
-        gap: 12px;
-        font-size: 11.5px;
-        color: var(--ink-3);
-      }
-      .pm-rule {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: color 200ms ease;
-      }
-      .pm-rule i {
-        width: 15px;
-        height: 15px;
-        border-radius: 50%;
-        background: var(--card-surface);
-        font-style: normal;
-        font-size: 9.5px;
-        font-weight: 800;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: transparent;
-        transition: all 200ms ease;
-      }
-      .pm-rule.ok { color: var(--ink); font-weight: 600; }
-      .pm-rule.ok i { background: var(--accent); color: #ffffff; }
     `,
     js: `
-      const card = document.getElementById('pmCard');
+      const wrap = document.getElementById('pmWrap');
+      const glowEl = document.getElementById('pmGlow');
+      const dotsEl = document.getElementById('pmDots');
       const input = document.getElementById('pmInput');
       const gradeEl = document.getElementById('pmGrade');
       const bars = [
@@ -359,69 +464,122 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         document.getElementById('pmB2'),
         document.getElementById('pmB3')
       ];
-      const rules = [
-        document.getElementById('pmR0'),
-        document.getElementById('pmR1'),
-        document.getElementById('pmR2')
-      ];
 
-      const samples = ['nova', 'Nova2026', 'Nova#2026!Qx'];
-      const idle = FORMA.createIdleController(card, 3200);
+      const idle = FORMA.createIdleController(wrap, 3000);
       const springs = bars.map(() => new FORMA.Spring(0, { stiffness: 260, damping: 24 }));
+      let renderedLen = -1;
       let currentScore = 4;
 
+      function syncDots(len) {
+        const clamped = Math.min(len, 16);
+        if (clamped === renderedLen) return;
+        renderedLen = clamped;
+        dotsEl.textContent = '';
+        for (let i = 0; i < clamped; i++) {
+          const d = document.createElement('span');
+          d.className = 'pm-dot';
+          dotsEl.appendChild(d);
+        }
+      }
+
       function evaluate(val) {
+        syncDots(val.length);
         const hasLen = val.length >= 8;
         const hasNum = /[0-9]/.test(val);
         const hasSym = /[^A-Za-z0-9]/.test(val);
         const hasCase = /[A-Z]/.test(val) && /[a-z]/.test(val);
-        rules[0].classList.toggle('ok', hasLen);
-        rules[1].classList.toggle('ok', hasNum);
-        rules[2].classList.toggle('ok', hasSym);
 
         let score = 0;
         if (val.length > 0) score = 1;
-        if (hasLen) score++;
-        if (hasNum && hasCase) score++;
-        if (hasSym && hasLen) score = 4;
+        if (val.length >= 6 || (hasLen && hasCase)) score = 2;
+        if (hasLen && (hasNum || hasCase)) score = 3;
+        if (val.length >= 10 && hasNum && hasSym) score = 4;
         currentScore = score;
 
         const st = Number(FORMA.params.barStiffness) || 260;
+        const accent = String(FORMA.params.accent || '#38bdf8');
+        const segGradients = [
+          'linear-gradient(90deg, #3b82f6, #60a5fa)',
+          'linear-gradient(90deg, #2563eb, ' + accent + ')',
+          'linear-gradient(90deg, ' + accent + ', #7dd3fc)',
+          'linear-gradient(90deg, #67e8f9, #bae6fd)'
+        ];
+
         for (let i = 0; i < 4; i++) {
           springs[i].stiffness = st;
           springs[i].set(i < score ? 1 : 0);
+          if (score <= 1) {
+            bars[i].style.background = 'linear-gradient(90deg, #94a3b8, #cbd5e1)';
+          } else {
+            bars[i].style.background = segGradients[i];
+          }
         }
 
-        const strongCol = String(FORMA.params.accent || '#34c759');
-        const map = [
-          { t: 'EMPTY', c: 'var(--ink-3)' },
-          { t: 'WEAK', c: '#ff3b30' },
-          { t: 'FAIR', c: '#ff9500' },
-          { t: 'GOOD', c: '#0284c7' },
-          { t: 'STRONG', c: strongCol }
+        const grades = [
+          { t: 'EMPTY', col: '#64748b', bg: 'rgba(100,116,139,0.12)', bd: 'rgba(148,163,184,0.2)' },
+          { t: 'WEAK', col: '#cbd5e1', bg: 'rgba(148,163,184,0.14)', bd: 'rgba(203,213,225,0.28)' },
+          { t: 'FAIR', col: '#93c5fd', bg: 'rgba(59,130,246,0.14)', bd: 'rgba(96,165,250,0.32)' },
+          { t: 'GOOD', col: '#7dd3fc', bg: 'rgba(56,189,248,0.15)', bd: 'rgba(125,211,252,0.36)' },
+          { t: 'STRONG', col: '#bae6fd', bg: 'rgba(56,189,248,0.18)', bd: 'rgba(125,211,252,0.44)' }
         ];
-        gradeEl.textContent = map[score].t;
-        gradeEl.style.color = map[score].c;
-        bars.forEach((b) => { b.style.background = map[score].c; });
+        const g = grades[score];
+        gradeEl.textContent = g.t;
+        gradeEl.style.color = g.col;
+        gradeEl.style.background = g.bg;
+        gradeEl.style.borderColor = g.bd;
       }
 
+      wrap.addEventListener('click', () => {
+        idle.markInput();
+        if (currentScore >= 4) {
+          input.value = 'nova';
+        } else if (currentScore <= 1) {
+          input.value = 'Nova2026';
+        } else {
+          input.value = 'Nova#2026!Qx';
+        }
+        evaluate(input.value);
+        input.focus();
+      });
       input.addEventListener('input', () => { idle.markInput(); evaluate(input.value); });
-      input.addEventListener('focus', () => idle.markInput());
       FORMA.onUpdate(() => evaluate(input.value));
-      evaluate(input.value);
 
+      const demoSequence = [
+        'Nova#2026!Q',
+        'Nova#2026!Qx',
+        'Nova#2026!Qx7',
+        'Nova#2026!Q',
+        'nova',
+        'Nova2026',
+        'Nova#2026!Qx'
+      ];
       let lastIdx = -1;
+      evaluate('Nova#2026!Qx');
+
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
+
         if (idle.idle && document.activeElement !== input) {
-          const idx = Math.floor((t * spd) / 1.7) % samples.length;
-          if (idx !== lastIdx) {
-            lastIdx = idx;
-            input.value = samples[idx];
-            evaluate(samples[idx]);
+          const cycle = (t * spd) % 4.6;
+          let targetStr = 'Nova#2026!Qx';
+          if (cycle < 0.7) targetStr = 'Nova#2026!Q';
+          else if (cycle < 2.4) targetStr = 'Nova#2026!Qx';
+          else if (cycle < 3.1) targetStr = 'Nova2026';
+          else if (cycle < 3.8) targetStr = 'nova';
+          else targetStr = 'Nova#2026!Qx';
+
+          const idxKey = Math.floor(cycle * 4);
+          if (idxKey !== lastIdx) {
+            lastIdx = idxKey;
+            input.value = targetStr;
+            evaluate(targetStr);
           }
         }
+
+        const pulse = 0.78 + Math.sin(t * 2.4) * 0.14;
+        glowEl.style.opacity = (currentScore <= 1 ? 0.25 : pulse * (0.45 + currentScore * 0.14)).toFixed(3);
+
         for (let i = 0; i < 4; i++) {
           const v = FORMA.clamp(springs[i].step(dt), 0, 1);
           bars[i].style.width = (v * 100).toFixed(2) + '%';
@@ -437,102 +595,192 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '磁吸胶囊多选标签框',
     titleEn: 'Elastic Multi-Select Tags',
-    summaryZh: '多选标签在已选区与候选池间弹簧切换，点击胶囊即刻弹跳吸附并同步刷新已选计数徽章。',
-    summaryEn: 'Tag selector chips snapping cleanly between selected and available pool states with tactile spring bounce.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '悬浮白玻璃标签输入框与下方候选胶囊池，点击或演示切换时胶囊沿二维弹簧轨迹弹性飞跃重排。',
+    summaryEn: 'Floating white-glass multi-select tag input where chips fly along smooth 2D spring trajectories between the well and pool.',
+    tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'popStiffness', labelZh: '弹跳刚度', labelEn: 'Pop Stiffness', type: 'range', defaultValue: 360, min: 200, max: 520, step: 20 },
-      { key: 'maxTags', labelZh: '上限数量', labelEn: 'Max Selected', type: 'range', defaultValue: 4, min: 2, max: 6, step: 1 },
-      { key: 'accent', labelZh: '选中胶囊色', labelEn: 'Tag Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'popStiffness', labelZh: '弹跳刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 260, min: 140, max: 460, step: 20 },
+      { key: 'maxTags', labelZh: '上限数量', labelEn: 'Max Selected', type: 'range', defaultValue: 5, min: 2, max: 7, step: 1 },
+      { key: 'accent', labelZh: '聚焦边框色', labelEn: 'Focus Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="et-card" id="etCard">
-        <div class="et-head">
-          <span class="et-title">Skill Tags</span>
-          <span class="et-count mono" id="etCount">2 / 4 selected</span>
+      <div class="et-stage" id="etStage">
+        <div class="et-ambient"></div>
+        <div class="et-well" id="etWell">
+          <div class="et-ghost-flow" id="etWellFlow"></div>
         </div>
-        <div class="et-well" id="etWell"></div>
-        <div class="et-pool-label mono">AVAILABLE POOL</div>
-        <div class="et-pool" id="etPool"></div>
+        <div class="et-pool" id="etPool">
+          <div class="et-ghost-flow et-pool-flow" id="etPoolFlow"></div>
+        </div>
+        <div class="et-layer" id="etLayer"></div>
       </div>
     `,
     css: `
-      .et-card {
-        width: 404px;
-        padding: 18px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+      .et-stage {
+        position: relative;
+        width: 444px;
+        max-width: calc(100vw - 44px);
         display: flex;
         flex-direction: column;
-        gap: 11px;
-      }
-      [data-theme="dark"] .et-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .et-head {
-        display: flex;
-        justify-content: space-between;
         align-items: center;
+        gap: 18px;
+        padding: 10px 0;
       }
-      .et-title { font-size: 14.5px; font-weight: 700; }
-      .et-count { font-size: 11px; color: var(--accent); font-weight: 700; }
+      .et-ambient {
+        position: absolute;
+        top: 6px;
+        width: 390px;
+        height: 150px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
+        filter: blur(24px);
+        pointer-events: none;
+      }
       .et-well {
-        min-height: 46px;
-        padding: 8px;
-        border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        align-items: center;
+        position: relative;
+        width: 100%;
+        min-height: 92px;
+        padding: 13px 15px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 68%, transparent);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
+          0 12px 30px rgba(15, 23, 42, 0.06);
+        transition: min-height 240ms ease;
       }
-      .et-pool-label { font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-3); }
+      [data-theme="dark"] .et-well {
+        background: rgba(24, 28, 38, 0.92);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 18px 38px rgba(0, 0, 0, 0.48);
+      }
       .et-pool {
+        position: relative;
+        width: 100%;
+        min-height: 40px;
+        padding: 2px 8px;
+      }
+      .et-ghost-flow {
         display: flex;
         flex-wrap: wrap;
-        gap: 7px;
+        align-items: center;
+        gap: 9px;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .et-pool-flow {
+        justify-content: center;
+      }
+      .et-ghost {
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+      .et-caret-ghost {
+        width: 2px;
+        height: 22px;
+        margin-left: 2px;
+      }
+      .et-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .et-caret {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 2px;
+        height: 22px;
+        border-radius: 2px;
+        background: var(--accent);
+        animation: etBlink 950ms ease-in-out infinite;
+        will-change: transform;
+      }
+      @keyframes etBlink {
+        0%, 45% { opacity: 0.95; }
+        55%, 100% { opacity: 0.15; }
       }
       .et-chip {
-        border: 1px solid var(--line-strong);
-        background: var(--card-bg);
-        color: var(--ink);
-        padding: 6px 12px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: auto;
+        padding: 6px 13px;
         border-radius: 999px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
+        line-height: 1.25;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        white-space: nowrap;
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid rgba(15, 23, 42, 0.10);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+        transition: background 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
         will-change: transform;
       }
-      .et-chip.sel {
-        background: var(--accent);
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+      [data-theme="dark"] .et-chip {
+        background: rgba(34, 40, 52, 0.94);
+        color: #cbd5e1;
+        border-color: rgba(255, 255, 255, 0.12);
       }
-      .et-x { opacity: 0.78; font-size: 11px; }
+      .et-chip.sel {
+        background: color-mix(in srgb, var(--accent) 11%, #ffffff);
+        color: #0f172a;
+        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 16%, transparent);
+      }
+      [data-theme="dark"] .et-chip.sel {
+        background: color-mix(in srgb, var(--accent) 22%, rgba(24, 30, 42, 0.96));
+        color: #f8fafc;
+      }
+      .et-chip-ico {
+        font-size: 11px;
+        opacity: 0.6;
+        font-weight: 700;
+      }
+      .et-chip.sel .et-chip-ico {
+        color: color-mix(in srgb, var(--accent) 85%, #0284c7);
+        opacity: 0.85;
+      }
     `,
     js: `
-      const card = document.getElementById('etCard');
-      const well = document.getElementById('etWell');
-      const pool = document.getElementById('etPool');
-      const countEl = document.getElementById('etCount');
+      const root = document.getElementById('etStage');
+      const wellFlow = document.getElementById('etWellFlow');
+      const poolFlow = document.getElementById('etPoolFlow');
+      const layer = document.getElementById('etLayer');
 
-      const allTags = ['SwiftUI', 'Motion', 'Metal', 'Spatial', 'Haptics', 'Tokens'];
-      const selected = new Set(['SwiftUI', 'Motion']);
-      const chipMap = new Map();
-      const springs = new Map();
+      const allTags = ['WebGL2', 'Glass', '60fps', 'Optics', 'Minimal', 'Spring', 'Shaders'];
+      let selectedList = ['WebGL2', 'Glass', '60fps', 'Optics'];
 
-      const idle = FORMA.createIdleController(card, 2300);
+      const idle = FORMA.createIdleController(root, 2600);
+      const chipEls = new Map();
+      const ghostEls = new Map();
+      const posX = new Map();
+      const posY = new Map();
+      const scaleSp = new Map();
+
+      const caretGhost = document.createElement('span');
+      caretGhost.className = 'et-caret-ghost';
+      const caretEl = document.createElement('span');
+      caretEl.className = 'et-caret';
+      layer.appendChild(caretEl);
+      const caretX = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+      const caretY = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
 
       allTags.forEach((name) => {
+        const g = document.createElement('span');
+        g.className = 'et-ghost';
+        ghostEls.set(name, g);
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'et-chip';
@@ -540,57 +788,117 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           idle.markInput();
           toggleTag(name);
         });
-        chipMap.set(name, btn);
-        springs.set(name, new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
+        layer.appendChild(btn);
+        chipEls.set(name, btn);
+
+        posX.set(name, new FORMA.Spring(0, { stiffness: 260, damping: 22 }));
+        posY.set(name, new FORMA.Spring(0, { stiffness: 260, damping: 22 }));
+        scaleSp.set(name, new FORMA.Spring(1, { stiffness: 380, damping: 18 }));
       });
 
-      function render() {
-        const max = Math.round(Number(FORMA.params.maxTags) || 4);
-        well.textContent = '';
-        pool.textContent = '';
-        allTags.forEach((name) => {
-          const btn = chipMap.get(name);
-          const isSel = selected.has(name);
-          btn.className = 'et-chip' + (isSel ? ' sel' : '');
-          btn.textContent = isSel ? (name + ' ×') : ('+ ' + name);
-          (isSel ? well : pool).appendChild(btn);
+      function layoutTargets(snap) {
+        const st = Number(FORMA.params.popStiffness) || 260;
+        const selSet = new Set(selectedList);
+
+        wellFlow.textContent = '';
+        poolFlow.textContent = '';
+
+        selectedList.forEach((name) => {
+          const g = ghostEls.get(name);
+          g.textContent = name + ' ×';
+          wellFlow.appendChild(g);
         });
-        countEl.textContent = selected.size + ' / ' + max + ' selected';
+        wellFlow.appendChild(caretGhost);
+
+        allTags.forEach((name) => {
+          if (!selSet.has(name)) {
+            const g = ghostEls.get(name);
+            g.textContent = name + ' +';
+            poolFlow.appendChild(g);
+          }
+        });
+
+        const rootRect = root.getBoundingClientRect();
+        allTags.forEach((name) => {
+          const isSel = selSet.has(name);
+          const btn = chipEls.get(name);
+          btn.className = 'et-chip' + (isSel ? ' sel' : '');
+          btn.innerHTML = '<span>' + name + '</span><span class="et-chip-ico">' + (isSel ? '×' : '+') + '</span>';
+
+          const gr = ghostEls.get(name).getBoundingClientRect();
+          const tx = gr.left - rootRect.left;
+          const ty = gr.top - rootRect.top;
+          const sx = posX.get(name);
+          const sy = posY.get(name);
+          sx.stiffness = st;
+          sy.stiffness = st;
+          if (snap) {
+            sx.snap(tx);
+            sy.snap(ty);
+          } else {
+            sx.set(tx);
+            sy.set(ty);
+          }
+        });
+
+        const cr = caretGhost.getBoundingClientRect();
+        const cx = cr.left - rootRect.left;
+        const cy = cr.top - rootRect.top;
+        caretX.stiffness = st;
+        caretY.stiffness = st;
+        if (snap) {
+          caretX.snap(cx);
+          caretY.snap(cy);
+        } else {
+          caretX.set(cx);
+          caretY.set(cy);
+        }
       }
 
       function toggleTag(name) {
-        const max = Math.round(Number(FORMA.params.maxTags) || 4);
-        const sp = springs.get(name);
-        sp.stiffness = Number(FORMA.params.popStiffness) || 360;
-        if (selected.has(name)) {
-          if (selected.size > 1) selected.delete(name);
-        } else if (selected.size < max) {
-          selected.add(name);
+        const max = Math.round(Number(FORMA.params.maxTags) || 5);
+        const idx = selectedList.indexOf(name);
+        if (idx >= 0) {
+          if (selectedList.length > 1) selectedList.splice(idx, 1);
+        } else if (selectedList.length < max) {
+          selectedList.push(name);
         }
-        sp.snap(0.76);
+        const sp = scaleSp.get(name);
+        sp.snap(0.86);
         sp.set(1);
-        sp.impulse(4.2);
-        render();
+        sp.impulse(3.2);
+        chipEls.get(name).style.zIndex = '10';
+        layoutTargets(false);
       }
 
-      FORMA.onUpdate(render);
-      render();
+      FORMA.onUpdate(() => layoutTargets(false));
+      requestAnimationFrame(() => layoutTargets(true));
 
-      const demoOrder = ['Metal', 'Spatial', 'Motion', 'Haptics', 'Metal', 'Tokens'];
+      const demoScript = ['Minimal', 'Glass', 'Spring', 'Optics', 'Glass', 'Shaders'];
       let lastStep = -1;
+
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const step = Math.floor(t / 1.35) % demoOrder.length;
-          if (step !== lastStep) {
+          const step = Math.floor(t / 1.0) % demoScript.length;
+          if (step !== lastStep && t > 0.7) {
             lastStep = step;
-            toggleTag(demoOrder[step]);
+            toggleTag(demoScript[step]);
           }
         }
         allTags.forEach((name) => {
-          const sc = springs.get(name).step(dt);
-          chipMap.get(name).style.transform = 'scale(' + sc.toFixed(3) + ')';
+          const x = posX.get(name).step(dt);
+          const y = posY.get(name).step(dt);
+          const sc = scaleSp.get(name).step(dt);
+          const btn = chipEls.get(name);
+          btn.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0) scale(' + sc.toFixed(3) + ')';
+          if (Math.abs(posX.get(name).velocity) < 5 && Math.abs(posY.get(name).velocity) < 5) {
+            btn.style.zIndex = '2';
+          }
         });
+        const cx = caretX.step(dt);
+        const cy = caretY.step(dt);
+        caretEl.style.transform = 'translate3d(' + cx.toFixed(2) + 'px, ' + cy.toFixed(2) + 'px, 0)';
       });
     `,
   },
@@ -602,8 +910,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '扫描线生物识别校验环',
     titleEn: 'Biometric Laser Scan Ring',
-    summaryZh: '暗黑曜石环形生物识别仪，冷蓝激光扫描线掠过指纹纹路后精准收敛为 Apple-Green 通过对勾。',
-    summaryEn: 'Dark circular biometric scanner sweeping a cold-blue laser beam before locking into an Apple-green checkmark.',
+    summaryZh: '暗黑曜石表盘级生物识别扫描环，60 道外圈刻度逐格点亮，竖向冷蓝激光束掠过指纹纹路后收敛为冰蓝校验对勾。',
+    summaryEn: 'Dark precision biometric dial with 60 radial ticks, sweeping vertical cold-blue laser line across fingerprint ridges, locking into a luminous checkmark.',
     tags: ['微交互', '暗黑质感', '弹簧动画'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
@@ -614,142 +922,231 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     ],
     html: `
       <div class="br-wrap" id="brWrap">
-        <div class="br-orb" id="brOrb">
-          <canvas class="br-canvas" id="brCanvas" width="164" height="164"></canvas>
-        </div>
-        <div class="br-status mono" id="brStatus">SCANNING BIOMETRIC ID…</div>
+        <canvas class="br-canvas" id="brCanvas" width="248" height="248"></canvas>
       </div>
     `,
     css: `
       .br-wrap {
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-        cursor: pointer;
-      }
-      .br-orb {
-        width: 164px;
-        height: 164px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #1d2029, #0c0d11 72%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        display: flex;
         align-items: center;
         justify-content: center;
+        cursor: pointer;
         will-change: transform;
       }
-      .br-canvas { width: 164px; height: 164px; display: block; }
-      .br-status {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        color: var(--ink-2);
+      .br-canvas {
+        width: 248px;
+        height: 248px;
+        display: block;
       }
     `,
     js: `
       const wrap = document.getElementById('brWrap');
-      const orb = document.getElementById('brOrb');
-      const statusEl = document.getElementById('brStatus');
       const canvas = document.getElementById('brCanvas');
       const ctx = canvas.getContext('2d');
 
+      const SIZE = 248;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 164 * dpr;
-      canvas.height = 164 * dpr;
+      canvas.width = SIZE * dpr;
+      canvas.height = SIZE * dpr;
       ctx.scale(dpr, dpr);
 
-      const idle = FORMA.createIdleController(wrap, 2400);
+      const idle = FORMA.createIdleController(wrap, 2800);
       const pop = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
-      let phase = 0;
+      let phase = 0.08;
 
       wrap.addEventListener('click', () => {
         idle.markInput();
-        phase = 0;
-        pop.impulse(-1.8);
+        phase = phase >= 0.72 ? 0.02 : 0.78;
+        pop.impulse(-1.4);
       });
+
+      const ridgeSpecs = [
+        { rx: 11, ry: 15, segs: [[-2.3, 0.9], [1.4, 2.8]] },
+        { rx: 18, ry: 23, segs: [[-2.7, -0.4], [0.1, 1.9], [2.4, 3.1]] },
+        { rx: 25, ry: 31, segs: [[-2.9, -1.1], [-0.6, 1.3], [1.8, 2.9]] },
+        { rx: 32, ry: 39, segs: [[-2.5, -0.2], [0.3, 2.2], [2.7, 3.2]] },
+        { rx: 39, ry: 47, segs: [[-2.8, -1.2], [-0.7, 0.8], [1.3, 2.7]] },
+        { rx: 46, ry: 54, segs: [[-2.2, -0.3], [0.4, 1.9]] }
+      ];
 
       FORMA.createLoop(({ dt }) => {
         const spd = Number(FORMA.params.scanSpeed) || 1.0;
         const glow = Number(FORMA.params.beamGlow) || 1.0;
         const accent = String(FORMA.params.accent || '#38bdf8');
 
-        phase += dt * spd * 0.34;
-        if (phase > 1.38 && idle.idle) phase = 0;
+        phase += dt * spd * 0.27;
+        if (phase > 1.35 && idle.idle) phase = 0;
 
-        const done = phase >= 0.78;
-        const scanP = FORMA.clamp(phase / 0.78, 0, 1);
-        const checkP = FORMA.smoothstep(0.78, 0.98, phase);
-
-        statusEl.textContent = done ? 'IDENTITY VERIFIED ✓' : 'SCANNING BIOMETRIC ID…';
-        statusEl.style.color = done ? '#30d158' : accent;
+        const done = phase >= 0.74;
+        const scanP = FORMA.clamp(phase / 0.74, 0, 1);
+        const checkP = FORMA.smoothstep(0.74, 0.98, phase);
+        const fadeOutFP = 1 - FORMA.smoothstep(0.70, 0.80, phase);
 
         const sc = pop.step(dt);
-        orb.style.transform = 'scale(' + sc.toFixed(3) + ')';
+        wrap.style.transform = 'scale(' + sc.toFixed(3) + ')';
 
-        ctx.clearRect(0, 0, 164, 164);
-        const cx = 82;
-        const cy = 82;
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        const cx = SIZE * 0.5;
+        const cy = SIZE * 0.5;
 
-        // Outer progress arc
+        // Atmospheric radial halo
+        const aura = ctx.createRadialGradient(cx, cy, 46, cx, cy, 118);
+        aura.addColorStop(0, done ? 'rgba(56, 189, 248, 0.20)' : 'rgba(56, 189, 248, 0.13)');
+        aura.addColorStop(0.65, 'rgba(30, 58, 138, 0.06)');
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy, 66, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-        ctx.lineWidth = 3;
+        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer fine faint guide circle
+        ctx.beginPath();
+        ctx.arc(cx, cy, 94, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 184, 224, 0.08)';
+        ctx.lineWidth = 1;
         ctx.stroke();
 
+        // 60 radial precision tick marks
+        const tickCount = 60;
+        const litTicks = Math.floor(scanP * tickCount);
+        for (let i = 0; i < tickCount; i++) {
+          const ang = -Math.PI / 2 + (i / tickCount) * Math.PI * 2;
+          const isMajor = i % 5 === 0;
+          const r1 = 76;
+          const r2 = isMajor ? 87 : 83;
+          const isLit = i <= litTicks;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          ctx.strokeStyle = isLit ? accent : 'rgba(148, 184, 224, 0.14)';
+          ctx.globalAlpha = isLit ? (isMajor ? 0.92 : 0.65) : 1;
+          ctx.lineWidth = isMajor ? 1.6 : 1.1;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Inner obsidian glass disc
+        const discGrad = ctx.createRadialGradient(cx - 18, cy - 20, 8, cx, cy, 70);
+        discGrad.addColorStop(0, done ? 'rgba(30, 58, 88, 0.72)' : 'rgba(36, 44, 58, 0.72)');
+        discGrad.addColorStop(0.7, 'rgba(14, 18, 26, 0.94)');
+        discGrad.addColorStop(1, 'rgba(8, 11, 16, 0.98)');
         ctx.beginPath();
-        ctx.arc(cx, cy, 66, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * scanP);
-        ctx.strokeStyle = done ? '#30d158' : accent;
-        ctx.lineWidth = 3.2;
+        ctx.arc(cx, cy, 67, 0, Math.PI * 2);
+        ctx.fillStyle = discGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Circular progress arc + comet head
+        const startA = -Math.PI / 2;
+        const endA = startA + Math.PI * 2 * scanP;
+        ctx.save();
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 14 * glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 67, startA, endA);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         ctx.stroke();
+        if (!done && scanP > 0.02) {
+          const hx = cx + Math.cos(endA) * 67;
+          const hy = cy + Math.sin(endA) * 67;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fill();
+        }
+        ctx.restore();
 
-        if (!done) {
-          // Concentric biometric print arcs
-          for (let r = 12; r <= 40; r += 7) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, -Math.PI * 0.82, Math.PI * 0.42);
-            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, Math.PI * 0.58, Math.PI * 1.04);
-            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-            ctx.stroke();
-          }
-
-          // Sweeping cold-blue laser beam
-          const beamY = 38 + (Math.sin(scanP * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5) * 88;
-          const beamGrad = ctx.createLinearGradient(0, beamY - 18, 0, beamY + 18);
-          beamGrad.addColorStop(0, 'transparent');
-          beamGrad.addColorStop(0.5, accent);
-          beamGrad.addColorStop(1, 'transparent');
+        // Fingerprint ridges + sweeping vertical laser beam
+        if (fadeOutFP > 0.01) {
           ctx.save();
           ctx.beginPath();
-          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 58, 0, Math.PI * 2);
           ctx.clip();
-          ctx.globalAlpha = 0.28 * glow;
-          ctx.fillStyle = beamGrad;
-          ctx.fillRect(24, beamY - 18, 116, 36);
-          ctx.globalAlpha = 0.95;
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 2;
+
+          // Horizontal sweeping vertical laser X
+          const sweepOsc = Math.sin(scanP * Math.PI * 2.5 - Math.PI * 0.45);
+          const beamX = cx + sweepOsc * 48;
+
+          // Base fingerprint ridges
+          ctx.globalAlpha = fadeOutFP;
+          for (const rd of ridgeSpecs) {
+            for (const [a1, a2] of rd.segs) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy + 4, rd.rx, rd.ry, 0, a1, a2);
+              ctx.strokeStyle = 'rgba(148, 176, 206, 0.28)';
+              ctx.lineWidth = 2.1;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+          }
+
+          // Illuminated ridges near the sweeping vertical laser
+          ctx.save();
           ctx.beginPath();
-          ctx.moveTo(28, beamY);
-          ctx.lineTo(136, beamY);
-          ctx.stroke();
+          ctx.rect(beamX - 26, cy - 64, 52, 128);
+          ctx.clip();
+          for (const rd of ridgeSpecs) {
+            for (const [a1, a2] of rd.segs) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy + 4, rd.rx, rd.ry, 0, a1, a2);
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 2.2;
+              ctx.globalAlpha = fadeOutFP * 0.85;
+              ctx.stroke();
+            }
+          }
           ctx.restore();
-        } else {
-          // Verified checkmark
+
+          // Vertical laser glow & bright core line
+          const bGrad = ctx.createLinearGradient(beamX - 24, 0, beamX + 24, 0);
+          bGrad.addColorStop(0, 'transparent');
+          bGrad.addColorStop(0.5, accent);
+          bGrad.addColorStop(1, 'transparent');
+          ctx.globalAlpha = fadeOutFP * 0.28 * glow;
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(beamX - 24, cy - 62, 48, 124);
+
+          ctx.globalAlpha = fadeOutFP * 0.95;
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 12 * glow;
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.arc(cx, cy, 42, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(48, 209, 88, 0.14)';
+          ctx.moveTo(beamX, cy - 58);
+          ctx.lineTo(beamX, cy + 58);
+          ctx.stroke();
+
+          // Bright pinpoint node on laser
+          const nodeY = cy + Math.cos(scanP * Math.PI * 5) * 18;
+          ctx.beginPath();
+          ctx.arc(beamX, nodeY, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Verified luminous checkmark
+        if (checkP > 0.01) {
+          ctx.save();
+          const cGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
+          cGlow.addColorStop(0, 'rgba(56, 189, 248, ' + (0.28 * checkP).toFixed(3) + ')');
+          cGlow.addColorStop(1, 'transparent');
+          ctx.fillStyle = cGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 48, 0, Math.PI * 2);
           ctx.fill();
 
-          const x1 = 62, y1 = 83, x2 = 76, y2 = 97, x3 = 104, y3 = 68;
+          const x1 = cx - 22, y1 = cy + 2;
+          const x2 = cx - 5, y2 = cy + 18;
+          const x3 = cx + 25, y3 = cy - 16;
+
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 16 * glow;
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           if (checkP < 0.42) {
@@ -760,11 +1157,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
             ctx.lineTo(x2, y2);
             ctx.lineTo(FORMA.lerp(x2, x3, u), FORMA.lerp(y2, y3, u));
           }
-          ctx.strokeStyle = '#30d158';
+          ctx.strokeStyle = '#bae6fd';
           ctx.lineWidth = 4.2;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
+          ctx.restore();
         }
       });
     `,
@@ -777,21 +1175,22 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '磨砂玻璃滚轮日期选择器',
     titleEn: '3D Frosted Date Wheel',
-    summaryZh: '三列透视圆柱体滚轮日期选择器，中央磨砂放大视窗精准卡位月/日/年，支持滚轮与拖拽惯性吸附。',
-    summaryEn: 'Perspective 3D cylindrical frosted date picker wheel smoothly snapping across month, day, and year detents.',
+    summaryZh: '纯粹三列 3D 圆柱透视磨砂日期滚轮，顶部微排月/日/年标尺与中央冰蓝放大镜视窗，支持拖拽与点击惯性卡位。',
+    summaryEn: 'Pure 3-column cylindrical 3D frosted date wheel with micro MONTH/DAY/YEAR labels and an ice-blue central lens.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'wheelStiffness', labelZh: '吸附刚度', labelEn: 'Detent Stiffness', type: 'range', defaultValue: 220, min: 120, max: 360, step: 20 },
-      { key: 'curveDepth', labelZh: '3D 曲率', labelEn: '3D Curvature', type: 'range', defaultValue: 24, min: 10, max: 38, step: 2, unit: '°' },
-      { key: 'accent', labelZh: '视窗高光', labelEn: 'Lens Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'curveDepth', labelZh: '3D 曲率', labelEn: '3D Curvature', type: 'range', defaultValue: 22, min: 10, max: 38, step: 2, unit: '°' },
+      { key: 'accent', labelZh: '视窗高光', labelEn: 'Lens Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="fw-card" id="fwCard">
-        <div class="fw-head">
-          <span class="fw-title">Schedule Release</span>
-          <span class="fw-readout mono" id="fwReadout">DEC 16, 2026</span>
+        <div class="fw-cols-head">
+          <span>MONTH</span>
+          <span>DAY</span>
+          <span>YEAR</span>
         </div>
         <div class="fw-wheel-box" id="fwBox">
           <div class="fw-lens"></div>
@@ -803,50 +1202,66 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     `,
     css: `
       .fw-card {
+        position: relative;
         width: 392px;
-        padding: 18px 22px 20px;
+        max-width: calc(100vw - 44px);
+        padding: 16px 18px 18px;
         border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        box-shadow:
+          0 20px 50px rgba(15, 23, 42, 0.07),
+          0 2px 8px rgba(15, 23, 42, 0.03),
+          inset 0 1px 0 #ffffff;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
       }
       [data-theme="dark"] .fw-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: rgba(24, 28, 38, 0.94);
+        border-color: rgba(255, 255, 255, 0.10);
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       }
-      .fw-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+      .fw-cols-head {
+        display: grid;
+        grid-template-columns: 1fr 0.85fr 1fr;
+        text-align: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: rgba(148, 163, 184, 0.85);
+        padding: 2px 8px 4px;
       }
-      .fw-title { font-size: 14.5px; font-weight: 700; }
-      .fw-readout { font-size: 11.5px; font-weight: 700; color: var(--accent); }
       .fw-wheel-box {
         position: relative;
-        height: 152px;
+        height: 176px;
         display: grid;
-        grid-template-columns: 1.2fr 0.8fr 1fr;
-        border-radius: 18px;
-        background: var(--card-surface);
+        grid-template-columns: 1fr 0.85fr 1fr;
+        border-radius: 16px;
         overflow: hidden;
-        mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-        perspective: 420px;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+        perspective: 460px;
         touch-action: none;
       }
       .fw-lens {
         position: absolute;
-        left: 8px;
-        right: 8px;
+        left: 6px;
+        right: 6px;
         top: 50%;
-        height: 36px;
-        margin-top: -18px;
-        border-radius: 11px;
-        background: color-mix(in srgb, var(--accent) 11%, var(--card-bg));
-        border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+        height: 40px;
+        margin-top: -20px;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--accent) 9%, rgba(241, 245, 249, 0.55));
+        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        box-shadow:
+          0 4px 16px color-mix(in srgb, var(--accent) 12%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
         pointer-events: none;
+      }
+      [data-theme="dark"] .fw-lens {
+        background: color-mix(in srgb, var(--accent) 16%, rgba(30, 38, 52, 0.7));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
       .fw-col {
         position: relative;
@@ -858,22 +1273,23 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         left: 0;
         right: 0;
         top: 50%;
-        height: 34px;
-        margin-top: -17px;
+        height: 36px;
+        margin-top: -18px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 15.5px;
-        font-weight: 600;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
         font-variant-numeric: tabular-nums;
-        color: var(--ink);
+        color: #0f172a;
         pointer-events: none;
         will-change: transform, opacity;
       }
+      [data-theme="dark"] .fw-item { color: #f8fafc; }
     `,
     js: `
       const card = document.getElementById('fwCard');
-      const readout = document.getElementById('fwReadout');
       const colEls = [
         document.getElementById('fwCol0'),
         document.getElementById('fwCol1'),
@@ -881,13 +1297,13 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       ];
 
       const lists = [
-        ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
-        ['12', '13', '14', '15', '16', '17', '18', '19', '20', '21'],
+        ['SEP', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR'],
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09'],
         ['2024', '2025', '2026', '2027', '2028']
       ];
       const springs = [
-        new FORMA.Spring(4, { stiffness: 220, damping: 24 }),
-        new FORMA.Spring(4, { stiffness: 220, damping: 24 }),
+        new FORMA.Spring(3, { stiffness: 220, damping: 24 }),
+        new FORMA.Spring(1, { stiffness: 220, damping: 24 }),
         new FORMA.Spring(2, { stiffness: 220, damping: 24 })
       ];
 
@@ -916,7 +1332,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         });
         col.addEventListener('pointermove', (e) => {
           if (dragCol !== ci) return;
-          const dy = (startY - e.clientY) / 30;
+          const dy = (startY - e.clientY) / 34;
           springs[ci].set(FORMA.clamp(startVal + dy, 0, lists[ci].length - 1));
         });
         const end = () => {
@@ -937,47 +1353,47 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       });
 
       const demoTargets = [
-        [4, 4, 2],
-        [5, 6, 3],
-        [2, 2, 2],
-        [4, 8, 2]
+        [3, 1, 2],
+        [3, 3, 2],
+        [3, 4, 2],
+        [3, 5, 2],
+        [4, 2, 3]
       ];
       let lastDemo = -1;
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const st = Number(FORMA.params.wheelStiffness) || 220;
-        const depth = Number(FORMA.params.curveDepth) || 24;
+        const depth = Number(FORMA.params.curveDepth) || 22;
 
         if (idle.idle && dragCol < 0) {
-          const idx = Math.floor(t / 1.9) % demoTargets.length;
+          const idx = Math.floor(t / 1.15) % demoTargets.length;
           if (idx !== lastDemo) {
             lastDemo = idx;
             for (let c = 0; c < 3; c++) springs[c].set(demoTargets[idx][c]);
           }
         }
 
-        const picked = [];
         for (let c = 0; c < 3; c++) {
           springs[c].stiffness = st;
           const pos = springs[c].step(dt);
-          picked.push(lists[c][FORMA.clamp(Math.round(pos), 0, lists[c].length - 1)]);
           for (let i = 0; i < lists[c].length; i++) {
             const diff = i - pos;
             const el = itemEls[c][i];
-            if (Math.abs(diff) > 3.1) {
+            if (Math.abs(diff) > 3.0) {
               el.style.opacity = '0';
               continue;
             }
-            const y = diff * 32;
+            const y = diff * 35;
             const rx = -diff * depth;
-            const sc = 1 - Math.abs(diff) * 0.08;
-            const op = FORMA.clamp(1 - Math.abs(diff) * 0.34, 0.12, 1);
+            const sc = 1 - Math.abs(diff) * 0.11;
+            const absD = Math.abs(diff);
+            const op = absD < 0.35 ? 1 : FORMA.clamp(0.42 - (absD - 0.35) * 0.16, 0.08, 0.42);
             el.style.opacity = op.toFixed(3);
+            el.style.fontWeight = absD < 0.45 ? '700' : '500';
             el.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) rotateX(' + rx.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
           }
         }
-        readout.textContent = picked[0].toUpperCase() + ' ' + picked[1] + ', ' + picked[2];
       });
     `,
   },
@@ -989,163 +1405,248 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '区号国别联动输入框',
     titleEn: 'Country Dial-Code Input',
-    summaryZh: '切换国别区号（+1 / +86 / +81）时同步弹性重排号码分组掩码与格式示例，输入体验清脆无抖动。',
-    summaryEn: 'Country dial-code selector smoothly switching phone formatting masks across +1, +86, and +81.',
+    summaryZh: '悬浮白玻璃胶囊手机号输入条，切换国别区号（UK +44 / JP +81 / US +1 / CN +86）时区号与号码分组同步滚轮翻转并点亮右侧校验对勾。',
+    summaryEn: 'Floating white-glass phone pill bar whose country code and formatted number cross-roll vertically across UK, JP, US, and CN formats.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'snapStiffness', labelZh: '切换刚度', labelEn: 'Switch Stiffness', type: 'range', defaultValue: 320, min: 180, max: 480, step: 20 },
-      { key: 'accent', labelZh: '聚焦边框色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'snapStiffness', labelZh: '切换刚度', labelEn: 'Roll Stiffness', type: 'range', defaultValue: 260, min: 140, max: 440, step: 20 },
+      { key: 'accent', labelZh: '聚焦边框色', labelEn: 'Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="pc-card" id="pcCard">
-        <div class="pc-pills" id="pcPills">
-          <div class="pc-thumb" id="pcThumb"></div>
-          <button class="pc-tab active" data-i="0" type="button">US +1</button>
-          <button class="pc-tab" data-i="1" type="button">CN +86</button>
-          <button class="pc-tab" data-i="2" type="button">JP +81</button>
+      <div class="pc-wrap" id="pcWrap">
+        <div class="pc-ambient"></div>
+        <div class="pc-bar" id="pcBar">
+          <button class="pc-selector" id="pcSelector" type="button" aria-label="Switch Country">
+            <svg class="pc-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.8 12h18.4"></path>
+              <path d="M12 2.5a14 14 0 0 1 0 19"></path>
+              <path d="M12 2.5a14 14 0 0 0 0 19"></path>
+            </svg>
+            <div class="pc-code-reel" id="pcCodeReel"></div>
+            <svg class="pc-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+          <div class="pc-num-reel" id="pcNumReel"></div>
+          <div class="pc-check" id="pcCheck" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
         </div>
-        <div class="pc-field">
-          <span class="pc-dial mono" id="pcDial">+1</span>
-          <span class="pc-sep"></span>
-          <div class="pc-num mono" id="pcNum">(415) 890-4210</div>
-        </div>
-        <div class="pc-mask mono" id="pcMask">MASK: (###) ###-#### · UNITED STATES</div>
       </div>
     `,
     css: `
-      .pc-card {
-        width: 404px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-theme="dark"] .pc-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .pc-pills {
+      .pc-wrap {
         position: relative;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        padding: 3px;
-        border-radius: 12px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
-      }
-      .pc-thumb {
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        height: calc(100% - 6px);
-        border-radius: 9px;
-        background: var(--card-bg);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
-        will-change: transform;
-      }
-      .pc-tab {
-        position: relative;
-        z-index: 2;
-        border: 0;
-        background: transparent;
-        padding: 7px 0;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--ink-2);
-        cursor: pointer;
-      }
-      .pc-tab.active { color: var(--ink); }
-      .pc-field {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 13px 16px;
-        border-radius: 16px;
-        background: var(--card-surface);
+        justify-content: center;
+        padding: 20px;
+      }
+      .pc-ambient {
+        position: absolute;
+        width: 390px;
+        height: 92px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 72%);
+        filter: blur(22px);
+        pointer-events: none;
+      }
+      .pc-bar {
+        position: relative;
+        width: 432px;
+        max-width: calc(100vw - 44px);
+        height: 62px;
+        padding: 8px 12px 8px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 42%, rgba(148, 163, 184, 0.25));
+        box-shadow:
+          0 14px 36px rgba(15, 23, 42, 0.07),
+          0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent),
+          inset 0 1px 0 #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      [data-theme="dark"] .pc-bar {
+        background: rgba(24, 28, 38, 0.94);
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .pc-selector {
+        height: 44px;
+        padding: 0 12px 0 13px;
+        border-radius: 999px;
         border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+        background: color-mix(in srgb, var(--accent) 7%, #ffffff);
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 14%, transparent);
       }
-      .pc-dial {
-        font-size: 16px;
-        font-weight: 800;
-        color: var(--accent);
-        min-width: 34px;
+      [data-theme="dark"] .pc-selector {
+        background: color-mix(in srgb, var(--accent) 16%, rgba(28, 34, 46, 0.95));
+        color: #f8fafc;
       }
-      .pc-sep {
-        width: 1px;
-        height: 22px;
-        background: var(--line-strong);
+      .pc-globe { color: var(--accent); flex-shrink: 0; }
+      .pc-chev { color: rgba(100, 116, 139, 0.8); flex-shrink: 0; }
+      .pc-code-reel {
+        position: relative;
+        width: 58px;
+        height: 28px;
+        overflow: hidden;
       }
-      .pc-num {
-        font-size: 18px;
+      .pc-code-item {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
         font-weight: 700;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
         will-change: transform, opacity;
       }
-      .pc-mask {
-        font-size: 10.5px;
-        letter-spacing: 0.08em;
-        color: var(--ink-3);
+      .pc-code-item span {
+        color: color-mix(in srgb, var(--accent) 88%, #0284c7);
+        margin-left: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pc-num-reel {
+        position: relative;
+        flex: 1;
+        height: 30px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .pc-num-item {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        font-size: 16.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        color: #0f172a;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+      [data-theme="dark"] .pc-num-item { color: #f8fafc; }
+      .pc-caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 18px;
+        margin-left: 3px;
+        background: rgba(100, 116, 139, 0.55);
+        animation: pcBlink 950ms ease-in-out infinite;
+      }
+      @keyframes pcBlink {
+        0%, 45% { opacity: 0.9; }
+        55%, 100% { opacity: 0.15; }
+      }
+      .pc-check {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 13%, transparent);
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        color: color-mix(in srgb, var(--accent) 90%, #0284c7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        will-change: transform;
       }
     `,
     js: `
-      const card = document.getElementById('pcCard');
-      const pills = document.getElementById('pcPills');
-      const thumb = document.getElementById('pcThumb');
-      const dialEl = document.getElementById('pcDial');
-      const numEl = document.getElementById('pcNum');
-      const maskEl = document.getElementById('pcMask');
-      const tabs = Array.from(pills.querySelectorAll('.pc-tab'));
+      const wrap = document.getElementById('pcWrap');
+      const selector = document.getElementById('pcSelector');
+      const codeReel = document.getElementById('pcCodeReel');
+      const numReel = document.getElementById('pcNumReel');
+      const checkEl = document.getElementById('pcCheck');
 
       const regions = [
-        { dial: '+1', num: '(415) 890-4210', mask: 'MASK: (###) ###-#### · UNITED STATES' },
-        { dial: '+86', num: '138 0013 8000', mask: 'MASK: ### #### #### · CHINA MAINLAND' },
-        { dial: '+81', num: '090-4820-1924', mask: 'MASK: ###-####-#### · JAPAN' }
+        { code: 'UK', dial: '+44', num: '7911 123456' },
+        { code: 'JP', dial: '+81', num: '90-4120-8835' },
+        { code: 'US', dial: '+1', num: '(415) 890-4210' },
+        { code: 'CN', dial: '+86', num: '138 0013 8000' }
       ];
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const slide = new FORMA.Spring(0, { stiffness: 320, damping: 24 });
-      const nudge = new FORMA.Spring(0, { stiffness: 360, damping: 20 });
-      let idx = 0;
+      const codeEls = regions.map((r) => {
+        const el = document.createElement('div');
+        el.className = 'pc-code-item';
+        el.innerHTML = r.code + '<span>' + r.dial + '</span>';
+        codeReel.appendChild(el);
+        return el;
+      });
+      const numEls = regions.map((r) => {
+        const el = document.createElement('div');
+        el.className = 'pc-num-item';
+        el.innerHTML = r.num + '<i class="pc-caret"></i>';
+        numReel.appendChild(el);
+        return el;
+      });
+
+      const idle = FORMA.createIdleController(wrap, 2600);
+      const roll = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+      const checkPop = new FORMA.Spring(1, { stiffness: 420, damping: 18 });
+      let currentIdx = 0;
       let lastCycle = -1;
 
       function pick(i) {
-        idx = i;
-        slide.stiffness = Number(FORMA.params.snapStiffness) || 320;
-        slide.set(i);
-        nudge.snap(8);
-        nudge.set(0);
-        tabs.forEach((t, ti) => t.classList.toggle('active', ti === i));
-        dialEl.textContent = regions[i].dial;
-        numEl.textContent = regions[i].num;
-        maskEl.textContent = regions[i].mask;
+        currentIdx = i;
+        roll.stiffness = Number(FORMA.params.snapStiffness) || 260;
+        roll.set(i);
+        checkPop.snap(0.8);
+        checkPop.set(1);
+        checkPop.impulse(3.2);
       }
 
-      tabs.forEach((t, i) => t.addEventListener('click', () => { idle.markInput(); pick(i); }));
-      pick(0);
+      const advance = () => {
+        idle.markInput();
+        pick((currentIdx + 1) % regions.length);
+      };
+      selector.addEventListener('click', advance);
+      numReel.addEventListener('click', advance);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
+
         if (idle.idle) {
-          const cyc = Math.floor((t * spd) / 1.9) % 3;
+          // Hold ~2.0s then smoothly roll to next country
+          const cyc = Math.floor((t * spd) / 2.0) % regions.length;
           if (cyc !== lastCycle) {
             lastCycle = cyc;
             pick(cyc);
           }
         }
-        const sv = slide.step(dt);
-        const ny = nudge.step(dt);
-        const w = (pills.clientWidth - 6) / 3;
-        thumb.style.width = w.toFixed(2) + 'px';
-        thumb.style.transform = 'translate3d(' + (sv * w).toFixed(2) + 'px, 0, 0)';
-        numEl.style.transform = 'translate3d(0, ' + ny.toFixed(2) + 'px, 0)';
+
+        const pos = roll.step(dt);
+        const cp = checkPop.step(dt);
+        checkEl.style.transform = 'scale(' + cp.toFixed(3) + ')';
+
+        for (let i = 0; i < regions.length; i++) {
+          const diff = i - pos;
+          const absD = Math.abs(diff);
+          const op = FORMA.clamp(1 - absD * 1.15, 0, 1);
+          const yCode = diff * 26;
+          const yNum = diff * 28;
+          codeEls[i].style.opacity = op.toFixed(3);
+          codeEls[i].style.transform = 'translate3d(0, ' + yCode.toFixed(2) + 'px, 0)';
+          numEls[i].style.opacity = op.toFixed(3);
+          numEls[i].style.transform = 'translate3d(0, ' + yNum.toFixed(2) + 'px, 0)';
+        }
       });
     `,
   },
@@ -1157,104 +1658,133 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '光学拼图滑动校验条',
     titleEn: 'Optical Puzzle Slider Captcha',
-    summaryZh: '拖拽下方滑块引导光学玻璃拼图块滑入目标虚线槽位，对准瞬间磁吸卡入并扫过 Apple-Green 校验流光。',
-    summaryEn: 'Interactive optical puzzle captcha where sliding aligns the frosted tile into its target cutout with green shimmer.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑曜石精密网格光学拼图校验条，拖拽滑块引导冰蓝六边形晶体精准嵌入虚线槽位，对准瞬间触发冰蓝辉光与对勾锁定。',
+    summaryEn: 'Dark obsidian precision-grid puzzle captcha gliding a luminous ice-blue glass hexagon into its dashed cutout with checkmark lock.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
       { key: 'targetPos', labelZh: '目标位置', labelEn: 'Target Slot', type: 'range', defaultValue: 0.72, min: 0.42, max: 0.85, step: 0.03 },
       { key: 'snapTolerance', labelZh: '吸附容差', labelEn: 'Snap Radius', type: 'range', defaultValue: 0.06, min: 0.03, max: 0.12, step: 0.01 },
-      { key: 'accent', labelZh: '通过绿', labelEn: 'Success Color', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '冰蓝高亮', labelEn: 'Optical Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="sc-card" id="scCard">
+        <div class="sc-ambient" id="scAmbient"></div>
         <div class="sc-scene" id="scScene">
-          <div class="sc-target" id="scTarget"></div>
-          <div class="sc-piece" id="scPiece"></div>
-          <div class="sc-shimmer" id="scShimmer"></div>
-          <div class="sc-badge mono" id="scBadge">ALIGN OPTICAL PIECE</div>
+          <div class="sc-grid"></div>
+          <div class="sc-guide"></div>
+          <div class="sc-target" id="scTarget">
+            <svg viewBox="0 0 56 56" width="56" height="56" fill="none">
+              <polygon points="28,4 49,16 49,40 28,52 7,40 7,16" stroke="rgba(148,184,224,0.34)" stroke-width="1.5" stroke-dasharray="3.5 3.5" fill="rgba(4,8,16,0.45)" />
+            </svg>
+          </div>
+          <div class="sc-piece" id="scPiece">
+            <svg viewBox="0 0 56 56" width="56" height="56" fill="none">
+              <defs>
+                <radialGradient id="scHexGrad" cx="40%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="rgba(125,211,252,0.52)" />
+                  <stop offset="65%" stop-color="rgba(37,99,235,0.38)" />
+                  <stop offset="100%" stop-color="rgba(15,38,76,0.68)" />
+                </radialGradient>
+              </defs>
+              <polygon class="sc-hex-poly" points="28,4 49,16 49,40 28,52 7,40 7,16" fill="url(#scHexGrad)" stroke="var(--accent)" stroke-width="1.8" />
+              <circle class="sc-hex-dot" id="scHexDot" cx="28" cy="28" r="3" fill="#e0f2fe" />
+              <path class="sc-hex-chk" id="scHexChk" d="M20 28.5 L25.5 34 L36.5 22.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
         </div>
         <div class="sc-rail" id="scRail">
           <div class="sc-fill" id="scFill"></div>
-          <div class="sc-prompt" id="scPrompt">Slide to align →</div>
-          <div class="sc-knob" id="scKnob">→</div>
+          <div class="sc-chevrons" id="scChevrons">› › ›</div>
+          <div class="sc-knob" id="scKnob">
+            <span class="sc-grip" id="scGrip"><i></i><i></i><i></i></span>
+            <svg class="sc-knob-chk" id="scKnobChk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
         </div>
       </div>
     `,
     css: `
       .sc-card {
-        width: 392px;
-        padding: 16px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        position: relative;
+        width: 396px;
+        max-width: calc(100vw - 44px);
+        padding: 14px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(20, 26, 36, 0.94), rgba(11, 14, 20, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: flex;
         flex-direction: column;
         gap: 12px;
       }
-      [data-theme="dark"] .sc-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      .sc-ambient {
+        position: absolute;
+        inset: -16px;
+        border-radius: 36px;
+        background: radial-gradient(circle at 68% 44%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%);
+        filter: blur(22px);
+        pointer-events: none;
+        opacity: 0.2;
+        will-change: opacity;
       }
       .sc-scene {
         position: relative;
-        height: 112px;
-        border-radius: 16px;
-        background: radial-gradient(circle at 22% 30%, rgba(56, 189, 248, 0.32), transparent 55%),
-                    radial-gradient(circle at 80% 72%, rgba(99, 102, 241, 0.28), transparent 58%),
-                    var(--card-surface);
-        border: 1px solid var(--line);
+        height: 128px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, rgba(12, 16, 24, 0.96), rgba(8, 11, 17, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.11);
         overflow: hidden;
+      }
+      .sc-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(148, 184, 224, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(148, 184, 224, 0.055) 1px, transparent 1px);
+        background-size: 16px 16px;
+        pointer-events: none;
+      }
+      .sc-guide {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.16) 20%, rgba(56, 189, 248, 0.22) 80%, transparent);
+        pointer-events: none;
       }
       .sc-target, .sc-piece {
         position: absolute;
-        top: 34px;
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
-      }
-      .sc-target {
-        border: 2px dashed rgba(128, 128, 140, 0.65);
-        background: rgba(0, 0, 0, 0.08);
+        top: 50%;
+        width: 56px;
+        height: 56px;
+        margin-top: -28px;
+        pointer-events: none;
       }
       .sc-piece {
         left: 0;
-        background: var(--glass-bg);
-        border: 2px solid #007aff;
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-        will-change: transform;
+        filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 52%, transparent));
+        will-change: transform, filter;
       }
       .sc-piece.ok {
-        border-color: var(--accent);
-        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 48%, transparent);
+        filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 85%, transparent));
       }
-      .sc-shimmer {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 70px;
-        background: linear-gradient(90deg, transparent, rgba(52, 199, 89, 0.38), transparent);
-        pointer-events: none;
-        will-change: transform, opacity;
-      }
-      .sc-badge {
-        position: absolute;
-        top: 9px;
-        left: 11px;
-        font-size: 9.5px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        color: var(--ink-2);
-      }
+      .sc-hex-chk { opacity: 0; transition: opacity 220ms ease; }
+      .sc-hex-dot { transition: opacity 200ms ease; }
+      .sc-piece.ok .sc-hex-chk { opacity: 1; }
+      .sc-piece.ok .sc-hex-dot { opacity: 0; }
       .sc-rail {
         position: relative;
-        height: 42px;
+        height: 40px;
         border-radius: 999px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        background: rgba(8, 11, 17, 0.94);
+        border: 1px solid rgba(148, 184, 224, 0.12);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
         overflow: hidden;
         cursor: ew-resize;
         touch-action: none;
@@ -1264,64 +1794,75 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         left: 0;
         top: 0;
         bottom: 0;
-        width: 42px;
-        background: color-mix(in srgb, #007aff 16%, transparent);
+        width: 54px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(30, 64, 175, 0.42), color-mix(in srgb, var(--accent) 78%, #2563eb));
+        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 32%, transparent);
       }
-      .sc-fill.ok {
-        background: color-mix(in srgb, var(--accent) 22%, transparent);
-      }
-      .sc-prompt {
+      .sc-chevrons {
         position: absolute;
         inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--ink-2);
+        font-size: 13px;
+        letter-spacing: 0.25em;
+        color: rgba(148, 163, 184, 0.36);
         pointer-events: none;
+        transition: opacity 200ms ease;
       }
       .sc-knob {
         position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: var(--card-bg);
-        border: 1px solid var(--line-strong);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        top: 4px;
+        left: 4px;
+        width: 56px;
+        height: 30px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(46, 56, 74, 0.96), rgba(26, 33, 46, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--ink);
+        color: #ffffff;
+        transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
         will-change: transform;
       }
       .sc-knob.ok {
-        background: var(--accent);
-        border-color: transparent;
-        color: #ffffff;
+        background: linear-gradient(180deg, #7dd3fc, var(--accent));
+        border-color: rgba(224, 242, 254, 0.85);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 75%, transparent);
       }
+      .sc-grip {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+      }
+      .sc-grip i {
+        width: 1.5px;
+        height: 11px;
+        border-radius: 2px;
+        background: rgba(203, 213, 225, 0.65);
+      }
+      .sc-knob-chk { display: none; }
+      .sc-knob.ok .sc-grip { display: none; }
+      .sc-knob.ok .sc-knob-chk { display: block; }
     `,
     js: `
       const card = document.getElementById('scCard');
+      const ambientEl = document.getElementById('scAmbient');
       const scene = document.getElementById('scScene');
       const targetEl = document.getElementById('scTarget');
       const pieceEl = document.getElementById('scPiece');
-      const shimmerEl = document.getElementById('scShimmer');
-      const badgeEl = document.getElementById('scBadge');
       const rail = document.getElementById('scRail');
       const fillEl = document.getElementById('scFill');
-      const promptEl = document.getElementById('scPrompt');
+      const chevronsEl = document.getElementById('scChevrons');
       const knobEl = document.getElementById('scKnob');
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const posSpring = new FORMA.Spring(0.04, { stiffness: 280, damping: 24 });
+      const idle = FORMA.createIdleController(card, 2800);
+      const posSpring = new FORMA.Spring(0.12, { stiffness: 220, damping: 24 });
       let dragging = false;
       let verified = false;
-      let shimmerX = -90;
 
       function getTarget() {
         return Number(FORMA.params.targetPos) || 0.72;
@@ -1333,12 +1874,12 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         rail.setPointerCapture(e.pointerId);
         idle.markInput();
         const r = rail.getBoundingClientRect();
-        posSpring.set(FORMA.clamp((e.clientX - r.left - 18) / Math.max(1, r.width - 40), 0, 1));
+        posSpring.set(FORMA.clamp((e.clientX - r.left - 28) / Math.max(1, r.width - 64), 0, 1));
       });
       rail.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const r = rail.getBoundingClientRect();
-        posSpring.set(FORMA.clamp((e.clientX - r.left - 18) / Math.max(1, r.width - 40), 0, 1));
+        posSpring.set(FORMA.clamp((e.clientX - r.left - 28) / Math.max(1, r.width - 64), 0, 1));
       });
       const finish = () => {
         if (!dragging) return;
@@ -1348,9 +1889,8 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         if (Math.abs(posSpring.target - tgt) <= tol) {
           posSpring.set(tgt);
           verified = true;
-          shimmerX = -80;
         } else {
-          posSpring.set(0);
+          posSpring.set(0.08);
           verified = false;
         }
       };
@@ -1362,45 +1902,36 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const tgt = getTarget();
 
         if (idle.idle && !dragging) {
-          const cyc = (t * 0.34) % 1.4;
-          if (cyc < 0.75) {
-            const u = FORMA.smoothstep(0.05, 0.72, cyc);
-            posSpring.set(u * tgt);
+          // 4.4s loop: 0..2.3s glide smoothly to target, 2.3..3.9s hold verified, 3.9..4.4s reset
+          const cyc = t % 4.4;
+          if (cyc < 2.35) {
+            const u = FORMA.smoothstep(0.05, 2.25, cyc);
+            posSpring.set(0.08 + u * (tgt - 0.08));
             verified = u > 0.96;
-          } else if (cyc < 1.2) {
+          } else if (cyc < 3.95) {
             posSpring.set(tgt);
             verified = true;
           } else {
-            posSpring.set(0);
+            posSpring.set(0.08);
             verified = false;
-            shimmerX = -80;
           }
         }
 
         const p = FORMA.clamp(posSpring.step(dt), 0, 1);
-        const maxPieceX = Math.max(1, (scene.clientWidth || 358) - 58);
-        const maxKnobX = Math.max(1, (rail.clientWidth || 358) - 42);
+        const sceneW = scene.clientWidth || 366;
+        const railW = rail.clientWidth || 366;
+        const maxPieceX = Math.max(1, sceneW - 76);
+        const maxKnobX = Math.max(1, railW - 64);
 
-        targetEl.style.left = (6 + tgt * maxPieceX).toFixed(2) + 'px';
-        pieceEl.style.transform = 'translate3d(' + (6 + p * maxPieceX).toFixed(2) + 'px, 0, 0)';
+        targetEl.style.left = (10 + tgt * maxPieceX).toFixed(2) + 'px';
+        pieceEl.style.transform = 'translate3d(' + (10 + p * maxPieceX).toFixed(2) + 'px, 0, 0)';
         knobEl.style.transform = 'translate3d(' + (p * maxKnobX).toFixed(2) + 'px, 0, 0)';
-        fillEl.style.width = (22 + p * maxKnobX).toFixed(2) + 'px';
+        fillEl.style.width = (32 + p * maxKnobX).toFixed(2) + 'px';
 
         pieceEl.classList.toggle('ok', verified);
-        fillEl.classList.toggle('ok', verified);
         knobEl.classList.toggle('ok', verified);
-        knobEl.textContent = verified ? '✓' : '→';
-        promptEl.textContent = verified ? 'Human Verified ✓' : 'Slide to align →';
-        badgeEl.textContent = verified ? 'OPTICAL MATCH · PASSED' : 'ALIGN OPTICAL PIECE';
-        badgeEl.style.color = verified ? 'var(--accent)' : 'var(--ink-2)';
-
-        if (verified) {
-          shimmerX = Math.min(440, shimmerX + dt * 420);
-          shimmerEl.style.opacity = shimmerX < 410 ? '1' : '0';
-          shimmerEl.style.transform = 'translate3d(' + shimmerX.toFixed(1) + 'px, 0, 0)';
-        } else {
-          shimmerEl.style.opacity = '0';
-        }
+        chevronsEl.style.opacity = verified || p > 0.35 ? '0' : '1';
+        ambientEl.style.opacity = verified ? '0.92' : (0.18 + p * 0.35).toFixed(3);
       });
     `,
   },
@@ -1412,108 +1943,211 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '魔法登录邮件发送钮',
     titleEn: 'Magic Link Send Pill',
-    summaryZh: '邮箱快捷登录条点击发送后，SVG 纸飞机沿抛物线起飞离场，胶囊无缝形变为 Apple-Green “Check inbox ✓”。',
-    summaryEn: 'Magic link email bar launching a crisp SVG paper plane along a curve and morphing into Check inbox ✓.',
+    summaryZh: '悬浮白玻璃邮箱魔法登录条，点击发送后蓝色纸飞机沿斜向轨迹破框起飞，蓝光平滑铺展并将整条胶囊蜕变为“Magic link sent”确认态。',
+    summaryEn: 'Floating white-glass magic link pill launching a crisp paper plane diagonally out of the bar while morphing into Magic link sent.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'flightSpeed', labelZh: '起飞速度', labelEn: 'Flight Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'emailText', labelZh: '邮箱地址', labelEn: 'Email Address', type: 'text', defaultValue: 'alex@forma.design' },
-      { key: 'accent', labelZh: '发送按钮色', labelEn: 'Send Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'emailText', labelZh: '邮箱地址', labelEn: 'Email Address', type: 'text', defaultValue: 'alex@studio.dev' },
+      { key: 'accent', labelZh: '发送按钮色', labelEn: 'Send Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="ml-wrap" id="mlWrap">
+        <div class="ml-ambient" id="mlAmbient"></div>
         <div class="ml-bar" id="mlBar">
-          <div class="ml-email" id="mlEmail">alex@forma.design</div>
-          <button class="ml-btn" id="mlBtn" type="button">
-            <svg class="ml-plane" id="mlPlane" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          <div class="ml-sweep" id="mlSweep"></div>
+          <div class="ml-left" id="mlLeft">
+            <svg class="ml-env" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+              <path d="m4 7 8 6 8-6"></path>
             </svg>
-            <span class="ml-txt" id="mlTxt">Send Link</span>
+            <div class="ml-email" id="mlEmail">alex@studio.dev</div>
+          </div>
+          <div class="ml-sent-label" id="mlSentLabel">
+            <span class="ml-chk-circle">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 13l4 4L19 7"></path>
+              </svg>
+            </span>
+            <span>Magic link sent</span>
+          </div>
+          <button class="ml-btn" id="mlBtn" type="button">
+            <span>Send</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 2 11 13l-2.5 7L6 13.5 2 11 22 2Z" />
+            </svg>
           </button>
+          <div class="ml-flyer" id="mlFlyer" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M21 3 10.5 13.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M21 3 14.5 21 10.5 13.5 3 9.5 21 3Z" fill="var(--accent)" />
+            </svg>
+          </div>
         </div>
-        <div class="ml-note" id="mlNote">Passwordless sign-in · Expires in 10 min</div>
       </div>
     `,
     css: `
       .ml-wrap {
+        position: relative;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: 11px;
+        justify-content: center;
+        padding: 36px 28px;
+      }
+      .ml-ambient {
+        position: absolute;
+        width: 390px;
+        height: 92px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
+        filter: blur(22px);
+        pointer-events: none;
+        will-change: opacity;
       }
       .ml-bar {
-        width: 410px;
-        padding: 6px 6px 6px 18px;
+        position: relative;
+        width: 424px;
+        max-width: calc(100vw - 44px);
+        height: 60px;
+        padding: 7px 7px 7px 20px;
         border-radius: 999px;
-        background: var(--card-bg);
-        border: 1px solid var(--line-strong);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.96);
+        border: 1.5px solid rgba(15, 23, 42, 0.08);
+        box-shadow:
+          0 14px 36px rgba(15, 23, 42, 0.07),
+          inset 0 1px 0 #ffffff;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        overflow: visible;
+        transition: border-color 300ms ease, box-shadow 300ms ease;
+        cursor: pointer;
       }
       [data-theme="dark"] .ml-bar {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: rgba(24, 28, 38, 0.94);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
       }
+      .ml-bar.sent {
+        border-color: color-mix(in srgb, var(--accent) 55%, #60a5fa);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
+          0 14px 36px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .ml-sweep {
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        right: 6px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 62%, #60a5fa), var(--accent));
+        pointer-events: none;
+        opacity: 0;
+        will-change: width, opacity;
+      }
+      .ml-left {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+        will-change: opacity, transform;
+      }
+      .ml-env { color: rgba(148, 163, 184, 0.9); flex-shrink: 0; }
       .ml-email {
-        font-size: 14px;
+        font-size: 14.5px;
         font-weight: 500;
-        color: var(--ink);
+        color: #1e293b;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
       }
-      .ml-btn {
-        position: relative;
-        height: 40px;
-        min-width: 132px;
-        padding: 0 16px;
-        border-radius: 999px;
-        border: 0;
+      [data-theme="dark"] .ml-email { color: #f1f5f9; }
+      .ml-sent-label {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #0f172a;
+        pointer-events: none;
+        opacity: 0;
+        will-change: opacity, transform;
+      }
+      [data-theme="dark"] .ml-sent-label { color: #f8fafc; }
+      .ml-chk-circle {
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
         background: var(--accent);
         color: #ffffff;
-        font-size: 13px;
-        font-weight: 700;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 36%, transparent);
+      }
+      .ml-btn {
+        position: relative;
+        z-index: 2;
+        height: 44px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: 0;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #60a5fa), var(--accent));
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
         gap: 7px;
         cursor: pointer;
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent);
-        transition: background 240ms ease, transform 130ms ease;
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 34%, transparent);
+        will-change: opacity, transform;
       }
-      .ml-btn:active { transform: scale(0.96); }
-      .ml-btn.sent {
-        background: var(--apple-green);
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--apple-green) 32%, transparent);
+      .ml-flyer {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent) 45%, transparent));
+        will-change: transform, opacity;
       }
-      .ml-plane { will-change: transform, opacity; }
-      .ml-note { font-size: 11.5px; color: var(--ink-2); }
     `,
     js: `
       const wrap = document.getElementById('mlWrap');
+      const ambientEl = document.getElementById('mlAmbient');
+      const bar = document.getElementById('mlBar');
+      const sweep = document.getElementById('mlSweep');
+      const leftEl = document.getElementById('mlLeft');
       const emailEl = document.getElementById('mlEmail');
+      const sentLabel = document.getElementById('mlSentLabel');
       const btn = document.getElementById('mlBtn');
-      const plane = document.getElementById('mlPlane');
-      const txt = document.getElementById('mlTxt');
-      const note = document.getElementById('mlNote');
+      const flyer = document.getElementById('mlFlyer');
 
-      const idle = FORMA.createIdleController(wrap, 2500);
+      const idle = FORMA.createIdleController(wrap, 2800);
       let phase = 0;
       let launching = false;
 
-      function launch() {
+      function triggerSend() {
         launching = true;
-        phase = 0.01;
+        phase = 0.19;
       }
 
-      btn.addEventListener('click', () => { idle.markInput(); launch(); });
+      bar.addEventListener('click', () => {
+        idle.markInput();
+        triggerSend();
+      });
+
       FORMA.onUpdate(() => {
-        emailEl.textContent = String(FORMA.params.emailText || 'alex@forma.design');
+        emailEl.textContent = String(FORMA.params.emailText || 'alex@studio.dev');
       });
 
       FORMA.createLoop(({ dt }) => {
@@ -1521,34 +2155,66 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         if (idle.idle && !launching) launching = true;
 
         if (launching) {
-          phase += dt * spd * 0.42;
-          if (phase > 1.45) {
+          phase += dt * spd * 0.30;
+          if (phase > 1.32) {
             if (idle.idle) phase = 0;
-            else { launching = false; phase = 0; }
+            else { launching = false; phase = 1.0; }
           }
         }
 
-        if (phase < 0.14) {
-          btn.classList.remove('sent');
-          txt.textContent = 'Send Link';
-          plane.style.opacity = '1';
-          plane.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
-          note.textContent = 'Passwordless sign-in · Expires in 10 min';
-        } else if (phase < 0.62) {
-          const u = FORMA.smoothstep(0.14, 0.62, phase);
-          const x = u * 72;
-          const y = -Math.sin(u * Math.PI) * 34 - u * 18;
-          const rot = -22 * u;
-          btn.classList.remove('sent');
-          txt.textContent = 'Sending…';
-          plane.style.opacity = (1 - u).toFixed(3);
-          plane.style.transform = 'translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0) rotate(' + rot.toFixed(1) + 'deg) scale(' + (1 - u * 0.25).toFixed(2) + ')';
+        const barW = (bar.clientWidth || 424) - 12;
+
+        if (phase < 0.18) {
+          // Idle email + Send pill
+          bar.classList.remove('sent');
+          leftEl.style.opacity = '1';
+          leftEl.style.transform = 'translate3d(0, 0, 0)';
+          btn.style.opacity = '1';
+          btn.style.transform = 'scale(1)';
+          sweep.style.opacity = '0';
+          sweep.style.width = '104px';
+          sentLabel.style.opacity = '0';
+          flyer.style.opacity = '0';
+          ambientEl.style.opacity = '0.35';
+        } else if (phase < 0.56) {
+          // Sweep expansion + paper plane launching out top-right
+          const u = FORMA.smoothstep(0.18, 0.56, phase);
+          bar.classList.add('sent');
+          leftEl.style.opacity = FORMA.clamp(1 - u * 1.6, 0, 1).toFixed(3);
+          btn.style.opacity = FORMA.clamp(1 - u * 3.0, 0, 1).toFixed(3);
+
+          const swW = FORMA.lerp(106, barW, FORMA.smoothstep(0, 0.65, u));
+          const swOp = u < 0.55 ? FORMA.lerp(0.85, 0.55, u / 0.55) : FORMA.lerp(0.55, 0, (u - 0.55) / 0.45);
+          sweep.style.width = swW.toFixed(1) + 'px';
+          sweep.style.opacity = FORMA.clamp(swOp, 0, 1).toFixed(3);
+
+          const lblOp = FORMA.smoothstep(0.35, 0.95, u);
+          sentLabel.style.opacity = lblOp.toFixed(3);
+          sentLabel.style.transform = 'translate3d(0, ' + ((1 - lblOp) * 6).toFixed(2) + 'px, 0)';
+
+          const fx = u * 86;
+          const fy = -u * 62 - Math.sin(u * Math.PI) * 14;
+          flyer.style.opacity = FORMA.clamp(1.2 - u * 0.85, 0, 1).toFixed(3);
+          flyer.style.transform = 'translate3d(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px, 0) rotate(' + (-12 - u * 10).toFixed(1) + 'deg) scale(' + (1 - u * 0.12).toFixed(2) + ')';
+          ambientEl.style.opacity = (0.45 + u * 0.45).toFixed(3);
         } else {
-          btn.classList.add('sent');
-          txt.textContent = 'Check inbox ✓';
-          plane.style.opacity = '0';
-          plane.style.transform = 'translate3d(0, 0, 0) scale(0.1)';
-          note.textContent = 'Magic link sent to ' + String(FORMA.params.emailText || 'alex@forma.design');
+          // Confirmed Magic link sent state
+          const tailU = FORMA.clamp((phase - 0.56) / 0.24, 0, 1);
+          bar.classList.add('sent');
+          leftEl.style.opacity = '0';
+          btn.style.opacity = '0';
+          sweep.style.opacity = '0';
+          sentLabel.style.opacity = '1';
+          sentLabel.style.transform = 'translate3d(0, 0, 0)';
+          if (tailU < 1) {
+            const fx = 86 + tailU * 48;
+            const fy = -62 - tailU * 38;
+            flyer.style.opacity = (1 - tailU).toFixed(3);
+            flyer.style.transform = 'translate3d(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px, 0) rotate(-22deg) scale(' + (0.88 - tailU * 0.25).toFixed(2) + ')';
+          } else {
+            flyer.style.opacity = '0';
+          }
+          ambientEl.style.opacity = '0.82';
         }
       });
     `,
@@ -1561,142 +2227,212 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '角色权限矩阵开关卡',
     titleEn: 'Role Permission Toggle Matrix',
-    summaryZh: '角色权限开关矩阵，切换 Admin / Editor / Viewer 主开关时级联驱动子项开关以错峰弹簧动画联动。',
-    summaryEn: 'Clean role permission matrix with Admin/Editor/Viewer presets cascading smoothly into child toggle switches.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑曜石角色权限开关矩阵，顶部滑动冰蓝玻璃胶囊切换 Viewer / Editor / Admin，级联驱动 Read / Write / Deploy 发光开关联动。',
+    summaryEn: 'Dark obsidian role permission matrix gliding an ice-blue glass thumb across Viewer, Editor, and Admin to cascade Read, Write, and Deploy switches.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
       { key: 'switchStiffness', labelZh: '开关刚度', labelEn: 'Switch Stiffness', type: 'range', defaultValue: 340, min: 180, max: 520, step: 20 },
       { key: 'cycleSpeed', labelZh: '轮换节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '开启态绿', labelEn: 'Active Color', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '开启态蓝', labelEn: 'Active Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="px-card" id="pxCard">
         <div class="px-roles" id="pxRoles">
-          <button class="px-role active" data-r="0" type="button">Admin</button>
+          <div class="px-thumb" id="pxThumb"></div>
+          <button class="px-role active" data-r="0" type="button">Viewer</button>
           <button class="px-role" data-r="1" type="button">Editor</button>
-          <button class="px-role" data-r="2" type="button">Viewer</button>
+          <button class="px-role" data-r="2" type="button">Admin</button>
         </div>
         <div class="px-list">
-          <div class="px-row" data-p="0">
-            <span>Billing & Invoices</span>
-            <button class="px-sw" type="button"><i></i></button>
+          <div class="px-row active" data-p="0">
+            <div class="px-meta">
+              <span class="px-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                  <circle cx="12" cy="12" r="2.8" />
+                </svg>
+              </span>
+              <span class="px-name">Read</span>
+            </div>
+            <button class="px-sw on" type="button" aria-label="Toggle Read"><i></i></button>
           </div>
           <div class="px-row" data-p="1">
-            <span>Deploy Production</span>
-            <button class="px-sw" type="button"><i></i></button>
+            <div class="px-meta">
+              <span class="px-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" />
+                </svg>
+              </span>
+              <span class="px-name">Write</span>
+            </div>
+            <button class="px-sw" type="button" aria-label="Toggle Write"><i></i></button>
           </div>
           <div class="px-row" data-p="2">
-            <span>Invite Members</span>
-            <button class="px-sw" type="button"><i></i></button>
-          </div>
-          <div class="px-row" data-p="3">
-            <span>Read Analytics</span>
-            <button class="px-sw" type="button"><i></i></button>
+            <div class="px-meta">
+              <span class="px-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5" />
+                  <path d="m6 11 6-6 6 6" />
+                </svg>
+              </span>
+              <span class="px-name">Deploy</span>
+            </div>
+            <button class="px-sw" type="button" aria-label="Toggle Deploy"><i></i></button>
           </div>
         </div>
       </div>
     `,
     css: `
       .px-card {
-        width: 382px;
-        padding: 18px 20px;
+        position: relative;
+        width: 368px;
+        max-width: calc(100vw - 44px);
+        padding: 16px 18px 18px;
         border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        background: linear-gradient(180deg, rgba(22, 27, 38, 0.94), rgba(12, 15, 22, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.62),
+          inset 0 1px 0 rgba(255, 255, 255, 0.09);
         display: flex;
         flex-direction: column;
-        gap: 14px;
-      }
-      [data-theme="dark"] .px-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        gap: 16px;
       }
       .px-roles {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
         padding: 4px;
-        border-radius: 13px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(8, 11, 17, 0.85);
+        border: 1px solid rgba(148, 184, 224, 0.11);
+      }
+      .px-thumb {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        height: calc(100% - 8px);
+        border-radius: 999px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 32%, rgba(30, 58, 138, 0.65)), color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.9)));
+        border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+        pointer-events: none;
+        will-change: transform;
       }
       .px-role {
+        position: relative;
+        z-index: 2;
         border: 0;
         background: transparent;
-        padding: 7px 0;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--ink-2);
+        padding: 8px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: rgba(148, 163, 184, 0.72);
         cursor: pointer;
-        transition: all 180ms ease;
+        transition: color 200ms ease;
       }
-      .px-role.active {
-        background: var(--card-bg);
-        color: var(--ink);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.09);
-      }
+      .px-role.active { color: #f0f9ff; }
       .px-list {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
+        padding: 0 4px;
       }
       .px-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 13.5px;
-        font-weight: 500;
-        color: var(--ink);
       }
+      .px-meta {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .px-ico {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        color: rgba(148, 163, 184, 0.55);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 240ms ease;
+      }
+      .px-row.active .px-ico {
+        background: color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.8));
+        border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+        color: #bae6fd;
+        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 26%, transparent);
+      }
+      .px-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: rgba(148, 163, 184, 0.58);
+        transition: color 220ms ease;
+      }
+      .px-row.active .px-name { color: #f8fafc; }
       .px-sw {
         position: relative;
-        width: 44px;
+        width: 48px;
         height: 26px;
         border-radius: 999px;
-        border: 0;
-        background: var(--line-strong);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(15, 20, 30, 0.9);
         cursor: pointer;
         padding: 0;
-        transition: background 200ms ease;
+        transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
       }
-      .px-sw.on { background: var(--accent); }
+      .px-sw.on {
+        background: linear-gradient(90deg, #2563eb, var(--accent));
+        border-color: color-mix(in srgb, var(--accent) 70%, #ffffff);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 52%, transparent);
+      }
       .px-sw i {
         position: absolute;
-        top: 3px;
-        left: 3px;
+        top: 2px;
+        left: 2px;
         width: 20px;
         height: 20px;
         border-radius: 50%;
         background: #ffffff;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         will-change: transform;
       }
     `,
     js: `
       const card = document.getElementById('pxCard');
+      const rolesWrap = document.getElementById('pxRoles');
+      const thumbEl = document.getElementById('pxThumb');
       const roleBtns = Array.from(card.querySelectorAll('.px-role'));
+      const rows = Array.from(card.querySelectorAll('.px-row'));
       const swBtns = Array.from(card.querySelectorAll('.px-sw'));
       const knobs = swBtns.map((b) => b.querySelector('i'));
 
       const presets = [
-        [true, true, true, true],
-        [false, true, true, true],
-        [false, false, false, true]
+        [true, false, false],
+        [true, true, false],
+        [true, true, true]
       ];
-      const states = [true, true, true, true];
+      const states = [true, false, false];
+      const roleSpring = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
       const springs = states.map((s) => new FORMA.Spring(s ? 1 : 0, { stiffness: 340, damping: 24 }));
-      const idle = FORMA.createIdleController(card, 2400);
+      const idle = FORMA.createIdleController(card, 2600);
 
       function syncSw(i) {
         springs[i].stiffness = Number(FORMA.params.switchStiffness) || 340;
         springs[i].set(states[i] ? 1 : 0);
         swBtns[i].classList.toggle('on', states[i]);
+        rows[i].classList.toggle('active', states[i]);
       }
 
       function applyRole(rIdx) {
+        roleSpring.stiffness = Number(FORMA.params.switchStiffness) || 340;
+        roleSpring.set(rIdx);
         roleBtns.forEach((b, i) => b.classList.toggle('active', i === rIdx));
         presets[rIdx].forEach((val, i) => {
           states[i] = val;
@@ -1717,16 +2453,25 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
+
         if (idle.idle) {
-          const cyc = Math.floor(((t + 1.45) * spd) / 1.9) % 3;
+          // 0..1.05s Viewer, 1.05..1.95s Editor, 1.95..3.45s Admin, then back to Viewer
+          const mod = (t * spd) % 4.2;
+          const cyc = mod < 0.95 ? 0 : mod < 1.85 ? 1 : mod < 3.45 ? 2 : 0;
           if (cyc !== lastCycle) {
             lastCycle = cyc;
             applyRole(cyc);
           }
         }
-        for (let i = 0; i < 4; i++) {
+
+        const rv = roleSpring.step(dt);
+        const tw = ((rolesWrap.clientWidth || 332) - 8) / 3;
+        thumbEl.style.width = tw.toFixed(2) + 'px';
+        thumbEl.style.transform = 'translate3d(' + (rv * tw).toFixed(2) + 'px, 0, 0)';
+
+        for (let i = 0; i < 3; i++) {
           const v = FORMA.clamp(springs[i].step(dt), 0, 1);
-          knobs[i].style.transform = 'translate3d(' + (v * 18).toFixed(2) + 'px, 0, 0)';
+          knobs[i].style.transform = 'translate3d(' + (v * 22).toFixed(2) + 'px, 0, 0)';
         }
       });
     `,
@@ -1739,143 +2484,140 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '压感电子签名书写板',
     titleEn: 'Velocity Ink Signature Pad',
-    summaryZh: '速度压感电子签名画板，依据运笔速率实时调制墨水粗细，支持真实手写绘制、自动书法演示与一键清屏。',
-    summaryEn: 'Variable-width velocity ink signature canvas supporting real pointer drawing, calligraphic demo loop, and Clear.',
+    summaryZh: '极简白瓷压感电子签名画板，运笔速度实时调制笔锋粗细，落笔前沿闪烁冰蓝笔尖光点，签署完毕右下角浮现 Signed ✓ 胶囊。',
+    summaryEn: 'Minimalist white-ceramic velocity ink signature pad with a glowing sky-blue stylus nib and Signed ✓ completion badge.',
     tags: ['微交互', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'inkWidth', labelZh: '基础笔宽', labelEn: 'Base Ink Width', type: 'range', defaultValue: 3.4, min: 1.8, max: 6.0, step: 0.2, unit: 'px' },
+      { key: 'inkWidth', labelZh: '基础笔宽', labelEn: 'Base Ink Width', type: 'range', defaultValue: 3.1, min: 1.8, max: 5.5, step: 0.2, unit: 'px' },
       { key: 'demoSpeed', labelZh: '书写速度', labelEn: 'Demo Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '墨水色调', labelEn: 'Ink Color', type: 'color', defaultValue: '#111111' },
+      { key: 'accent', labelZh: '笔尖光点色', labelEn: 'Nib Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="sp-card" id="spCard">
-        <div class="sp-head">
-          <span class="sp-title">Sign Agreement</span>
-          <button class="sp-clear" id="spClear" type="button">Clear</button>
-        </div>
-        <div class="sp-pad">
-          <canvas class="sp-canvas" id="spCanvas" width="368" height="148"></canvas>
-          <div class="sp-baseline"></div>
-          <span class="sp-x mono">×</span>
-        </div>
-        <div class="sp-foot">
-          <span class="sp-hint">Draw with mouse or touch</span>
-          <span class="sp-status mono" id="spStatus">SIGNED ✓</span>
-        </div>
+        <canvas class="sp-canvas" id="spCanvas" width="420" height="196"></canvas>
+        <div class="sp-baseline"></div>
+        <span class="sp-x">×</span>
+        <button class="sp-signed" id="spSigned" type="button" title="Click to clear & replay">Signed ✓</button>
       </div>
     `,
     css: `
       .sp-card {
-        width: 408px;
-        padding: 16px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      [data-theme="dark"] .sp-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      }
-      .sp-head, .sp-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .sp-title { font-size: 14px; font-weight: 700; }
-      .sp-clear {
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink-2);
-        padding: 4px 11px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .sp-pad {
         position: relative;
-        height: 148px;
-        border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px dashed var(--line-strong);
+        width: 420px;
+        max-width: calc(100vw - 44px);
+        height: 196px;
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow:
+          0 16px 42px rgba(15, 23, 42, 0.06),
+          0 2px 6px rgba(15, 23, 42, 0.03),
+          inset 0 1px 0 #ffffff;
         overflow: hidden;
         cursor: crosshair;
         touch-action: none;
       }
-      .sp-canvas { width: 100%; height: 100%; display: block; }
+      [data-theme="dark"] .sp-card {
+        background: rgba(24, 28, 38, 0.94);
+        border-color: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52);
+      }
+      .sp-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
       .sp-baseline {
         position: absolute;
-        left: 20px;
-        right: 20px;
-        bottom: 32px;
+        left: 28px;
+        right: 28px;
+        bottom: 44px;
         height: 1px;
-        background: var(--line-strong);
+        background: rgba(148, 163, 184, 0.25);
         pointer-events: none;
       }
       .sp-x {
         position: absolute;
-        left: 20px;
-        bottom: 34px;
-        font-size: 14px;
-        color: var(--ink-3);
+        left: 28px;
+        bottom: 45px;
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(148, 163, 184, 0.62);
         pointer-events: none;
       }
-      .sp-hint { font-size: 11.5px; color: var(--ink-2); }
-      .sp-status { font-size: 10.5px; font-weight: 700; color: var(--apple-green); }
+      .sp-signed {
+        position: absolute;
+        right: 18px;
+        bottom: 12px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+        color: color-mix(in srgb, var(--accent) 88%, #0284c7);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        opacity: 0;
+        transform: translate3d(0, 5px, 0) scale(0.92);
+        transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1.3, 0.36, 1);
+      }
+      .sp-signed.show {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
     `,
     js: `
       const card = document.getElementById('spCard');
       const canvas = document.getElementById('spCanvas');
       const ctx = canvas.getContext('2d');
-      const clearBtn = document.getElementById('spClear');
-      const statusEl = document.getElementById('spStatus');
+      const signedBtn = document.getElementById('spSigned');
 
-      const W = 368, H = 148;
+      const W = 420, H = 196;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      // Smooth calligraphic demo path
+      // Elegant calligraphic signature control points sampled via Catmull-Rom
+      const knots = [
+        [68, 136], [76, 98], [94, 58], [116, 48], [122, 66], [108, 108],
+        [88, 146], [110, 126], [134, 96], [148, 102], [138, 134], [156, 118],
+        [176, 98], [186, 124], [202, 92], [224, 62], [218, 108], [208, 134],
+        [232, 102], [250, 96], [244, 128], [268, 112], [292, 106], [308, 122],
+        [334, 112], [358, 106]
+      ];
       const demoPts = [];
-      for (let i = 0; i <= 110; i++) {
-        const u = i / 110;
-        let x, y;
-        if (u < 0.25) {
-          const p = u / 0.25;
-          x = 46 + p * 44;
-          y = 108 - Math.sin(p * Math.PI) * 58 - p * 12;
-        } else if (u < 0.65) {
-          const p = (u - 0.25) / 0.4;
-          x = 90 + p * 136 + Math.sin(p * Math.PI * 3.5) * 14;
-          y = 92 + Math.sin(p * Math.PI * 5) * 24 - p * 6;
-        } else {
-          const p = (u - 0.65) / 0.35;
-          x = 226 + p * 98;
-          y = 96 - Math.sin(p * Math.PI) * 16 + p * 6;
+      for (let i = 0; i < knots.length - 1; i++) {
+        const p0 = knots[Math.max(0, i - 1)];
+        const p1 = knots[i];
+        const p2 = knots[i + 1];
+        const p3 = knots[Math.min(knots.length - 1, i + 2)];
+        const steps = 10;
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+          const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+          demoPts.push({ x, y });
         }
-        demoPts.push({ x, y });
       }
 
       const idle = FORMA.createIdleController(card, 3200);
       let userStrokes = [];
       let currentStroke = null;
       let userMode = false;
-      let demoPhase = 0;
+      let demoPhase = 0.14;
 
       function inkStrokeColor() {
-        const paramCol = String(FORMA.params.accent || '#111111');
-        if (FORMA.theme === 'dark' && paramCol.toLowerCase() === '#111111') return '#f5f5f7';
-        return paramCol;
+        return FORMA.theme === 'dark' ? '#f1f5f9' : '#0f172a';
       }
 
-      function drawSegmentList(pts, count, baseW, color) {
-        if (pts.length < 2) return;
+      function drawSegmentList(pts, count, baseW, color, showNib, nibCol) {
+        if (pts.length < 2 || count < 2) return;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = color;
@@ -1884,12 +2626,27 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           const a = pts[i - 1];
           const b = pts[i];
           const dist = Math.hypot(b.x - a.x, b.y - a.y);
-          const w = FORMA.clamp(baseW * (1.35 - dist * 0.045), baseW * 0.42, baseW * 1.45);
+          const taper = i > pts.length - 18 ? FORMA.clamp((pts.length - i) / 18, 0.35, 1) : 1;
+          const w = FORMA.clamp(baseW * (1.35 - dist * 0.085) * taper, baseW * 0.36, baseW * 1.42);
           ctx.lineWidth = w;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
+        }
+        if (showNib && limit >= 2) {
+          const tip = pts[limit - 1];
+          const g = ctx.createRadialGradient(tip.x, tip.y, 1, tip.x, tip.y, 14);
+          g.addColorStop(0, nibCol);
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -1900,7 +2657,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const r = canvas.getBoundingClientRect();
         currentStroke = [{ x: (e.clientX - r.left) * (W / (r.width || W)), y: (e.clientY - r.top) * (H / (r.height || H)) }];
         userStrokes.push(currentStroke);
-        statusEl.textContent = 'SIGNING…';
+        signedBtn.classList.remove('show');
       });
       canvas.addEventListener('pointermove', (e) => {
         if (!currentStroke) return;
@@ -1910,37 +2667,44 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       const endStroke = () => {
         if (!currentStroke) return;
         currentStroke = null;
-        statusEl.textContent = 'SIGNED ✓';
+        signedBtn.classList.add('show');
       };
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
 
-      clearBtn.addEventListener('click', () => {
+      signedBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         idle.markInput();
-        userMode = true;
+        userMode = false;
         userStrokes = [];
-        statusEl.textContent = 'READY TO SIGN';
+        demoPhase = 0;
+        signedBtn.classList.remove('show');
       });
 
       FORMA.createLoop(({ dt }) => {
-        const baseW = Number(FORMA.params.inkWidth) || 3.4;
+        const baseW = Number(FORMA.params.inkWidth) || 3.1;
         const spd = Number(FORMA.params.demoSpeed) || 1.0;
         const col = inkStrokeColor();
+        const nibCol = String(FORMA.params.accent || '#38bdf8');
 
         ctx.clearRect(0, 0, W, H);
         if (idle.idle && !currentStroke) {
           userMode = false;
-          demoPhase += dt * spd * 0.45;
-          if (demoPhase > 1.45) demoPhase = 0;
-          const cnt = Math.floor(FORMA.clamp(demoPhase / 0.85, 0, 1) * demoPts.length);
-          drawSegmentList(demoPts, cnt, baseW, col);
-          statusEl.textContent = demoPhase > 0.85 ? 'SIGNED ✓' : 'WRITING…';
+          demoPhase += dt * spd * 0.34;
+          if (demoPhase > 1.55) demoPhase = 0;
+          const drawP = FORMA.clamp(demoPhase / 0.88, 0, 1);
+          const cnt = Math.floor(drawP * demoPts.length);
+          const done = drawP >= 0.995;
+          drawSegmentList(demoPts, cnt, baseW, col, !done && cnt > 2, nibCol);
+          signedBtn.classList.toggle('show', done);
         } else if (userMode) {
           for (let s = 0; s < userStrokes.length; s++) {
-            drawSegmentList(userStrokes[s], userStrokes[s].length, baseW, col);
+            const isLive = userStrokes[s] === currentStroke;
+            drawSegmentList(userStrokes[s], userStrokes[s].length, baseW, col, isLive, nibCol);
           }
         } else {
-          drawSegmentList(demoPts, demoPts.length, baseW, col);
+          drawSegmentList(demoPts, demoPts.length, baseW, col, false, nibCol);
+          signedBtn.classList.add('show');
         }
       });
     `,
@@ -1953,177 +2717,235 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '四位密码圆点解锁条',
     titleEn: '4-Dot PIN Unlock Bar',
-    summaryZh: '暗黑安全四位密码点阵，键入时圆点逐颗弹性跃出，支持错误弹性左右抖动与解锁成功时的绿光横扫。',
-    summaryEn: 'Dark 4-dot PIN security bar popping tactile dots on entry, showcasing elastic error shake or Apple-green unlock sweep.',
+    summaryZh: '暗黑曜石四位安全密码胶囊，键入时四颗冰蓝发光圆点依次弹跳点亮，满位瞬间顶部锁扣弹开并荡出冰蓝解锁光波。',
+    summaryEn: 'Dark obsidian 4-dot PIN capsule popping luminous ice-blue dots in sequence before lifting the padlock shackle with a radial glow wave.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'shakeAmp', labelZh: '报错振幅', labelEn: 'Error Shake', type: 'range', defaultValue: 14, min: 6, max: 24, step: 2, unit: 'px' },
-      { key: 'accent', labelZh: '解锁绿', labelEn: 'Unlock Color', type: 'color', defaultValue: '#30d158' },
+      { key: 'accent', labelZh: '冰蓝光晕', labelEn: 'Glow Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="pl-card" id="plCard">
-        <div class="pl-lock mono" id="plStatus">ENTER PASSCODE</div>
-        <div class="pl-dots" id="plDots">
-          <span class="pl-dot"></span>
-          <span class="pl-dot"></span>
-          <span class="pl-dot"></span>
-          <span class="pl-dot"></span>
-        </div>
-        <div class="pl-actions">
-          <button class="pl-btn" id="plWrong" type="button">Wrong PIN</button>
-          <button class="pl-btn pl-ok" id="plUnlock" type="button">Unlock ✓</button>
+      <div class="pl-wrap" id="plWrap" tabindex="0">
+        <div class="pl-aura" id="plAura"></div>
+        <div class="pl-ripple" id="plRipple"></div>
+        <div class="pl-capsule" id="plCapsule">
+          <div class="pl-lock-icon" id="plLockIcon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path class="pl-shackle" id="plShackle" d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+              <rect x="5" y="11" width="14" height="9.5" rx="2.5" />
+            </svg>
+          </div>
+          <div class="pl-dots" id="plDots">
+            <span class="pl-dot"></span>
+            <span class="pl-dot"></span>
+            <span class="pl-dot"></span>
+            <span class="pl-dot"></span>
+          </div>
         </div>
       </div>
     `,
     css: `
-      .pl-card {
-        width: 344px;
-        padding: 24px 22px 20px;
+      .pl-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 34px;
+        outline: none;
+        cursor: pointer;
+      }
+      .pl-aura {
+        position: absolute;
+        width: 310px;
+        height: 150px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 70%);
+        filter: blur(26px);
+        pointer-events: none;
+        opacity: 0.4;
+        will-change: opacity, transform;
+      }
+      .pl-ripple {
+        position: absolute;
+        width: 332px;
+        height: 108px;
         border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .pl-capsule {
+        position: relative;
+        width: 332px;
+        max-width: calc(100vw - 48px);
+        height: 108px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(28, 36, 48, 0.94), rgba(11, 15, 22, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.17);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.68),
+          inset 0 1px 0 rgba(255, 255, 255, 0.13),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.4);
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 18px;
+        justify-content: center;
+        gap: 16px;
+        transition: border-color 260ms ease, box-shadow 260ms ease;
+        will-change: transform;
       }
-      .pl-lock {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        color: var(--ink-2);
+      .pl-capsule.unlocked {
+        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.68),
+          0 0 28px color-mix(in srgb, var(--accent) 22%, transparent),
+          inset 0 1px 0 rgba(224, 242, 254, 0.25);
+      }
+      .pl-lock-icon {
+        color: rgba(148, 163, 184, 0.6);
+        transition: color 260ms ease, filter 260ms ease;
+      }
+      .pl-capsule.unlocked .pl-lock-icon {
+        color: #e0f2fe;
+        filter: drop-shadow(0 0 10px var(--accent));
+      }
+      .pl-shackle {
+        transform-origin: 16px 11px;
+        transition: transform 320ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .pl-capsule.unlocked .pl-shackle {
+        transform: translateY(-2.5px) rotate(24deg);
       }
       .pl-dots {
         display: flex;
-        gap: 18px;
-        padding: 8px 16px;
-        will-change: transform;
+        gap: 24px;
+        align-items: center;
       }
       .pl-dot {
-        width: 18px;
-        height: 18px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        border: 2px solid var(--line-strong);
-        background: transparent;
+        border: 1.5px solid rgba(148, 184, 224, 0.22);
+        background: rgba(15, 23, 42, 0.6);
         will-change: transform;
-        transition: background 160ms ease, border-color 160ms ease, box-shadow 180ms ease;
+        transition: background 180ms ease, border-color 180ms ease, box-shadow 200ms ease;
+      }
+      .pl-dot.active {
+        border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
       }
       .pl-dot.filled {
-        background: var(--ink);
-        border-color: var(--ink);
+        background: radial-gradient(circle at 38% 35%, #ffffff 0%, #bae6fd 48%, var(--accent) 100%);
+        border-color: #e0f2fe;
+        box-shadow:
+          0 0 14px var(--accent),
+          0 0 28px color-mix(in srgb, var(--accent) 55%, transparent);
       }
       .pl-dot.err {
-        background: #ff453a;
-        border-color: #ff453a;
-        box-shadow: 0 0 14px rgba(255, 69, 58, 0.55);
-      }
-      .pl-dot.ok {
-        background: var(--accent);
-        border-color: var(--accent);
-        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent);
-      }
-      .pl-actions {
-        display: flex;
-        gap: 10px;
-      }
-      .pl-btn {
-        border: 1px solid var(--line-strong);
-        background: var(--card-surface);
-        color: var(--ink);
-        padding: 7px 14px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: transform 120ms ease;
-      }
-      .pl-btn:active { transform: scale(0.95); }
-      .pl-ok {
-        border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-        color: var(--accent);
+        background: radial-gradient(circle at 38% 35%, #fecaca 0%, #ff453a 100%);
+        border-color: #fca5a5;
+        box-shadow: 0 0 16px rgba(255, 69, 58, 0.65);
       }
     `,
     js: `
-      const card = document.getElementById('plCard');
-      const dotsWrap = document.getElementById('plDots');
-      const statusEl = document.getElementById('plStatus');
-      const wrongBtn = document.getElementById('plWrong');
-      const unlockBtn = document.getElementById('plUnlock');
-      const dots = Array.from(dotsWrap.querySelectorAll('.pl-dot'));
+      const wrap = document.getElementById('plWrap');
+      const auraEl = document.getElementById('plAura');
+      const rippleEl = document.getElementById('plRipple');
+      const capsule = document.getElementById('plCapsule');
+      const dots = Array.from(document.getElementById('plDots').querySelectorAll('.pl-dot'));
 
-      const idle = FORMA.createIdleController(card, 2600);
+      const idle = FORMA.createIdleController(wrap, 2800);
       const dotSprings = dots.map(() => new FORMA.Spring(1, { stiffness: 420, damping: 16 }));
-      const shakeSpring = new FORMA.Spring(0, { stiffness: 620, damping: 13 });
+      const shakeSpring = new FORMA.Spring(0, { stiffness: 620, damping: 14 });
 
-      let mode = 'idle'; // 'err' | 'ok'
-      let stepTimer = 0;
-      let demoToggle = 0;
-      let triggeredResult = false;
-      let prevFilled = 0;
+      let phase = 0.72; // Start near 4 dots lit -> unlock -> reset -> re-fill
+      let lastFilled = 0;
+      let manualCount = 0;
+      let manualState = 'fill'; // 'fill' | 'ok' | 'err'
 
-      function clearDots() {
-        dots.forEach((d) => { d.className = 'pl-dot'; });
+      function renderState(filled, unlocked, err) {
+        capsule.classList.toggle('unlocked', unlocked);
+        dots.forEach((d, i) => {
+          d.classList.remove('filled', 'active', 'err');
+          if (err) {
+            d.classList.add('err');
+          } else if (i < filled) {
+            d.classList.add('filled');
+          } else if (i === filled && !unlocked) {
+            d.classList.add('active');
+          }
+        });
       }
 
-      function runSequence(kind) {
-        mode = kind;
-        stepTimer = 0;
-        prevFilled = 0;
-        triggeredResult = false;
-        clearDots();
-        statusEl.textContent = 'ENTER PASSCODE';
-        statusEl.style.color = 'var(--ink-2)';
-      }
-
-      wrongBtn.addEventListener('click', () => { idle.markInput(); runSequence('err'); });
-      unlockBtn.addEventListener('click', () => { idle.markInput(); runSequence('ok'); });
-
-      runSequence('ok');
+      wrap.addEventListener('click', () => {
+        idle.markInput();
+        manualCount = (manualCount % 4) + 1;
+        dotSprings[manualCount - 1].snap(0.65);
+        dotSprings[manualCount - 1].set(1);
+        dotSprings[manualCount - 1].impulse(5.2);
+        if (manualCount === 4) {
+          manualState = manualState === 'err' ? 'ok' : 'err';
+          if (manualState === 'err') {
+            const amp = Number(FORMA.params.shakeAmp) || 14;
+            shakeSpring.impulse(amp * 20);
+          }
+        } else {
+          manualState = 'fill';
+        }
+        renderState(manualCount, manualState === 'ok' && manualCount === 4, manualState === 'err' && manualCount === 4);
+      });
 
       FORMA.createLoop(({ dt }) => {
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
-        const amp = Number(FORMA.params.shakeAmp) || 14;
-        stepTimer += dt * spd;
 
-        const filledCount = Math.min(4, Math.floor(stepTimer / 0.24));
-        if (filledCount > prevFilled) {
-          for (let i = prevFilled; i < filledCount; i++) {
-            dots[i].classList.add('filled');
-            dotSprings[i].snap(0.6);
-            dotSprings[i].set(1);
-            dotSprings[i].impulse(5.5);
-          }
-          prevFilled = filledCount;
-        }
+        if (idle.idle) {
+          // 3.3s cycle: 0..0.95 fill 4 dots, 0.95..1.95 unlock glow + ripple, 1.95..2.35 clear, 2.35..3.3 fill 4 dots
+          phase = (phase + dt * spd) % 3.4;
+          let filled = 0;
+          let unlocked = false;
+          let rippleP = 0;
 
-        if (stepTimer >= 1.15 && !triggeredResult) {
-          triggeredResult = true;
-          if (mode === 'err') {
-            dots.forEach((d) => { d.className = 'pl-dot err'; });
-            shakeSpring.impulse(amp * 22);
-            statusEl.textContent = 'INCORRECT PIN · TRY AGAIN';
-            statusEl.style.color = '#ff453a';
+          if (phase < 1.0) {
+            filled = Math.min(4, Math.floor(phase / 0.22) + 1);
+          } else if (phase < 2.05) {
+            filled = 4;
+            unlocked = true;
+            rippleP = FORMA.clamp((phase - 1.0) / 0.85, 0, 1);
+          } else if (phase < 2.35) {
+            filled = 0;
           } else {
-            dots.forEach((d, i) => {
-              d.className = 'pl-dot ok';
-              dotSprings[i].impulse(4.2 + i * 0.7);
-            });
-            statusEl.textContent = 'VAULT UNLOCKED ✓';
-            statusEl.style.color = 'var(--accent)';
+            filled = Math.min(4, Math.floor((phase - 2.35) / 0.24) + 1);
           }
-        }
 
-        if (stepTimer >= 2.35 && idle.idle) {
-          demoToggle = 1 - demoToggle;
-          runSequence(demoToggle === 0 ? 'ok' : 'err');
+          if (filled > lastFilled) {
+            for (let i = lastFilled; i < filled; i++) {
+              dotSprings[i].snap(0.62);
+              dotSprings[i].set(1);
+              dotSprings[i].impulse(4.8);
+            }
+          }
+          lastFilled = filled;
+          renderState(filled, unlocked, false);
+
+          auraEl.style.opacity = unlocked ? '0.95' : (0.18 + filled * 0.14).toFixed(3);
+          if (unlocked && rippleP < 1) {
+            const rsc = 1 + rippleP * 0.18;
+            rippleEl.style.opacity = ((1 - rippleP) * 0.65).toFixed(3);
+            rippleEl.style.transform = 'scale(' + rsc.toFixed(3) + ')';
+          } else {
+            rippleEl.style.opacity = '0';
+          }
+        } else {
+          auraEl.style.opacity = manualState === 'ok' && manualCount === 4 ? '0.92' : '0.45';
+          rippleEl.style.opacity = '0';
         }
 
         const sx = shakeSpring.step(dt);
-        dotsWrap.style.transform = 'translate3d(' + sx.toFixed(2) + 'px, 0, 0)';
+        capsule.style.transform = 'translate3d(' + sx.toFixed(2) + 'px, 0, 0)';
         for (let i = 0; i < 4; i++) {
           dots[i].style.transform = 'scale(' + dotSprings[i].step(dt).toFixed(3) + ')';
         }
@@ -2138,100 +2960,177 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '浮动标签弹性输入框',
     titleEn: 'Elastic Floating Label Input',
-    summaryZh: '极简浮动标签输入框，聚焦瞬间占位文字沿阻尼弹簧顺滑缩小上浮至顶部边框，并点亮微光焦点描边。',
-    summaryEn: 'Crisp Apple-gallery input whose placeholder label glides and shrinks cleanly onto the top hairline border on focus.',
+    summaryZh: '极简白瓷浮动标签输入框，聚焦瞬间标签沿阻尼弹簧顺滑缩小上浮切入顶部蓝色描边，校验合法后右侧弹入冰蓝对勾徽章。',
+    summaryEn: 'Minimalist white floating-label input gliding its label onto the top blue focus border and popping an ice-blue valid checkmark.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'floatStiffness', labelZh: '上浮刚度', labelEn: 'Float Stiffness', type: 'range', defaultValue: 300, min: 160, max: 480, step: 20 },
-      { key: 'labelText', labelZh: '标签文案', labelEn: 'Label Text', type: 'text', defaultValue: 'Workspace Domain' },
-      { key: 'accent', labelZh: '聚焦高亮', labelEn: 'Focus Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'labelText', labelZh: '标签文案', labelEn: 'Label Text', type: 'text', defaultValue: 'Workspace Email' },
+      { key: 'accent', labelZh: '聚焦高亮', labelEn: 'Focus Accent', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: `
       <div class="fl-wrap" id="flWrap">
+        <div class="fl-ambient" id="flAmbient"></div>
         <div class="fl-box" id="flBox">
-          <label class="fl-label" id="flLabel" for="flInput">Workspace Domain</label>
-          <input class="fl-input" id="flInput" type="text" value="" autocomplete="off" />
-          <span class="fl-suffix mono">.forma.app</span>
+          <label class="fl-label" id="flLabel" for="flInput">Workspace Email</label>
+          <div class="fl-field-row">
+            <span class="fl-mirror" id="flMirror"></span>
+            <span class="fl-caret" id="flCaret"></span>
+          </div>
+          <input class="fl-input" id="flInput" type="text" value="" autocomplete="off" spellcheck="false" />
+          <span class="fl-valid" id="flValid" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
         </div>
-        <div class="fl-hint" id="flHint">Click input to toggle or type custom value</div>
       </div>
     `,
     css: `
       .fl-wrap {
-        width: 392px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        position: relative;
+        width: 410px;
+        max-width: calc(100vw - 44px);
+        padding: 20px 0;
       }
+      .fl-ambient {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 14px;
+        bottom: 14px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
+        filter: blur(20px);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 280ms ease;
+      }
+      .fl-ambient.on { opacity: 0.9; }
       .fl-box {
         position: relative;
         height: 58px;
         border-radius: 16px;
-        background: var(--card-bg);
-        border: 1.5px solid var(--line-strong);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+        background: #ffffff;
+        border: 1.5px solid rgba(15, 23, 42, 0.09);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
         display: flex;
         align-items: center;
-        padding: 0 16px;
-        transition: border-color 180ms ease, box-shadow 180ms ease;
+        padding: 0 14px 0 18px;
+        transition: border-color 220ms ease, box-shadow 220ms ease;
+      }
+      [data-theme="dark"] .fl-box {
+        background: rgba(24, 28, 38, 0.95);
+        border-color: rgba(255, 255, 255, 0.12);
       }
       .fl-box.focused {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent), 0 14px 34px rgba(0, 0, 0, 0.06);
+        border-color: color-mix(in srgb, var(--accent) 82%, #60a5fa);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
+          0 12px 30px color-mix(in srgb, var(--accent) 12%, transparent);
       }
       .fl-label {
         position: absolute;
-        left: 14px;
+        left: 15px;
         top: 50%;
-        padding: 0 5px;
+        padding: 0 6px;
         border-radius: 4px;
-        background: var(--card-bg);
-        font-size: 15px;
+        background: #ffffff;
+        font-size: 14.5px;
         font-weight: 500;
-        color: var(--ink-2);
+        color: rgba(100, 116, 139, 0.85);
         pointer-events: none;
         transform-origin: left center;
+        transition: color 200ms ease;
         will-change: transform;
       }
+      [data-theme="dark"] .fl-label { background: rgba(24, 28, 38, 0.98); color: rgba(148, 163, 184, 0.85); }
       .fl-box.focused .fl-label { color: var(--accent); font-weight: 600; }
-      .fl-input {
+      .fl-field-row {
         flex: 1;
-        border: 0;
-        background: transparent;
-        color: var(--ink);
-        font-size: 15.5px;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .fl-mirror {
+        font-size: 15px;
         font-weight: 600;
-        outline: none;
+        color: #0f172a;
+        white-space: pre;
+      }
+      [data-theme="dark"] .fl-mirror { color: #f8fafc; }
+      .fl-caret {
+        width: 1.5px;
+        height: 19px;
+        margin-left: 1px;
+        border-radius: 2px;
+        background: var(--accent);
+        opacity: 0;
+        animation: flBlink 900ms ease-in-out infinite;
+      }
+      .fl-box.focused .fl-caret { opacity: 1; }
+      @keyframes flBlink {
+        0%, 45% { opacity: 1; }
+        55%, 100% { opacity: 0.12; }
+      }
+      .fl-input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: text;
         user-select: text;
         -webkit-user-select: text;
       }
-      .fl-suffix {
-        font-size: 12.5px;
-        color: var(--ink-3);
-      }
-      .fl-hint {
-        padding-left: 6px;
-        font-size: 11.5px;
-        color: var(--ink-2);
+      .fl-valid {
+        position: relative;
+        z-index: 2;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 13%, transparent);
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        opacity: 0;
+        transform: scale(0.5);
+        pointer-events: none;
+        will-change: transform, opacity;
       }
     `,
     js: `
       const wrap = document.getElementById('flWrap');
+      const ambientEl = document.getElementById('flAmbient');
       const box = document.getElementById('flBox');
       const label = document.getElementById('flLabel');
+      const mirror = document.getElementById('flMirror');
       const input = document.getElementById('flInput');
+      const validEl = document.getElementById('flValid');
 
       const idle = FORMA.createIdleController(wrap, 2800);
       const floatSpring = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
+      const validSpring = new FORMA.Spring(0, { stiffness: 380, damping: 20 });
       let focused = false;
 
+      function isValidEmail(v) {
+        return v.includes('@') && v.includes('.') && v.length >= 10;
+      }
+
       function updateFloat() {
-        const up = focused || input.value.length > 0;
+        const val = input.value;
+        mirror.textContent = val;
+        const up = focused || val.length > 0;
         floatSpring.stiffness = Number(FORMA.params.floatStiffness) || 300;
         floatSpring.set(up ? 1 : 0);
+        validSpring.set(isValidEmail(val) ? 1 : 0);
         box.classList.toggle('focused', focused);
+        ambientEl.classList.toggle('on', focused);
       }
 
       input.addEventListener('focus', () => { idle.markInput(); focused = true; updateFloat(); });
@@ -2239,33 +3138,41 @@ export const MOTION_GROUP_12: ComponentItem[] = [
       input.addEventListener('input', () => { idle.markInput(); updateFloat(); });
 
       FORMA.onUpdate(() => {
-        label.textContent = String(FORMA.params.labelText || 'Workspace Domain');
+        label.textContent = String(FORMA.params.labelText || 'Workspace Email');
       });
 
-      const demoWord = 'studio-lab';
-      let lastCycle = -1;
+      const demoEmail = 'vane@forma.design';
+      let lastKey = -1;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle && document.activeElement !== input) {
-          const phase = (t * 0.42) % 2;
-          if (phase < 1.25) {
+          // 4.6s loop: 0..0.7s unfocused idle, 0.7..2.0s focus & type email, 2.0..4.0s hold valid, 4.0..4.6s reset
+          const mod = t % 4.6;
+          if (mod < 0.72) {
+            focused = false;
+            input.value = '';
+          } else if (mod < 3.95) {
             focused = true;
-            const chars = Math.floor(FORMA.clamp((phase - 0.22) / 0.72, 0, 1) * demoWord.length);
-            input.value = demoWord.slice(0, chars);
+            const chars = Math.floor(FORMA.clamp((mod - 0.85) / 1.15, 0, 1) * demoEmail.length);
+            input.value = demoEmail.slice(0, chars);
           } else {
             focused = false;
             input.value = '';
           }
-          const cyc = Math.floor(phase * 10);
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
+          const k = Math.floor(mod * 20);
+          if (k !== lastKey) {
+            lastKey = k;
             updateFloat();
           }
         }
         const f = FORMA.clamp(floatSpring.step(dt), 0, 1.15);
-        const ty = -50 - f * 156;
-        const sc = 1 - f * 0.22;
+        const ty = -50 - f * 155;
+        const sc = 1 - f * 0.24;
         label.style.transform = 'translate3d(0, ' + ty.toFixed(1) + '%, 0) scale(' + sc.toFixed(3) + ')';
+
+        const vp = FORMA.clamp(validSpring.step(dt), 0, 1.2);
+        validEl.style.opacity = FORMA.clamp(vp, 0, 1).toFixed(3);
+        validEl.style.transform = 'scale(' + (0.55 + vp * 0.45).toFixed(3) + ')';
       });
     `,
   },
@@ -2277,118 +3184,112 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '通行密钥生物验证卡',
     titleEn: 'Passkey Biometric Pulse Card',
-    summaryZh: '暗黑硬件级 Passkey 安全验证卡，辐射蓝宝石同心认证脉冲波并在校验完成后点亮已认证状态。',
-    summaryEn: 'Dark hardware passkey card radiating concentric sapphire verification waves into an Apple-green Verified state.',
+    summaryZh: '暗黑方圆硬件级 Passkey 安全验证卡，冰蓝扫描光束由底向上逐层点亮指纹纹路并辐射脉冲波，最终蜕变为蓝色已验证徽章。',
+    summaryEn: 'Dark rounded-square hardware Passkey card sweeping an upward ice-blue verification wave across fingerprint ridges into a Verified badge.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'pulseSpeed', labelZh: '波纹速度', labelEn: 'Wave Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
+      { key: 'pulseSpeed', labelZh: '验证节奏', labelEn: 'Scan Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'waveDensity', labelZh: '脉冲波数', labelEn: 'Wave Rings', type: 'range', defaultValue: 3, min: 2, max: 5, step: 1 },
       { key: 'accent', labelZh: '蓝宝石脉冲', labelEn: 'Pulse Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="pk-card" id="pkCard">
-        <div class="pk-left">
-          <div class="pk-kicker mono">FIDO2 · PASSKEY</div>
-          <div class="pk-device">MacBook Pro · Touch ID</div>
-          <div class="pk-pill mono" id="pkPill">AWAITING TOUCH…</div>
+        <div class="pk-canvas-wrap">
+          <canvas class="pk-canvas" id="pkCanvas" width="150" height="150"></canvas>
         </div>
-        <div class="pk-radar">
-          <canvas class="pk-canvas" id="pkCanvas" width="124" height="124"></canvas>
-          <div class="pk-key" id="pkKey">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="8" cy="14" r="4"/>
-              <path d="M11.2 11.2L19 3.4M16.5 6l2.5 2.5M14 8.5l2 2"/>
-            </svg>
-          </div>
-        </div>
+        <div class="pk-label" id="pkLabel">Passkey</div>
+        <div class="pk-prog"><i id="pkProgFill"></i></div>
       </div>
     `,
     css: `
       .pk-card {
-        width: 404px;
-        padding: 18px 22px;
+        position: relative;
+        width: 276px;
+        height: 236px;
         border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: linear-gradient(180deg, rgba(22, 27, 38, 0.94), rgba(11, 14, 21, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        box-shadow:
+          0 26px 60px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.09);
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        gap: 14px;
+        justify-content: center;
+        gap: 10px;
         cursor: pointer;
-      }
-      .pk-kicker { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); }
-      .pk-device { margin-top: 5px; font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
-      .pk-pill {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 5px 11px;
-        border-radius: 999px;
-        font-size: 10.5px;
-        font-weight: 700;
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-        color: var(--accent);
-        transition: all 220ms ease;
-      }
-      .pk-pill.ok {
-        background: rgba(48, 209, 88, 0.18);
-        color: #30d158;
-      }
-      .pk-radar {
-        position: relative;
-        width: 124px;
-        height: 124px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .pk-canvas { position: absolute; inset: 0; width: 124px; height: 124px; }
-      .pk-key {
-        position: relative;
-        z-index: 2;
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        background: var(--card-surface);
-        border: 1.5px solid color-mix(in srgb, var(--accent) 60%, transparent);
-        color: var(--accent);
-        display: flex;
-        align-items: center;
-        justify-content: center;
         will-change: transform;
-        transition: all 220ms ease;
       }
-      .pk-key.ok {
-        background: #30d158;
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 0 24px rgba(48, 209, 88, 0.55);
+      .pk-canvas-wrap {
+        width: 146px;
+        height: 146px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pk-canvas {
+        width: 146px;
+        height: 146px;
+        display: block;
+      }
+      .pk-label {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: rgba(148, 163, 184, 0.82);
+        transition: color 240ms ease;
+      }
+      .pk-label.active { color: #e2f1ff; }
+      .pk-label.ok { color: #7dd3fc; }
+      .pk-prog {
+        width: 56px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.16);
+        overflow: hidden;
+      }
+      .pk-prog i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2563eb, var(--accent));
+        box-shadow: 0 0 10px var(--accent);
+        will-change: width;
       }
     `,
     js: `
       const card = document.getElementById('pkCard');
-      const pill = document.getElementById('pkPill');
-      const keyEl = document.getElementById('pkKey');
+      const labelEl = document.getElementById('pkLabel');
+      const progFill = document.getElementById('pkProgFill');
       const canvas = document.getElementById('pkCanvas');
       const ctx = canvas.getContext('2d');
 
+      const SIZE = 146;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 124 * dpr;
-      canvas.height = 124 * dpr;
+      canvas.width = SIZE * dpr;
+      canvas.height = SIZE * dpr;
       ctx.scale(dpr, dpr);
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const pop = new FORMA.Spring(1, { stiffness: 360, damping: 16 });
-      let phase = 0;
+      const idle = FORMA.createIdleController(card, 2800);
+      const pop = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
+      let phase = 0.05;
 
       card.addEventListener('click', () => {
         idle.markInput();
-        phase = 0;
-        pop.impulse(-2.4);
+        phase = phase >= 0.96 ? 0.04 : 0.86;
+        pop.impulse(-1.4);
       });
+
+      const ridges = [
+        { rx: 8, ry: 11, segs: [[-2.4, 0.8], [1.4, 2.8]] },
+        { rx: 14, ry: 18, segs: [[-2.7, -0.3], [0.2, 1.9], [2.4, 3.1]] },
+        { rx: 20, ry: 25, segs: [[-2.9, -1.0], [-0.5, 1.3], [1.8, 2.9]] },
+        { rx: 26, ry: 31, segs: [[-2.4, -0.2], [0.4, 2.2], [2.7, 3.2]] },
+        { rx: 32, ry: 37, segs: [[-2.7, -1.1], [-0.6, 0.9], [1.4, 2.7]] }
+      ];
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
@@ -2396,30 +3297,162 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         const count = Math.max(2, Math.round(Number(FORMA.params.waveDensity) || 3));
         const accent = String(FORMA.params.accent || '#38bdf8');
 
-        phase += dt * spd * 0.34;
-        if (phase > 1.35 && idle.idle) phase = 0;
-
-        const verified = phase >= 0.78;
-        keyEl.classList.toggle('ok', verified);
-        pill.classList.toggle('ok', verified);
-        pill.textContent = verified ? 'VERIFIED PASSKEY ✓' : 'AWAITING TOUCH…';
-
-        const sc = pop.step(dt);
-        keyEl.style.transform = 'scale(' + sc.toFixed(3) + ')';
-
-        ctx.clearRect(0, 0, 124, 124);
-        const col = verified ? '#30d158' : accent;
-        for (let i = 0; i < count; i++) {
-          const p = (t * 0.55 * spd + i / count) % 1;
-          const r = 24 + p * 36;
-          ctx.beginPath();
-          ctx.arc(62, 62, r, 0, Math.PI * 2);
-          ctx.strokeStyle = col;
-          ctx.globalAlpha = (1 - p) * (verified ? 0.45 : 0.6);
-          ctx.lineWidth = 1.8 * (1 - p * 0.5);
-          ctx.stroke();
+        if (idle.idle) {
+          // 4.6s cycle: 0..0.18 idle Passkey, 0.18..0.78 Verifying upward sweep, 0.78..1.05 Verified
+          phase += dt * spd * 0.23;
+          if (phase > 1.08) phase = 0;
+        } else {
+          if (phase >= 0.78 && phase < 1.0) phase = Math.min(1.0, phase + dt * 0.4);
         }
-        ctx.globalAlpha = 1;
+
+        const isIdle = phase < 0.18;
+        const isDone = phase >= 0.78;
+        const scanP = FORMA.clamp((phase - 0.18) / 0.60, 0, 1);
+        const doneP = FORMA.smoothstep(0.78, 0.92, phase);
+
+        labelEl.textContent = isDone ? 'Verified' : (isIdle ? 'Passkey' : 'Verifying Passkey');
+        labelEl.className = 'pk-label' + (isDone ? ' ok' : (!isIdle ? ' active' : ''));
+        progFill.style.width = ((isDone ? 1 : scanP) * 100).toFixed(1) + '%';
+
+        card.style.transform = 'scale(' + pop.step(dt).toFixed(3) + ')';
+
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        const cx = SIZE * 0.5;
+        const cy = SIZE * 0.5;
+
+        // Ambient sapphire glow
+        const aura = ctx.createRadialGradient(cx, cy, 12, cx, cy, 70);
+        aura.addColorStop(0, isDone ? 'rgba(56, 189, 248, 0.30)' : (isIdle ? 'rgba(56, 189, 248, 0.12)' : 'rgba(56, 189, 248, 0.24)'));
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric pulse waves
+        if (!isIdle) {
+          for (let i = 0; i < count; i++) {
+            const p = (t * 0.45 * spd + i / count) % 1;
+            const r = 38 + p * 32;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - p) * (isDone ? 0.32 : 0.42);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Recessed scanner circle
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(10, 14, 22, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = isDone ? 'rgba(125, 211, 252, 0.55)' : 'rgba(148, 184, 224, 0.16)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Fingerprint with upward liquid scan fill
+        const fpAlpha = 1 - doneP;
+        if (fpAlpha > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Unlit dim ridges
+          ctx.globalAlpha = fpAlpha;
+          for (const rd of ridges) {
+            for (const [a1, a2] of rd.segs) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy + 2, rd.rx, rd.ry, 0, a1, a2);
+              ctx.strokeStyle = 'rgba(148, 176, 206, 0.26)';
+              ctx.lineWidth = 2;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+          }
+
+          // Illuminated ridges rising from bottom to top
+          const horizonY = FORMA.lerp(cy + 40, cy - 42, isIdle ? 0.08 : scanP);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cx - 42, horizonY, 84, 90);
+          ctx.clip();
+          for (const rd of ridges) {
+            for (const [a1, a2] of rd.segs) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy + 2, rd.rx, rd.ry, 0, a1, a2);
+              ctx.strokeStyle = '#bae6fd';
+              ctx.shadowColor = accent;
+              ctx.shadowBlur = 8;
+              ctx.lineWidth = 2.1;
+              ctx.globalAlpha = fpAlpha * (isIdle ? 0.45 : 0.95);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Crisp horizontal cyan horizon laser line
+          if (!isIdle && scanP < 0.96) {
+            const beamG = ctx.createLinearGradient(0, horizonY - 8, 0, horizonY + 12);
+            beamG.addColorStop(0, 'transparent');
+            beamG.addColorStop(0.5, accent);
+            beamG.addColorStop(1, 'transparent');
+            ctx.fillStyle = beamG;
+            ctx.globalAlpha = fpAlpha * 0.45;
+            ctx.fillRect(cx - 40, horizonY - 8, 80, 20);
+
+            ctx.globalAlpha = fpAlpha * 0.95;
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx - 34, horizonY);
+            ctx.lineTo(cx + 34, horizonY);
+            ctx.stroke();
+          } else if (isIdle) {
+            ctx.globalAlpha = fpAlpha * 0.7;
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx - 18, cy + 34);
+            ctx.lineTo(cx + 18, cy + 34);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Verified blue medallion + crisp white checkmark
+        if (doneP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = doneP;
+          const r = 28 * (0.75 + 0.25 * doneP);
+          const mg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+          mg.addColorStop(0, '#60a5fa');
+          mg.addColorStop(1, '#1d4ed8');
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = mg;
+          ctx.fill();
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.moveTo(cx - 10, cy + 1);
+          ctx.lineTo(cx - 2.5, cy + 8.5);
+          ctx.lineTo(cx + 11.5, cy - 7.5);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
       });
     `,
   },
@@ -2431,162 +3464,249 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '银行卡号智能分组输入',
     titleEn: 'Smart Grouped Card Input',
-    summaryZh: '银行卡号输入框自动按 4 位分组并插入间隔符，根据首位数即时识别并弹入 VISA / MC / AMEX 卡组织徽章。',
-    summaryEn: 'Auto-grouping payment card input formatting 4-digit clusters and dynamically revealing the detected card brand mark.',
+    summaryZh: '悬浮白玻璃单条银行卡输入框，录满 16 位卡号后自动优雅折叠为 •••• 9012，平滑滑入有效期与安全码并以弹簧蓝框顺滑焦点接力。',
+    summaryEn: 'Single floating payment bar collapsing the 16-digit card number into •••• 9012 while sliding in expiry and CVC with a spring-gliding focus frame.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'popStiffness', labelZh: '徽章弹性', labelEn: 'Badge Bounce', type: 'range', defaultValue: 360, min: 200, max: 520, step: 20 },
-      { key: 'accent', labelZh: '聚焦边框色', labelEn: 'Focus Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'popStiffness', labelZh: '聚焦刚度', labelEn: 'Focus Stiffness', type: 'range', defaultValue: 280, min: 140, max: 460, step: 20 },
+      { key: 'accent', labelZh: '聚焦边框色', labelEn: 'Focus Accent', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: `
-      <div class="ci-card" id="ciCard">
-        <div class="ci-head">
-          <span class="ci-label">Card Number</span>
-          <span class="ci-valid mono" id="ciValid">LUHN VALID ✓</span>
-        </div>
-        <div class="ci-bar">
-          <div class="ci-brand mono" id="ciBrand">VISA</div>
-          <input class="ci-input mono" id="ciInput" type="text" maxlength="25" value="4242 · 4242 · 4242 · 4242" autocomplete="off" />
-        </div>
-        <div class="ci-presets">
-          <button class="ci-p" data-n="4242424242424242" type="button">Visa</button>
-          <button class="ci-p" data-n="5355820144129012" type="button">Mastercard</button>
-          <button class="ci-p" data-n="378282246310005" type="button">Amex</button>
+      <div class="ci-wrap" id="ciWrap">
+        <div class="ci-ambient"></div>
+        <div class="ci-bar" id="ciBar">
+          <div class="ci-icon" aria-hidden="true">
+            <svg width="24" height="18" viewBox="0 0 26 20" fill="none">
+              <rect x="1.2" y="1.5" width="23.6" height="17" rx="3.4" stroke="var(--accent)" stroke-width="1.5" fill="color-mix(in srgb, var(--accent) 7%, #ffffff)" />
+              <line x1="1.5" y1="6.8" x2="24.5" y2="6.8" stroke="var(--accent)" stroke-width="1.4" opacity="0.55" />
+              <circle cx="19.5" cy="13.5" r="2.2" fill="var(--accent)" />
+            </svg>
+          </div>
+          <div class="ci-track" id="ciTrack">
+            <div class="ci-focus-pill" id="ciFocusPill"></div>
+            <button class="ci-seg ci-num-seg" id="ciNumSeg" type="button">
+              <span class="ci-full" id="ciFull">4242 8810 2048 9012<i class="ci-caret" id="ciC0"></i></span>
+              <span class="ci-short" id="ciShort">•••• 9012</span>
+            </button>
+            <button class="ci-seg ci-exp-seg" id="ciExpSeg" type="button">
+              <span>12/28</span><i class="ci-caret" id="ciC1"></i>
+            </button>
+            <button class="ci-seg ci-cvc-seg" id="ciCvcSeg" type="button">
+              <span>842</span><i class="ci-caret" id="ciC2"></i>
+            </button>
+          </div>
         </div>
       </div>
     `,
     css: `
-      .ci-card {
-        width: 422px;
-        padding: 18px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+      .ci-wrap {
+        position: relative;
+        padding: 20px;
+      }
+      .ci-ambient {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 18px;
+        bottom: 18px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 72%);
+        filter: blur(20px);
+        pointer-events: none;
+      }
+      .ci-bar {
+        position: relative;
+        width: 444px;
+        max-width: calc(100vw - 44px);
+        height: 58px;
+        padding: 0 14px 0 16px;
+        border-radius: 17px;
+        background: #ffffff;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 62%, #93c5fd);
+        box-shadow:
+          0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
+          0 12px 30px rgba(15, 23, 42, 0.06);
         display: flex;
-        flex-direction: column;
+        align-items: center;
         gap: 12px;
       }
-      [data-theme="dark"] .ci-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      [data-theme="dark"] .ci-bar {
+        background: rgba(24, 28, 38, 0.95);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
       }
-      .ci-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .ci-label { font-size: 14px; font-weight: 700; }
-      .ci-valid { font-size: 10.5px; font-weight: 700; color: var(--apple-green); }
-      .ci-bar {
+      .ci-icon {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border-radius: 15px;
-        background: var(--card-surface);
-        border: 1.5px solid color-mix(in srgb, var(--accent) 52%, transparent);
+        flex-shrink: 0;
       }
-      .ci-brand {
-        min-width: 52px;
-        padding: 5px 8px;
-        border-radius: 8px;
-        text-align: center;
-        font-size: 11px;
-        font-weight: 800;
-        color: #ffffff;
-        background: #1a1f71;
-        will-change: transform;
-      }
-      .ci-input {
+      .ci-track {
+        position: relative;
         flex: 1;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+      .ci-focus-pill {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        left: 0;
+        border-radius: 9px;
+        border: 1.4px solid color-mix(in srgb, var(--accent) 72%, #60a5fa);
+        background: color-mix(in srgb, var(--accent) 7%, transparent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 14%, transparent);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, width, opacity;
+      }
+      .ci-seg {
+        position: relative;
+        z-index: 2;
         border: 0;
         background: transparent;
-        color: var(--ink);
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.03em;
-        outline: none;
-        user-select: text;
-        -webkit-user-select: text;
-      }
-      .ci-presets {
-        display: flex;
-        gap: 8px;
-      }
-      .ci-p {
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink-2);
-        padding: 5px 11px;
-        border-radius: 999px;
-        font-size: 11.5px;
+        padding: 0 12px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 14.5px;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #0f172a;
         cursor: pointer;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+      [data-theme="dark"] .ci-seg { color: #f8fafc; }
+      .ci-num-seg {
+        padding-left: 2px;
+        justify-content: flex-start;
+      }
+      .ci-short {
+        position: absolute;
+        left: 2px;
+        color: #475569;
+        opacity: 0;
+        pointer-events: none;
+      }
+      [data-theme="dark"] .ci-short { color: #94a3b8; }
+      .ci-exp-seg {
+        position: absolute;
+        left: 122px;
+        width: 82px;
+      }
+      .ci-cvc-seg {
+        position: absolute;
+        left: 226px;
+        width: 72px;
+      }
+      .ci-caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 16px;
+        margin-left: 2px;
+        background: var(--accent);
+        vertical-align: middle;
+        opacity: 0;
+        animation: ciBlink 900ms ease-in-out infinite;
+      }
+      .ci-caret.on { opacity: 1; }
+      @keyframes ciBlink {
+        0%, 45% { opacity: 1; }
+        55%, 100% { opacity: 0.12; }
       }
     `,
     js: `
-      const card = document.getElementById('ciCard');
-      const brandEl = document.getElementById('ciBrand');
-      const input = document.getElementById('ciInput');
-      const validEl = document.getElementById('ciValid');
-      const presets = Array.from(card.querySelectorAll('.ci-p'));
+      const wrap = document.getElementById('ciWrap');
+      const focusPill = document.getElementById('ciFocusPill');
+      const numSeg = document.getElementById('ciNumSeg');
+      const expSeg = document.getElementById('ciExpSeg');
+      const cvcSeg = document.getElementById('ciCvcSeg');
+      const fullEl = document.getElementById('ciFull');
+      const shortEl = document.getElementById('ciShort');
+      const carets = [
+        document.getElementById('ciC0'),
+        document.getElementById('ciC1'),
+        document.getElementById('ciC2')
+      ];
 
-      const idle = FORMA.createIdleController(card, 3000);
-      const badgePop = new FORMA.Spring(1, { stiffness: 360, damping: 16 });
-      let lastBrand = 'VISA';
+      const idle = FORMA.createIdleController(wrap, 2800);
+      const collapseSp = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+      const pillX = new FORMA.Spring(122, { stiffness: 280, damping: 24 });
+      const pillW = new FORMA.Spring(82, { stiffness: 280, damping: 24 });
+      const pillOp = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
 
-      function formatDigits(raw) {
-        const d = raw.replace(/[^0-9]/g, '').slice(0, 16);
-        let brand = 'CARD', bg = '#6e6e73';
-        if (d.startsWith('4')) { brand = 'VISA'; bg = '#1a1f71'; }
-        else if (d.startsWith('5')) { brand = 'MC'; bg = '#eb001b'; }
-        else if (d.startsWith('3')) { brand = 'AMEX'; bg = '#006fcf'; }
+      let activeStep = 0; // 0 = full card num, 1 = expiry, 2 = cvc
+      let lastDemoStep = -1;
 
-        let grouped;
-        if (brand === 'AMEX') {
-          grouped = [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)].filter(Boolean).join(' · ');
+      function setStep(step) {
+        activeStep = step;
+        const st = Number(FORMA.params.popStiffness) || 280;
+        collapseSp.stiffness = st;
+        pillX.stiffness = st;
+        pillW.stiffness = st;
+        pillOp.stiffness = st;
+
+        collapseSp.set(step === 0 ? 0 : 1);
+        carets.forEach((c, i) => c.classList.toggle('on', i === step));
+
+        if (step === 0) {
+          pillOp.set(0);
+        } else if (step === 1) {
+          pillX.set(expSeg.offsetLeft);
+          pillW.set(expSeg.offsetWidth);
+          pillOp.set(1);
         } else {
-          grouped = (d.match(/.{1,4}/g) || []).join(' · ');
+          pillX.set(cvcSeg.offsetLeft);
+          pillW.set(cvcSeg.offsetWidth);
+          pillOp.set(1);
         }
-
-        if (brand !== lastBrand) {
-          lastBrand = brand;
-          badgePop.stiffness = Number(FORMA.params.popStiffness) || 360;
-          badgePop.snap(0.72);
-          badgePop.set(1);
-          badgePop.impulse(4.4);
-        }
-        brandEl.textContent = brand;
-        brandEl.style.background = bg;
-        input.value = grouped;
-        const ok = (brand === 'AMEX' ? d.length === 15 : d.length === 16);
-        validEl.textContent = ok ? 'LUHN VALID ✓' : (d.length + ' DIGITS');
-        validEl.style.color = ok ? 'var(--apple-green)' : 'var(--ink-3)';
       }
 
-      input.addEventListener('input', () => { idle.markInput(); formatDigits(input.value); });
-      presets.forEach((p) => p.addEventListener('click', () => {
-        idle.markInput();
-        formatDigits(p.getAttribute('data-n') || '');
-      }));
+      numSeg.addEventListener('click', () => { idle.markInput(); setStep(activeStep === 0 ? 1 : 0); });
+      expSeg.addEventListener('click', () => { idle.markInput(); setStep(1); });
+      cvcSeg.addEventListener('click', () => { idle.markInput(); setStep(2); });
 
-      const demoNums = ['4242424242424242', '5355820144129012', '378282246310005'];
-      formatDigits(demoNums[0]);
-      let lastDemo = 0;
+      setStep(0);
+
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
-        if (idle.idle && document.activeElement !== input) {
-          const idx = Math.floor(((t + 1.65) * spd) / 2.1) % demoNums.length;
-          if (idx !== lastDemo) {
-            lastDemo = idx;
-            formatDigits(demoNums[idx]);
+
+        if (idle.idle) {
+          // 0..0.95s full card number, 0.95..2.55s expiry focus, 2.55..4.1s CVC focus
+          const mod = (t * spd) % 4.3;
+          const step = mod < 0.95 ? 0 : mod < 2.55 ? 1 : 2;
+          if (step !== lastDemoStep) {
+            lastDemoStep = step;
+            setStep(step);
           }
         }
-        brandEl.style.transform = 'scale(' + badgePop.step(dt).toFixed(3) + ')';
+
+        const c = FORMA.clamp(collapseSp.step(dt), 0, 1);
+        fullEl.style.opacity = FORMA.clamp(1 - c * 1.8, 0, 1).toFixed(3);
+        fullEl.style.transform = 'translate3d(' + (-c * 24).toFixed(1) + 'px, 0, 0)';
+        shortEl.style.opacity = FORMA.clamp((c - 0.3) * 1.6, 0, 1).toFixed(3);
+        shortEl.style.transform = 'translate3d(' + ((1 - c) * 14).toFixed(1) + 'px, 0, 0)';
+
+        const slideIn = (1 - c) * 44;
+        const secOp = FORMA.clamp((c - 0.2) * 1.4, 0, 1);
+        expSeg.style.opacity = (secOp * (activeStep === 1 ? 1 : 0.65)).toFixed(3);
+        expSeg.style.transform = 'translate3d(' + slideIn.toFixed(1) + 'px, 0, 0)';
+        cvcSeg.style.opacity = (secOp * (activeStep === 2 ? 1 : 0.65)).toFixed(3);
+        cvcSeg.style.transform = 'translate3d(' + (slideIn * 1.25).toFixed(1) + 'px, 0, 0)';
+
+        const px = pillX.step(dt);
+        const pw = pillW.step(dt);
+        const po = FORMA.clamp(pillOp.step(dt), 0, 1);
+        focusPill.style.width = pw.toFixed(2) + 'px';
+        focusPill.style.transform = 'translate3d(' + px.toFixed(2) + 'px, 0, 0)';
+        focusPill.style.opacity = po.toFixed(3);
       });
     `,
   },
@@ -2598,137 +3718,210 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '动态令牌倒计时验证码',
     titleEn: 'TOTP 30s Countdown Pill',
-    summaryZh: '6 位动态安全令牌与 30 秒环形倒计时表盘同步衰减，归零瞬间平滑滚换新验证码并支持一键复制。',
-    summaryEn: '6-digit TOTP authenticator pill paired with a smoothly draining radial 30s ring and rolling code refresh.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑曜石动态令牌胶囊，右侧冰蓝环形倒计时归零瞬间触发 6 位验证码逐位错峰滚轮翻牌切换。',
+    summaryEn: 'Dark obsidian TOTP authenticator pill whose right-hand ice-blue radial countdown triggers staggered per-digit vertical code rolling.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'cycleSeconds', labelZh: '演示周期', labelEn: 'Demo Period', type: 'range', defaultValue: 8, min: 4, max: 30, step: 2, unit: 's' },
-      { key: 'warnRatio', labelZh: '预警占比', labelEn: 'Warn Ratio', type: 'range', defaultValue: 0.28, min: 0.15, max: 0.45, step: 0.05 },
-      { key: 'accent', labelZh: '令牌主色', labelEn: 'Ring Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'cycleSeconds', labelZh: '演示周期', labelEn: 'Demo Period', type: 'range', defaultValue: 3.1, min: 2.0, max: 12.0, step: 0.5, unit: 's' },
+      { key: 'warnRatio', labelZh: '预警占比', labelEn: 'Warn Ratio', type: 'range', defaultValue: 0.2, min: 0.1, max: 0.45, step: 0.05 },
+      { key: 'accent', labelZh: '令牌主色', labelEn: 'Ring Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="tf-pill" id="tfPill">
-        <div class="tf-ring-box">
-          <svg viewBox="0 0 44 44" width="44" height="44">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--line-strong)" stroke-width="3.2"/>
-            <circle id="tfArc" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" transform="rotate(-90 22 22)"/>
-          </svg>
-          <span class="tf-sec mono" id="tfSec">28</span>
+      <div class="tf-wrap" id="tfWrap">
+        <div class="tf-aura"></div>
+        <div class="tf-pill" id="tfPill">
+          <div class="tf-left">
+            <div class="tf-kicker"><i class="tf-dot"></i>Authenticator</div>
+            <div class="tf-digits mono" id="tfDigits"></div>
+          </div>
+          <div class="tf-ring-box">
+            <svg viewBox="0 0 54 54" width="54" height="54">
+              <circle cx="27" cy="27" r="21" fill="rgba(8,12,20,0.65)" stroke="rgba(148,184,224,0.14)" stroke-width="2.4"/>
+              <circle id="tfArc" cx="27" cy="27" r="21" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="0" transform="rotate(-90 27 27)"/>
+            </svg>
+            <span class="tf-sec mono" id="tfSec">23</span>
+          </div>
         </div>
-        <div class="tf-mid">
-          <div class="tf-kicker mono">FORMA AUTHENTICATOR</div>
-          <div class="tf-code mono" id="tfCode">482 910</div>
-        </div>
-        <button class="tf-copy" id="tfCopy" type="button">Copy</button>
       </div>
     `,
     css: `
-      .tf-pill {
-        width: 392px;
-        padding: 14px 18px;
+      .tf-wrap {
+        position: relative;
+        padding: 28px;
+      }
+      .tf-aura {
+        position: absolute;
+        right: 26px;
+        top: 20px;
+        width: 140px;
+        height: 110px;
         border-radius: 999px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 70%);
+        filter: blur(24px);
+        pointer-events: none;
+      }
+      .tf-pill {
+        position: relative;
+        width: 392px;
+        max-width: calc(100vw - 48px);
+        height: 92px;
+        padding: 0 22px 0 24px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(24, 30, 42, 0.94), rgba(11, 14, 21, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.15);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.66),
+          inset 0 1px 0 rgba(255, 255, 255, 0.11);
         display: flex;
         align-items: center;
-        gap: 15px;
+        justify-content: space-between;
+        gap: 16px;
+        cursor: pointer;
       }
-      [data-theme="dark"] .tf-pill {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      .tf-left {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tf-kicker {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(148, 163, 184, 0.72);
+      }
+      .tf-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .tf-digits {
+        display: flex;
+        align-items: center;
+        height: 34px;
+        overflow: hidden;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      }
+      .tf-col {
+        position: relative;
+        width: 19px;
+        height: 34px;
+      }
+      .tf-col.gap { margin-right: 12px; }
+      .tf-d {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        font-weight: 700;
+        color: #f8fafc;
+        will-change: transform, opacity;
       }
       .tf-ring-box {
         position: relative;
-        width: 44px;
-        height: 44px;
+        width: 54px;
+        height: 54px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
       }
+      .tf-ring-box svg {
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent));
+      }
       .tf-sec {
         position: absolute;
-        font-size: 11.5px;
-        font-weight: 800;
-        color: var(--ink);
-      }
-      .tf-mid { flex: 1; }
-      .tf-kicker { font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-3); font-weight: 700; }
-      .tf-code {
-        margin-top: 2px;
-        font-size: 25px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        will-change: transform;
-      }
-      .tf-copy {
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink);
-        padding: 8px 15px;
-        border-radius: 999px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
-        cursor: pointer;
-        transition: transform 130ms ease, background 180ms ease, color 180ms ease;
+        font-variant-numeric: tabular-nums;
+        color: #e2f1ff;
       }
-      .tf-copy:active { transform: scale(0.95); }
-      .tf-copy.ok { background: var(--apple-green); color: #fff; border-color: transparent; }
     `,
     js: `
       const pill = document.getElementById('tfPill');
+      const digitsWrap = document.getElementById('tfDigits');
       const arc = document.getElementById('tfArc');
       const secEl = document.getElementById('tfSec');
-      const codeEl = document.getElementById('tfCode');
-      const copyBtn = document.getElementById('tfCopy');
 
-      const codes = ['482 910', '731 049', '905 284', '164 827', '590 318'];
+      const codes = ['739204', '482910', '905284', '164827'];
       let codeIdx = 0;
-      let timer = 0;
-      const pop = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
+      let prevCode = '739204';
+      let curCode = '739204';
+      let rollElapsed = 10;
 
-      function nextCode() {
-        codeIdx = (codeIdx + 1) % codes.length;
-        codeEl.textContent = codes[codeIdx];
-        pop.snap(0.86);
-        pop.set(1);
-        pop.impulse(3.2);
+      // Build 6 dual-digit rolling columns (old + new)
+      const cols = [];
+      for (let i = 0; i < 6; i++) {
+        const col = document.createElement('div');
+        col.className = 'tf-col' + (i === 2 ? ' gap' : '');
+        const oldEl = document.createElement('span');
+        oldEl.className = 'tf-d';
+        oldEl.textContent = curCode[i];
+        const newEl = document.createElement('span');
+        newEl.className = 'tf-d';
+        newEl.textContent = curCode[i];
+        col.appendChild(oldEl);
+        col.appendChild(newEl);
+        digitsWrap.appendChild(col);
+        cols.push({ oldEl, newEl });
       }
 
-      copyBtn.addEventListener('click', () => {
-        copyBtn.textContent = 'Copied ✓';
-        copyBtn.classList.add('ok');
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy';
-          copyBtn.classList.remove('ok');
-        }, 1000);
-      });
-      pill.addEventListener('click', (e) => {
-        if (e.target !== copyBtn) {
-          timer = 0;
-          nextCode();
+      const idle = FORMA.createIdleController(pill, 2800);
+      // Start near the end of a period so t=0.45s captures the signature staggered digit roll!
+      let timer = 2.72;
+
+      function rollToNext() {
+        prevCode = curCode;
+        codeIdx = (codeIdx + 1) % codes.length;
+        curCode = codes[codeIdx];
+        rollElapsed = 0;
+        for (let i = 0; i < 6; i++) {
+          cols[i].oldEl.textContent = prevCode[i];
+          cols[i].newEl.textContent = curCode[i];
         }
+      }
+
+      pill.addEventListener('click', () => {
+        idle.markInput();
+        timer = 0.25;
+        rollToNext();
       });
 
+      const CIRC = 131.95;
       FORMA.createLoop(({ dt }) => {
-        const period = Math.max(4, Number(FORMA.params.cycleSeconds) || 8);
-        const warn = Number(FORMA.params.warnRatio) || 0.28;
-        const accent = String(FORMA.params.accent || '#007aff');
+        const period = Math.max(2.0, Number(FORMA.params.cycleSeconds) || 3.1);
+        const warn = Number(FORMA.params.warnRatio) || 0.2;
+        const accent = String(FORMA.params.accent || '#38bdf8');
 
         timer += dt;
         if (timer >= period) {
           timer = timer % period;
-          nextCode();
+          rollToNext();
         }
+        rollElapsed += dt;
 
-        const remRatio = 1 - timer / period;
+        const remRatio = FORMA.clamp(1 - timer / period, 0, 1);
         const displaySec = Math.max(1, Math.ceil(remRatio * 30));
-        secEl.textContent = String(displaySec);
-        arc.style.strokeDashoffset = (113.1 * (1 - remRatio)).toFixed(2);
-        arc.setAttribute('stroke', remRatio < warn ? '#ff9500' : accent);
-        codeEl.style.transform = 'scale(' + pop.step(dt).toFixed(3) + ')';
+        secEl.textContent = String(displaySec).padStart(2, '0');
+        arc.style.strokeDashoffset = (CIRC * (1 - remRatio)).toFixed(2);
+        arc.setAttribute('stroke', remRatio < warn ? '#7dd3fc' : accent);
+
+        for (let i = 0; i < 6; i++) {
+          const local = FORMA.clamp((rollElapsed - i * 0.055) / 0.36, 0, 1);
+          const e = 1 - Math.pow(1 - local, 3);
+          cols[i].oldEl.style.transform = 'translate3d(0, ' + (-e * 32).toFixed(2) + 'px, 0)';
+          cols[i].oldEl.style.opacity = (1 - e).toFixed(3);
+          cols[i].newEl.style.transform = 'translate3d(0, ' + ((1 - e) * 32).toFixed(2) + 'px, 0)';
+          cols[i].newEl.style.opacity = e.toFixed(3);
+        }
       });
     `,
   },
@@ -2740,126 +3933,189 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '光学虹膜密码视窗',
     titleEn: 'Optical Iris Password Peeker',
-    summaryZh: '暗黑密码框右侧虹膜开关触发横向光学扫描光束，随着光束扫过逐字揭开掩码圆点显露真实密码。',
-    summaryEn: 'Dark password field whose eye toggle sweeps a horizontal optical reveal beam progressively across masked bullets.',
+    summaryZh: '暗黑曜石单条密码胶囊，右侧虹膜眼键触发一道冰蓝光幕从左至右逐字扫开掩码圆点并显露密钥，回扫即可瞬间加密隐藏。',
+    summaryEn: 'Sleek dark obsidian password bar whose right eye toggle sweeps a luminous cyan optical light curtain across masked bullets to reveal or hide characters.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'beamStiffness', labelZh: '光束刚度', labelEn: 'Beam Stiffness', type: 'range', defaultValue: 170, min: 90, max: 320, step: 15 },
-      { key: 'secretText', labelZh: '演示密码', labelEn: 'Secret Text', type: 'text', defaultValue: 'Forma#2026!' },
+      { key: 'beamStiffness', labelZh: '光束刚度', labelEn: 'Beam Stiffness', type: 'range', defaultValue: 90, min: 45, max: 220, step: 15 },
+      { key: 'secretText', labelZh: '演示密码', labelEn: 'Secret Text', type: 'text', defaultValue: 'DG-9482-X7' },
       { key: 'accent', labelZh: '光学扫描色', labelEn: 'Beam Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="pp-card" id="ppCard">
-        <div class="pp-kicker mono">OPTICAL PASSWORD VAULT</div>
-        <div class="pp-field">
-          <div class="pp-window mono" id="ppWindow">
-            <div class="pp-layer pp-mask" id="ppMask">•••••••••••</div>
-            <div class="pp-layer pp-plain" id="ppPlain">Forma#2026!</div>
+      <div class="pp-wrap" id="ppWrap">
+        <div class="pp-ambient" id="ppAmbient"></div>
+        <div class="pp-bar" id="ppBar">
+          <div class="pp-lock" id="ppLock" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+          </div>
+          <div class="pp-window" id="ppWindow">
+            <div class="pp-layer pp-mask" id="ppMask"></div>
+            <div class="pp-layer pp-plain mono" id="ppPlain"></div>
             <div class="pp-beam" id="ppBeam"></div>
           </div>
           <button class="pp-eye" id="ppEye" type="button" aria-label="Toggle visibility">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/>
-              <circle cx="12" cy="12" r="3" id="ppPupil"/>
+            <svg class="pp-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+            <svg class="pp-eye-shut" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
             </svg>
           </button>
         </div>
       </div>
     `,
     css: `
-      .pp-card {
-        width: 404px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+      .pp-wrap {
+        position: relative;
+        padding: 30px 20px;
       }
-      .pp-kicker { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); }
-      .pp-field {
+      .pp-ambient {
+        position: absolute;
+        top: 12px;
+        bottom: 12px;
+        left: 20px;
+        width: 110px;
+        border-radius: 999px;
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 72%);
+        filter: blur(22px);
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+      .pp-bar {
+        position: relative;
+        width: 424px;
+        max-width: calc(100vw - 44px);
+        height: 58px;
+        padding: 0 9px 0 18px;
+        border-radius: 17px;
+        background: linear-gradient(180deg, rgba(24, 30, 42, 0.94), rgba(11, 14, 21, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.16);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.68),
+          inset 0 1px 0 rgba(255, 255, 255, 0.11);
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 8px 10px 8px 16px;
-        border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px solid var(--line-strong);
+        gap: 14px;
       }
+      .pp-lock {
+        color: rgba(148, 184, 224, 0.6);
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        transition: color 240ms ease;
+      }
+      .pp-lock.lit { color: #bae6fd; }
       .pp-window {
         position: relative;
         flex: 1;
-        height: 36px;
+        height: 100%;
         overflow: hidden;
       }
       .pp-layer {
         position: absolute;
         inset: 0;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: center;
+        text-align: center;
+      }
+      .pp-dot-cell {
         display: flex;
         align-items: center;
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        white-space: nowrap;
+        justify-content: center;
       }
-      .pp-mask { color: var(--ink-2); }
-      .pp-plain { color: var(--ink); }
+      .pp-dot-cell i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #dbeafe;
+        opacity: 0.88;
+      }
+      .pp-char-cell {
+        font-size: 16px;
+        font-weight: 700;
+        color: #f0f9ff;
+        text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+      }
       .pp-beam {
         position: absolute;
-        top: 2px;
-        bottom: 2px;
-        left: 0;
-        width: 3px;
-        border-radius: 99px;
-        background: var(--accent);
-        box-shadow: 0 0 14px var(--accent), 0 0 24px var(--accent);
+        top: 0;
+        bottom: 0;
+        left: -26px;
+        width: 52px;
+        background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--accent) 42%, transparent) 44%, #e0f2fe 50%, color-mix(in srgb, var(--accent) 42%, transparent) 56%, transparent 100%);
         pointer-events: none;
         will-change: transform, opacity;
       }
       .pp-eye {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        border: 1px solid var(--line);
-        background: var(--card-bg);
-        color: var(--ink-2);
+        width: 40px;
+        height: 36px;
+        border-radius: 11px;
+        border: 1px solid rgba(148, 184, 224, 0.18);
+        background: rgba(18, 24, 34, 0.9);
+        color: rgba(148, 163, 184, 0.72);
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: color 180ms ease, border-color 180ms ease, transform 120ms ease;
+        flex-shrink: 0;
+        transition: all 220ms ease;
       }
-      .pp-eye:active { transform: scale(0.93); }
-      .pp-eye.open { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+      .pp-eye.open {
+        color: #bae6fd;
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 16%, rgba(18, 24, 34, 0.95));
+        box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+      }
+      .pp-eye .pp-eye-open { display: none; }
+      .pp-eye .pp-eye-shut { display: block; }
+      .pp-eye.open .pp-eye-open { display: block; }
+      .pp-eye.open .pp-eye-shut { display: none; }
     `,
     js: `
-      const card = document.getElementById('ppCard');
+      const wrap = document.getElementById('ppWrap');
+      const ambientEl = document.getElementById('ppAmbient');
+      const lockEl = document.getElementById('ppLock');
       const win = document.getElementById('ppWindow');
       const maskEl = document.getElementById('ppMask');
       const plainEl = document.getElementById('ppPlain');
       const beamEl = document.getElementById('ppBeam');
       const eyeBtn = document.getElementById('ppEye');
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const revealSpring = new FORMA.Spring(0, { stiffness: 170, damping: 22 });
+      const idle = FORMA.createIdleController(wrap, 2800);
       let open = false;
-      let lastCycle = 0;
+      let revealPos = 0;
 
       function syncSecret() {
-        const s = String(FORMA.params.secretText || 'Forma#2026!');
-        plainEl.textContent = s;
-        maskEl.textContent = '•'.repeat(Math.max(6, s.length));
+        const s = String(FORMA.params.secretText || 'DG-9482-X7').slice(0, 14);
+        maskEl.textContent = '';
+        plainEl.textContent = '';
+        for (let i = 0; i < s.length; i++) {
+          const d = document.createElement('span');
+          d.className = 'pp-dot-cell';
+          d.innerHTML = '<i></i>';
+          maskEl.appendChild(d);
+
+          const c = document.createElement('span');
+          c.className = 'pp-char-cell';
+          c.textContent = s[i];
+          plainEl.appendChild(c);
+        }
       }
 
       function setOpen(next) {
         open = next;
-        revealSpring.stiffness = Number(FORMA.params.beamStiffness) || 170;
-        revealSpring.set(open ? 1 : 0);
         eyeBtn.classList.toggle('open', open);
+        lockEl.classList.toggle('lit', open);
       }
 
       eyeBtn.addEventListener('click', () => { idle.markInput(); setOpen(!open); });
@@ -2868,22 +4124,47 @@ export const MOTION_GROUP_12: ComponentItem[] = [
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
+        const speedFactor = (Number(FORMA.params.beamStiffness) || 90) / 90;
+
         if (idle.idle) {
-          const cyc = Math.floor((t + 1.75) / 2.2) % 2;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            setOpen(cyc === 1);
+          // 4.2s loop: 0..0.55s masked, 0.55..1.65s sweep open (mid-sweep at 1.30s), 1.65..2.55s hold open (at 2.15s), 2.55..3.55s sweep closed (mid-sweep at 3.00s)
+          const mod = (t * speedFactor) % 4.2;
+          if (mod < 0.55) {
+            setOpen(false);
+            revealPos = 0;
+          } else if (mod < 1.65) {
+            setOpen(true);
+            revealPos = FORMA.smoothstep(0.55, 1.65, mod);
+          } else if (mod < 2.55) {
+            setOpen(true);
+            revealPos = 1;
+          } else if (mod < 3.55) {
+            setOpen(false);
+            revealPos = 1 - FORMA.smoothstep(2.55, 3.55, mod);
+          } else {
+            setOpen(false);
+            revealPos = 0;
           }
+        } else {
+          const target = open ? 1 : 0;
+          const step = dt * 1.1 * speedFactor;
+          if (revealPos < target) revealPos = Math.min(target, revealPos + step);
+          else if (revealPos > target) revealPos = Math.max(target, revealPos - step);
         }
-        const r = FORMA.clamp(revealSpring.step(dt), 0, 1);
+
+        const r = FORMA.clamp(revealPos, 0, 1);
         const pct = (r * 100).toFixed(2);
         plainEl.style.clipPath = 'inset(0 ' + (100 - r * 100).toFixed(2) + '% 0 0)';
         maskEl.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
 
-        const w = win.clientWidth || 280;
-        beamEl.style.transform = 'translate3d(' + (r * w).toFixed(2) + 'px, 0, 0)';
-        const moving = Math.sin(r * Math.PI);
-        beamEl.style.opacity = Math.min(1, moving * 1.8).toFixed(3);
+        const w = win.clientWidth || 310;
+        const bx = r * w;
+        beamEl.style.transform = 'translate3d(' + bx.toFixed(2) + 'px, 0, 0)';
+        const activeSweep = Math.sin(r * Math.PI);
+        beamEl.style.opacity = Math.min(1, activeSweep * 2.2).toFixed(3);
+
+        ambientEl.style.transform = 'translate3d(' + (bx * 0.92).toFixed(1) + 'px, 0, 0)';
+        ambientEl.style.opacity = (0.28 + activeSweep * 0.72).toFixed(3);
       });
     `,
   },
@@ -2895,115 +4176,184 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '弹性胶囊下拉选择器',
     titleEn: 'Elastic Pill Combobox',
-    summaryZh: '极简胶囊下拉选择器点击以弹簧高度顺滑展开选项列表，高亮当前节点与延迟测速并即时收折回位。',
-    summaryEn: 'Searchable pill combobox expanding smoothly with spring height interpolation and active selection check.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑曜石下拉胶囊选择器，展开后内置冰蓝左竖条指示器与玻璃高亮底板沿弹簧轨迹顺滑切换选项并点亮右侧对勾。',
+    summaryEn: 'Dark obsidian pill combobox expanding smoothly with a spring-gliding ice-blue selection bar and crisp checkmark confirmation.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
       { key: 'openStiffness', labelZh: '展开刚度', labelEn: 'Expand Stiffness', type: 'range', defaultValue: 260, min: 140, max: 420, step: 20 },
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '选中高亮', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '选中高亮', labelEn: 'Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="cb-wrap" id="cbWrap">
         <button class="cb-trigger" id="cbTrigger" type="button">
           <span class="cb-dot"></span>
-          <span class="cb-val" id="cbVal">Tokyo · NRT</span>
-          <span class="cb-ping mono" id="cbPing">18ms</span>
-          <span class="cb-chev" id="cbChev">⌄</span>
+          <span class="cb-val" id="cbVal">Starter</span>
+          <span class="cb-tag" id="cbTag">Core</span>
+          <svg class="cb-chev" id="cbChev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
         </button>
         <div class="cb-menu" id="cbMenu">
-          <div class="cb-list" id="cbList"></div>
+          <div class="cb-list" id="cbList">
+            <div class="cb-hl" id="cbHl"></div>
+          </div>
         </div>
       </div>
     `,
     css: `
       .cb-wrap {
-        width: 344px;
+        width: 348px;
+        max-width: calc(100vw - 44px);
         display: flex;
         flex-direction: column;
         gap: 8px;
       }
       .cb-trigger {
         width: 100%;
-        height: 46px;
+        height: 48px;
         padding: 0 16px;
-        border-radius: 999px;
-        border: 1px solid var(--line-strong);
-        background: var(--card-bg);
-        color: var(--ink);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+        border-radius: 14px;
+        border: 1px solid rgba(148, 184, 224, 0.18);
+        background: linear-gradient(180deg, rgba(26, 32, 44, 0.94), rgba(14, 18, 26, 0.98));
+        color: #f8fafc;
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.10);
         display: flex;
         align-items: center;
         gap: 10px;
         cursor: pointer;
+        transition: border-color 220ms ease, box-shadow 220ms ease;
+      }
+      .cb-trigger.open {
+        border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, 0.55),
+          0 0 18px color-mix(in srgb, var(--accent) 18%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
       .cb-dot {
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        background: var(--apple-green);
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+        flex-shrink: 0;
       }
-      .cb-val { font-size: 14px; font-weight: 700; flex: 1; text-align: left; }
-      .cb-ping { font-size: 11px; color: var(--ink-3); }
-      .cb-chev { font-size: 16px; color: var(--ink-2); will-change: transform; }
+      .cb-val { font-size: 13.5px; font-weight: 600; flex: 1; text-align: left; }
+      .cb-tag { font-size: 11px; color: rgba(148, 163, 184, 0.7); }
+      .cb-chev { color: rgba(148, 163, 184, 0.8); will-change: transform; flex-shrink: 0; }
       .cb-menu {
         height: 0;
         overflow: hidden;
-        border-radius: 20px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.10);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(20, 26, 36, 0.96), rgba(11, 15, 22, 0.99));
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        box-shadow:
+          0 24px 54px rgba(0, 0, 0, 0.68),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
         will-change: height, opacity;
       }
       .cb-list {
-        padding: 6px;
+        position: relative;
+        padding: 7px;
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
+      }
+      .cb-hl {
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        top: 7px;
+        height: 38px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, rgba(30, 58, 138, 0.45)), color-mix(in srgb, var(--accent) 12%, rgba(15, 23, 42, 0.7)));
+        border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
+        pointer-events: none;
+        will-change: transform;
+      }
+      .cb-hl::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 8px;
+        bottom: 8px;
+        width: 2.5px;
+        border-radius: 99px;
+        background: #7dd3fc;
+        box-shadow: 0 0 8px var(--accent);
       }
       .cb-opt {
+        position: relative;
+        z-index: 2;
         width: 100%;
+        height: 38px;
         border: 0;
         background: transparent;
-        color: var(--ink);
-        padding: 9px 12px;
-        border-radius: 12px;
+        color: rgba(148, 163, 184, 0.78);
+        padding: 0 12px 0 14px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
         cursor: pointer;
-        transition: background 140ms ease;
+        transition: color 180ms ease;
       }
-      .cb-opt:hover { background: var(--card-surface); }
-      .cb-opt.active {
-        background: color-mix(in srgb, var(--accent) 12%, transparent);
-        color: var(--accent);
+      .cb-opt.active { color: #f8fafc; font-weight: 600; }
+      .cb-opt-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .cb-opt-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: rgba(148, 163, 184, 0.35);
+        transition: background 180ms ease, box-shadow 180ms ease;
+      }
+      .cb-opt.active .cb-opt-dot {
+        background: #7dd3fc;
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .cb-opt-right {
+        font-size: 11px;
+        color: rgba(148, 163, 184, 0.56);
+      }
+      .cb-opt.active .cb-opt-right {
+        color: #7dd3fc;
+        font-weight: 700;
       }
     `,
     js: `
       const wrap = document.getElementById('cbWrap');
       const trigger = document.getElementById('cbTrigger');
       const valEl = document.getElementById('cbVal');
-      const pingEl = document.getElementById('cbPing');
+      const tagEl = document.getElementById('cbTag');
       const chev = document.getElementById('cbChev');
       const menu = document.getElementById('cbMenu');
       const listEl = document.getElementById('cbList');
+      const hlEl = document.getElementById('cbHl');
 
       const items = [
-        { name: 'Tokyo · NRT', ping: '18ms' },
-        { name: 'San Francisco · SFO', ping: '24ms' },
-        { name: 'Frankfurt · FRA', ping: '31ms' },
-        { name: 'Singapore · SIN', ping: '22ms' }
+        { name: 'Starter', tag: 'Core' },
+        { name: 'Pro Studio', tag: 'Active' },
+        { name: 'Enterprise', tag: 'Scale' },
+        { name: 'Custom', tag: 'API' }
       ];
 
       let activeIdx = 0;
-      let isOpen = true;
-      const openSpring = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
-      const idle = FORMA.createIdleController(wrap, 2400);
+      let isOpen = false;
+      const openSpring = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+      const hlSpring = new FORMA.Spring(0, { stiffness: 300, damping: 24 });
+      const idle = FORMA.createIdleController(wrap, 2800);
 
       const optEls = items.map((it, i) => {
         const b = document.createElement('button');
@@ -3011,51 +4361,62 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         b.className = 'cb-opt';
         b.addEventListener('click', () => {
           idle.markInput();
-          select(i);
-          setOpen(false);
+          select(i, true);
         });
         listEl.appendChild(b);
         return b;
       });
 
-      function select(i) {
+      function select(i, showCheck) {
         activeIdx = i;
+        hlSpring.stiffness = Number(FORMA.params.openStiffness) || 260;
+        hlSpring.set(i);
         valEl.textContent = items[i].name;
-        pingEl.textContent = items[i].ping;
+        tagEl.textContent = items[i].tag;
         optEls.forEach((b, bi) => {
-          b.classList.toggle('active', bi === i);
-          b.innerHTML = '<span>' + items[bi].name + '</span><span class="mono">' + (bi === i ? '✓' : items[bi].ping) + '</span>';
+          const isAct = bi === i;
+          b.classList.toggle('active', isAct);
+          const rightTxt = isAct && showCheck ? '✓' : items[bi].tag;
+          b.innerHTML = '<span class="cb-opt-left"><i class="cb-opt-dot"></i><span>' + items[bi].name + '</span></span><span class="cb-opt-right">' + rightTxt + '</span>';
         });
       }
 
       function setOpen(next) {
         isOpen = next;
+        trigger.classList.toggle('open', isOpen);
         openSpring.stiffness = Number(FORMA.params.openStiffness) || 260;
         openSpring.set(isOpen ? 1 : 0);
       }
 
       trigger.addEventListener('click', () => { idle.markInput(); setOpen(!isOpen); });
-      select(0);
+      select(0, false);
 
-      let lastCycle = -1;
+      let lastPhase = -1;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
+
         if (idle.idle) {
-          const cyc = Math.floor((t * spd) / 1.55) % 6;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            if (cyc === 0) setOpen(true);
-            else if (cyc <= 3) { setOpen(true); select(cyc % items.length); }
-            else if (cyc === 4) setOpen(false);
-            else { setOpen(true); select(0); }
+          // 4.4s loop: 0..0.75 closed, 0.75..1.85 open on Starter, 1.85..2.65 glide to Pro Studio, 2.65..3.95 confirmed Pro Studio ✓
+          const mod = (t * spd) % 4.5;
+          const phase = mod < 0.75 ? 0 : mod < 1.8 ? 1 : mod < 2.6 ? 2 : mod < 3.95 ? 3 : 4;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            if (phase === 0) { setOpen(false); select(0, false); }
+            else if (phase === 1) { setOpen(true); select(0, false); }
+            else if (phase === 2) { setOpen(true); select(1, false); }
+            else if (phase === 3) { setOpen(true); select(1, true); }
+            else { setOpen(false); select(1, true); }
           }
         }
+
         const o = FORMA.clamp(openSpring.step(dt), 0, 1);
-        menu.style.height = (o * 164).toFixed(2) + 'px';
+        const hy = hlSpring.step(dt) * 42;
+        menu.style.height = (o * 178).toFixed(2) + 'px';
         menu.style.opacity = o.toFixed(3);
-        menu.style.borderWidth = o > 0.05 ? '1px' : '0px';
+        menu.style.borderWidth = o > 0.04 ? '1px' : '0px';
         chev.style.transform = 'rotate(' + (o * 180).toFixed(1) + 'deg)';
+        hlEl.style.transform = 'translate3d(0, ' + hy.toFixed(2) + 'px, 0)';
       });
     `,
   },
@@ -3067,23 +4428,29 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '微型日历区间选择器',
     titleEn: 'Mini Date Range Picker',
-    summaryZh: '紧凑日历区间选择器，选定起止日期后以蓝宝石色连续胶囊带平滑铺展中间天数并弹跳端点圆钮。',
-    summaryEn: 'Compact calendar highlighting a continuous sapphire start-to-end range band with spring-popping endpoints.',
+    summaryZh: '极简白瓷三周日历区间选择器，支持跨周连续天蓝高亮胶囊带铺展、起止端点蓝色圆钮弹跳与天数徽章实时更新。',
+    summaryEn: 'Clean white 3-week date range picker with multi-row sapphire selection bands, spring-popping endpoints, and live day-count pill.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'popStiffness', labelZh: '端点弹性', labelEn: 'Pop Stiffness', type: 'range', defaultValue: 360, min: 200, max: 520, step: 20 },
-      { key: 'accent', labelZh: '区间高亮色', labelEn: 'Range Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'popStiffness', labelZh: '端点弹性', labelEn: 'Pop Stiffness', type: 'range', defaultValue: 340, min: 180, max: 520, step: 20 },
+      { key: 'accent', labelZh: '区间高亮色', labelEn: 'Range Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="dp-card" id="dpCard">
         <div class="dp-head">
-          <span class="dp-month">December 2026</span>
-          <span class="dp-range mono" id="dpRange">Dec 11 – Dec 17 · 6n</span>
+          <div class="dp-title-row">
+            <span class="dp-month">December 2026</span>
+            <span class="dp-dur mono" id="dpDur">6d</span>
+          </div>
+          <div class="dp-nav">
+            <button class="dp-nav-btn" id="dpPrev" type="button" aria-label="Previous">‹</button>
+            <button class="dp-nav-btn" id="dpNext" type="button" aria-label="Next">›</button>
+          </div>
         </div>
-        <div class="dp-days mono">
+        <div class="dp-days">
           <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
         </div>
         <div class="dp-grid" id="dpGrid"></div>
@@ -3091,51 +4458,85 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     `,
     css: `
       .dp-card {
-        width: 356px;
-        padding: 16px 18px 18px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        width: 364px;
+        max-width: calc(100vw - 44px);
+        padding: 18px 20px 20px;
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        box-shadow:
+          0 18px 46px rgba(15, 23, 42, 0.07),
+          0 2px 6px rgba(15, 23, 42, 0.03);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
       }
       [data-theme="dark"] .dp-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: rgba(24, 28, 38, 0.95);
+        border-color: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
       }
       .dp-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
-      .dp-month { font-size: 14px; font-weight: 700; }
-      .dp-range {
-        font-size: 11px;
+      .dp-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dp-month {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+      }
+      [data-theme="dark"] .dp-month { color: #f8fafc; }
+      .dp-dur {
+        font-size: 10.5px;
         font-weight: 700;
         color: var(--accent);
-        padding: 3px 9px;
+        padding: 2px 7px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 12%, transparent);
+        background: color-mix(in srgb, var(--accent) 11%, transparent);
+      }
+      .dp-nav {
+        display: flex;
+        gap: 6px;
+      }
+      .dp-nav-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: rgba(100, 116, 139, 0.8);
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .dp-days {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
         text-align: center;
         font-size: 10px;
-        color: var(--ink-3);
+        font-weight: 600;
+        color: rgba(148, 163, 184, 0.9);
       }
       .dp-grid {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        row-gap: 5px;
+        row-gap: 6px;
       }
       .dp-cell {
         position: relative;
-        height: 34px;
+        height: 36px;
         border: 0;
         background: transparent;
-        color: var(--ink);
+        color: #1e293b;
         font-size: 12.5px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -3143,45 +4544,42 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: background 180ms ease;
       }
+      [data-theme="dark"] .dp-cell { color: #e2e8f0; }
       .dp-cell.in-range {
-        background: color-mix(in srgb, var(--accent) 15%, transparent);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+        color: var(--accent);
       }
-      .dp-cell.edge-start {
-        border-radius: 999px 0 0 999px;
-      }
-      .dp-cell.edge-end {
-        border-radius: 0 999px 999px 0;
-      }
-      .dp-cell.edge-single {
-        border-radius: 999px;
-      }
+      .dp-cell.round-l { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+      .dp-cell.round-r { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
       .dp-cell span {
-        width: 30px;
-        height: 30px;
+        width: 32px;
+        height: 32px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         will-change: transform;
+        transition: background 180ms ease, color 180ms ease, box-shadow 200ms ease;
       }
       .dp-cell.endpoint span {
-        background: var(--accent);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, #60a5fa), var(--accent));
         color: #ffffff;
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 36%, transparent);
+        box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 40%, transparent);
       }
     `,
     js: `
       const card = document.getElementById('dpCard');
       const grid = document.getElementById('dpGrid');
-      const rangeEl = document.getElementById('dpRange');
+      const durEl = document.getElementById('dpDur');
+      const prevBtn = document.getElementById('dpPrev');
+      const nextBtn = document.getElementById('dpNext');
 
-      // 21 days: Dec 7 .. Dec 27
-      const startDay = 7;
       const cells = [];
       const springs = [];
       for (let i = 0; i < 21; i++) {
-        const day = startDay + i;
+        const day = i + 1;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'dp-cell';
@@ -3189,35 +4587,37 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         sp.textContent = String(day);
         btn.appendChild(sp);
         grid.appendChild(btn);
-        cells.push({ btn, sp, day });
-        springs.push(new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
+        cells.push({ btn, sp, day, col: i % 7 });
+        springs.push(new FORMA.Spring(1, { stiffness: 340, damping: 16 }));
       }
 
-      const idle = FORMA.createIdleController(card, 2500);
-      let sDay = 11, eDay = 17;
+      const idle = FORMA.createIdleController(card, 2800);
+      let sDay = 8, eDay = 13;
       let pickingEnd = false;
 
       function applyRange(a, b) {
         sDay = Math.min(a, b);
         eDay = Math.max(a, b);
-        const st = Number(FORMA.params.popStiffness) || 360;
+        const st = Number(FORMA.params.popStiffness) || 340;
         cells.forEach((c, i) => {
           const inR = c.day >= sDay && c.day <= eDay;
           const isS = c.day === sDay;
           const isE = c.day === eDay;
+          const roundL = isS || (inR && c.col === 0);
+          const roundR = isE || (inR && c.col === 6);
           c.btn.className = 'dp-cell'
             + (inR ? ' in-range' : '')
-            + (isS && isE ? ' edge-single' : isS ? ' edge-start' : isE ? ' edge-end' : '')
+            + (roundL ? ' round-l' : '')
+            + (roundR ? ' round-r' : '')
             + (isS || isE ? ' endpoint' : '');
           if (isS || isE) {
             springs[i].stiffness = st;
-            springs[i].snap(0.74);
+            springs[i].snap(0.76);
             springs[i].set(1);
-            springs[i].impulse(4.2);
+            springs[i].impulse(4.0);
           }
         });
-        const nights = Math.max(1, eDay - sDay);
-        rangeEl.textContent = 'Dec ' + sDay + ' – Dec ' + eDay + ' · ' + nights + 'n';
+        durEl.textContent = (eDay - sDay + 1) + 'd';
       }
 
       cells.forEach((c) => {
@@ -3235,15 +4635,29 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         });
       });
 
-      applyRange(11, 17);
-      const demoRanges = [[11, 17], [9, 13], [15, 22], [18, 25]];
-      let lastDemo = -1;
+      const demoRanges = [[8, 13], [9, 14], [12, 19]];
+      let rangePreset = 0;
+      prevBtn.addEventListener('click', () => {
+        idle.markInput();
+        rangePreset = (rangePreset + demoRanges.length - 1) % demoRanges.length;
+        applyRange(demoRanges[rangePreset][0], demoRanges[rangePreset][1]);
+      });
+      nextBtn.addEventListener('click', () => {
+        idle.markInput();
+        rangePreset = (rangePreset + 1) % demoRanges.length;
+        applyRange(demoRanges[rangePreset][0], demoRanges[rangePreset][1]);
+      });
+
+      applyRange(8, 13);
+      let lastDemo = 0;
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
         if (idle.idle) {
-          const idx = Math.floor((t * spd) / 1.9) % demoRanges.length;
+          // 0..0.95s [8,13], 0.95..2.55s [9,14], 2.55..4.15s [12,19]
+          const mod = (t * spd) % 4.3;
+          const idx = mod < 0.95 ? 0 : mod < 2.55 ? 1 : 2;
           if (idx !== lastDemo) {
             lastDemo = idx;
             applyRange(demoRanges[idx][0], demoRanges[idx][1]);
@@ -3263,55 +4677,50 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '周历磁吸切换条',
     titleEn: 'Weekly Magnetic Calendar Strip',
-    summaryZh: '七日横向周历选择条，选中日期胶囊沿阻尼弹簧磁吸滑行，并标注每日日程事件点与摘要提示。',
-    summaryEn: '7-day horizontal calendar strip with a spring-gliding active day pill, subtle event dots, and live agenda line.',
+    summaryZh: '悬浮白瓷七日横向周历胶囊条，高亮钴蓝日期块沿阻尼弹簧磁吸滑行并联动底部日程微点反白。',
+    summaryEn: 'Floating white 7-day calendar strip with a spring-gliding cobalt active day pill and subtle daily event indicator dots.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'glideStiffness', labelZh: '滑行刚度', labelEn: 'Glide Stiffness', type: 'range', defaultValue: 320, min: 160, max: 500, step: 20 },
+      { key: 'glideStiffness', labelZh: '滑行刚度', labelEn: 'Glide Stiffness', type: 'range', defaultValue: 280, min: 140, max: 480, step: 20 },
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '选中日期色', labelEn: 'Active Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '选中日期色', labelEn: 'Active Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
-      <div class="mc-card" id="mcCard">
-        <div class="mc-strip" id="mcStrip">
-          <div class="mc-pill" id="mcPill"></div>
-        </div>
-        <div class="mc-agenda" id="mcAgenda">Wed 16 · Design Review at 14:00</div>
+      <div class="mc-strip" id="mcStrip">
+        <div class="mc-pill" id="mcPill"></div>
       </div>
     `,
     css: `
-      .mc-card {
-        width: 422px;
-        padding: 18px 18px 16px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 13px;
-      }
-      [data-theme="dark"] .mc-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
       .mc-strip {
         position: relative;
+        width: 432px;
+        max-width: calc(100vw - 44px);
+        padding: 7px 8px;
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        box-shadow:
+          0 16px 40px rgba(15, 23, 42, 0.07),
+          0 2px 6px rgba(15, 23, 42, 0.03);
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        padding: 4px;
-        border-radius: 18px;
-        background: var(--card-surface);
+      }
+      [data-theme="dark"] .mc-strip {
+        background: rgba(24, 28, 38, 0.94);
+        border-color: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
       }
       .mc-pill {
         position: absolute;
-        top: 4px;
-        left: 4px;
-        height: calc(100% - 8px);
-        border-radius: 14px;
-        background: var(--accent);
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 34%, transparent);
+        top: 6px;
+        left: 8px;
+        height: calc(100% - 12px);
+        border-radius: 15px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, #60a5fa), var(--accent));
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 38%, transparent);
+        pointer-events: none;
         will-change: transform;
       }
       .mc-day {
@@ -3319,87 +4728,105 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         z-index: 2;
         border: 0;
         background: transparent;
-        padding: 8px 0 7px;
+        padding: 9px 0 8px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 3px;
-        color: var(--ink-2);
+        gap: 4px;
+        color: #0f172a;
         cursor: pointer;
-        transition: color 180ms ease;
+        transition: color 200ms ease;
       }
+      [data-theme="dark"] .mc-day { color: #e2e8f0; }
       .mc-day.active { color: #ffffff; }
-      .mc-wk { font-size: 10px; font-weight: 600; opacity: 0.78; }
-      .mc-num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .mc-dot {
-        width: 4px;
+      .mc-wk {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: rgba(148, 163, 184, 0.9);
+        transition: color 200ms ease;
+      }
+      .mc-day.active .mc-wk { color: rgba(224, 242, 254, 0.92); }
+      .mc-num {
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .mc-dots {
         height: 4px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .mc-dots i {
+        width: 3.5px;
+        height: 3.5px;
         border-radius: 50%;
-        background: var(--accent);
+        background: color-mix(in srgb, var(--accent) 45%, #93c5fd);
+        transition: background 200ms ease;
       }
-      .mc-day.active .mc-dot { background: #ffffff; }
-      .mc-dot.none { opacity: 0; }
-      .mc-agenda {
-        padding: 0 6px;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--ink-2);
-      }
+      .mc-day.active .mc-dots i { background: rgba(255, 255, 255, 0.9); }
     `,
     js: `
-      const card = document.getElementById('mcCard');
       const strip = document.getElementById('mcStrip');
       const pill = document.getElementById('mcPill');
-      const agendaEl = document.getElementById('mcAgenda');
 
       const days = [
-        { wk: 'MON', n: 14, ev: true, note: 'Mon 14 · Sprint Kickoff at 10:00' },
-        { wk: 'TUE', n: 15, ev: false, note: 'Tue 15 · Deep Focus · No Meetings' },
-        { wk: 'WED', n: 16, ev: true, note: 'Wed 16 · Design Review at 14:00' },
-        { wk: 'THU', n: 17, ev: true, note: 'Thu 17 · Shader QA Sync at 11:30' },
-        { wk: 'FRI', n: 18, ev: true, note: 'Fri 18 · Release Ship at 16:00' },
-        { wk: 'SAT', n: 19, ev: false, note: 'Sat 19 · Weekend Rest' },
-        { wk: 'SUN', n: 20, ev: false, note: 'Sun 20 · Weekly Planning' }
+        { wk: 'MON', n: '08', dots: 1 },
+        { wk: 'TUE', n: '09', dots: 0 },
+        { wk: 'WED', n: '10', dots: 2 },
+        { wk: 'THU', n: '11', dots: 1 },
+        { wk: 'FRI', n: '12', dots: 2 },
+        { wk: 'SAT', n: '13', dots: 0 },
+        { wk: 'SUN', n: '14', dots: 1 }
       ];
 
       const btns = days.map((d, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'mc-day';
-        b.innerHTML = '<span class="mc-wk mono">' + d.wk + '</span><span class="mc-num">' + d.n + '</span><i class="mc-dot' + (d.ev ? '' : ' none') + '"></i>';
-        b.addEventListener('click', () => { idle.markInput(); pick(i); });
+        let dotHtml = '';
+        for (let k = 0; k < d.dots; k++) dotHtml += '<i></i>';
+        b.innerHTML = '<span class="mc-wk">' + d.wk + '</span><span class="mc-num">' + d.n + '</span><span class="mc-dots">' + dotHtml + '</span>';
+        b.addEventListener('click', () => {
+          idle.markInput();
+          pick(i === activeDay ? (i + 1) % days.length : i);
+        });
         strip.appendChild(b);
         return b;
       });
 
-      const idle = FORMA.createIdleController(card, 2300);
-      const slide = new FORMA.Spring(2, { stiffness: 320, damping: 24 });
-      let activeIdx = 2;
-      let lastCycle = -1;
+      const idle = FORMA.createIdleController(strip, 2600);
+      const slide = new FORMA.Spring(2, { stiffness: 280, damping: 23 });
+      let activeDay = 2;
+      let lastDemo = 0;
 
       function pick(i) {
-        activeIdx = i;
-        slide.stiffness = Number(FORMA.params.glideStiffness) || 320;
+        activeDay = i;
+        slide.stiffness = Number(FORMA.params.glideStiffness) || 280;
         slide.set(i);
         btns.forEach((b, bi) => b.classList.toggle('active', bi === i));
-        agendaEl.textContent = days[i].note;
       }
       pick(2);
 
+      const demoOrder = [2, 3, 5, 4, 1];
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
         if (idle.idle) {
-          const cyc = Math.floor((t * spd) / 1.3) % days.length;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            pick(cyc);
+          // 0..0.7s WED 10, 0.7..2.3s THU 11, 2.3..3.15s SAT 13, 3.15..3.9s FRI 12, 3.9..4.6s TUE 09
+          const mod = (t * spd) % 4.6;
+          const idx = mod < 0.7 ? 0 : mod < 2.3 ? 1 : mod < 3.15 ? 2 : mod < 3.9 ? 3 : 4;
+          if (idx !== lastDemo) {
+            lastDemo = idx;
+            pick(demoOrder[idx]);
           }
         }
         const sv = slide.step(dt);
-        const w = (strip.clientWidth - 8) / 7;
-        pill.style.width = w.toFixed(2) + 'px';
-        pill.style.transform = 'translate3d(' + (sv * w).toFixed(2) + 'px, 0, 0)';
+        const colW = ((strip.clientWidth || 432) - 16) / 7;
+        const pad = 4;
+        pill.style.width = (colW - pad * 2).toFixed(2) + 'px';
+        pill.style.transform = 'translate3d(' + (sv * colW + pad).toFixed(2) + 'px, 0, 0)';
       });
     `,
   },
@@ -3411,152 +4838,138 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '多选筛选标签弹簧条',
     titleEn: 'Spring Filter Chip Strip',
-    summaryZh: '交互式多选筛选标签条，点击切换选中状态时伴随弹性按压回弹与实时结果计数徽章跳动。',
-    summaryEn: 'Interactive multi-select filter chip strip with spring-bouncing active picks and live matched count badge.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑曜石多选筛选胶囊条，点击或演示切换时冰蓝圆形对勾平滑展开并绽放发光蓝玻璃质感，未选中态低调隐入暗影。',
+    summaryEn: 'Dark obsidian multi-select filter chips expanding a crisp circular ice-blue checkmark and luminous sapphire glass aura on activation.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'popStiffness', labelZh: '胶囊弹性', labelEn: 'Chip Bounce', type: 'range', defaultValue: 360, min: 200, max: 520, step: 20 },
+      { key: 'popStiffness', labelZh: '胶囊弹性', labelEn: 'Chip Bounce', type: 'range', defaultValue: 340, min: 180, max: 520, step: 20 },
       { key: 'cycleSpeed', labelZh: '演示节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '激活高亮色', labelEn: 'Active Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '激活高亮色', labelEn: 'Active Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="fc-card" id="fcCard">
-        <div class="fc-head">
-          <span class="fc-title">Filter Components</span>
-          <span class="fc-badge tabular" id="fcBadge">3 active · 48 hits</span>
-        </div>
-        <div class="fc-row" id="fcRow"></div>
-      </div>
+      <div class="fc-row" id="fcRow"></div>
     `,
     css: `
-      .fc-card {
-        width: 422px;
-        padding: 18px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-theme="dark"] .fc-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .fc-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .fc-title { font-size: 14.5px; font-weight: 700; }
-      .fc-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
-        color: var(--accent);
-        will-change: transform;
-      }
       .fc-row {
         display: flex;
+        align-items: center;
+        justify-content: center;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 12px;
+        padding: 20px;
       }
       .fc-chip {
-        border: 1px solid var(--line-strong);
-        background: var(--card-surface);
-        color: var(--ink-2);
-        padding: 8px 14px;
+        position: relative;
+        height: 44px;
+        padding: 0 18px;
         border-radius: 999px;
-        font-size: 12.5px;
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        background: linear-gradient(180deg, rgba(24, 30, 42, 0.9), rgba(14, 18, 26, 0.95));
+        color: rgba(148, 163, 184, 0.78);
+        font-size: 13.5px;
         font-weight: 600;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 0;
         will-change: transform;
-        transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+        transition: background 240ms ease, color 220ms ease, border-color 240ms ease, box-shadow 260ms ease, padding 220ms ease;
       }
       .fc-chip.on {
-        background: var(--accent);
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent);
+        padding: 0 18px 0 13px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, rgba(30, 64, 175, 0.72)), color-mix(in srgb, var(--accent) 20%, rgba(23, 37, 84, 0.92)));
+        border-color: color-mix(in srgb, var(--accent) 68%, #93c5fd);
+        color: #f8fafc;
+        box-shadow:
+          0 0 22px color-mix(in srgb, var(--accent) 34%, transparent),
+          inset 0 1px 0 rgba(224, 242, 254, 0.32);
       }
-      .fc-dot {
-        width: 6px;
-        height: 6px;
+      .fc-chk {
+        width: 0;
+        height: 17px;
+        margin-right: 0;
         border-radius: 50%;
-        background: currentColor;
-        opacity: 0.55;
+        background: color-mix(in srgb, var(--accent) 26%, rgba(15, 23, 42, 0.45));
+        border: 1px solid color-mix(in srgb, var(--accent) 70%, #e0f2fe);
+        color: #e0f2fe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(0.4);
+        transition: width 220ms cubic-bezier(0.22, 1.3, 0.36, 1), margin-right 220ms ease, opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1.3, 0.36, 1);
       }
-      .fc-chip.on .fc-dot { opacity: 1; }
+      .fc-chip.on .fc-chk {
+        width: 17px;
+        margin-right: 8px;
+        opacity: 1;
+        transform: scale(1);
+      }
     `,
     js: `
-      const card = document.getElementById('fcCard');
       const row = document.getElementById('fcRow');
-      const badge = document.getElementById('fcBadge');
 
       const items = [
-        { label: 'Motion', hits: 18, on: true },
-        { label: 'Liquid Glass', hits: 14, on: true },
-        { label: 'Fintech', hits: 16, on: true },
-        { label: 'Forms', hits: 12, on: false },
-        { label: 'Dark Mode', hits: 22, on: false },
-        { label: '3D Spring', hits: 9, on: false }
+        { label: 'WebGL', on: true },
+        { label: 'Spring', on: false },
+        { label: 'Optics', on: false },
+        { label: 'Cards', on: false }
       ];
 
-      const idle = FORMA.createIdleController(card, 2300);
-      const springs = items.map(() => new FORMA.Spring(1, { stiffness: 360, damping: 16 }));
-      const badgePop = new FORMA.Spring(1, { stiffness: 400, damping: 18 });
+      const idle = FORMA.createIdleController(row, 2600);
+      const springs = items.map(() => new FORMA.Spring(1, { stiffness: 340, damping: 16 }));
 
       const btns = items.map((it, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'fc-chip' + (it.on ? ' on' : '');
-        b.innerHTML = '<i class="fc-dot"></i><span>' + it.label + '</span>';
-        b.addEventListener('click', () => { idle.markInput(); toggle(i); });
+        b.innerHTML = '<span class="fc-chk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span>' + it.label + '</span>';
+        b.addEventListener('click', () => { idle.markInput(); setChip(i, !items[i].on); });
         row.appendChild(b);
         return b;
       });
 
-      function updateBadge() {
-        let cnt = 0, hits = 0;
-        items.forEach((it) => { if (it.on) { cnt++; hits += it.hits; } });
-        badge.textContent = cnt === 0 ? 'All · 91 hits' : (cnt + ' active · ' + hits + ' hits');
-      }
-
-      function toggle(i) {
-        items[i].on = !items[i].on;
-        btns[i].classList.toggle('on', items[i].on);
-        springs[i].stiffness = Number(FORMA.params.popStiffness) || 360;
-        springs[i].snap(0.84);
+      function setChip(i, next) {
+        if (items[i].on === next) return;
+        items[i].on = next;
+        btns[i].classList.toggle('on', next);
+        springs[i].stiffness = Number(FORMA.params.popStiffness) || 340;
+        springs[i].snap(0.88);
         springs[i].set(1);
-        springs[i].impulse(4.4);
-        badgePop.impulse(2.8);
-        updateBadge();
+        springs[i].impulse(3.6);
       }
-      updateBadge();
 
-      const seq = [3, 4, 1, 5, 2, 0];
-      let lastStep = -1;
+      function applyMask(mask) {
+        for (let i = 0; i < 4; i++) setChip(i, mask[i]);
+      }
+
+      // Demo progression matching ref: [T,F,F,F] -> [T,F,T,F] -> [T,T,T,F] -> [F,T,T,T] -> [F,F,F,T]
+      const states = [
+        [true, false, false, false],
+        [true, false, true, false],
+        [true, true, true, false],
+        [false, true, true, true],
+        [false, false, false, true]
+      ];
+      let lastStep = 0;
+
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
         if (idle.idle) {
-          const step = Math.floor((t * spd) / 1.35) % seq.length;
+          const mod = (t * spd) % 4.6;
+          const step = mod < 0.72 ? 0 : mod < 1.65 ? 1 : mod < 2.55 ? 2 : mod < 3.55 ? 3 : 4;
           if (step !== lastStep) {
             lastStep = step;
-            toggle(seq[step]);
+            applyMask(states[step]);
           }
         }
         for (let i = 0; i < btns.length; i++) {
           btns[i].style.transform = 'scale(' + springs[i].step(dt).toFixed(3) + ')';
         }
-        badge.style.transform = 'scale(' + badgePop.step(dt).toFixed(3) + ')';
       });
     `,
   },
@@ -3568,63 +4981,80 @@ export const MOTION_GROUP_12: ComponentItem[] = [
     group: 'forms-auth',
     titleZh: '引力磁吸评分星轨',
     titleEn: 'Magnetic Star Rating Arc',
-    summaryZh: '弧形排列的五颗评分星在光标掠过或点击时受引力磁吸轻盈浮起，点亮暖金星辉并绽放微星芒。',
-    summaryEn: 'Curved 5-star arc lifting magnetically under pointer hover or click with golden fill and sparkle confirmation.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑曜石横向玻璃评分胶囊，五颗冰蓝星辉在光标掠过或点击时受引力磁吸轻盈浮起并绽放蓝光波纹，右侧实时刷新分值。',
+    summaryEn: 'Dark obsidian star-rating capsule lifting luminous ice-blue stars magnetically with radial sparkle rings and a live score pill.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'arcLift', labelZh: '磁吸浮起', labelEn: 'Magnetic Lift', type: 'range', defaultValue: 10, min: 4, max: 18, step: 1, unit: 'px' },
-      { key: 'arcCurve', labelZh: '星轨弧度', labelEn: 'Arc Curvature', type: 'range', defaultValue: 14, min: 4, max: 24, step: 2, unit: 'px' },
-      { key: 'accent', labelZh: '星辉金色', labelEn: 'Star Gold', type: 'color', defaultValue: '#ff9500' },
+      { key: 'arcLift', labelZh: '磁吸浮起', labelEn: 'Magnetic Lift', type: 'range', defaultValue: 6, min: 2, max: 14, step: 1, unit: 'px' },
+      { key: 'arcCurve', labelZh: '星轨弧度', labelEn: 'Arc Curvature', type: 'range', defaultValue: 4, min: 0, max: 14, step: 1, unit: 'px' },
+      { key: 'accent', labelZh: '冰蓝星辉', labelEn: 'Star Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="sa-card" id="saCard">
-        <div class="sa-kicker mono">RATE YOUR EXPERIENCE</div>
-        <div class="sa-arc" id="saArc">
-          <canvas class="sa-spark" id="saSpark" width="320" height="92"></canvas>
+      <div class="sa-wrap" id="saWrap">
+        <div class="sa-aura" id="saAura"></div>
+        <div class="sa-bar" id="saBar">
+          <div class="sa-stars" id="saArc">
+            <canvas class="sa-spark" id="saSpark" width="270" height="76"></canvas>
+          </div>
+          <span class="sa-sep"></span>
+          <div class="sa-score mono" id="saScore">5.0</div>
         </div>
-        <div class="sa-sentiment" id="saSent">Exceptional · 5.0</div>
       </div>
     `,
     css: `
-      .sa-card {
-        width: 382px;
-        padding: 22px 22px 20px;
-        border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-      }
-      [data-theme="dark"] .sa-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      }
-      .sa-kicker { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); }
-      .sa-arc {
+      .sa-wrap {
         position: relative;
-        width: 320px;
-        height: 92px;
+        padding: 28px 20px;
+      }
+      .sa-aura {
+        position: absolute;
+        top: 14px;
+        bottom: 14px;
+        left: 24px;
+        width: 140px;
+        border-radius: 999px;
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 72%);
+        filter: blur(22px);
+        pointer-events: none;
+        will-change: transform;
+      }
+      .sa-bar {
+        position: relative;
+        height: 68px;
+        padding: 0 14px 0 18px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(24, 30, 42, 0.94), rgba(11, 14, 21, 0.98));
+        border: 1px solid rgba(148, 184, 224, 0.16);
+        box-shadow:
+          0 24px 54px rgba(0, 0, 0, 0.68),
+          inset 0 1px 0 rgba(255, 255, 255, 0.11);
         display: flex;
         align-items: center;
-        justify-content: center;
         gap: 14px;
+      }
+      .sa-stars {
+        position: relative;
+        width: 248px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
       .sa-spark {
         position: absolute;
-        inset: 0;
-        width: 320px;
-        height: 92px;
+        left: -11px;
+        top: -4px;
+        width: 270px;
+        height: 76px;
         pointer-events: none;
       }
       .sa-star {
         position: relative;
         z-index: 2;
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
         border: 0;
         background: transparent;
         padding: 0;
@@ -3635,53 +5065,74 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         will-change: transform;
       }
       .sa-star svg {
-        width: 36px;
-        height: 36px;
-        fill: var(--card-surface);
-        stroke: var(--line-strong);
-        stroke-width: 1.6;
-        transition: fill 180ms ease, stroke 180ms ease, filter 200ms ease;
+        width: 31px;
+        height: 31px;
+        transition: filter 220ms ease;
+      }
+      .sa-star path {
+        fill: rgba(30, 38, 52, 0.9);
+        stroke: rgba(148, 163, 184, 0.25);
+        stroke-width: 1.4;
+        transition: fill 200ms ease, stroke 200ms ease;
+      }
+      .sa-star.lit path {
+        fill: url(#saStarGrad);
+        stroke: #bae6fd;
       }
       .sa-star.lit svg {
-        fill: var(--accent);
-        stroke: var(--accent);
-        filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent) 42%, transparent));
+        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 72%, transparent));
       }
-      .sa-sentiment {
-        font-size: 14.5px;
+      .sa-sep {
+        width: 1px;
+        height: 26px;
+        background: rgba(148, 184, 224, 0.14);
+      }
+      .sa-score {
+        min-width: 52px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(8, 12, 20, 0.72);
+        border: 1px solid rgba(148, 184, 224, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13.5px;
         font-weight: 700;
-        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        color: #f0f9ff;
       }
     `,
     js: `
-      const card = document.getElementById('saCard');
+      const wrap = document.getElementById('saWrap');
+      const auraEl = document.getElementById('saAura');
       const arc = document.getElementById('saArc');
-      const sentEl = document.getElementById('saSent');
+      const scoreEl = document.getElementById('saScore');
       const canvas = document.getElementById('saSpark');
       const ctx = canvas.getContext('2d');
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 320 * dpr;
-      canvas.height = 92 * dpr;
+      canvas.width = 270 * dpr;
+      canvas.height = 76 * dpr;
       ctx.scale(dpr, dpr);
 
-      const labels = [
-        'Needs Work · 1.0',
-        'Fair · 2.0',
-        'Good · 3.0',
-        'Great · 4.0',
-        'Exceptional · 5.0'
-      ];
+      // Hidden shared SVG gradient definition for ice-blue metallic stars
+      const defsSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      defsSvg.setAttribute('width', '0');
+      defsSvg.setAttribute('height', '0');
+      defsSvg.style.position = 'absolute';
+      defsSvg.innerHTML = '<defs><linearGradient id="saStarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0f9ff"/><stop offset="48%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>';
+      wrap.appendChild(defsSvg);
 
-      const idle = FORMA.createIdleController(card, 2300);
+      const idle = FORMA.createIdleController(wrap, 2600);
       const liftSprings = [];
       const scaleSprings = [];
       const stars = [];
 
       let rating = 5;
       let hoverIdx = -1;
-      let sparkAge = 2;
-      let sparkX = 160;
+      let sparkAge = 0.08;
+      let sparkX = 236;
 
       for (let i = 0; i < 5; i++) {
         const b = document.createElement('button');
@@ -3697,7 +5148,7 @@ export const MOTION_GROUP_12: ComponentItem[] = [
           idle.markInput();
           rating = i + 1;
           updateLit(rating, true);
-          sparkX = 44 + i * 58;
+          sparkX = 32 + i * 51;
           sparkAge = 0;
         });
         arc.appendChild(b);
@@ -3715,57 +5166,71 @@ export const MOTION_GROUP_12: ComponentItem[] = [
         stars.forEach((s, i) => {
           const lit = i < count;
           s.classList.toggle('lit', lit);
-          if (pop && lit) scaleSprings[i].impulse(3.2 + i * 0.45);
+          if (pop && lit) scaleSprings[i].impulse(2.6 + i * 0.4);
         });
-        sentEl.textContent = labels[FORMA.clamp(count - 1, 0, 4)];
+        scoreEl.textContent = count.toFixed(1);
       }
 
-      const demoSeq = [3, 4, 5, 4, 5];
-      let lastDemo = -1;
+      const demoSeq = [5, 4, 3, 1];
+      let lastDemo = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
-        const liftMax = Number(FORMA.params.arcLift) || 10;
-        const curve = Number(FORMA.params.arcCurve) || 14;
-        const accent = String(FORMA.params.accent || '#ff9500');
+        const liftMax = Number(FORMA.params.arcLift) || 6;
+        const curve = Number(FORMA.params.arcCurve) || 4;
+        const accent = String(FORMA.params.accent || '#38bdf8');
 
         if (idle.idle) {
-          const step = Math.floor(t / 1.55) % demoSeq.length;
+          // 0..0.95s 5.0, 0.95..2.55s 4.0, 2.55..3.5s 3.0, 3.5..4.4s 1.0
+          const mod = t % 4.5;
+          const step = mod < 0.95 ? 0 : mod < 2.55 ? 1 : mod < 3.5 ? 2 : 3;
           if (step !== lastDemo) {
             lastDemo = step;
             rating = demoSeq[step];
             updateLit(rating, true);
-            sparkX = 44 + (rating - 1) * 58;
+            sparkX = 32 + (rating - 1) * 51;
             sparkAge = 0;
           }
         }
 
         const focusIdx = hoverIdx >= 0 ? hoverIdx : (rating - 1);
+        auraEl.style.transform = 'translate3d(' + (focusIdx * 42).toFixed(1) + 'px, 0, 0)';
+
         for (let i = 0; i < 5; i++) {
-          const norm = (i - 2) / 2; // -1 .. 1
+          const norm = (i - 2) / 2;
           const baseArcY = norm * norm * curve;
           const dist = Math.abs(i - focusIdx);
-          const mag = Math.max(0, 1 - dist * 0.45) * liftMax;
+          const mag = Math.max(0, 1 - dist * 0.5) * liftMax;
           liftSprings[i].set(baseArcY - mag);
           const y = liftSprings[i].step(dt);
           const sc = scaleSprings[i].step(dt);
           stars[i].style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) scale(' + sc.toFixed(3) + ')';
         }
 
-        ctx.clearRect(0, 0, 320, 92);
-        if (sparkAge < 0.65) {
+        ctx.clearRect(0, 0, 270, 76);
+        if (sparkAge < 0.85) {
           sparkAge += dt;
-          const p = FORMA.clamp(sparkAge / 0.65, 0, 1);
+          const p = FORMA.clamp(sparkAge / 0.85, 0, 1);
           const ease = 1 - Math.pow(1 - p, 3);
-          for (let k = 0; k < 8; k++) {
-            const a = (k / 8) * Math.PI * 2;
-            const r1 = 10 + ease * 18;
-            const r2 = 15 + ease * 28;
+
+          // Expanding soft ice-blue magnetic halo ring
+          ctx.beginPath();
+          ctx.arc(sparkX, 38, 12 + ease * 18, 0, Math.PI * 2);
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = (1 - p) * 0.52;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Fine starlight sparkles
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + 0.3;
+            const r1 = 11 + ease * 14;
+            const r2 = 14 + ease * 22;
             ctx.beginPath();
-            ctx.moveTo(sparkX + Math.cos(a) * r1, 40 + Math.sin(a) * r1);
-            ctx.lineTo(sparkX + Math.cos(a) * r2, 40 + Math.sin(a) * r2);
-            ctx.strokeStyle = accent;
-            ctx.globalAlpha = (1 - p) * 0.85;
-            ctx.lineWidth = 2;
+            ctx.moveTo(sparkX + Math.cos(a) * r1, 38 + Math.sin(a) * r1);
+            ctx.lineTo(sparkX + Math.cos(a) * r2, 38 + Math.sin(a) * r2);
+            ctx.strokeStyle = '#bae6fd';
+            ctx.globalAlpha = (1 - p) * 0.72;
+            ctx.lineWidth = 1.4;
             ctx.lineCap = 'round';
             ctx.stroke();
           }

@@ -110,122 +110,428 @@ const COMMON_IOS_BASE = `
 }
 `;
 
-function buildTabbar(activeIndex: number, labels: [string, string, string, string], icons: [string, string, string, string]): string {
-  return `<nav class="ios-tabbar" aria-label="Navigation">${labels
-    .map(
-      (label, i) =>
-        `<div class="ios-tab${i === activeIndex ? ' active' : ''}">${icons[i]}<span>${label}</span></div>`
-    )
-    .join('')}</nav><div class="ios-home-pill"></div>`;
-}
-
 const LUMEN_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="light"] {
-  --app-bg: #f8f6f2;
+  --app-bg: #f6f4ef;
   --app-surface: #ffffff;
-  --app-surface-2: #efece6;
-  --app-ink: #1a1816;
-  --app-muted: #78726a;
-  --app-line: rgba(26, 24, 22, 0.08);
+  --app-surface-2: #ece9e2;
+  --app-ink: #141414;
+  --app-muted: #8a867e;
+  --app-line: rgba(20, 20, 20, 0.06);
+  --app-shadow: 0 6px 20px rgba(24, 20, 14, 0.055), 0 1px 3px rgba(24, 20, 14, 0.03);
+  --pill-active-bg: #141414;
+  --pill-active-fg: #ffffff;
 }
 [data-theme="dark"] {
-  --app-bg: #0c0b0a;
-  --app-surface: #171513;
-  --app-surface-2: #221f1c;
-  --app-ink: #f6f3ee;
-  --app-muted: #968f86;
-  --app-line: rgba(255, 250, 242, 0.1);
+  --app-bg: #0f0e0c;
+  --app-surface: #1a1816;
+  --app-surface-2: #25221e;
+  --app-ink: #f5f2ec;
+  --app-muted: #938d84;
+  --app-line: rgba(255, 250, 240, 0.09);
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --pill-active-bg: #f5f2ec;
+  --pill-active-fg: #121110;
+}
+.lumen-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 16px 12px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+.lumen-dock {
+  margin-top: auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+.lumen-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--app-muted);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.lumen-tab svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lumen-tab.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-fg);
+  font-weight: 600;
+}
+.lumen-toggle {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--app-surface-2);
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lumen-toggle.on {
+  background: var(--pill-active-bg);
+}
+.lumen-toggle i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+[data-theme="dark"] .lumen-toggle.on i {
+  background: #141414;
+}
+.lumen-toggle.on i {
+  transform: translateX(16px);
 }
 `;
 
 const LUMEN_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M12 3a6.5 6.5 0 0 0-3.8 11.7V16.5h7.6v-1.8A6.5 6.5 0 0 0 12 3z"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z"/></svg>',
 ];
+
+function buildLumenDock(activeIndex: number): string {
+  const labels = ['Light', 'Scenes', 'Climate', 'Home'];
+  return `<nav class="lumen-dock" aria-label="Lumen Navigation">${labels
+    .map(
+      (label, i) =>
+        `<div class="lumen-tab${i === activeIndex ? ' active' : ''}">${LUMEN_ICONS[i]}<span>${label}</span></div>`
+    )
+    .join('')}</nav>`;
+}
 
 const PULSE_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="dark"] {
-  --app-bg: #050608;
-  --app-surface: #111318;
-  --app-surface-2: #191d25;
-  --app-ink: #f4f7fb;
-  --app-muted: #8490a3;
-  --app-line: rgba(255, 255, 255, 0.1);
+  --app-bg: #050708;
+  --app-surface: #121518;
+  --app-surface-2: #1c2024;
+  --app-ink: #f5f7f8;
+  --app-muted: #76808a;
+  --app-line: rgba(255, 255, 255, 0.08);
+  --pulse-em: #10d981;
+  --pulse-cta-bg: #ffffff;
+  --pulse-cta-fg: #07090b;
 }
 [data-theme="light"] {
-  --app-bg: #f3f5f8;
+  --app-bg: #f3f6f5;
   --app-surface: #ffffff;
-  --app-surface-2: #e7ebf2;
-  --app-ink: #0f141c;
-  --app-muted: #647084;
-  --app-line: rgba(15, 20, 28, 0.09);
+  --app-surface-2: #e6ece9;
+  --app-ink: #0d1215;
+  --app-muted: #657178;
+  --app-line: rgba(13, 18, 21, 0.08);
+  --pulse-em: #059669;
+  --pulse-cta-bg: #0d1215;
+  --pulse-cta-fg: #ffffff;
+}
+.pulse-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 16px 12px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+.pulse-dock {
+  margin-top: auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+.pulse-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.pulse-tab svg {
+  width: 13.5px;
+  height: 13.5px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pulse-tab.active {
+  background: var(--app-surface-2);
+  color: var(--app-ink);
+  font-weight: 600;
+}
+.pulse-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pulse-em);
+  box-shadow: 0 0 6px var(--pulse-em);
+}
+.pulse-seg {
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.pulse-seg-btn {
+  padding: 6px 4px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 10px;
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.pulse-seg-btn.active {
+  background: var(--app-surface-2);
+  color: var(--app-ink);
 }
 `;
 
 const PULSE_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>',
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6.5 4.2 13L16.5 12H21"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.6 6.6 0 0 0 9.5 9.5z"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg>',
 ];
+
+function buildPulseDock(activeIndex: number): string {
+  const labels = ['Readiness', 'Train', 'Sleep', 'Trends'];
+  return `<nav class="pulse-dock" aria-label="Pulse Navigation">${labels
+    .map(
+      (label, i) =>
+        `<div class="pulse-tab${i === activeIndex ? ' active' : ''}">${PULSE_ICONS[i]}<span>${label}</span></div>`
+    )
+    .join('')}</nav>`;
+}
 
 const KOHI_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="light"] {
-  --app-bg: #f7f3ec;
-  --app-surface: #fffdf9;
-  --app-surface-2: #ede6da;
-  --app-ink: #221b16;
-  --app-muted: #7c6f63;
-  --app-line: rgba(34, 27, 22, 0.09);
+  --app-bg: #faf7f2;
+  --app-surface: #ffffff;
+  --app-surface-2: #f0ebe3;
+  --app-ink: #1a1410;
+  --app-muted: #988d82;
+  --app-line: rgba(26, 20, 16, 0.07);
+  --kohi-accent: #c8641b;
+  --kohi-dark: #19130f;
 }
 [data-theme="dark"] {
   --app-bg: #120f0d;
-  --app-surface: #1c1714;
-  --app-surface-2: #27201c;
-  --app-ink: #f6efe6;
-  --app-muted: #9e8f82;
-  --app-line: rgba(246, 239, 230, 0.11);
+  --app-surface: #1d1815;
+  --app-surface-2: #28211d;
+  --app-ink: #f6efe7;
+  --app-muted: #9a8d81;
+  --app-line: rgba(246, 239, 231, 0.09);
+  --kohi-accent: #e07b30;
+  --kohi-dark: #f6efe7;
+}
+.kohi-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 18px 14px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+.kohi-nav {
+  margin-top: auto;
+  padding-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+.kohi-tab {
+  position: relative;
+  text-align: center;
+  padding-bottom: 6px;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--app-muted);
+  letter-spacing: -0.01em;
+}
+.kohi-tab.active {
+  color: var(--app-ink);
+  font-weight: 700;
+}
+.kohi-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 13px;
+  height: 1.8px;
+  border-radius: 999px;
+  background: var(--kohi-accent);
 }
 `;
 
-const KOHI_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
-  '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(-24 12 12)"/><path d="M9.5 6.5c2 3.5 2 7.5 4.5 11"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4V4z"/></svg>',
-];
+function buildKohiNav(activeIndex: number): string {
+  const labels = ['Brew', 'Beans', 'Taste', 'Cup'];
+  return `<nav class="kohi-nav" aria-label="Kohi Navigation">${labels
+    .map((l, i) => `<div class="kohi-tab${i === activeIndex ? ' active' : ''}">${l}</div>`)
+    .join('')}</nav>`;
+}
 
 const VEKTOR_THEME_CSS = `
 ${COMMON_IOS_BASE}
 :root, [data-theme="dark"] {
-  --app-bg: #05070a;
-  --app-surface: #10141c;
-  --app-surface-2: #171d28;
-  --app-ink: #f2f6fb;
-  --app-muted: #7d8ba1;
-  --app-line: rgba(255, 255, 255, 0.1);
+  --app-bg: #030508;
+  --app-surface: #0e131b;
+  --app-surface-2: #171e2a;
+  --app-ink: #f4f7fb;
+  --app-muted: #768499;
+  --app-line: rgba(255, 255, 255, 0.09);
+  --ev-blue: #38bdf8;
 }
 [data-theme="light"] {
-  --app-bg: #f2f5f9;
-  --app-surface: #ffffff;
-  --app-surface-2: #e5ebf3;
-  --app-ink: #0e141d;
-  --app-muted: #606e82;
-  --app-line: rgba(14, 20, 29, 0.09);
+  --app-bg: #080b10;
+  --app-surface: #121822;
+  --app-surface-2: #1c2432;
+  --app-ink: #f4f7fb;
+  --app-muted: #7e8ca0;
+  --app-line: rgba(255, 255, 255, 0.11);
+  --ev-blue: #38bdf8;
+}
+.ev-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 16px 14px;
+  overflow: hidden;
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+.ev-dock {
+  margin: auto auto 0;
+  width: 82%;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(16, 20, 27, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 6;
+}
+.ev-tab {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 247, 251, 0.36);
+}
+.ev-tab svg {
+  width: 14.5px;
+  height: 14.5px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ev-tab.active {
+  color: #ffffff;
+}
+.ev-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 1.8px;
+  border-radius: 999px;
+  background: var(--ev-blue);
+  box-shadow: 0 0 8px var(--ev-blue);
 }
 `;
 
 const VEKTOR_ICONS: [string, string, string, string] = [
-  '<svg viewBox="0 0 24 24"><path d="M5 15l1.5-5.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 15M4 15h16v3H4z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M4 9c2.5-2 5.5-2 8 0s5.5 2 8 0M4 15c2.5-2 5.5-2 8 0s5.5 2 8 0"/></svg>',
-  '<svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></svg>',
-  '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><circle cx="9.5" cy="12" r="1.5"/><path d="M13 12h4"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="6" y="10.5" width="12" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4.5 9c2.2-1.8 4.8-1.8 7 0s4.8 1.8 7 0"/><path d="M4.5 15c2.2-1.8 4.8-1.8 7 0s4.8 1.8 7 0"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M13 2.5L5.5 13.5h5.8L10.5 21.5l8-11h-5.8l.3-8z"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/></svg>',
 ];
+
+function buildVektorDock(activeIndex: number): string {
+  return `<nav class="ev-dock" aria-label="Vektor Navigation">${VEKTOR_ICONS.map(
+    (ic, i) => `<div class="ev-tab${i === activeIndex ? ' active' : ''}">${ic}</div>`
+  ).join('')}</nav>`;
+}
 
 export const APP_SUITES_A: AppSuiteItem[] = [
   // =========================================================================
@@ -256,131 +562,158 @@ export const APP_SUITES_A: AppSuiteItem[] = [
       engineeringEn: ['Canvas volumetric light cone with Kelvin color interpolation', 'Polar coordinate magnetic thermostat dial with tabular numerals'],
     },
     screens: [
-      // 01 Living Room Light
+      // 01 Living Lamp
       {
         index: '01',
         titleZh: '客厅主灯',
-        titleEn: 'Living Room Light',
-        subtitleZh: '磨砂穹顶灯色温与亮度调光',
-        subtitleEn: 'Frosted dome lamp dimmer & Kelvin control',
+        titleEn: 'Living Lamp',
+        subtitleZh: '磨砂穹顶台灯与色温无级调光',
+        subtitleEn: 'Frosted dome table lamp & continuous Kelvin dimmer',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">LUMEN · PAVILION</div>
-      <div class="ios-title">Living Dome</div>
-    </div>
-    <button id="pwrBtn" class="pwr-btn tactile" aria-label="Toggle power">
-      <span class="ios-dot"></span>
-      <span id="pwrLabel">ON</span>
+<div class="lumen-screen s1-wrap">
+  <canvas id="lampCanvas"></canvas>
+  <header class="s1-top">
+    <div class="lumen-wordmark">lumen.</div>
+    <button id="pwrBtn" class="pwr-circle tactile" aria-label="Toggle power">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5v7.5"/><path d="M7.4 6.6a7.5 7.5 0 1 0 9.2 0"/></svg>
     </button>
   </header>
-  <div class="ios-body">
-    <div class="lamp-card">
-      <canvas id="lampCanvas"></canvas>
-      <div class="lamp-readout">
-        <div class="lamp-pct tabular"><span id="briNum">78</span><small>%</small></div>
-        <div class="lamp-kelvin mono" id="kelvinTxt">3200K · Warm Gallery</div>
+  <div class="s1-spacer" id="lampHit"></div>
+  <div class="s1-controls">
+    <div class="s1-meta">
+      <div>
+        <div class="s1-room">Living Room</div>
+        <div class="s1-mood" id="moodTxt">Reading</div>
+      </div>
+      <div class="s1-pct tabular"><span id="briNum">90</span>%</div>
+    </div>
+    <div id="briTrack" class="bri-pill tactile">
+      <div id="briFill" class="bri-fill">
+        <svg class="bri-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="bri-bar"></span>
       </div>
     </div>
-    <div class="ctrl-card">
-      <div class="ctrl-row">
-        <span class="ctrl-label">Brightness</span>
-        <span class="ctrl-val mono" id="briVal">78%</span>
+    <div class="kel-row">
+      <div id="kelTrack" class="kel-pill tactile">
+        <div id="kelThumb" class="kel-thumb"></div>
       </div>
-      <div id="briTrack" class="slider-track tactile">
-        <div id="briFill" class="slider-fill"></div>
-        <div id="briThumb" class="slider-thumb"></div>
-      </div>
-      <div class="ctrl-row" style="margin-top:10px;">
-        <span class="ctrl-label">Color Temp</span>
-        <span class="ctrl-val mono" id="kelVal">3200K</span>
-      </div>
-      <div id="kelTrack" class="slider-track kel-track tactile">
-        <div id="kelThumb" class="slider-thumb"></div>
-      </div>
+      <span class="kel-val tabular" id="kelVal">4150K</span>
     </div>
   </div>
-  ${buildTabbar(0, ['Light', 'Scenes', 'Climate', 'Energy'], LUMEN_ICONS)}
+  ${buildLumenDock(0)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.pwr-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 10px; border-radius: 999px;
-  border: 1px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-ink); font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+.s1-wrap { padding-top: 38px; }
+#lampCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
 }
-.pwr-btn.off .ios-dot { background: var(--app-muted); box-shadow: none; opacity: 0.4; }
-.lamp-card {
-  position: relative; flex: 1; min-height: 220px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end;
-}
-#lampCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ns-resize; touch-action: none; }
-.lamp-readout {
-  position: relative; z-index: 2; padding: 12px 16px;
-  display: flex; align-items: baseline; justify-content: space-between;
-  pointer-events: none;
-}
-.lamp-pct { font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.lamp-pct small { font-size: 14px; font-weight: 500; color: var(--app-muted); margin-left: 2px; }
-.lamp-kelvin { font-size: 10px; color: var(--app-muted); font-weight: 500; }
-.ctrl-card {
-  padding: 13px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+.s1-top {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
   flex-shrink: 0;
 }
-.ctrl-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
-.ctrl-label { font-size: 11px; font-weight: 600; color: var(--app-ink); }
-.ctrl-val { font-size: 10.5px; color: var(--app-muted); }
-.slider-track {
-  position: relative; height: 22px; border-radius: 999px;
-  background: var(--app-surface-2); touch-action: none;
+.lumen-wordmark {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.04em;
+  color: var(--app-ink);
 }
-.kel-track {
-  background: linear-gradient(90deg, #f59e0b 0%, #fde68a 42%, #f8fafc 72%, #bae6fd 100%);
-  border: 1px solid var(--app-line);
+.pwr-circle {
+  width: 30px; height: 30px; border-radius: 50%; border: none;
+  background: var(--pill-active-bg); color: var(--pill-active-fg);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
-.slider-fill {
-  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
-  background: var(--accent); opacity: 0.9; pointer-events: none;
+.pwr-circle svg {
+  width: 14px; height: 14px; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-.slider-thumb {
-  position: absolute; top: 50%; width: 18px; height: 18px;
+.pwr-circle.off {
+  background: var(--app-surface-2); color: var(--app-muted);
+  box-shadow: none;
+}
+.s1-spacer {
+  position: relative; z-index: 3; flex: 1; min-height: 240px;
+  cursor: ns-resize; touch-action: none;
+}
+.s1-controls {
+  position: relative; z-index: 4;
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.s1-meta {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 2px;
+}
+.s1-room { font-size: 15.5px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+.s1-mood { font-size: 10px; color: var(--app-muted); margin-top: 2px; }
+.s1-pct { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.bri-pill {
+  position: relative; height: 32px; border-radius: 999px;
+  background: rgba(20, 20, 20, 0.08);
+  overflow: hidden; touch-action: none;
+}
+[data-theme="dark"] .bri-pill { background: rgba(255, 255, 255, 0.1); }
+.bri-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; min-width: 34px;
+  border-radius: 999px; background: var(--pill-active-bg);
+  color: var(--pill-active-fg);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px 0 11px; pointer-events: none;
+}
+.bri-sun {
+  width: 13px; height: 13px; stroke: currentColor; fill: none;
+  stroke-width: 1.8; stroke-linecap: round; opacity: 0.92;
+}
+.bri-bar {
+  width: 2px; height: 12px; border-radius: 999px;
+  background: currentColor; opacity: 0.5;
+}
+.kel-row { display: flex; align-items: center; gap: 10px; }
+.kel-pill {
+  position: relative; flex: 1; height: 18px; border-radius: 999px;
+  background: linear-gradient(90deg, #f39c44 0%, #f9cf92 36%, #f4efe8 66%, #cbe1f7 100%);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.07);
+  touch-action: none;
+}
+.kel-thumb {
+  position: absolute; top: 50%; width: 17px; height: 17px;
   border-radius: 50%; background: #ffffff;
-  border: 1.5px solid rgba(0,0,0,0.14);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  border: 1.5px solid rgba(20, 20, 20, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   transform: translate(-50%, -50%); pointer-events: none;
+}
+.kel-val {
+  font-size: 9.5px; font-weight: 500; color: var(--app-muted);
+  min-width: 34px; text-align: right;
 }
 `,
         js: `
 const canvas = document.getElementById('lampCanvas');
 const ctx = canvas.getContext('2d');
+const lampHit = document.getElementById('lampHit');
 const pwrBtn = document.getElementById('pwrBtn');
-const pwrLabel = document.getElementById('pwrLabel');
 const briNum = document.getElementById('briNum');
-const briVal = document.getElementById('briVal');
+const moodTxt = document.getElementById('moodTxt');
 const kelVal = document.getElementById('kelVal');
-const kelvinTxt = document.getElementById('kelvinTxt');
 const briTrack = document.getElementById('briTrack');
 const briFill = document.getElementById('briFill');
-const briThumb = document.getElementById('briThumb');
 const kelTrack = document.getElementById('kelTrack');
 const kelThumb = document.getElementById('kelThumb');
 
 let isOn = true;
-const briSpring = new FORMA.Spring(0.78, { stiffness: 220, damping: 24 });
-const kelSpring = new FORMA.Spring(0.18, { stiffness: 220, damping: 24 }); // 0=2700K, 1=6500K
+const briSpring = new FORMA.Spring(0.90, { stiffness: 210, damping: 24 });
+const kelSpring = new FORMA.Spring(0.38, { stiffness: 210, damping: 24 });
+const pwrSpring = new FORMA.Spring(1, { stiffness: 180, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3600);
 
 function kelvinToRGB(t) {
-  // t in [0, 1] -> 2700K amber to 6500K cool gallery white
-  const r = Math.round(FORMA.lerp(255, 214, t));
-  const g = Math.round(FORMA.lerp(184, 234, t));
-  const b = Math.round(FORMA.lerp(104, 255, t));
-  return [r, g, b];
+  if (t < 0.5) {
+    const u = t * 2;
+    return [255, Math.round(FORMA.lerp(182, 224, u)), Math.round(FORMA.lerp(106, 178, u))];
+  }
+  const u = (t - 0.5) * 2;
+  return [Math.round(FORMA.lerp(255, 220, u)), Math.round(FORMA.lerp(224, 238, u)), Math.round(FORMA.lerp(178, 255, u))];
 }
 
 function updateUI() {
@@ -389,659 +722,967 @@ function updateUI() {
   const pct = Math.round(b * 100);
   const kelvin = Math.round(FORMA.lerp(2700, 6500, k) / 50) * 50;
   briNum.textContent = String(isOn ? pct : 0);
-  briVal.textContent = (isOn ? pct : 0) + '%';
   kelVal.textContent = kelvin + 'K';
-  const mood = kelvin < 3400 ? 'Warm Gallery' : kelvin < 4800 ? 'Neutral Plaster' : 'North Daylight';
-  kelvinTxt.textContent = isOn ? (kelvin + 'K · ' + mood) : 'Standby · Off';
-  const dispB = isOn ? b : 0;
-  briFill.style.width = (dispB * 100).toFixed(1) + '%';
-  briThumb.style.left = FORMA.clamp(dispB * 100, 6, 94).toFixed(1) + '%';
+  moodTxt.textContent = !isOn ? 'Standby' : kelvin < 3400 ? 'Evening' : kelvin < 4700 ? 'Reading' : 'Daylight';
+  const fillPct = isOn ? FORMA.clamp(b * 100, 14, 100) : 14;
+  briFill.style.width = fillPct.toFixed(1) + '%';
   kelThumb.style.left = FORMA.clamp(k * 100, 6, 94).toFixed(1) + '%';
   pwrBtn.classList.toggle('off', !isOn);
-  pwrLabel.textContent = isOn ? 'ON' : 'OFF';
 }
 
 function bindSlider(track, onRatio) {
-  let dragging = false;
-  const setFromEvent = (e) => {
+  let down = false;
+  const apply = (e) => {
     const r = track.getBoundingClientRect();
     const ratio = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
     isOn = true;
+    pwrSpring.set(1);
     idle.markInput();
     onRatio(ratio);
   };
-  track.addEventListener('pointerdown', (e) => { dragging = true; track.setPointerCapture(e.pointerId); setFromEvent(e); });
-  track.addEventListener('pointermove', (e) => { if (dragging) setFromEvent(e); });
-  track.addEventListener('pointerup', () => { dragging = false; });
+  track.addEventListener('pointerdown', (e) => { down = true; track.setPointerCapture(e.pointerId); apply(e); });
+  track.addEventListener('pointermove', (e) => { if (down) apply(e); });
+  track.addEventListener('pointerup', () => { down = false; });
 }
 
-bindSlider(briTrack, (r) => briSpring.set(FORMA.clamp(r, 0.05, 1)));
+bindSlider(briTrack, (r) => briSpring.set(FORMA.clamp(r, 0.08, 1)));
 bindSlider(kelTrack, (r) => kelSpring.set(r));
 
-// Drag vertically on canvas to dim
-let canvasDrag = false;
-canvas.addEventListener('pointerdown', (e) => {
-  canvasDrag = true;
-  canvas.setPointerCapture(e.pointerId);
-  const r = canvas.getBoundingClientRect();
-  isOn = true;
-  briSpring.set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.08, 1));
+let lampDrag = false;
+lampHit.addEventListener('pointerdown', (e) => {
+  lampDrag = true;
+  lampHit.setPointerCapture(e.pointerId);
+  isOn = true; pwrSpring.set(1); idle.markInput();
+  const r = lampHit.getBoundingClientRect();
+  briSpring.set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.1, 1));
 });
-canvas.addEventListener('pointermove', (e) => {
-  if (!canvasDrag) return;
-  const r = canvas.getBoundingClientRect();
-  briSpring.set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.08, 1));
+lampHit.addEventListener('pointermove', (e) => {
+  if (!lampDrag) return;
+  const r = lampHit.getBoundingClientRect();
+  briSpring.set(FORMA.clamp(1 - (e.clientY - r.top) / Math.max(r.height, 1), 0.1, 1));
 });
-canvas.addEventListener('pointerup', () => { canvasDrag = false; });
+lampHit.addEventListener('pointerup', () => { lampDrag = false; });
 
 pwrBtn.addEventListener('click', () => {
   isOn = !isOn;
+  pwrSpring.set(isOn ? 1 : 0);
   idle.markInput();
-  updateUI();
 });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200);
-  const h = Math.max(rect.height, 200);
+  const w = Math.max(rect.width, 240), h = Math.max(rect.height, 500);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
   if (idle.idle && isOn) {
-    briSpring.set(0.74 + Math.sin(elapsed * 0.7) * 0.14);
-    kelSpring.set(0.24 + Math.sin(elapsed * 0.45 + 1.1) * 0.18);
+    briSpring.set(0.86 + Math.sin(elapsed * 0.72) * 0.08);
+    kelSpring.set(0.36 + Math.sin(elapsed * 0.48 + 0.9) * 0.14);
   }
-  briSpring.step(dt);
-  kelSpring.step(dt);
+  const bVal = FORMA.clamp(briSpring.step(dt), 0, 1);
+  const kVal = FORMA.clamp(kelSpring.step(dt), 0, 1);
+  const pwr = FORMA.clamp(pwrSpring.step(dt), 0, 1);
+  const b = bVal * pwr;
   updateUI();
 
   const glowMul = Number(FORMA.params.glow || 1);
-  const b = isOn ? FORMA.clamp(briSpring.value, 0, 1) : 0.02;
-  const k = FORMA.clamp(kelSpring.value, 0, 1);
-  const [cr, cg, cb] = kelvinToRGB(k);
+  const [cr, cg, cb] = kelvinToRGB(kVal);
   const dark = FORMA.theme === 'dark';
 
-  const cx = w * 0.5;
-  const domeY = h * 0.42;
-  const domeR = Math.min(w * 0.28, 66);
+  // Full-bleed warm alabaster background
+  ctx.fillStyle = dark ? '#0f0e0c' : '#f6f4ef';
+  ctx.fillRect(0, 0, w, h);
 
-  // Volumetric downward light cone
-  if (b > 0.03) {
-    const breathe = 1 + Math.sin(elapsed * 1.8) * 0.025;
-    const coneGrad = ctx.createRadialGradient(cx, domeY + 14, 6, cx, domeY + 62, h * 0.72 * breathe);
-    coneGrad.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (b * 0.55 * glowMul).toFixed(3) + ')');
-    coneGrad.addColorStop(0.52, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (b * 0.18 * glowMul).toFixed(3) + ')');
-    coneGrad.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
-    ctx.fillStyle = coneGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - domeR * 0.9, domeY + 4);
-    ctx.lineTo(cx + domeR * 0.9, domeY + 4);
-    ctx.lineTo(cx + w * 0.65, h);
-    ctx.lineTo(cx - w * 0.65, h);
-    ctx.closePath();
-    ctx.fill();
+  const cx = w * 0.5;
+  const domeCy = h * 0.345;
+  const domeR = w * 0.258;
+  const baseTopY = domeCy + domeR * 0.72;
+  const baseW = w * 0.198;
+  const baseH = h * 0.168;
+  const baseBotY = baseTopY + baseH;
+
+  // 1. Broad architectural wall light wash behind the lamp
+  if (b > 0.01) {
+    const breathe = 1 + Math.sin(elapsed * 1.4) * 0.022;
+    const wash = ctx.createRadialGradient(cx, domeCy - 10, domeR * 0.25, cx, domeCy + 16, w * 0.95 * breathe);
+    const alpha0 = Math.min(0.95, (dark ? 0.36 : 0.62) * b * glowMul);
+    const alpha1 = Math.min(0.65, (dark ? 0.14 : 0.26) * b * glowMul);
+    wash.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha0.toFixed(3) + ')');
+    wash.addColorStop(0.42, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha1.toFixed(3) + ')');
+    wash.addColorStop(0.82, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h * 0.72);
   }
 
-  // Pendant cord
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(26,24,22,0.22)';
-  ctx.lineWidth = 1.6;
+  // 2. Contact shadow under cylinder base
+  const shPen = ctx.createRadialGradient(cx, baseBotY + 3, 2, cx, baseBotY + 3, baseW * 0.95);
+  shPen.addColorStop(0, dark ? 'rgba(0,0,0,0.65)' : 'rgba(42,32,20,0.22)');
+  shPen.addColorStop(0.55, dark ? 'rgba(0,0,0,0.25)' : 'rgba(42,32,20,0.08)');
+  shPen.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shPen;
   ctx.beginPath();
-  ctx.moveTo(cx, 0);
-  ctx.lineTo(cx, domeY - domeR * 0.85);
-  ctx.stroke();
-
-  // Brass cap
-  ctx.fillStyle = dark ? '#3a342e' : '#3d352e';
-  ctx.beginPath();
-  ctx.roundRect(cx - 12, domeY - domeR * 0.92, 24, 10, 4);
+  ctx.ellipse(cx, baseBotY + 4, baseW * 0.92, 11, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Frosted Flos-style dome shade
+  // 3. Slender brushed-steel stem
+  const stemW = baseW * 0.22;
+  const stemG = ctx.createLinearGradient(cx - stemW / 2, 0, cx + stemW / 2, 0);
+  stemG.addColorStop(0, '#78736c');
+  stemG.addColorStop(0.28, '#e8e4dc');
+  stemG.addColorStop(0.55, '#ada79e');
+  stemG.addColorStop(0.82, '#625d57');
+  stemG.addColorStop(1, '#8d877f');
+  ctx.fillStyle = stemG;
+  ctx.fillRect(cx - stemW / 2, domeCy + 4, stemW, baseTopY - domeCy + 2);
+
+  // Warm downward bounce on upper stem
+  if (b > 0.02) {
+    const stemGlow = ctx.createLinearGradient(0, domeCy + 6, 0, baseTopY);
+    stemGlow.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.62 * b).toFixed(3) + ')');
+    stemGlow.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    ctx.fillStyle = stemGlow;
+    ctx.fillRect(cx - stemW / 2, domeCy + 6, stemW, baseTopY - domeCy - 4);
+  }
+
+  // 4. Machined satin-steel cylindrical base
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, domeY, domeR, Math.PI, 0, false);
-  ctx.quadraticCurveTo(cx + domeR, domeY + 12, cx, domeY + 12);
-  ctx.quadraticCurveTo(cx - domeR, domeY + 12, cx - domeR, domeY);
+  ctx.moveTo(cx - baseW / 2, baseTopY);
+  ctx.lineTo(cx - baseW / 2, baseBotY);
+  ctx.ellipse(cx, baseBotY, baseW / 2, 6, 0, Math.PI, 0, true);
+  ctx.lineTo(cx + baseW / 2, baseTopY);
   ctx.closePath();
 
-  const domeGrad = ctx.createRadialGradient(cx - domeR * 0.25, domeY - domeR * 0.45, 6, cx, domeY + 4, domeR * 1.15);
-  if (dark) {
-    domeGrad.addColorStop(0, 'rgba(' + Math.min(255, cr + 25) + ',' + Math.min(255, cg + 25) + ',' + Math.min(255, cb + 25) + ',' + (0.28 + b * 0.7).toFixed(3) + ')');
-    domeGrad.addColorStop(0.7, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.14 + b * 0.45).toFixed(3) + ')');
-    domeGrad.addColorStop(1, 'rgba(32,29,26,0.92)');
-  } else {
-    domeGrad.addColorStop(0, '#ffffff');
-    domeGrad.addColorStop(0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.25 + b * 0.52).toFixed(3) + ')');
-    domeGrad.addColorStop(1, 'rgba(218,210,198,0.92)');
-  }
-  ctx.fillStyle = domeGrad;
+  const cylG = ctx.createLinearGradient(cx - baseW / 2, 0, cx + baseW / 2, 0);
+  cylG.addColorStop(0, '#6e6a64');
+  cylG.addColorStop(0.16, '#9c978f');
+  cylG.addColorStop(0.34, '#dfdbd3');
+  cylG.addColorStop(0.52, '#b6b1a8');
+  cylG.addColorStop(0.76, '#7a756e');
+  cylG.addColorStop(0.92, '#a7a198');
+  cylG.addColorStop(1, '#68635d');
+  ctx.fillStyle = cylG;
   ctx.fill();
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(26,24,22,0.1)';
+
+  // Warm ambient bounce on cylinder upper third
+  if (b > 0.02) {
+    const cylBounce = ctx.createLinearGradient(0, baseTopY, 0, baseTopY + baseH * 0.55);
+    cylBounce.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.28 * b).toFixed(3) + ')');
+    cylBounce.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+    ctx.fillStyle = cylBounce;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Cylinder machined top cap ellipse
+  const capG = ctx.createLinearGradient(cx - baseW / 2, baseTopY, cx + baseW / 2, baseTopY);
+  capG.addColorStop(0, '#96918a');
+  capG.addColorStop(0.4, '#edeae2');
+  capG.addColorStop(1, '#7c7770');
+  ctx.fillStyle = capG;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseTopY, baseW / 2, 5.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // Recessed collar around stem
+  ctx.fillStyle = 'rgba(40,36,30,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseTopY, stemW * 0.72, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 5. Frosted Opaline Glass Dome Shade (Flos Bellhop / Atollo silhouette)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, domeCy, domeR, Math.PI, 0, false);
+  ctx.bezierCurveTo(cx + domeR, domeCy + 10, cx + domeR * 0.55, domeCy + 12, cx, domeCy + 12);
+  ctx.bezierCurveTo(cx - domeR * 0.55, domeCy + 12, cx - domeR, domeCy + 10, cx - domeR, domeCy);
+  ctx.closePath();
+
+  const shadeG = ctx.createRadialGradient(
+    cx - domeR * 0.24, domeCy - domeR * 0.42, domeR * 0.08,
+    cx, domeCy + domeR * 0.1, domeR * 1.18
+  );
+  if (b > 0.03) {
+    shadeG.addColorStop(0, '#ffffff');
+    shadeG.addColorStop(0.46, 'rgb(' + Math.round(FORMA.lerp(246, 255, b)) + ',' + Math.round(FORMA.lerp(242, Math.min(252, cg + 38), b)) + ',' + Math.round(FORMA.lerp(236, Math.min(244, cb + 58), b)) + ')');
+    shadeG.addColorStop(0.84, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.48 + b * 0.42).toFixed(3) + ')');
+    shadeG.addColorStop(1, 'rgba(' + Math.round(cr * 0.86) + ',' + Math.round(cg * 0.82) + ',' + Math.round(cb * 0.76) + ',0.95)');
+  } else {
+    shadeG.addColorStop(0, dark ? '#3e3c39' : '#f4f1eb');
+    shadeG.addColorStop(0.75, dark ? '#292724' : '#ded9cf');
+    shadeG.addColorStop(1, dark ? '#1f1d1b' : '#cbc4b8');
+  }
+  ctx.fillStyle = shadeG;
+  ctx.fill();
+
+  // Soft outer rim light
+  ctx.strokeStyle = b > 0.05 ? 'rgba(255,252,245,0.65)' : 'rgba(20,20,20,0.08)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Inner glowing bulb diffuser ellipse
+  // Underside luminous opaline diffuser lip
+  const lipG = ctx.createRadialGradient(cx, domeCy + 7, 2, cx, domeCy + 7, domeR * 0.94);
+  lipG.addColorStop(0, b > 0.03 ? 'rgba(255,253,246,' + (0.6 + b * 0.4).toFixed(3) + ')' : 'rgba(180,174,165,0.4)');
+  lipG.addColorStop(0.65, b > 0.03 ? 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.35 + b * 0.55).toFixed(3) + ')' : 'rgba(160,154,146,0.35)');
+  lipG.addColorStop(1, 'rgba(210,198,180,0.25)');
+  ctx.fillStyle = lipG;
   ctx.beginPath();
-  ctx.ellipse(cx, domeY + 4, domeR * 0.86, 8, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.16 + b * 0.84).toFixed(3) + ')';
+  ctx.ellipse(cx, domeCy + 7, domeR * 0.95, 7.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-
-  // Subtle floor pool reflection
-  if (b > 0.05) {
-    const pool = ctx.createRadialGradient(cx, h - 34, 4, cx, h - 34, w * 0.42);
-    pool.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (b * 0.28 * glowMul).toFixed(3) + ')');
-    pool.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
-    ctx.fillStyle = pool;
-    ctx.beginPath();
-    ctx.ellipse(cx, h - 34, w * 0.42, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
 });
 `,
       },
-      // 02 Spatial Scenes
+      // 02 Scenes
       {
         index: '02',
         titleZh: '空间场景',
-        titleEn: 'Spatial Scenes',
-        subtitleZh: '四组建筑级光影场景平滑过渡',
-        subtitleEn: '4 architectural light scenes with smooth glow transitions',
+        titleEn: 'Scenes',
+        subtitleZh: '四组建筑空间光影画廊与客厅联动',
+        subtitleEn: '2x2 architectural room light gallery & Living Room switch',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">LUMEN · ATMOSPHERE</div>
-      <div class="ios-title">Spatial Scenes</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span id="activeTag">Gallery</span></div>
+<div class="lumen-screen">
+  <header class="s2-head">
+    <div class="s2-title">Scenes</div>
   </header>
-  <div class="ios-body">
-    <div class="preview-strip">
-      <canvas id="sceneCanvas"></canvas>
-      <div class="preview-meta">
-        <div class="preview-name" id="sceneTitle">Gallery Daylight</div>
-        <div class="preview-sub mono" id="sceneSpecs">4200K · 82% · 4 Zones</div>
-      </div>
-    </div>
-    <div class="scene-grid" id="sceneGrid">
-      <button class="scene-card tactile" data-scene="0">
-        <span class="scene-orb" style="background:radial-gradient(circle at 30% 30%, #fef3c7, #f59e0b)"></span>
-        <div class="scene-name">Morning</div>
-        <div class="scene-k mono">3400K · 70%</div>
-      </button>
-      <button class="scene-card tactile active" data-scene="1">
-        <span class="scene-orb" style="background:radial-gradient(circle at 30% 30%, #ffffff, #bae6fd)"></span>
-        <div class="scene-name">Gallery</div>
-        <div class="scene-k mono">4200K · 82%</div>
-      </button>
-      <button class="scene-card tactile" data-scene="2">
-        <span class="scene-orb" style="background:radial-gradient(circle at 30% 30%, #fed7aa, #9a3412)"></span>
-        <div class="scene-name">Cinema</div>
-        <div class="scene-k mono">2400K · 22%</div>
-      </button>
-      <button class="scene-card tactile" data-scene="3">
-        <span class="scene-orb" style="background:radial-gradient(circle at 30% 30%, #c7d2fe, #312e81)"></span>
-        <div class="scene-name">Night</div>
-        <div class="scene-k mono">2200K · 12%</div>
-      </button>
-    </div>
+  <div class="s2-grid" id="sceneGrid">
+    <button class="sc-item tactile" data-idx="0">
+      <div class="sc-thumb"><canvas class="sc-cv" data-room="0"></canvas></div>
+      <div class="sc-foot"><span>Morning</span><i class="sc-dot"></i></div>
+    </button>
+    <button class="sc-item tactile active" data-idx="1">
+      <div class="sc-thumb"><canvas class="sc-cv" data-room="1"></canvas></div>
+      <div class="sc-foot"><span>Reading</span><i class="sc-dot"></i></div>
+    </button>
+    <button class="sc-item tactile" data-idx="2">
+      <div class="sc-thumb"><canvas class="sc-cv" data-room="2"></canvas></div>
+      <div class="sc-foot"><span>Cinema</span><i class="sc-dot"></i></div>
+    </button>
+    <button class="sc-item tactile" data-idx="3">
+      <div class="sc-thumb"><canvas class="sc-cv" data-room="3"></canvas></div>
+      <div class="sc-foot"><span>Night</span><i class="sc-dot"></i></div>
+    </button>
   </div>
-  ${buildTabbar(1, ['Light', 'Scenes', 'Climate', 'Energy'], LUMEN_ICONS)}
+  <div class="room-bar">
+    <span class="room-orb" id="roomOrb"></span>
+    <div class="room-copy">
+      <div class="room-name">Living Room</div>
+      <div class="room-spec tabular" id="roomSpec">82% · 3200K</div>
+    </div>
+    <button id="roomSwitch" class="lumen-toggle on tactile" aria-label="Toggle Living Room"><i></i></button>
+  </div>
+  ${buildLumenDock(1)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.preview-strip {
-  position: relative; height: 156px; border-radius: 22px;
-  overflow: hidden; border: 1px solid var(--app-line);
-  background: var(--app-surface); display: flex; align-items: flex-end;
+.s2-head { margin-bottom: 12px; flex-shrink: 0; }
+.s2-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.s2-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px;
   flex-shrink: 0;
 }
-#sceneCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.preview-meta {
-  position: relative; z-index: 2; padding: 14px 16px; width: 100%;
-  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.42));
-  color: #ffffff;
+.sc-item {
+  border: none; background: transparent; padding: 0; text-align: left;
+  color: var(--app-ink); display: flex; flex-direction: column; gap: 6px;
 }
-.preview-name { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-.preview-sub { font-size: 10px; opacity: 0.85; margin-top: 2px; }
-.scene-grid {
-  flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+.sc-thumb {
+  position: relative; width: 100%; aspect-ratio: 1 / 0.96;
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 5px 14px rgba(20, 16, 12, 0.11);
+  transition: transform 180ms ease;
 }
-.scene-card {
-  position: relative; border-radius: 18px; padding: 14px 12px;
-  background: var(--app-surface); border: 1.5px solid var(--app-line);
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-  text-align: left; color: var(--app-ink);
+.sc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sc-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2px; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
 }
-.scene-card.active {
-  border-color: var(--accent);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+.sc-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #ea7a1a; opacity: 0; transform: scale(0.5);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
-.scene-orb {
-  width: 28px; height: 28px; border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+.sc-item.active .sc-dot { opacity: 1; transform: scale(1); }
+.room-bar {
+  margin-top: 14px; padding: 11px 13px; border-radius: 17px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
 }
-.scene-name { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; margin-top: 10px; }
-.scene-k { font-size: 10px; color: var(--app-muted); margin-top: 2px; }
+.room-orb {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 35% 32%, #fff8eb 0%, #f6ba6e 56%, #d97706 100%);
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.34);
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+.room-orb.off { opacity: 0.35; filter: grayscale(0.9); box-shadow: none; }
+.room-copy { flex: 1; min-width: 0; }
+.room-name { font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; }
+.room-spec { font-size: 9.5px; color: var(--app-muted); margin-top: 1px; }
 `,
         js: `
 const SCENES = [
-  { key: 'Morning', title: 'Morning Sunbeam', specs: '3400K · 70% · 4 Zones', c1: [254, 215, 130], c2: [245, 158, 11], bg: [46, 34, 22] },
-  { key: 'Gallery', title: 'Gallery Daylight', specs: '4200K · 82% · 4 Zones', c1: [244, 248, 255], c2: [186, 218, 245], bg: [38, 44, 54] },
-  { key: 'Cinema', title: 'Cinema Ember', specs: '2400K · 22% · 2 Zones', c1: [251, 146, 60], c2: [124, 45, 18], bg: [22, 14, 12] },
-  { key: 'Night', title: 'Nocturne Sanctuary', specs: '2200K · 12% · 1 Zone', c1: [165, 180, 252], c2: [49, 46, 129], bg: [12, 13, 24] }
+  { spec: '94% · 4600K', orb: 'radial-gradient(circle at 35% 32%, #ffffff 0%, #fde6ba 58%, #e2a44c 100%)' },
+  { spec: '82% · 3200K', orb: 'radial-gradient(circle at 35% 32%, #fff8eb 0%, #f6ba6e 56%, #d97706 100%)' },
+  { spec: '28% · 2400K', orb: 'radial-gradient(circle at 35% 32%, #fed7aa 0%, #b45309 62%, #451a03 100%)' },
+  { spec: '12% · 2200K', orb: 'radial-gradient(circle at 35% 32%, #cbd5e1 0%, #475569 60%, #1e293b 100%)' },
 ];
-let currentIdx = 1;
-const curC1 = [...SCENES[1].c1];
-const curC2 = [...SCENES[1].c2];
-const curBg = [...SCENES[1].bg];
-const idle = FORMA.createIdleController(stage, 4200);
+let activeIdx = 1;
+let roomOn = true;
+const items = Array.from(document.querySelectorAll('.sc-item'));
+const canvases = Array.from(document.querySelectorAll('.sc-cv'));
+const roomSpec = document.getElementById('roomSpec');
+const roomOrb = document.getElementById('roomOrb');
+const roomSwitch = document.getElementById('roomSwitch');
+const idle = FORMA.createIdleController(stage, 4400);
 let lastAuto = 0;
 
-const canvas = document.getElementById('sceneCanvas');
-const ctx = canvas.getContext('2d');
-const cards = Array.from(document.querySelectorAll('.scene-card'));
-const activeTag = document.getElementById('activeTag');
-const sceneTitle = document.getElementById('sceneTitle');
-const sceneSpecs = document.getElementById('sceneSpecs');
-
-function selectScene(idx) {
-  currentIdx = idx;
-  cards.forEach((c, i) => c.classList.toggle('active', i === idx));
-  activeTag.textContent = SCENES[idx].key;
-  sceneTitle.textContent = SCENES[idx].title;
-  sceneSpecs.textContent = SCENES[idx].specs;
+function syncScene(idx) {
+  activeIdx = idx;
+  items.forEach((el, i) => el.classList.toggle('active', i === idx));
+  roomSpec.textContent = roomOn ? SCENES[idx].spec : 'Off · Standby';
+  roomOrb.style.background = SCENES[idx].orb;
 }
-
-cards.forEach((card) => {
-  card.addEventListener('click', () => {
+items.forEach((el) => {
+  el.addEventListener('click', () => {
     idle.markInput();
-    selectScene(Number(card.dataset.scene));
+    roomOn = true;
+    roomSwitch.classList.add('on');
+    roomOrb.classList.remove('off');
+    syncScene(Number(el.dataset.idx));
   });
 });
+roomSwitch.addEventListener('click', () => {
+  idle.markInput();
+  roomOn = !roomOn;
+  roomSwitch.classList.toggle('on', roomOn);
+  roomOrb.classList.toggle('off', !roomOn);
+  roomSpec.textContent = roomOn ? SCENES[activeIdx].spec : 'Off · Standby';
+});
 
-FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle && elapsed - lastAuto > 3.6) {
-    lastAuto = elapsed;
-    selectScene((currentIdx + 1) % SCENES.length);
-  }
-  const target = SCENES[currentIdx];
-  const k = 1 - Math.exp(-dt * 4.5);
-  for (let i = 0; i < 3; i++) {
-    curC1[i] = FORMA.lerp(curC1[i], target.c1[i], k);
-    curC2[i] = FORMA.lerp(curC2[i], target.c2[i], k);
-    curBg[i] = FORMA.lerp(curBg[i], target.bg[i], k);
-  }
-
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200);
-  const h = Math.max(rect.height, 140);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  ctx.fillStyle = 'rgb(' + curBg.map(Math.round).join(',') + ')';
-  ctx.fillRect(0, 0, w, h);
-
-  // Architectural wall wash beams
-  const glow = Number(FORMA.params.glow || 1);
-  for (let i = 0; i < 3; i++) {
-    const bx = w * (0.2 + i * 0.3) + Math.sin(elapsed * 0.6 + i) * 6;
-    const g = ctx.createRadialGradient(bx, 18, 4, bx, h * 0.65, w * 0.42);
-    g.addColorStop(0, 'rgba(' + curC1.map(Math.round).join(',') + ',' + (0.72 * glow).toFixed(2) + ')');
-    g.addColorStop(0.55, 'rgba(' + curC2.map(Math.round).join(',') + ',' + (0.3 * glow).toFixed(2) + ')');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
+function drawRoom(ctx, room, w, h, t, isActive) {
+  const pulse = isActive ? 1 + Math.sin(t * 2.2) * 0.06 : 0.94;
+  if (room === 0) {
+    // Morning: sunlit travertine living room with sheer curtains & plinth table
+    const wall = ctx.createLinearGradient(0, 0, w, h);
+    wall.addColorStop(0, '#efe8dc');
+    wall.addColorStop(0.55, '#dcd2c2');
+    wall.addColorStop(1, '#b9ad9b');
+    ctx.fillStyle = wall;
     ctx.fillRect(0, 0, w, h);
-  }
 
-  // Minimalist architectural louver lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1;
-  for (let x = 24; x < w; x += 36) {
+    // Tall sunlit window + sheer linen drapery on left
+    ctx.fillStyle = '#fffdf7';
+    ctx.fillRect(0, 0, w * 0.34, h * 0.72);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(220,210,196,0.45)' : 'rgba(255,252,245,0.55)';
+      ctx.fillRect(i * (w * 0.085), 0, w * 0.055, h * 0.74);
+    }
+
+    // Diagonal morning sunbeam across floor
+    const beam = ctx.createLinearGradient(w * 0.12, h * 0.18, w * 0.88, h * 0.92);
+    beam.addColorStop(0, 'rgba(255,248,230,' + (0.62 * pulse).toFixed(2) + ')');
+    beam.addColorStop(1, 'rgba(255,236,198,0)');
+    ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
+    ctx.moveTo(w * 0.14, h * 0.12);
+    ctx.lineTo(w * 0.42, h * 0.12);
+    ctx.lineTo(w, h * 0.72);
+    ctx.lineTo(w * 0.46, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Floor plane
+    const fl = ctx.createLinearGradient(0, h * 0.68, 0, h);
+    fl.addColorStop(0, '#c8bcab');
+    fl.addColorStop(1, '#a99c89');
+    ctx.fillStyle = fl;
+    ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+    // Minimalist beige sofa silhouette right
+    ctx.fillStyle = '#cfc5b7';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.56, h * 0.48, w * 0.46, h * 0.24, 6);
+    ctx.fill();
+
+    // Travertine low plinth coffee table + ceramic bowl
+    ctx.fillStyle = '#e7dfd3';
+    ctx.fillRect(w * 0.34, h * 0.66, w * 0.56, h * 0.11);
+    ctx.fillStyle = '#b4a897';
+    ctx.fillRect(w * 0.34, h * 0.77, w * 0.56, h * 0.11);
+    ctx.fillStyle = '#f8f4ec';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.63, h * 0.65, w * 0.08, h * 0.035, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (room === 1) {
+    // Reading: warm walnut desk with architectural chrome lamp & open book
+    const bg = ctx.createLinearGradient(0, 0, w, h * 0.65);
+    bg.addColorStop(0, '#5f5549');
+    bg.addColorStop(0.55, '#8c7e6d');
+    bg.addColorStop(1, '#4c4135');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Focused warm pool cast from upper-center lamp
+    const lx = w * 0.44, ly = h * 0.42;
+    const pool = ctx.createRadialGradient(lx + 4, ly + 8, 3, lx + 6, ly + 22, w * 0.68);
+    pool.addColorStop(0, 'rgba(255,232,188,' + (0.82 * pulse).toFixed(2) + ')');
+    pool.addColorStop(0.42, 'rgba(225,165,92,' + (0.34 * pulse).toFixed(2) + ')');
+    pool.addColorStop(1, 'rgba(38,26,18,0)');
+    ctx.fillStyle = pool;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dark walnut desk plane with subtle wood grain
+    const desk = ctx.createLinearGradient(0, h * 0.56, 0, h);
+    desk.addColorStop(0, '#5a3d27');
+    desk.addColorStop(0.55, '#422a19');
+    desk.addColorStop(1, '#22140c');
+    ctx.fillStyle = desk;
+    ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+    // Warm reflection on wood desk
+    const deskGlow = ctx.createRadialGradient(w * 0.54, h * 0.72, 4, w * 0.54, h * 0.74, w * 0.44);
+    deskGlow.addColorStop(0, 'rgba(255,214,154,0.42)');
+    deskGlow.addColorStop(1, 'rgba(255,214,154,0)');
+    ctx.fillStyle = deskGlow;
+    ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+    // Brushed steel architectural desk lamp (base + slender stem + horizontal shade)
+    ctx.fillStyle = '#3a342e';
+    ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.63, w * 0.09, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#bfb9b0';
+    ctx.fillRect(w * 0.41, h * 0.38, 3.2, h * 0.25);
+    const sh = ctx.createLinearGradient(w * 0.34, h * 0.34, w * 0.62, h * 0.39);
+    sh.addColorStop(0, '#8d877f');
+    sh.addColorStop(0.45, '#e8e4dc');
+    sh.addColorStop(1, '#68625a');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.roundRect(w * 0.34, h * 0.34, w * 0.28, h * 0.068, 3.5);
+    ctx.fill();
+
+    // Open editorial art book with softly curved cream pages
+    ctx.fillStyle = 'rgba(20,12,6,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.24, h * 0.79);
+    ctx.lineTo(w * 0.86, h * 0.82);
+    ctx.lineTo(w * 0.72, h * 0.91);
+    ctx.lineTo(w * 0.18, h * 0.84);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#e7dfd2';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.24, h * 0.77);
+    ctx.quadraticCurveTo(w * 0.42, h * 0.71, w * 0.56, h * 0.74);
+    ctx.lineTo(w * 0.46, h * 0.86);
+    ctx.quadraticCurveTo(w * 0.33, h * 0.81, w * 0.20, h * 0.82);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f3ece1';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.56, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.72, h * 0.73, w * 0.84, h * 0.80);
+    ctx.lineTo(w * 0.70, h * 0.89);
+    ctx.quadraticCurveTo(w * 0.58, h * 0.84, w * 0.46, h * 0.86);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(92,70,48,0.38)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.56, h * 0.74);
+    ctx.lineTo(w * 0.46, h * 0.86);
     ctx.stroke();
+  } else if (room === 2) {
+    // Cinema: board-formed dark concrete lounge with warm ceiling cove strip
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#1c1814');
+    bg.addColorStop(0.55, '#2b2520');
+    bg.addColorStop(1, '#121110');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm linear ceiling cove light washing downward
+    const cove = ctx.createLinearGradient(0, h * 0.14, 0, h * 0.58);
+    cove.addColorStop(0, 'rgba(255,198,118,' + (0.85 * pulse).toFixed(2) + ')');
+    cove.addColorStop(0.28, 'rgba(218,144,68,' + (0.36 * pulse).toFixed(2) + ')');
+    cove.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cove;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.12);
+    ctx.lineTo(w * 0.72, h * 0.24);
+    ctx.lineTo(w * 0.72, h * 0.68);
+    ctx.lineTo(0, h * 0.56);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bright LED cove hairline
+    ctx.strokeStyle = 'rgba(255,230,175,0.95)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.13);
+    ctx.lineTo(w * 0.72, h * 0.25);
+    ctx.stroke();
+
+    // Subtle concrete horizontal grooves
+    ctx.strokeStyle = 'rgba(255,245,230,0.06)';
+    ctx.lineWidth = 1;
+    for (let y = h * 0.24; y < h * 0.56; y += 10) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w * 0.72, y + 6); ctx.stroke();
+    }
+
+    // Low dark charcoal modular sofa
+    ctx.fillStyle = '#242322';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.06, h * 0.58, w * 0.88, h * 0.28, 7);
+    ctx.fill();
+    ctx.fillStyle = '#1b1a19';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.06, h * 0.72, w * 0.88, h * 0.2, 6);
+    ctx.fill();
+  } else {
+    // Night: serene twilight bedroom with low platform bed & subtle moon wash
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#30343a');
+    bg.addColorStop(0.5, '#1d2025');
+    bg.addColorStop(1, '#0f1114');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft cool twilight sheen on upper wall
+    const moon = ctx.createRadialGradient(w * 0.22, h * 0.16, 4, w * 0.35, h * 0.35, w * 0.85);
+    moon.addColorStop(0, 'rgba(186,204,226,' + (0.26 * pulse).toFixed(2) + ')');
+    moon.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = moon;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle warm bedside under-glow
+    const under = ctx.createRadialGradient(w * 0.78, h * 0.82, 2, w * 0.78, h * 0.82, w * 0.36);
+    under.addColorStop(0, 'rgba(245,180,104,' + (0.24 * pulse).toFixed(2) + ')');
+    under.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = under;
+    ctx.fillRect(0, 0, w, h);
+
+    // Platform bed & crisp dark linen
+    ctx.fillStyle = '#26292e';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.26, h * 0.56);
+    ctx.lineTo(w * 0.94, h * 0.64);
+    ctx.lineTo(w * 0.88, h * 0.86);
+    ctx.lineTo(w * 0.16, h * 0.78);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pillows
+    ctx.fillStyle = '#383c42';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.32, h * 0.50, w * 0.24, h * 0.10, 5);
+    ctx.roundRect(w * 0.58, h * 0.53, w * 0.24, h * 0.10, 5);
+    ctx.fill();
   }
+}
+
+FORMA.createLoop(({ elapsed }) => {
+  if (idle.idle && elapsed - lastAuto > 3.8) {
+    lastAuto = elapsed;
+    syncScene((activeIdx + 1) % SCENES.length);
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvases.forEach((cv, idx) => {
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(r.width, 100), h = Math.max(r.height, 96);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawRoom(c, idx, w, h, elapsed, idx === activeIdx && roomOn);
+  });
 });
 `,
       },
-      // 03 Thermostat Dial
+      // 03 Climate
       {
         index: '03',
         titleZh: '恒温旋钮',
-        titleEn: 'Thermostat Dial',
-        subtitleZh: '磁吸刻度精密温控环与模式切换',
-        subtitleEn: 'Precision circular ring with magnetic ticks & HVAC pills',
+        titleEn: 'Climate',
+        subtitleZh: '无边界精密刻度环与陶瓷温控盘',
+        subtitleEn: 'Borderless precision tick ring & tactile ceramic thermostat disc',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">LUMEN · CLIMATE</div>
-      <div class="ios-title">Thermostat</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span id="modePill">Heat</span></div>
+<div class="lumen-screen">
+  <header class="s3-head">
+    <div class="s3-title">Climate</div>
+    <div class="s3-indoor tabular">Indoor 21.5°</div>
   </header>
-  <div class="ios-body">
-    <div class="dial-stage">
+  <div class="s3-body">
+    <div class="s3-dial">
       <canvas id="dialCanvas"></canvas>
-      <div class="dial-center">
-        <div class="dial-tag">TARGET</div>
-        <div class="dial-temp tabular"><span id="tempVal">22.0</span><small>°C</small></div>
-        <div class="dial-sub mono" id="roomInfo">Indoor 21.2° · 46% RH</div>
+      <div class="ceramic-disc">
+        <div class="disc-temp tabular"><span id="tempVal">22.0</span>°</div>
+        <div class="disc-sub" id="modeStatus">Cooling</div>
       </div>
     </div>
-    <div class="stepper-row">
-      <button id="minusBtn" class="step-btn tactile">−</button>
-      <div class="mode-pills" id="modePills">
-        <button class="m-pill tactile active" data-mode="Heat">Heat</button>
-        <button class="m-pill tactile" data-mode="Cool">Cool</button>
-        <button class="m-pill tactile" data-mode="Eco">Eco</button>
-      </div>
-      <button id="plusBtn" class="step-btn tactile">+</button>
+    <div class="s3-steppers">
+      <button id="minusBtn" class="cir-step tactile" aria-label="Decrease">−</button>
+      <button id="plusBtn" class="cir-step tactile" aria-label="Increase">+</button>
     </div>
   </div>
-  ${buildTabbar(2, ['Light', 'Scenes', 'Climate', 'Energy'], LUMEN_ICONS)}
+  <div class="seg-bar" id="modePills">
+    <button class="seg-btn tactile active" data-mode="Cool">Cool</button>
+    <button class="seg-btn tactile" data-mode="Heat">Heat</button>
+    <button class="seg-btn tactile" data-mode="Eco">Eco</button>
+  </div>
+  ${buildLumenDock(2)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.dial-stage {
-  position: relative; flex: 1; min-height: 260px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; align-items: center; justify-content: center;
-}
-#dialCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.dial-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
-.dial-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--app-muted); }
-.dial-temp { font-size: 40px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; margin: 2px 0; }
-.dial-temp small { font-size: 16px; font-weight: 500; color: var(--app-muted); }
-.dial-sub { font-size: 10px; color: var(--app-muted); }
-.stepper-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+.s3-head {
+  display: flex; align-items: baseline; justify-content: space-between;
   flex-shrink: 0;
 }
-.step-btn {
-  width: 38px; height: 38px; border-radius: 12px;
-  border: 1px solid var(--app-line); background: var(--app-surface-2);
-  color: var(--app-ink); font-size: 18px; font-weight: 500;
+.s3-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.s3-indoor { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.s3-body {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
 }
-.mode-pills { display: flex; gap: 4px; flex: 1; justify-content: center; }
-.m-pill {
-  flex: 1; padding: 8px 6px; border-radius: 11px;
-  border: 1px solid transparent; background: transparent;
-  color: var(--app-muted); font-size: 11px; font-weight: 600;
+.s3-dial {
+  position: relative; width: 230px; height: 230px;
+  display: flex; align-items: center; justify-content: center;
 }
-.m-pill.active {
-  background: var(--accent); color: #ffffff;
+#dialCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  cursor: grab; touch-action: none;
+}
+.ceramic-disc {
+  position: relative; z-index: 2; width: 132px; height: 132px;
+  border-radius: 50%; background: var(--app-surface);
+  box-shadow: 0 16px 38px rgba(24, 20, 14, 0.085), 0 2px 6px rgba(24, 20, 14, 0.04), inset 0 1px 0 rgba(255,255,255,0.85);
+  border: 1px solid var(--app-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.disc-temp { font-size: 32px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.disc-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 5px; font-weight: 500; }
+.s3-steppers { display: flex; align-items: center; gap: 18px; }
+.cir-step {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--app-line); background: var(--app-surface);
+  box-shadow: var(--app-shadow); color: var(--app-ink);
+  font-size: 17px; font-weight: 400; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.seg-bar {
+  padding: 3px; border-radius: 999px; background: var(--app-surface-2);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.seg-btn {
+  padding: 8px 4px; border-radius: 999px; border: none;
+  background: transparent; color: var(--app-muted);
+  font-size: 11px; font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.seg-btn.active {
+  background: var(--app-surface); color: var(--app-ink);
+  box-shadow: 0 2px 8px rgba(20, 18, 14, 0.08);
 }
 `,
         js: `
 const canvas = document.getElementById('dialCanvas');
 const ctx = canvas.getContext('2d');
 const tempVal = document.getElementById('tempVal');
-const modePill = document.getElementById('modePill');
+const modeStatus = document.getElementById('modeStatus');
 const minusBtn = document.getElementById('minusBtn');
 const plusBtn = document.getElementById('plusBtn');
-const pills = Array.from(document.querySelectorAll('.m-pill'));
+const pills = Array.from(document.querySelectorAll('.seg-btn'));
 
 const MIN_T = 16, MAX_T = 28;
-const tempSpring = new FORMA.Spring(22.0, { stiffness: 240, damping: 24 });
-let mode = 'Heat';
+const MODE_META = {
+  Cool: { label: 'Cooling', color: '#1b85d8', def: 22.0 },
+  Heat: { label: 'Heating', color: '#d97706', def: 23.5 },
+  Eco:  { label: 'Eco Save', color: '#10b981', def: 20.5 },
+};
+let mode = 'Cool';
+const tempSpring = new FORMA.Spring(22.0, { stiffness: 220, damping: 24 });
 let dragging = false;
 const idle = FORMA.createIdleController(stage, 3800);
 
 function setTemp(t) {
-  const snapped = Math.round(FORMA.clamp(t, MIN_T, MAX_T) * 2) / 2;
-  tempSpring.set(snapped);
+  tempSpring.set(Math.round(FORMA.clamp(t, MIN_T, MAX_T) * 2) / 2);
 }
-
 minusBtn.addEventListener('click', () => { idle.markInput(); setTemp(tempSpring.target - 0.5); });
 plusBtn.addEventListener('click', () => { idle.markInput(); setTemp(tempSpring.target + 0.5); });
 pills.forEach((p) => {
   p.addEventListener('click', () => {
     idle.markInput();
     mode = p.dataset.mode;
-    modePill.textContent = mode;
     pills.forEach((b) => b.classList.toggle('active', b === p));
-    if (mode === 'Cool') setTemp(19.5);
-    else if (mode === 'Eco') setTemp(20.5);
-    else setTemp(22.5);
+    modeStatus.textContent = MODE_META[mode].label;
+    setTemp(MODE_META[mode].def);
   });
 });
 
 function updateFromPointer(e) {
   const r = canvas.getBoundingClientRect();
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   let ang = Math.atan2(e.clientY - cy, e.clientX - cx);
-  // Arc spans from 135deg (0.75*PI) clockwise to 405deg (2.25*PI)
   if (ang < Math.PI * 0.5) ang += Math.PI * 2;
-  const start = Math.PI * 0.75;
-  const span = Math.PI * 1.5;
-  const ratio = FORMA.clamp((ang - start) / span, 0, 1);
-  setTemp(FORMA.lerp(MIN_T, MAX_T, ratio));
+  const start = Math.PI * 0.75, span = Math.PI * 1.5;
+  setTemp(FORMA.lerp(MIN_T, MAX_T, FORMA.clamp((ang - start) / span, 0, 1)));
 }
-
 canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); idle.markInput(); updateFromPointer(e); });
 canvas.addEventListener('pointermove', (e) => { if (dragging) updateFromPointer(e); });
 canvas.addEventListener('pointerup', () => { dragging = false; });
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    tempSpring.set(22 + Math.sin(elapsed * 0.65) * 1.8);
+    tempSpring.set(MODE_META[mode].def + Math.sin(elapsed * 0.65) * 1.4);
   }
   const t = tempSpring.step(dt);
   tempVal.textContent = t.toFixed(1);
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200);
-  const h = Math.max(rect.height, 220);
+  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 200);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2, cy = h / 2;
-  const radius = Math.min(w, h) * 0.4;
-  const start = Math.PI * 0.75;
-  const span = Math.PI * 1.5;
+  const outerR = Math.min(w, h) * 0.445;
+  const start = Math.PI * 0.75, span = Math.PI * 1.5;
   const ratio = FORMA.clamp((t - MIN_T) / (MAX_T - MIN_T), 0, 1);
-  const accent = FORMA.params.accent || '#d97706';
+  const tickColor = MODE_META[mode].color;
   const dark = FORMA.theme === 'dark';
 
-  // Magnetic ticks
   const ticks = 48;
+  const headIdx = Math.round(ratio * ticks);
   for (let i = 0; i <= ticks; i++) {
     const tr = i / ticks;
     const a = start + tr * span;
-    const active = tr <= ratio;
-    const major = i % 8 === 0;
-    const inner = radius - (major ? 14 : 9);
-    const outer = radius + (active && Math.abs(tr - ratio) < 0.03 ? 4 : 0);
-    ctx.strokeStyle = active ? accent : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(26,24,22,0.13)');
-    ctx.lineWidth = major ? 2 : 1.25;
+    const isLit = i <= headIdx;
+    const isHead = i === headIdx;
+    const inner = outerR - (isHead ? 15 : 10);
+    const outer = outerR + (isHead ? 2 : 0);
+    ctx.strokeStyle = isLit ? tickColor : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(20,20,20,0.12)');
+    ctx.lineWidth = isHead ? 2.6 : 1.35;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
     ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
     ctx.stroke();
   }
-
-  // Active glowing arc
-  ctx.save();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = 12 * Number(FORMA.params.glow || 1);
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 22, start, start + ratio * span);
-  ctx.stroke();
-  ctx.restore();
-
-  // Knob indicator dot
-  const ka = start + ratio * span;
-  const kx = cx + Math.cos(ka) * (radius - 22);
-  const ky = cy + Math.sin(ka) * (radius - 22);
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(kx, ky, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
 });
 `,
       },
-      // 04 Whole-Home Energy
+      // 04 Home Energy
       {
         index: '04',
         titleZh: '全屋能耗',
-        titleEn: 'Whole-Home Energy',
-        subtitleZh: '分时千瓦时柱状图与房间能耗拆分',
-        subtitleEn: 'Minimalist hourly kWh bar chart & room breakdown',
+        titleEn: 'Home Energy',
+        subtitleZh: '实时功率波形曲线与全屋一键离家模式',
+        subtitleEn: 'Live wattage contour chart & whole-home switch cards',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">LUMEN · TELEMETRY</div>
-      <div class="ios-title">Home Energy</div>
-    </div>
-    <div class="ios-badge mono">−12% wk</div>
+<div class="lumen-screen">
+  <header class="s4-head">
+    <div class="s4-title">Home</div>
+    <div class="s4-status" id="homeState">Active</div>
   </header>
-  <div class="ios-body">
-    <div class="energy-hero">
-      <div class="energy-top">
-        <div>
-          <div class="energy-num tabular"><span id="kwhVal">14.8</span><small>kWh</small></div>
-          <div class="energy-sub mono" id="hourLabel">Today · Peak 19:00 (2.4 kWh)</div>
-        </div>
-        <div class="solar-tag">Solar 64%</div>
+  <div class="s4-hero">
+    <div class="s4-watt tabular"><span id="wattNum">48</span><small>W</small></div>
+    <div class="s4-sub tabular" id="wattSub">Now · 22.0°</div>
+  </div>
+  <div class="chart-card">
+    <canvas id="curveCanvas"></canvas>
+    <div class="chart-axis tabular"><span>00:00</span><span>08:00</span><span>16:00</span><span>Now</span></div>
+  </div>
+  <div class="switch-stack">
+    <div class="sw-card">
+      <div>
+        <div class="sw-name">All Lights</div>
+        <div class="sw-sub tabular" id="lightsSub">82% · 3200K</div>
       </div>
-      <canvas id="barCanvas"></canvas>
+      <button id="swLights" class="lumen-toggle on tactile" aria-label="Toggle All Lights"><i></i></button>
     </div>
-    <div class="rooms-card">
-      <div class="room-row"><span class="r-name">Living Pavilion</span><div class="r-bar"><i style="width:76%"></i></div><span class="r-val mono">6.2 kWh</span></div>
-      <div class="room-row"><span class="r-name">Atelier Studio</span><div class="r-bar"><i style="width:52%"></i></div><span class="r-val mono">4.4 kWh</span></div>
-      <div class="room-row"><span class="r-name">Kitchen & Dining</span><div class="r-bar"><i style="width:38%"></i></div><span class="r-val mono">4.2 kWh</span></div>
+    <div class="sw-card">
+      <div>
+        <div class="sw-name">Away Mode</div>
+        <div class="sw-sub">Lights off · Climate Eco</div>
+      </div>
+      <button id="swAway" class="lumen-toggle tactile" aria-label="Toggle Away Mode"><i></i></button>
     </div>
   </div>
-  ${buildTabbar(3, ['Light', 'Scenes', 'Climate', 'Energy'], LUMEN_ICONS)}
+  ${buildLumenDock(3)}
 </div>`,
         css: `
 ${LUMEN_THEME_CSS}
-.energy-hero {
-  flex: 1; min-height: 215px; padding: 14px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; flex-direction: column;
+.s4-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-shrink: 0;
 }
-.energy-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-.energy-num { font-size: 30px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.energy-num small { font-size: 12px; color: var(--app-muted); margin-left: 3px; font-weight: 500; }
-.energy-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 4px; }
-.solar-tag {
-  font-size: 9.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-  background: var(--app-surface-2); color: var(--accent);
-}
-#barCanvas { flex: 1; width: 100%; min-height: 120px; cursor: pointer; touch-action: none; }
-.rooms-card {
-  padding: 12px 14px; border-radius: 18px;
+.s4-title { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.s4-status { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.s4-hero { margin: 14px 0 12px; flex-shrink: 0; }
+.s4-watt { font-size: 36px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.s4-watt small { font-size: 14px; font-weight: 500; color: var(--app-muted); margin-left: 3px; }
+.s4-sub { font-size: 10px; color: var(--app-muted); margin-top: 4px; }
+.chart-card {
+  height: 142px; padding: 14px 14px 10px; border-radius: 18px;
   background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; gap: 11px; flex-shrink: 0;
+  box-shadow: var(--app-shadow);
+  display: flex; flex-direction: column; flex-shrink: 0;
 }
-.room-row { display: grid; grid-template-columns: 92px 1fr 48px; align-items: center; gap: 8px; }
-.r-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-bar { height: 6px; border-radius: 999px; background: var(--app-surface-2); overflow: hidden; }
-.r-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); opacity: 0.85; }
-.r-val { font-size: 10px; color: var(--app-muted); text-align: right; }
+#curveCanvas { flex: 1; width: 100%; cursor: ew-resize; touch-action: none; }
+.chart-axis {
+  display: flex; justify-content: space-between;
+  font-size: 8.5px; color: var(--app-muted); margin-top: 4px;
+}
+.switch-stack {
+  display: flex; flex-direction: column; gap: 9px;
+  margin-top: 12px; flex-shrink: 0;
+}
+.sw-card {
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  box-shadow: var(--app-shadow);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sw-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
+.sw-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
 `,
         js: `
-const canvas = document.getElementById('barCanvas');
+const canvas = document.getElementById('curveCanvas');
 const ctx = canvas.getContext('2d');
-const hourLabel = document.getElementById('hourLabel');
-const DATA = [0.6, 0.5, 0.8, 1.3, 1.1, 0.9, 1.2, 1.6, 1.9, 2.4, 1.7, 0.8];
-const HOURS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','19:00','21:00','23:00'];
-let selected = 9;
+const wattNum = document.getElementById('wattNum');
+const wattSub = document.getElementById('wattSub');
+const homeState = document.getElementById('homeState');
+const lightsSub = document.getElementById('lightsSub');
+const swLights = document.getElementById('swLights');
+const swAway = document.getElementById('swAway');
+
+const BASE_SERIES = [18, 17, 16, 17, 19, 23, 33, 38, 43, 41, 36, 33, 34, 40, 44, 48];
+const TIMES = ['00:00','01:30','03:00','04:30','06:00','07:30','09:00','10:30','12:00','13:30','15:00','16:30','18:00','19:30','21:00','Now'];
+let lightsOn = true;
+let awayOn = false;
+let scrubT = 1;
+const wattSpring = new FORMA.Spring(48, { stiffness: 180, damping: 22 });
 const idle = FORMA.createIdleController(stage, 3600);
 
-function pickFromEvent(e) {
-  const r = canvas.getBoundingClientRect();
-  const idx = Math.floor(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 0.999) * DATA.length);
-  selected = idx;
-  hourLabel.textContent = HOURS[idx] + ' · ' + DATA[idx].toFixed(1) + ' kWh ' + (idx === 9 ? '(Peak)' : '');
+function updateState() {
+  swLights.classList.toggle('on', lightsOn);
+  swAway.classList.toggle('on', awayOn);
+  homeState.textContent = awayOn ? 'Away' : 'Active';
+  lightsSub.textContent = lightsOn ? '82% · 3200K' : 'All Off · 0W';
 }
-canvas.addEventListener('pointerdown', (e) => { idle.markInput(); pickFromEvent(e); });
-canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) pickFromEvent(e); });
+swLights.addEventListener('click', () => {
+  idle.markInput();
+  lightsOn = !lightsOn;
+  if (lightsOn) awayOn = false;
+  updateState();
+});
+swAway.addEventListener('click', () => {
+  idle.markInput();
+  awayOn = !awayOn;
+  if (awayOn) lightsOn = false;
+  updateState();
+});
 
-FORMA.createLoop(({ elapsed }) => {
+function pickX(e) {
+  const r = canvas.getBoundingClientRect();
+  scrubT = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 1);
+}
+canvas.addEventListener('pointerdown', (e) => { idle.markInput(); pickX(e); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) pickX(e); });
+
+FORMA.createLoop(({ dt, elapsed }) => {
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180);
-  const h = Math.max(rect.height, 110);
+  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 76);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const accent = FORMA.params.accent || '#d97706';
-  const dark = FORMA.theme === 'dark';
-  const gap = 6;
-  const barW = (w - gap * (DATA.length - 1)) / DATA.length;
-  const maxV = 2.6;
-  const bottom = h - 18;
+  const mul = awayOn ? 0.25 : lightsOn ? 1 : 0.45;
+  const pts = BASE_SERIES.map((v, i) => {
+    const wave = Math.sin(elapsed * 1.3 + i * 0.55) * 1.1;
+    const val = Math.max(6, v * mul + wave);
+    return {
+      x: 4 + (i / (BASE_SERIES.length - 1)) * (w - 8),
+      y: h - 8 - (val / 56) * (h - 20),
+      val,
+    };
+  });
 
-  // Baseline
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(26,24,22,0.08)';
+  const idxFloat = scrubT * (pts.length - 1);
+  const i0 = Math.floor(idxFloat);
+  const i1 = Math.min(pts.length - 1, i0 + 1);
+  const frac = idxFloat - i0;
+  const activeVal = FORMA.lerp(pts[i0].val, pts[i1].val, frac);
+  const dotX = FORMA.lerp(pts[i0].x, pts[i1].x, frac);
+  const dotY = FORMA.lerp(pts[i0].y, pts[i1].y, frac);
+
+  wattSpring.set(activeVal);
+  wattNum.textContent = String(Math.round(wattSpring.step(dt)));
+  const lbl = TIMES[Math.round(idxFloat)];
+  wattSub.textContent = lbl + ' · ' + (awayOn ? '19.5°' : '22.0°');
+
+  const dark = FORMA.theme === 'dark';
+  const ink = dark ? '#f5f2ec' : '#141414';
+
+  // Soft gradient fill under curve
   ctx.beginPath();
-  ctx.moveTo(0, bottom);
-  ctx.lineTo(w, bottom);
+  ctx.moveTo(pts[0].x, h);
+  ctx.lineTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const xc = (pts[i - 1].x + pts[i].x) / 2;
+    const yc = (pts[i - 1].y + pts[i].y) / 2;
+    ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
+  }
+  const last = pts[pts.length - 1];
+  ctx.lineTo(last.x, last.y);
+  ctx.lineTo(last.x, h);
+  ctx.closePath();
+  const fillG = ctx.createLinearGradient(0, 8, 0, h);
+  fillG.addColorStop(0, dark ? 'rgba(245,242,236,0.16)' : 'rgba(20,20,20,0.11)');
+  fillG.addColorStop(1, 'rgba(20,20,20,0)');
+  ctx.fillStyle = fillG;
+  ctx.fill();
+
+  // Crisp stroke curve
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const xc = (pts[i - 1].x + pts[i].x) / 2;
+    const yc = (pts[i - 1].y + pts[i].y) / 2;
+    ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
+  }
+  ctx.lineTo(last.x, last.y);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.stroke();
 
-  DATA.forEach((val, i) => {
-    const pulse = i === selected ? 1 + Math.sin(elapsed * 3) * 0.03 : 1;
-    const bh = (val / maxV) * (bottom - 14) * pulse;
-    const x = i * (barW + gap);
-    const y = bottom - bh;
-
-    ctx.save();
-    if (i === selected) {
-      ctx.fillStyle = accent;
-      ctx.shadowColor = accent;
-      ctx.shadowBlur = 12 * Number(FORMA.params.glow || 1);
-    } else {
-      ctx.fillStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(26,24,22,0.13)';
-    }
-    ctx.beginPath();
-    ctx.roundRect(x, y, barW, bh, 4);
-    ctx.fill();
-    ctx.restore();
-
-    if (i % 3 === 0 || i === selected) {
-      ctx.fillStyle = i === selected ? accent : (dark ? '#8e8880' : '#78726a');
-      ctx.font = '600 8.5px ui-monospace, SFMono-Regular, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(HOURS[i].slice(0, 2), x + barW / 2, h - 4);
-    }
-  });
+  // Hollow endpoint dot
+  ctx.fillStyle = dark ? '#1a1816' : '#ffffff';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 });
 `,
       },
@@ -1056,674 +1697,941 @@ FORMA.createLoop(({ elapsed }) => {
     section: 'app',
     titleZh: 'Pulse · 钛银体能指环',
     titleEn: 'Pulse · Titanium Fitness Ring',
-    summaryZh: '面向智能体能指环的暗黑硬件感四屏套件，包含 3D 钛银指环与实时心电、睡眠分期结构、三环运动负荷与指环固件遥测。',
-    summaryEn: 'A 4-screen OLED dark wearable suite featuring a 3D brushed titanium smart ring with live ECG trace, layered sleep architecture, triple activity arcs, and hardware telemetry.',
+    summaryZh: '面向智能体能指环的 OLED 极暗四屏套件，包含 3D 钛银指环与就绪指数、实时心电训练、光谱波浪睡眠结构与 7 日趋势柱图。',
+    summaryEn: 'An OLED obsidian 4-screen wearable suite featuring a 3D perspective brushed titanium ring, live optical ECG training, spectral wave sleep hypnogram, and 7-day luminous emerald trends.',
     tags: ['4 屏套系', '运动健康', '暗黑质感'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
-    accentColor: '#38bdf8',
+    accentColor: '#10d981',
     params: [
-      { key: 'accent', labelZh: '光学主题色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '光学主题色', labelEn: 'Optical Accent', type: 'color', defaultValue: '#10d981' },
       { key: 'pulseRate', labelZh: '心率演示倍率', labelEn: 'Pulse Cadence', type: 'range', defaultValue: 1, min: 0.6, max: 1.6, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '以 OLED 深黑底板衬托拉丝钛金属光泽与生物传感微光，所有指标使用等宽数字确保呼吸级可读性。',
-      intentEn: 'Frames brushed titanium reflections and optical sensor glow against OLED black with tabular biometric typography.',
-      useCasesZh: ['智能指环与可穿戴健康 App', '运动恢复与睡眠监测面板', '医疗级心电遥测移动端'],
-      useCasesEn: ['Smart ring companion apps', 'Sleep & recovery dashboards', 'Wearable biometric telemetry'],
-      engineeringZh: ['Canvas 金属各向异性高光与滚动 ECG 心电示波', '触摸可擦洗的睡眠分期轴与三环发光圆弧'],
-      engineeringEn: ['Canvas anisotropic titanium ring shader & live ECG oscilloscope', 'Scrubbable sleep architecture timeline & luminous radial rings'],
+      intentZh: '以纯粹 OLED 黑曜石底板衬托 3D 拉丝钛金属指环与翠绿生物光学微光，无边框排版让关键生理读数一眼直达。',
+      intentEn: 'Frames a 3D perspective brushed titanium ring and emerald optical telemetry against true OLED black with borderless precision typography.',
+      useCasesZh: ['智能指环与可穿戴健康 App', '运动心电与恢复监测面板', '睡眠光谱与周期趋势客户端'],
+      useCasesEn: ['Smart ring companion apps', 'Live ECG & athletic recovery dashboards', 'Spectral sleep & biometric trend clients'],
+      engineeringZh: ['Canvas 深度排序 3D 钛环网格着色与轨道刻度环', '实时 QRS 心电磷光扫描与光谱垂直条睡眠波形'],
+      engineeringEn: ['Depth-sorted 3D titanium ring canvas shader with orbital tick halo', 'Phosphor-tip ECG trace & vertical-spectrum sleep wave hypnogram'],
     },
     screens: [
-      // 01 Readiness & ECG
+      // 01 Readiness
       {
         index: '01',
         titleZh: '就绪指数',
-        titleEn: 'Readiness & ECG',
-        subtitleZh: '3D 钛银指环、就绪分 92 与实时心电',
-        subtitleEn: '3D brushed titanium ring, readiness 92 & live ECG',
+        titleEn: 'Readiness',
+        subtitleZh: '3D 钛银指环、就绪分 92 与 HRV 恢复指标',
+        subtitleEn: '3D brushed titanium ring, readiness 92 & HRV recovery metrics',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">PULSE · TI-RING GEN 4</div>
-      <div class="ios-title">Readiness</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span class="mono">62 BPM</span></div>
+<div class="pulse-screen">
+  <header class="p1-head">
+    <div class="p1-brand"><span class="em-dot"></span><span>pulse.</span></div>
+    <div class="p1-pill"><span class="em-dot"></span><span>Peak</span></div>
   </header>
-  <div class="ios-body">
-    <div class="ring-hero">
-      <canvas id="ringCanvas"></canvas>
-      <div class="score-overlay">
-        <div class="score-num tabular" id="scoreNum">92</div>
-        <div class="score-label">OPTIMAL PEAK</div>
-      </div>
-      <div class="spin-hint mono">DRAG TO INSPECT TI-6AL-4V</div>
+  <div class="p1-stage">
+    <canvas id="ringCanvas"></canvas>
+  </div>
+  <div class="p1-stats">
+    <div class="p1-readiness">
+      <div class="p1-lbl">Readiness</div>
+      <div class="p1-big tabular" id="scoreNum">92</div>
     </div>
-    <div class="ecg-card">
-      <div class="ecg-head">
-        <span>Live Optical ECG</span>
-        <span class="mono" style="color:var(--accent)">HRV 74 ms</span>
+    <div class="p1-right-metrics">
+      <div class="p1-m">
+        <b class="tabular">74 ms</b>
+        <span>HRV</span>
       </div>
-      <canvas id="ecgCanvas"></canvas>
+      <div class="p1-m">
+        <b class="tabular">51</b>
+        <span>Resting</span>
+      </div>
     </div>
   </div>
-  ${buildTabbar(0, ['Readiness', 'Sleep', 'Activity', 'Ring'], PULSE_ICONS)}
+  <div class="p1-grad-line"><i id="gradFill"></i></div>
+  <div class="p1-actions">
+    <button id="startBtn" class="p1-cta tactile">Start Training</button>
+    <button id="nightBtn" class="p1-icon-btn tactile" aria-label="Sleep Mode">
+      <svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a6.6 6.6 0 0 0 9.5 9.5z"/></svg>
+    </button>
+  </div>
+  ${buildPulseDock(0)}
 </div>`,
         css: `
 ${PULSE_THEME_CSS}
-.ring-hero {
-  position: relative; flex: 1; min-height: 225px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
+.p1-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
 }
-#ringCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.score-overlay { position: relative; z-index: 2; text-align: center; pointer-events: none; margin-top: -6px; }
-.score-num { font-size: 42px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
-.score-label { font-size: 8.5px; font-weight: 700; letter-spacing: 0.16em; color: var(--accent); margin-top: 3px; }
-.spin-hint {
-  position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
-  font-size: 8.5px; color: var(--app-muted); letter-spacing: 0.1em; pointer-events: none;
+.p1-brand {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em;
 }
-.ecg-card {
-  height: 112px; padding: 11px 13px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; flex-shrink: 0;
+.em-dot {
+  width: 5.5px; height: 5.5px; border-radius: 50%;
+  background: var(--pulse-em);
+  box-shadow: 0 0 8px var(--pulse-em);
 }
-.ecg-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 600; margin-bottom: 6px; }
-#ecgCanvas { flex: 1; width: 100%; }
+.p1-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(16, 217, 129, 0.11);
+  border: 1px solid rgba(16, 217, 129, 0.24);
+  font-size: 9.5px; font-weight: 600; color: var(--app-ink);
+}
+.p1-stage {
+  position: relative; flex: 1; min-height: 230px;
+  margin: 4px -16px;
+}
+#ringCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  cursor: grab; touch-action: none;
+}
+.p1-stats {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
+}
+.p1-lbl { font-size: 10px; color: var(--app-muted); font-weight: 500; margin-bottom: 2px; }
+.p1-big { font-size: 40px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.96; }
+.p1-right-metrics { display: flex; gap: 18px; padding-bottom: 3px; }
+.p1-m { text-align: right; }
+.p1-m b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -0.02em; }
+.p1-m span { display: block; font-size: 9px; color: var(--app-muted); margin-top: 1px; }
+.p1-grad-line {
+  height: 2.5px; width: 100%; border-radius: 999px;
+  background: var(--app-surface-2); overflow: hidden;
+  margin-bottom: 13px; flex-shrink: 0;
+}
+.p1-grad-line i {
+  display: block; width: 92%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #10d981 0%, #2dd4bf 55%, #38bdf8 100%);
+  box-shadow: 0 0 10px rgba(16, 217, 129, 0.55);
+}
+.p1-actions {
+  display: flex; align-items: center; gap: 9px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.p1-cta {
+  flex: 1; height: 38px; border-radius: 999px; border: none;
+  background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
+  font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+}
+.p1-icon-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--app-line); background: var(--app-surface);
+  color: var(--app-ink); display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.p1-icon-btn svg {
+  width: 15px; height: 15px; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.p1-icon-btn.active { border-color: var(--pulse-em); color: var(--pulse-em); }
 `,
         js: `
-const ringCanvas = document.getElementById('ringCanvas');
-const rctx = ringCanvas.getContext('2d');
-const ecgCanvas = document.getElementById('ecgCanvas');
-const ectx = ecgCanvas.getContext('2d');
+const canvas = document.getElementById('ringCanvas');
+const ctx = canvas.getContext('2d');
+const startBtn = document.getElementById('startBtn');
+const nightBtn = document.getElementById('nightBtn');
 
-let spinAngle = 0;
-let spinVel = 0.55;
+let yaw = -0.62;
+let pitch = 0.24;
+let yawVel = 0;
 let dragging = false;
-let lastX = 0;
+let lastX = 0, lastY = 0;
+let training = false;
+const idle = FORMA.createIdleController(stage, 2800);
 
-ringCanvas.addEventListener('pointerdown', (e) => {
-  dragging = true; lastX = e.clientX;
-  ringCanvas.setPointerCapture(e.pointerId);
+startBtn.addEventListener('click', () => {
+  training = !training;
+  startBtn.textContent = training ? 'Training Active · Live' : 'Start Training';
 });
-ringCanvas.addEventListener('pointermove', (e) => {
+nightBtn.addEventListener('click', () => nightBtn.classList.toggle('active'));
+
+canvas.addEventListener('pointerdown', (e) => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+  idle.markInput();
+});
+canvas.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   const dx = e.clientX - lastX;
-  lastX = e.clientX;
-  spinAngle += dx * 0.025;
-  spinVel = dx * 0.12;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  yaw += dx * 0.015;
+  pitch = FORMA.clamp(pitch + dy * 0.01, -0.55, 0.72);
+  yawVel = dx * 0.08;
 });
-ringCanvas.addEventListener('pointerup', () => { dragging = false; });
+canvas.addEventListener('pointerup', () => { dragging = false; });
 
-function ecgWave(phase) {
+function rot3(x, y, z, rx, ry, rz) {
+  // Z roll
+  let x1 = x * Math.cos(rz) - y * Math.sin(rz);
+  let y1 = x * Math.sin(rz) + y * Math.cos(rz);
+  let z1 = z;
+  // Y yaw
+  let x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
+  let y2 = y1;
+  let z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+  // X pitch
+  let x3 = x2;
+  let y3 = y2 * Math.cos(rx) - z2 * Math.sin(rx);
+  let z3 = y2 * Math.sin(rx) + z2 * Math.cos(rx);
+  return [x3, y3, z3];
+}
+
+function titaniumShade(nx, ny, nz, isInner, theta) {
+  const len = Math.hypot(nx, ny, nz) || 1;
+  const x = nx / len, y = ny / len, z = nz / len;
+  // High-contrast studio environment reflection map for brushed Grade-5 Titanium
+  const envAngle = Math.atan2(y, x) + z * 1.15;
+  const band1 = Math.pow(Math.max(0, Math.cos(envAngle * 2.0 + 0.9)), 3.2);
+  const band2 = Math.pow(Math.max(0, Math.cos(envAngle * 2.0 - 2.1)), 5.0);
+  const darkTrough = Math.pow(Math.max(0, Math.sin(envAngle * 2.0 - 0.3)), 2.2);
+  const key = Math.max(0, x * -0.58 + y * -0.68 + z * 0.45);
+  const rim = Math.pow(Math.max(0, x * 0.72 + y * 0.42 + z * 0.55), 4.0);
+  const grain = Math.sin(theta * 24) * 0.018;
+  let lum;
+  if (isInner) {
+    lum = 0.07 + key * 0.28 + band2 * 0.32 + rim * 0.25 - darkTrough * 0.05;
+  } else {
+    lum = 0.14 + band1 * 0.68 + band2 * 0.38 + Math.pow(key, 6) * 0.48 + rim * 0.22 - darkTrough * 0.12 + grain;
+  }
+  lum = FORMA.clamp(lum, 0.05, 0.97);
+  // Subtle cool-titanium metallic tint
+  const r = Math.round(lum * 228);
+  const g = Math.round(lum * 234);
+  const b = Math.round(lum * 230);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(rect.width, 220), h = Math.max(rect.height, 220);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  if (!dragging) {
+    yawVel *= Math.exp(-dt * 4);
+    yaw += yawVel * dt;
+    if (idle.idle) {
+      yaw = -0.62 + Math.sin(elapsed * 0.55) * 0.22;
+      pitch = 0.22 + Math.cos(elapsed * 0.42) * 0.08;
+    }
+  }
+
+  const cx = w * 0.5, cy = h * 0.5;
+  const accent = FORMA.params.accent || '#10d981';
+
+  // Soft biometric emerald halo behind ring
+  const bgGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(w, h) * 0.52);
+  bgGlow.addColorStop(0, accent + '26');
+  bgGlow.addColorStop(0.55, accent + '0a');
+  bgGlow.addColorStop(1, accent + '00');
+  ctx.fillStyle = bgGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Tilted 3D elliptical orbital telemetry tick ring (behind & around the titanium ring)
+  const orbitR = Math.min(w, h) * 0.43;
+  ctx.save();
+  ctx.translate(cx, cy + 4);
+  ctx.rotate(-0.46);
+  const ticks = 88;
+  for (let i = 0; i < ticks; i++) {
+    const a = (i / ticks) * Math.PI * 2 + elapsed * 0.14;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const r0 = orbitR;
+    const r1 = orbitR + (i % 8 === 0 ? 7.5 : 4.2);
+    const alpha = 0.12 + (sa + 1) * 0.16;
+    ctx.strokeStyle = i % 11 === 0 ? accent : 'rgba(210,225,220,' + alpha.toFixed(2) + ')';
+    ctx.lineWidth = i % 8 === 0 ? 1.1 : 0.7;
+    ctx.beginPath();
+    ctx.moveTo(ca * r0, sa * r0 * 0.36);
+    ctx.lineTo(ca * r1, sa * r1 * 0.36);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Build 3D Titanium Smart Ring faces (outer band, inner band, front & back bevel rims)
+  const R_OUT = Math.min(w, h) * 0.285;
+  const R_IN = R_OUT * 0.785;
+  const HALF_W = R_OUT * 0.39;
+  const SEGS = 68;
+  const roll = -0.34;
+  const fov = 420;
+
+  function project(pt) {
+    const [x, y, z] = rot3(pt[0], pt[1], pt[2], pitch, yaw, roll);
+    const sc = fov / (fov - z);
+    return [cx + x * sc, cy + y * sc, z, sc];
+  }
+
+  const faces = [];
+  for (let i = 0; i < SEGS; i++) {
+    const a0 = (i / SEGS) * Math.PI * 2;
+    const a1 = ((i + 1) / SEGS) * Math.PI * 2;
+    const am = (a0 + a1) * 0.5;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0);
+    const c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const cm = Math.cos(am), sm = Math.sin(am);
+
+    // 4 ring profiles: outer front, outer back, inner front, inner back
+    const of0 = project([c0 * R_OUT, s0 * R_OUT, HALF_W]);
+    const of1 = project([c1 * R_OUT, s1 * R_OUT, HALF_W]);
+    const ob0 = project([c0 * R_OUT, s0 * R_OUT, -HALF_W]);
+    const ob1 = project([c1 * R_OUT, s1 * R_OUT, -HALF_W]);
+    const if0 = project([c0 * R_IN, s0 * R_IN, HALF_W]);
+    const if1 = project([c1 * R_IN, s1 * R_IN, HALF_W]);
+    const ib0 = project([c0 * R_IN, s0 * R_IN, -HALF_W]);
+    const ib1 = project([c1 * R_IN, s1 * R_IN, -HALF_W]);
+
+    // Outer band face
+    const nOut = rot3(cm, sm, 0, pitch, yaw, roll);
+    if (nOut[2] > -0.22) {
+      faces.push({
+        z: (of0[2] + of1[2] + ob0[2] + ob1[2]) * 0.25,
+        pts: [of0, of1, ob1, ob0],
+        col: titaniumShade(nOut[0], nOut[1], nOut[2], false, am),
+      });
+    }
+    // Inner band face (with realistic recessed optical sensor bumps at lower wall)
+    const nIn = rot3(-cm, -sm, 0, pitch, yaw, roll);
+    if (nIn[2] > -0.22) {
+      const isSensor = (i >= 10 && i <= 15) || (i >= 20 && i <= 24);
+      faces.push({
+        z: (if0[2] + if1[2] + ib0[2] + ib1[2]) * 0.25,
+        pts: [if0, if1, ib1, ib0],
+        col: isSensor ? '#343a3e' : titaniumShade(nIn[0], nIn[1], nIn[2], true, am),
+        sensor: isSensor && (i === 12 || i === 22),
+      });
+    }
+    // Front rim bevel
+    const nFront = rot3(cm * 0.38, sm * 0.38, 0.92, pitch, yaw, roll);
+    if (nFront[2] > -0.1) {
+      faces.push({
+        z: (of0[2] + of1[2] + if0[2] + if1[2]) * 0.25 + 0.5,
+        pts: [of0, of1, if1, if0],
+        col: titaniumShade(nFront[0], nFront[1], nFront[2], false, am + 0.6),
+      });
+    }
+    // Back rim bevel
+    const nBack = rot3(cm * 0.38, sm * 0.38, -0.92, pitch, yaw, roll);
+    if (nBack[2] > -0.1) {
+      faces.push({
+        z: (ob0[2] + ob1[2] + ib0[2] + ib1[2]) * 0.25 + 0.5,
+        pts: [ob0, ob1, ib1, ib0],
+        col: titaniumShade(nBack[0], nBack[1], nBack[2], false, am - 0.6),
+      });
+    }
+  }
+
+  faces.sort((a, b) => a.z - b.z);
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+    ctx.lineTo(f.pts[1][0], f.pts[1][1]);
+    ctx.lineTo(f.pts[2][0], f.pts[2][1]);
+    ctx.lineTo(f.pts[3][0], f.pts[3][1]);
+    ctx.closePath();
+    ctx.fillStyle = f.col;
+    ctx.fill();
+    ctx.strokeStyle = f.col;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+
+    if (f.sensor) {
+      const mx = (f.pts[0][0] + f.pts[2][0]) * 0.5;
+      const my = (f.pts[0][1] + f.pts[2][1]) * 0.5;
+      ctx.fillStyle = 'rgba(220,235,230,0.85)';
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+});
+`,
+      },
+      // 02 Train & ECG
+      {
+        index: '02',
+        titleZh: '训练心电',
+        titleEn: 'Train & ECG',
+        subtitleZh: '实时光学心率、磷光心电波形与强度区间',
+        subtitleEn: 'Live optical BPM, phosphor ECG oscilloscope & intensity zones',
+        html: `
+<div class="pulse-screen">
+  <header class="p2-head">
+    <div class="p2-title">Train</div>
+  </header>
+  <div class="pulse-seg" id="actSeg">
+    <button class="pulse-seg-btn tactile active" data-act="0">Run</button>
+    <button class="pulse-seg-btn tactile" data-act="1">Cycle</button>
+    <button class="pulse-seg-btn tactile" data-act="2">Lift</button>
+  </div>
+  <div class="p2-bpm-row">
+    <div class="p2-bpm-left">
+      <span class="em-dot"></span>
+      <span class="p2-bpm tabular" id="bpmNum">142</span>
+      <span class="p2-unit">bpm</span>
+    </div>
+    <div class="p2-zone" id="zonePill">Zone 3 · Aerobic</div>
+  </div>
+  <div class="p2-ecg-wrap">
+    <canvas id="ecgCanvas"></canvas>
+  </div>
+  <div class="p2-int">
+    <div class="p2-int-head">
+      <span>Intensity</span>
+      <span class="tabular" id="strainTxt">Strain 11.4</span>
+    </div>
+    <div class="zone-bar" id="zoneBar">
+      <button class="z-seg tactile" data-z="0" style="background:#8e97a4"></button>
+      <button class="z-seg tactile" data-z="1" style="background:#38a7e8"></button>
+      <button class="z-seg tactile active" data-z="2" style="background:#10d981"></button>
+      <button class="z-seg tactile" data-z="3" style="background:#5a4022"></button>
+      <button class="z-seg tactile" data-z="4" style="background:#4b2126"></button>
+      <div class="z-knob" id="zKnob"></div>
+    </div>
+  </div>
+  <button id="sessBtn" class="p2-cta tactile">Start Session</button>
+  ${buildPulseDock(1)}
+</div>`,
+        css: `
+${PULSE_THEME_CSS}
+.p2-head { margin-bottom: 10px; flex-shrink: 0; }
+.p2-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p2-bpm-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 18px; flex-shrink: 0;
+}
+.p2-bpm-left { display: flex; align-items: baseline; gap: 6px; }
+.p2-bpm-left .em-dot { align-self: center; }
+.p2-bpm { font-size: 42px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.95; }
+.p2-unit { font-size: 11px; color: var(--app-muted); font-weight: 500; }
+.p2-zone {
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(16, 217, 129, 0.14);
+  border: 1px solid rgba(16, 217, 129, 0.3);
+  color: var(--pulse-em); font-size: 9px; font-weight: 600;
+}
+.p2-ecg-wrap {
+  position: relative; flex: 1; min-height: 120px;
+  margin: 8px -16px 4px;
+}
+#ecgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.p2-int { margin-bottom: 14px; flex-shrink: 0; }
+.p2-int-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 9.5px; color: var(--app-muted); margin-bottom: 8px;
+}
+.p2-int-head span:last-child { color: var(--app-ink); font-weight: 600; }
+.zone-bar {
+  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  height: 14px; align-items: center;
+}
+.z-seg {
+  height: 12px; border-radius: 999px; border: none; padding: 0; opacity: 0.85;
+}
+.z-knob {
+  position: absolute; top: 50%; width: 17px; height: 17px;
+  border-radius: 50%; background: #ffffff;
+  box-shadow: 0 0 12px rgba(16, 217, 129, 0.7), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%); pointer-events: none;
+  transition: left 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.p2-cta {
+  width: 100%; height: 38px; border-radius: 999px; border: none;
+  background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
+  font-size: 11.5px; font-weight: 700; margin-bottom: 16px; flex-shrink: 0;
+}
+`,
+        js: `
+const canvas = document.getElementById('ecgCanvas');
+const ctx = canvas.getContext('2d');
+const bpmNum = document.getElementById('bpmNum');
+const zonePill = document.getElementById('zonePill');
+const strainTxt = document.getElementById('strainTxt');
+const zKnob = document.getElementById('zKnob');
+const sessBtn = document.getElementById('sessBtn');
+const actBtns = Array.from(document.querySelectorAll('#actSeg .pulse-seg-btn'));
+const zBtns = Array.from(document.querySelectorAll('.z-seg'));
+
+const ZONES = [
+  { bpm: 106, tag: 'Zone 1 · Recovery', strain: '5.2', col: '#94a3b8' },
+  { bpm: 124, tag: 'Zone 2 · Base', strain: '8.1', col: '#38bdf8' },
+  { bpm: 142, tag: 'Zone 3 · Aerobic', strain: '11.4', col: '#10d981' },
+  { bpm: 164, tag: 'Zone 4 · Threshold', strain: '15.2', col: '#f59e0b' },
+  { bpm: 181, tag: 'Zone 5 · Peak VO2', strain: '18.6', col: '#f43f5e' },
+];
+const ACTS = [2, 1, 3];
+let zIdx = 2;
+let activeSession = false;
+const bpmSpring = new FORMA.Spring(142, { stiffness: 160, damping: 20 });
+
+function selectZone(idx) {
+  zIdx = FORMA.clamp(idx, 0, 4);
+  zKnob.style.left = ((zIdx + 0.5) * 20).toFixed(1) + '%';
+  bpmSpring.set(ZONES[zIdx].bpm);
+  zonePill.textContent = ZONES[zIdx].tag;
+  strainTxt.textContent = 'Strain ' + ZONES[zIdx].strain;
+}
+selectZone(2);
+
+actBtns.forEach((b) => {
+  b.addEventListener('click', () => {
+    actBtns.forEach((el) => el.classList.toggle('active', el === b));
+    selectZone(ACTS[Number(b.dataset.act)]);
+  });
+});
+zBtns.forEach((b) => b.addEventListener('click', () => selectZone(Number(b.dataset.z))));
+sessBtn.addEventListener('click', () => {
+  activeSession = !activeSession;
+  sessBtn.textContent = activeSession ? 'Pause Session' : 'Start Session';
+});
+
+function ecgSample(phase) {
   const p = ((phase % 1) + 1) % 1;
-  if (p > 0.14 && p < 0.21) return Math.sin((p - 0.14) / 0.07 * Math.PI) * 0.22;
-  if (p > 0.27 && p < 0.30) return -0.25;
-  if (p >= 0.30 && p < 0.34) return Math.sin((p - 0.30) / 0.04 * Math.PI) * 1.0;
-  if (p >= 0.34 && p < 0.38) return -0.35 * Math.sin((p - 0.34) / 0.04 * Math.PI);
-  if (p > 0.48 && p < 0.62) return Math.sin((p - 0.48) / 0.14 * Math.PI) * 0.32;
+  if (p > 0.14 && p < 0.22) return Math.sin((p - 0.14) / 0.08 * Math.PI) * 0.16;
+  if (p > 0.27 && p < 0.30) return -0.22 * Math.sin((p - 0.27) / 0.03 * Math.PI);
+  if (p >= 0.30 && p < 0.345) return Math.sin((p - 0.30) / 0.045 * Math.PI) * 1.0;
+  if (p >= 0.345 && p < 0.385) return -0.38 * Math.sin((p - 0.345) / 0.04 * Math.PI);
+  if (p > 0.48 && p < 0.62) return Math.sin((p - 0.48) / 0.14 * Math.PI) * 0.28;
   return 0;
 }
 
 FORMA.createLoop(({ dt, elapsed }) => {
+  const rate = Number(FORMA.params.pulseRate || 1) * (ZONES[zIdx].bpm / 142);
+  const bVal = bpmSpring.step(dt) + Math.sin(elapsed * 1.8) * 1.2;
+  bpmNum.textContent = String(Math.round(bVal));
+
+  const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const accent = FORMA.params.accent || '#38bdf8';
-  const rate = Number(FORMA.params.pulseRate || 1);
-
-  if (!dragging) {
-    spinVel = FORMA.lerp(spinVel, 0.42, 1 - Math.exp(-dt * 2.5));
-    spinAngle += spinVel * dt;
+  const w = Math.max(rect.width, 220), h = Math.max(rect.height, 110);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
 
-  // Draw 3D Titanium Ring
-  const rr = ringCanvas.getBoundingClientRect();
-  const rw = Math.max(rr.width, 200), rh = Math.max(rr.height, 200);
-  if (ringCanvas.width !== Math.round(rw * dpr) || ringCanvas.height !== Math.round(rh * dpr)) {
-    ringCanvas.width = Math.round(rw * dpr); ringCanvas.height = Math.round(rh * dpr);
+  const accent = FORMA.params.accent || '#10d981';
+  const midY = h * 0.56;
+  const amp = h * 0.38;
+
+  // Ambient emerald glow behind waveform
+  const mist = ctx.createRadialGradient(w * 0.55, midY, 10, w * 0.55, midY, w * 0.58);
+  mist.addColorStop(0, accent + '26');
+  mist.addColorStop(1, accent + '00');
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, 0, w, h);
+
+  // Horizontal stroke gradient fading from left to crisp bright right phosphor tip
+  const tipX = w - 18;
+  const lineG = ctx.createLinearGradient(0, 0, tipX, 0);
+  lineG.addColorStop(0, accent + '08');
+  lineG.addColorStop(0.28, accent + '70');
+  lineG.addColorStop(0.88, accent);
+  lineG.addColorStop(1, '#d1fae5');
+
+  ctx.save();
+  ctx.strokeStyle = lineG;
+  ctx.lineWidth = 1.85;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  let lastY = midY;
+  for (let x = 0; x <= tipX; x += 1.5) {
+    const phase = (x / tipX) * 2.15 - elapsed * 0.72 * rate;
+    const y = midY - ecgSample(phase) * amp;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+    lastY = y;
   }
-  rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  rctx.clearRect(0, 0, rw, rh);
+  ctx.stroke();
 
-  const cx = rw / 2, cy = rh / 2 - 4;
-  const R = Math.min(rw, rh) * 0.36;
-
-  // Ambient optical glow behind ring
-  const glow = rctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 1.45);
-  glow.addColorStop(0, accent + '30');
-  glow.addColorStop(1, accent + '00');
-  rctx.fillStyle = glow;
-  rctx.beginPath();
-  rctx.arc(cx, cy, R * 1.45, 0, Math.PI * 2);
-  rctx.fill();
-
-  // Outer brushed titanium torus
-  const lx = cx + Math.cos(spinAngle) * R;
-  const ly = cy + Math.sin(spinAngle) * R;
-  const metal = rctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  metal.addColorStop(0, '#eef2f7');
-  metal.addColorStop(0.24, '#7d8796');
-  metal.addColorStop(0.48, '#2b303a');
-  metal.addColorStop(0.72, '#cfd8e3');
-  metal.addColorStop(1, '#4c5463');
-
-  rctx.save();
-  rctx.strokeStyle = metal;
-  rctx.lineWidth = 17;
-  rctx.beginPath();
-  rctx.arc(cx, cy, R, 0, Math.PI * 2);
-  rctx.stroke();
-
-  // Rotating specular highlight arc
-  const spec = rctx.createRadialGradient(lx, ly, 2, lx, ly, R * 0.9);
-  spec.addColorStop(0, 'rgba(255,255,255,0.95)');
-  spec.addColorStop(0.35, 'rgba(255,255,255,0.25)');
-  spec.addColorStop(1, 'rgba(255,255,255,0)');
-  rctx.strokeStyle = spec;
-  rctx.lineWidth = 15;
-  rctx.beginPath();
-  rctx.arc(cx, cy, R, 0, Math.PI * 2);
-  rctx.stroke();
-
-  // Inner optical sensor pulse arc
-  rctx.strokeStyle = accent;
-  rctx.lineWidth = 2;
-  rctx.shadowColor = accent;
-  rctx.shadowBlur = 10;
-  rctx.beginPath();
-  rctx.arc(cx, cy, R - 11, spinAngle - 0.5, spinAngle + 0.5);
-  rctx.stroke();
-  rctx.restore();
-
-  // Draw Live ECG trace
-  const er = ecgCanvas.getBoundingClientRect();
-  const ew = Math.max(er.width, 180), eh = Math.max(er.height, 56);
-  if (ecgCanvas.width !== Math.round(ew * dpr) || ecgCanvas.height !== Math.round(eh * dpr)) {
-    ecgCanvas.width = Math.round(ew * dpr); ecgCanvas.height = Math.round(eh * dpr);
-  }
-  ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ectx.clearRect(0, 0, ew, eh);
-
-  // Subtle grid
-  ectx.strokeStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(15,20,28,0.07)';
-  ectx.lineWidth = 1;
-  ectx.beginPath();
-  ectx.moveTo(0, eh * 0.58);
-  ectx.lineTo(ew, eh * 0.58);
-  ectx.stroke();
-
-  ectx.save();
-  ectx.strokeStyle = accent;
-  ectx.lineWidth = 1.9;
-  ectx.shadowColor = accent;
-  ectx.shadowBlur = 8;
-  ectx.beginPath();
-  const midY = eh * 0.62;
-  const amp = eh * 0.45;
-  for (let x = 0; x <= ew; x += 2) {
-    const phase = (x / ew) * 2.2 - elapsed * 0.9 * rate;
-    const y = midY - ecgWave(phase) * amp;
-    if (x === 0) ectx.moveTo(x, y);
-    else ectx.lineTo(x, y);
-  }
-  ectx.stroke();
-  ectx.restore();
+  // Luminous leading phosphor dot
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.arc(tipX, lastY, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 });
 `,
       },
-      // 02 Sleep Architecture
+      // 03 Sleep Stages
       {
-        index: '02',
+        index: '03',
         titleZh: '睡眠结构',
-        titleEn: 'Sleep Architecture',
-        subtitleZh: '深睡 / REM / 核心 / 清醒分层时间轴',
-        subtitleEn: 'Deep / REM / Core / Awake layered timeline with scrub readout',
+        titleEn: 'Sleep Stages',
+        subtitleZh: '光谱垂直条睡眠波形与三档夜览切换',
+        subtitleEn: 'Spectral vertical-bar sleep wave hypnogram & night presets',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">PULSE · RESTORATION</div>
-      <div class="ios-title">Sleep Stages</div>
-    </div>
-    <div class="ios-badge mono">94% EFF</div>
+<div class="pulse-screen">
+  <header class="p3-head">
+    <div class="p3-title">Sleep</div>
   </header>
-  <div class="ios-body">
-    <div class="sleep-hero">
-      <div class="sleep-top">
-        <div>
-          <div class="sleep-dur tabular">7h 48m</div>
-          <div class="sleep-sub mono" id="scrubInfo">02:15 AM · Deep Restoration</div>
-        </div>
-        <div class="stage-pill" id="stagePill">DEEP</div>
-      </div>
-      <canvas id="sleepCanvas"></canvas>
-      <div class="time-axis mono"><span>23:10</span><span>01:30</span><span>04:00</span><span>06:58</span></div>
-    </div>
-    <div class="stage-grid" id="stageGrid">
-      <button class="st-item tactile active" data-stage="0"><i style="background:#38bdf8"></i><div><b>Deep</b><span class="mono">1h 52m</span></div></button>
-      <button class="st-item tactile" data-stage="1"><i style="background:#818cf8"></i><div><b>REM</b><span class="mono">2h 04m</span></div></button>
-      <button class="st-item tactile" data-stage="2"><i style="background:#64748b"></i><div><b>Core</b><span class="mono">3h 36m</span></div></button>
-      <button class="st-item tactile" data-stage="3"><i style="background:#f59e0b"></i><div><b>Awake</b><span class="mono">16m</span></div></button>
-    </div>
+  <div class="p3-hero">
+    <div class="p3-dur tabular" id="sleepDur">7h 48m</div>
+    <div class="p3-ready tabular" id="sleepReady">Readiness 92</div>
   </div>
-  ${buildTabbar(1, ['Readiness', 'Sleep', 'Activity', 'Ring'], PULSE_ICONS)}
+  <div class="p3-wave-wrap">
+    <canvas id="sleepCanvas"></canvas>
+  </div>
+  <div class="p3-axis tabular"><span>23:10</span><span>01:30</span><span>04:00</span><span>06:58</span></div>
+  <div class="p3-stages">
+    <div class="p3-st"><div class="p3-st-lbl"><i style="background:#10d981"></i>Deep</div><b class="tabular" id="stDeep">22%</b></div>
+    <div class="p3-st"><div class="p3-st-lbl"><i style="background:#2dd4bf"></i>REM</div><b class="tabular" id="stRem">21%</b></div>
+    <div class="p3-st"><div class="p3-st-lbl"><i style="background:#38bdf8"></i>Core</div><b class="tabular" id="stCore">53%</b></div>
+  </div>
+  <div class="p3-cards" id="nightCards">
+    <button class="p3-card tactile" data-n="0"><b>Peak</b><span class="tabular">8h 36m</span></button>
+    <button class="p3-card tactile active" data-n="1"><b>Last Night</b><span class="tabular">7h 48m</span></button>
+    <button class="p3-card tactile" data-n="2"><b>Short</b><span class="tabular">5h 42m</span></button>
+  </div>
+  ${buildPulseDock(2)}
 </div>`,
         css: `
 ${PULSE_THEME_CSS}
-.sleep-hero {
-  flex: 1; min-height: 225px; padding: 14px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; flex-direction: column;
+.p3-head { margin-bottom: 6px; flex-shrink: 0; }
+.p3-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p3-hero {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 10px; flex-shrink: 0;
 }
-.sleep-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-.sleep-dur { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.sleep-sub { font-size: 9.5px; color: var(--app-muted); margin-top: 4px; }
-.stage-pill {
-  font-size: 9.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-  background: var(--app-surface-2); color: var(--accent); letter-spacing: 0.08em;
+.p3-dur { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.p3-ready { font-size: 10px; font-weight: 600; color: var(--pulse-em); }
+.p3-wave-wrap {
+  position: relative; height: 148px; margin: 4px -10px 0; flex-shrink: 0;
 }
-#sleepCanvas { flex: 1; width: 100%; cursor: ew-resize; touch-action: none; }
-.time-axis {
+#sleepCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
+.p3-axis {
   display: flex; justify-content: space-between;
-  font-size: 8.5px; color: var(--app-muted); margin-top: 6px;
+  font-size: 8.5px; color: var(--app-muted); margin-top: 6px; flex-shrink: 0;
 }
-.stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.st-item {
-  display: flex; align-items: center; gap: 9px; padding: 10px 11px;
-  border-radius: 14px; background: var(--app-surface); border: 1.5px solid var(--app-line);
-  color: var(--app-ink); text-align: left;
+.p3-stages {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 18px 0 18px; flex-shrink: 0;
 }
-.st-item.active { border-color: var(--accent); }
-.st-item i { width: 8px; height: 24px; border-radius: 999px; flex-shrink: 0; }
-.st-item b { display: block; font-size: 11.5px; }
-.st-item span { font-size: 10px; color: var(--app-muted); }
+.p3-st-lbl {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 9.5px; color: var(--app-muted); margin-bottom: 4px;
+}
+.p3-st-lbl i { width: 4.5px; height: 4.5px; border-radius: 50%; display: inline-block; }
+.p3-st b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.p3-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  margin-bottom: 16px; flex-shrink: 0;
+}
+.p3-card {
+  padding: 10px 6px; border-radius: 13px;
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  color: var(--app-muted); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.p3-card b { font-size: 10px; font-weight: 600; color: var(--app-ink); }
+.p3-card span { font-size: 8.5px; }
+.p3-card.active {
+  background: var(--pulse-cta-bg); color: var(--pulse-cta-fg);
+  border-color: transparent;
+}
+.p3-card.active b { color: var(--pulse-cta-fg); }
+.p3-card.active span { color: var(--pulse-cta-fg); opacity: 0.65; }
 `,
         js: `
 const canvas = document.getElementById('sleepCanvas');
 const ctx = canvas.getContext('2d');
-const scrubInfo = document.getElementById('scrubInfo');
-const stagePill = document.getElementById('stagePill');
-const btns = Array.from(document.querySelectorAll('.st-item'));
+const sleepDur = document.getElementById('sleepDur');
+const sleepReady = document.getElementById('sleepReady');
+const stDeep = document.getElementById('stDeep');
+const stRem = document.getElementById('stRem');
+const stCore = document.getElementById('stCore');
+const cards = Array.from(document.querySelectorAll('.p3-card'));
 
-// 0=Deep, 1=REM, 2=Core, 3=Awake
-const BLOCKS = [
-  [0, 0.05, 3], [0.05, 0.16, 2], [0.16, 0.30, 0], [0.30, 0.40, 1],
-  [0.40, 0.52, 2], [0.52, 0.64, 0], [0.64, 0.76, 1], [0.76, 0.80, 3],
-  [0.80, 0.90, 2], [0.90, 0.97, 1], [0.97, 1.0, 3]
+const NIGHTS = [
+  { dur: '8h 36m', ready: 'Readiness 96', deep: '26%', rem: '24%', core: '48%', seed: 0.7 },
+  { dur: '7h 48m', ready: 'Readiness 92', deep: '22%', rem: '21%', core: '53%', seed: 1.9 },
+  { dur: '5h 42m', ready: 'Readiness 74', deep: '14%', rem: '16%', core: '62%', seed: 3.3 },
 ];
-const NAMES = ['Deep Restoration', 'REM Dreaming', 'Core Light Sleep', 'Brief Awakening'];
-const SHORT = ['DEEP', 'REM', 'CORE', 'AWAKE'];
-const COLORS = ['#38bdf8', '#818cf8', '#64748b', '#f59e0b'];
+let activeN = 1;
+const seedSpring = new FORMA.Spring(NIGHTS[1].seed, { stiffness: 120, damping: 18 });
+const idle = FORMA.createIdleController(stage, 4400);
+let lastFlip = 0;
 
-let focusStage = -1;
-let scrubX = 0.24;
-const idle = FORMA.createIdleController(stage, 3600);
-
-btns.forEach((b) => {
-  b.addEventListener('click', () => {
-    idle.markInput();
-    const s = Number(b.dataset.stage);
-    focusStage = focusStage === s ? -1 : s;
-    btns.forEach((el) => el.classList.toggle('active', Number(el.dataset.stage) === focusStage));
-  });
-});
-
-function setScrub(e) {
-  const r = canvas.getBoundingClientRect();
-  scrubX = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 0.999);
+function pickNight(idx) {
+  activeN = idx;
+  cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+  sleepDur.textContent = NIGHTS[idx].dur;
+  sleepReady.textContent = NIGHTS[idx].ready;
+  stDeep.textContent = NIGHTS[idx].deep;
+  stRem.textContent = NIGHTS[idx].rem;
+  stCore.textContent = NIGHTS[idx].core;
+  seedSpring.set(NIGHTS[idx].seed);
 }
-canvas.addEventListener('pointerdown', (e) => { idle.markInput(); setScrub(e); });
-canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) setScrub(e); });
+cards.forEach((c) => c.addEventListener('click', () => { idle.markInput(); pickNight(Number(c.dataset.n)); }));
 
-FORMA.createLoop(({ elapsed }) => {
-  if (idle.idle) {
-    scrubX = 0.5 + Math.sin(elapsed * 0.45) * 0.42;
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (idle.idle && elapsed - lastFlip > 4.2) {
+    lastFlip = elapsed;
+    pickNight((activeN + 1) % NIGHTS.length);
   }
+  const sd = seedSpring.step(dt);
+
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 110);
+  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 130);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const accent = FORMA.params.accent || '#38bdf8';
-  const palette = [accent, COLORS[1], COLORS[2], COLORS[3]];
-  const rows = [0.78, 0.54, 0.30, 0.10]; // Deep bottom, Awake top
-  const barH = Math.max(14, h * 0.14);
+  const accent = FORMA.params.accent || '#10d981';
 
-  // Faint lane guides
-  ctx.strokeStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(15,20,28,0.06)';
-  rows.forEach((ry) => {
+  // Soft deep teal ambient glow behind wave
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.62);
+  bg.addColorStop(0, 'rgba(20, 184, 166, 0.16)');
+  bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const BARS = 56;
+  const padX = 8;
+  const usableW = w - padX * 2;
+  const pts = [];
+
+  for (let i = 0; i <= BARS; i++) {
+    const t = i / BARS;
+    const x = padX + t * usableW;
+    // Realistic 3-cycle sleep architecture depth contour (0=Awake top, 1=Deep bottom)
+    const cycle1 = Math.exp(-Math.pow((t - 0.18) / 0.14, 2)) * 0.88;
+    const cycle2 = Math.exp(-Math.pow((t - 0.49) / 0.12, 2)) * 0.78;
+    const cycle3 = Math.exp(-Math.pow((t - 0.78) / 0.10, 2)) * 0.56;
+    const ripple = Math.sin(t * 17 + sd + elapsed * 0.7) * 0.045 + Math.cos(t * 29 + sd * 1.4) * 0.025;
+    const depth = FORMA.clamp(0.14 + cycle1 + cycle2 + cycle3 + ripple, 0.08, 0.94);
+    const y = 12 + depth * (h - 24);
+    pts.push({ x, y, depth, t });
+
+    // Vertical spectral bar from subtle top fade down to curve
+    const barG = ctx.createLinearGradient(0, 8, 0, y);
+    const isDeep = depth > 0.62;
+    const colTop = isDeep ? 'rgba(16, 217, 129, 0.03)' : 'rgba(56, 189, 248, 0.03)';
+    const colBot = isDeep ? accent : '#38bdf8';
+    barG.addColorStop(0, colTop);
+    barG.addColorStop(0.55, isDeep ? 'rgba(16, 217, 129, 0.35)' : 'rgba(56, 189, 248, 0.32)');
+    barG.addColorStop(1, colBot);
+    ctx.strokeStyle = barG;
+    ctx.lineWidth = Math.max(1.4, usableW / BARS - 2.3);
     ctx.beginPath();
-    ctx.moveTo(0, h * ry + barH / 2);
-    ctx.lineTo(w, h * ry + barH / 2);
+    ctx.moveTo(x, 10);
+    ctx.lineTo(x, y);
     ctx.stroke();
+  }
+
+  // Crisp luminous contour trace along bottom edge of hypnogram
+  ctx.save();
+  const traceG = ctx.createLinearGradient(padX, 0, w - padX, 0);
+  traceG.addColorStop(0, '#7dd3fc');
+  traceG.addColorStop(0.25, '#34d399');
+  traceG.addColorStop(0.55, '#6ee7b7');
+  traceG.addColorStop(0.85, '#38bdf8');
+  traceG.addColorStop(1, '#bae6fd');
+  ctx.strokeStyle = traceG;
+  ctx.lineWidth = 1.7;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.stroke();
+  ctx.restore();
+});
+`,
+      },
+      // 04 Trends
+      {
+        index: '04',
+        titleZh: '周期趋势',
+        titleEn: 'Trends',
+        subtitleZh: '7 日光学翠绿柱状趋势与峰值连胜统计',
+        subtitleEn: '7-day luminous emerald bar chart & average/peak/streak telemetry',
+        html: `
+<div class="pulse-screen">
+  <header class="p4-head">
+    <div class="p4-title">Trends</div>
+  </header>
+  <div class="pulse-seg" id="metricSeg">
+    <button class="pulse-seg-btn tactile active" data-m="0">Readiness</button>
+    <button class="pulse-seg-btn tactile" data-m="1">HRV</button>
+    <button class="pulse-seg-btn tactile" data-m="2">Strain</button>
+  </div>
+  <div class="p4-hero">
+    <div class="p4-val tabular" id="dayVal">92</div>
+    <div class="p4-day" id="dayLbl">Today</div>
+  </div>
+  <div class="p4-chart">
+    <canvas id="trendCanvas"></canvas>
+  </div>
+  <div class="p4-days" id="daysRow">
+    <button class="d-btn tactile" data-d="0">M</button>
+    <button class="d-btn tactile" data-d="1">T</button>
+    <button class="d-btn tactile" data-d="2">W</button>
+    <button class="d-btn tactile" data-d="3">T</button>
+    <button class="d-btn tactile" data-d="4">F</button>
+    <button class="d-btn tactile" data-d="5">S</button>
+    <button class="d-btn tactile active" data-d="6">S</button>
+  </div>
+  <div class="p4-foot">
+    <div class="p4-stat"><span>Average</span><b class="tabular" id="stAvg">88</b></div>
+    <div class="p4-stat"><span>Peak</span><b class="tabular" id="stPeak">95</b></div>
+    <div class="p4-stat"><span>Streak</span><b class="tabular" id="stStr">14d</b></div>
+  </div>
+  ${buildPulseDock(3)}
+</div>`,
+        css: `
+${PULSE_THEME_CSS}
+.p4-head { margin-bottom: 10px; flex-shrink: 0; }
+.p4-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.p4-hero {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 18px 0 12px; flex-shrink: 0;
+}
+.p4-val { font-size: 34px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.p4-day { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.p4-chart { position: relative; height: 152px; flex-shrink: 0; }
+#trendCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.p4-days {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  margin: 8px 0 22px; flex-shrink: 0;
+}
+.d-btn {
+  height: 22px; width: 22px; margin: 0 auto; border-radius: 6px;
+  border: none; background: transparent; color: var(--app-muted);
+  font-size: 9px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.d-btn.active {
+  background: var(--pulse-cta-bg); color: var(--pulse-cta-fg); font-weight: 700;
+}
+.p4-foot {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 16px; flex-shrink: 0;
+}
+.p4-stat span { display: block; font-size: 9.5px; color: var(--app-muted); margin-bottom: 3px; }
+.p4-stat b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.p4-stat:nth-child(2) { text-align: center; }
+.p4-stat:nth-child(3) { text-align: right; }
+`,
+        js: `
+const canvas = document.getElementById('trendCanvas');
+const ctx = canvas.getContext('2d');
+const dayVal = document.getElementById('dayVal');
+const dayLbl = document.getElementById('dayLbl');
+const stAvg = document.getElementById('stAvg');
+const stPeak = document.getElementById('stPeak');
+const stStr = document.getElementById('stStr');
+const mBtns = Array.from(document.querySelectorAll('#metricSeg .pulse-seg-btn'));
+const dBtns = Array.from(document.querySelectorAll('.d-btn'));
+
+const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Today'];
+const SERIES = [
+  { vals: [80, 86, 74, 88, 95, 86, 92], max: 105, avg: '88', peak: '95', str: '14d', unit: '' },
+  { vals: [64, 71, 62, 76, 82, 69, 74], max: 96,  avg: '71 ms', peak: '82 ms', str: '9d', unit: '' },
+  { vals: [10.4, 13.8, 8.2, 14.6, 16.1, 11.2, 12.8], max: 19, avg: '12.4', peak: '16.1', str: '6d', unit: '' },
+];
+let mIdx = 0;
+let dIdx = 6;
+const bars = SERIES[0].vals.map((v) => new FORMA.Spring(v / SERIES[0].max, { stiffness: 150, damping: 20 }));
+
+function syncReadout() {
+  const s = SERIES[mIdx];
+  const v = s.vals[dIdx];
+  dayVal.textContent = v % 1 === 0 ? String(v) : v.toFixed(1);
+  dayLbl.textContent = DAY_NAMES[dIdx];
+  stAvg.textContent = s.avg;
+  stPeak.textContent = s.peak;
+  stStr.textContent = s.str;
+  dBtns.forEach((b, i) => b.classList.toggle('active', i === dIdx));
+  s.vals.forEach((val, i) => bars[i].set(val / s.max));
+}
+
+mBtns.forEach((b) => {
+  b.addEventListener('click', () => {
+    mIdx = Number(b.dataset.m);
+    mBtns.forEach((el) => el.classList.toggle('active', el === b));
+    syncReadout();
   });
+});
+dBtns.forEach((b) => b.addEventListener('click', () => { dIdx = Number(b.dataset.d); syncReadout(); }));
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  dIdx = Math.floor(FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0, 0.999) * 7);
+  syncReadout();
+});
 
-  let activeStage = 2;
-  BLOCKS.forEach(([s, e, st]) => {
-    const x = s * w;
-    const bw = Math.max(4, (e - s) * w - 2);
-    const y = h * rows[st];
-    const dimmed = focusStage !== -1 && focusStage !== st;
-    if (scrubX >= s && scrubX <= e) activeStage = st;
+FORMA.createLoop(({ dt, elapsed }) => {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 120);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
 
-    ctx.save();
-    ctx.globalAlpha = dimmed ? 0.2 : 0.92;
-    ctx.fillStyle = palette[st];
-    if (!dimmed && st === activeStage) {
-      ctx.shadowColor = palette[st];
-      ctx.shadowBlur = 10;
-    }
+  const accent = FORMA.params.accent || '#10d981';
+  const dark = FORMA.theme === 'dark';
+  const gap = 8;
+  const colW = (w - gap * 6) / 7;
+
+  // Ambient subtle emerald glow from top-right
+  const halo = ctx.createRadialGradient(w * 0.72, h * 0.28, 6, w * 0.72, h * 0.35, w * 0.6);
+  halo.addColorStop(0, accent + '20');
+  halo.addColorStop(1, accent + '00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, w, h);
+
+  bars.forEach((sp, i) => {
+    const ratio = FORMA.clamp(sp.step(dt) + (i === dIdx ? Math.sin(elapsed * 2.2) * 0.015 : 0), 0.12, 0.96);
+    const x = i * (colW + gap);
+    const bh = ratio * (h - 10);
+    const y = h - bh;
+    const isSel = i === dIdx;
+
+    // Dark recessed column track
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : 'rgba(13,18,21,0.06)';
     ctx.beginPath();
-    ctx.roundRect(x, y, bw, barH, 5);
+    ctx.roundRect(x, 4, colW, h - 4, 6);
+    ctx.fill();
+
+    // Glowing emerald vertical fill
+    const g = ctx.createLinearGradient(0, y, 0, h);
+    g.addColorStop(0, isSel ? accent : accent + '9c');
+    g.addColorStop(0.65, isSel ? accent + '48' : accent + '26');
+    g.addColorStop(1, accent + '08');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(x, y, colW, bh, 5);
+    ctx.fill();
+
+    // Crisp luminous top edge cap
+    ctx.save();
+    ctx.fillStyle = isSel ? '#ecfdf5' : accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = isSel ? 12 : 5;
+    ctx.beginPath();
+    ctx.roundRect(x + 1, y, colW - 2, 2.5, 2);
     ctx.fill();
     ctx.restore();
   });
-
-  // Scrub cursor
-  const cx = scrubX * w;
-  ctx.strokeStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.6)' : 'rgba(15,20,28,0.5)';
-  ctx.lineWidth = 1.25;
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.moveTo(cx, 2);
-  ctx.lineTo(cx, h - 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const minsTotal = Math.round(23 * 60 + 10 + scrubX * (7 * 60 + 48));
-  const hh = String(Math.floor(minsTotal / 60) % 24).padStart(2, '0');
-  const mm = String(minsTotal % 60).padStart(2, '0');
-  scrubInfo.textContent = hh + ':' + mm + ' · ' + NAMES[activeStage];
-  stagePill.textContent = SHORT[activeStage];
-  stagePill.style.color = palette[activeStage];
-});
-`,
-      },
-      // 03 Activity Load
-      {
-        index: '03',
-        titleZh: '运动负荷',
-        titleEn: 'Activity Load',
-        subtitleZh: '三层发光径向圆弧与等宽运动遥测',
-        subtitleEn: 'Triple luminous radial arcs & tabular activity telemetry',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">PULSE · KINETIC</div>
-      <div class="ios-title">Activity Load</div>
-    </div>
-    <div class="ios-badge mono" id="goalBadge">104% GOAL</div>
-  </header>
-  <div class="ios-body">
-    <div class="arc-card">
-      <canvas id="arcCanvas"></canvas>
-      <div class="arc-center">
-        <div class="arc-val tabular" id="centerVal">648</div>
-        <div class="arc-lbl" id="centerLbl">ACTIVE KCAL</div>
-      </div>
-    </div>
-    <div class="metrics-row">
-      <button class="m-chip tactile active" data-k="0"><span class="m-dot" style="background:var(--accent)"></span><b>648</b><small>KCAL</small></button>
-      <button class="m-chip tactile" data-k="1"><span class="m-dot" style="background:#34d399"></span><b>11,420</b><small>STEPS</small></button>
-      <button class="m-chip tactile" data-k="2"><span class="m-dot" style="background:#a78bfa"></span><b>86%</b><small>STRAIN</small></button>
-    </div>
-  </div>
-  ${buildTabbar(2, ['Readiness', 'Sleep', 'Activity', 'Ring'], PULSE_ICONS)}
-</div>`,
-        css: `
-${PULSE_THEME_CSS}
-.arc-card {
-  position: relative; flex: 1; min-height: 250px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; align-items: center; justify-content: center;
-}
-#arcCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.arc-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
-.arc-val { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.arc-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--app-muted); margin-top: 4px; }
-.metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex-shrink: 0; }
-.m-chip {
-  padding: 11px 8px; border-radius: 16px;
-  background: var(--app-surface); border: 1.5px solid var(--app-line);
-  color: var(--app-ink); display: flex; flex-direction: column; align-items: center; gap: 3px;
-}
-.m-chip.active { border-color: var(--accent); }
-.m-dot { width: 7px; height: 7px; border-radius: 50%; margin-bottom: 2px; }
-.m-chip b { font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.m-chip small { font-size: 8.5px; color: var(--app-muted); letter-spacing: 0.08em; }
-`,
-        js: `
-const canvas = document.getElementById('arcCanvas');
-const ctx = canvas.getContext('2d');
-const centerVal = document.getElementById('centerVal');
-const centerLbl = document.getElementById('centerLbl');
-const chips = Array.from(document.querySelectorAll('.m-chip'));
-
-const METRICS = [
-  { val: '648', lbl: 'ACTIVE KCAL', target: 0.88 },
-  { val: '11.4k', lbl: 'DAILY STEPS', target: 0.92 },
-  { val: '86%', lbl: 'STRAIN CAP', target: 0.78 }
-];
-let focus = 0;
-const springs = [
-  new FORMA.Spring(0.1, { stiffness: 120, damping: 18 }),
-  new FORMA.Spring(0.1, { stiffness: 110, damping: 18 }),
-  new FORMA.Spring(0.1, { stiffness: 100, damping: 18 })
-];
-springs.forEach((s, i) => s.set(METRICS[i].target));
-
-function setFocus(idx) {
-  focus = idx;
-  chips.forEach((c, i) => c.classList.toggle('active', i === idx));
-  centerVal.textContent = METRICS[idx].val;
-  centerLbl.textContent = METRICS[idx].lbl;
-  springs[idx].impulse(1.1);
-}
-chips.forEach((c) => c.addEventListener('click', () => setFocus(Number(c.dataset.k))));
-canvas.addEventListener('click', () => setFocus((focus + 1) % 3));
-
-FORMA.createLoop(({ dt, elapsed }) => {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 220);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const cx = w / 2, cy = h / 2;
-  const maxR = Math.min(w, h) * 0.41;
-  const accent = FORMA.params.accent || '#38bdf8';
-  const colors = [accent, '#34d399', '#a78bfa'];
-  const dark = FORMA.theme === 'dark';
-
-  springs.forEach((sp, i) => {
-    sp.set(METRICS[i].target + Math.sin(elapsed * 1.1 + i * 1.4) * 0.03);
-    const v = FORMA.clamp(sp.step(dt), 0.05, 1);
-    const r = maxR - i * 20;
-    const isF = i === focus;
-
-    // Track
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,28,0.08)';
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Active arc
-    ctx.save();
-    ctx.strokeStyle = colors[i];
-    ctx.globalAlpha = isF ? 1 : 0.65;
-    ctx.lineWidth = isF ? 12 : 10;
-    ctx.lineCap = 'round';
-    ctx.shadowColor = colors[i];
-    ctx.shadowBlur = isF ? 14 : 6;
-    const start = -Math.PI / 2;
-    const end = start + v * Math.PI * 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, start, end);
-    ctx.stroke();
-    ctx.restore();
-  });
-});
-`,
-      },
-      // 04 Ring Hardware
-      {
-        index: '04',
-        titleZh: '指环硬件',
-        titleEn: 'Ring Hardware',
-        subtitleZh: '电池遥测环、固件状态与触感同步脉冲',
-        subtitleEn: 'Battery telemetry ring, firmware status & tactile sync pulse',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">PULSE · HARDWARE</div>
-      <div class="ios-title">My Ti-Ring</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span>BLE 5.4</span></div>
-  </header>
-  <div class="ios-body">
-    <div class="hw-card">
-      <canvas id="batCanvas"></canvas>
-      <div class="hw-center">
-        <div class="hw-pct tabular">84<small>%</small></div>
-        <div class="hw-days mono">5.2 DAYS LEFT</div>
-      </div>
-    </div>
-    <div class="hw-meta">
-      <div class="hw-row"><span>Firmware</span><span class="mono">v3.4.2 · Latest</span></div>
-      <div class="hw-row"><span>Chassis</span><span class="mono">Grade 5 Titanium · Size 9</span></div>
-      <div class="hw-row"><span>Last Sync</span><span class="mono" id="syncTime">Just now</span></div>
-    </div>
-    <button id="syncBtn" class="sync-btn tactile">
-      <span id="syncText">Sync Telemetry Now</span>
-    </button>
-  </div>
-  ${buildTabbar(3, ['Readiness', 'Sleep', 'Activity', 'Ring'], PULSE_ICONS)}
-</div>`,
-        css: `
-${PULSE_THEME_CSS}
-.hw-card {
-  position: relative; flex: 1; min-height: 190px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; align-items: center; justify-content: center;
-}
-#batCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hw-center { position: relative; z-index: 2; text-align: center; }
-.hw-pct { font-size: 36px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.hw-pct small { font-size: 15px; color: var(--app-muted); margin-left: 2px; }
-.hw-days { font-size: 9px; color: var(--accent); letter-spacing: 0.12em; margin-top: 4px; }
-.hw-meta {
-  padding: 11px 14px; border-radius: 16px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
-}
-.hw-row { display: flex; justify-content: space-between; font-size: 11px; }
-.hw-row span:first-child { color: var(--app-muted); }
-.sync-btn {
-  padding: 12px; border-radius: 14px; border: none;
-  background: var(--accent); color: #041019;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.01em;
-  flex-shrink: 0;
-}
-`,
-        js: `
-const canvas = document.getElementById('batCanvas');
-const ctx = canvas.getContext('2d');
-const syncBtn = document.getElementById('syncBtn');
-const syncText = document.getElementById('syncText');
-const syncTime = document.getElementById('syncTime');
-
-const ripples = [];
-let syncing = false;
-let syncTimer = 0;
-
-function triggerSync() {
-  syncing = true;
-  syncTimer = 1.6;
-  syncText.textContent = 'Syncing Biometrics…';
-  ripples.push({ r: 44, a: 0.9 });
-  setTimeout(() => ripples.push({ r: 44, a: 0.75 }), 240);
-}
-syncBtn.addEventListener('click', triggerSync);
-
-FORMA.createLoop(({ dt, elapsed }) => {
-  if (syncing) {
-    syncTimer -= dt;
-    if (syncTimer <= 0) {
-      syncing = false;
-      syncText.textContent = 'Synced · 100% Verified';
-      syncTime.textContent = '0s ago';
-      setTimeout(() => { if (!syncing) syncText.textContent = 'Sync Telemetry Now'; }, 1800);
-    }
-  }
-
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 170);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const cx = w / 2, cy = h / 2;
-  const R = Math.min(w, h) * 0.37;
-  const accent = FORMA.params.accent || '#38bdf8';
-  const dark = FORMA.theme === 'dark';
-
-  // Ambient idle beacon
-  const idleR = R + ((elapsed * 18) % 34);
-  const idleA = Math.max(0, 1 - (idleR - R) / 34) * 0.25;
-  ctx.strokeStyle = accent;
-  ctx.globalAlpha = idleA;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, idleR, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  // Interactive sync ripples
-  for (let i = ripples.length - 1; i >= 0; i--) {
-    ripples[i].r += dt * 78;
-    ripples[i].a -= dt * 0.9;
-    if (ripples[i].a <= 0) { ripples.splice(i, 1); continue; }
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = ripples[i].a;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ripples[i].r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-
-  // Segmented telemetry ring (24 segments, 84% = 20 lit)
-  const segs = 24;
-  for (let i = 0; i < segs; i++) {
-    const a0 = -Math.PI / 2 + (i / segs) * Math.PI * 2 + 0.04;
-    const a1 = -Math.PI / 2 + ((i + 1) / segs) * Math.PI * 2 - 0.04;
-    const lit = i < 20;
-    ctx.strokeStyle = lit ? accent : (dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,20,28,0.1)');
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, a0, a1);
-    ctx.stroke();
-  }
 });
 `,
       },
@@ -1738,649 +2646,893 @@ FORMA.createLoop(({ dt, elapsed }) => {
     section: 'app',
     titleZh: 'Kōhī · 精品手冲器物',
     titleEn: 'Kōhī · Specialty Pour-Over Craft',
-    summaryZh: '温暖极简的精品咖啡手冲四屏系统，包含同心水波闷蒸计时、产区风味雷达、动态粉水比萃取计算与感官品鉴笔记。',
-    summaryEn: 'A warm minimalist 4-screen specialty pour-over suite featuring concentric dripper ripples, origin flavor radar, dynamic 1:15 extraction calculator, and sensory tasting journal.',
+    summaryZh: '温暖极简的日式手冲咖啡四屏器物系统，包含陶瓷 V60 滤杯与玻璃分享壶实时萃取、洞石咖啡豆卡片堆、杯面等高线风味漩涡与动态液位杯。',
+    summaryEn: 'A serene minimalist 4-screen tactile pour-over suite featuring a ceramic V60 & borosilicate server pour animation, stacked travertine bean cards, topographic crema taste swirl, and living liquid level cup.',
     tags: ['4 屏套系', '咖啡生活', '温暖极简'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    accentColor: '#92400e',
+    accentColor: '#c8641b',
     params: [
-      { key: 'accent', labelZh: '烘焙铜色', labelEn: 'Roast Accent', type: 'color', defaultValue: '#92400e' },
+      { key: 'accent', labelZh: '烘焙铜色', labelEn: 'Roast Accent', type: 'color', defaultValue: '#c8641b' },
       { key: 'flow', labelZh: '水流波纹速率', labelEn: 'Pour Ripple Speed', type: 'range', defaultValue: 1, min: 0.5, max: 1.8, step: 0.1 },
     ],
     designNotes: {
-      intentZh: '模拟和纸与手工陶器的温润质感，将手冲注水、风味轮与粉水比转化为直观静谧的器物交互。',
-      intentEn: 'Evokes washi paper and ceramic craftsmanship, turning pour timing, flavor radars, and brew ratios into serene rituals.',
-      useCasesZh: ['精品咖啡小程序与会员点单', '蓝牙咖啡秤配套手冲 App', '烘焙工坊豆单品鉴档案'],
-      useCasesEn: ['Specialty coffee mini-programs', 'Bluetooth brew scale companion apps', 'Roastery tasting journals'],
-      engineeringZh: ['Canvas 俯视滤杯注水水波物理扩展与克重积分', '五轴风味雷达顶点插值动画与实时配比换算'],
-      engineeringEn: ['Top-down dripper ripple physics & live gram integration', '5-axis radar vertex morphing & real-time ratio math'],
+      intentZh: '以和纸米白、素烧白瓷与高硼硅玻璃折射光影构建静谧的器物手冲体验，去边框排版突出液流、烘焙豆与风味漩涡本身。',
+      intentEn: 'Pairs washi ivory, matte porcelain, and amber glass caustics in a borderless editorial layout where pour stream, roasted beans, and crema contours take center stage.',
+      useCasesZh: ['精品咖啡小程序与手冲器物品牌', '蓝牙咖啡秤配套手冲 App', '烘焙工坊豆单品鉴档案'],
+      useCasesEn: ['Specialty coffee craft brands', 'Bluetooth brew scale companion apps', 'Roastery tactile tasting journals'],
+      engineeringZh: ['Canvas 素烧陶瓷 V60 肋纹、硼硅玻璃折射与琥珀液流涟漪', '洞石光影豆堆卡片切换与交互式风味等高线液面'],
+      engineeringEn: ['Canvas matte ceramic V60 ribs, borosilicate server reflections & live amber stream', 'Travertine botanical-shadow bean deck & interactive topographic crema swirl'],
     },
     screens: [
-      // 01 Brew Timer & Flow
+      // 01 Pour-Over
       {
         index: '01',
-        titleZh: '手冲计时',
-        titleEn: 'Brew Timer & Flow',
-        subtitleZh: '俯视滤杯同心水波、闷蒸计时与实时克重',
-        subtitleEn: 'Pour-over dripper ripples, bloom timer & live gram scale',
+        titleZh: '手冲萃取',
+        titleEn: 'Pour-Over',
+        subtitleZh: '白瓷 V60 滤杯、玻璃分享壶实时注水与粉重控制',
+        subtitleEn: 'Ceramic V60 dripper, glass server amber pour & dose control',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KŌHĪ · V60 CERAMIC</div>
-      <div class="ios-title">Pour-Over</div>
-    </div>
-    <div class="ios-badge mono" id="phaseTag">POUR 2/3</div>
+<div class="kohi-screen k1-wrap">
+  <canvas id="brewCanvas"></canvas>
+  <header class="k1-head">
+    <div class="k1-title">Yirgacheffe</div>
+    <div class="k1-temp"><i class="k-dot"></i><span class="tabular">93°</span></div>
   </header>
-  <div class="ios-body">
-    <div class="dripper-card">
-      <canvas id="brewCanvas"></canvas>
-      <div class="tap-note mono">TAP DRIPPER TO POUR PULSE</div>
-    </div>
-    <div class="scale-row">
-      <div class="scale-box">
-        <span class="sc-lbl">TIMER</span>
-        <b class="sc-val mono" id="timeTxt">01:24</b>
-      </div>
-      <div class="scale-box">
-        <span class="sc-lbl">WEIGHT</span>
-        <b class="sc-val mono"><span id="gramTxt">162.4</span><small>g</small></b>
+  <div class="k1-spacer" id="pourTap"></div>
+  <div class="k1-bottom">
+    <div class="k1-weight-row">
+      <div class="k1-grams tabular"><span id="gramTxt">240</span>g</div>
+      <div class="k1-dose">
+        <button id="doseDown" class="k-step tactile" aria-label="Decrease dose">−</button>
+        <span class="tabular" id="doseTxt">15g</span>
+        <button id="doseUp" class="k-step tactile" aria-label="Increase dose">+</button>
       </div>
     </div>
-    <div class="brew-actions">
-      <button id="brewToggle" class="brew-primary tactile">Pause Brew</button>
-      <button id="brewReset" class="brew-sec tactile">Reset</button>
-    </div>
+    <button id="pourBtn" class="k1-bar tactile">
+      <div id="pourFill" class="k1-bar-fill"></div>
+      <span class="k1-bar-lbl"><i class="k-dot"></i><span id="pourLabel">Pouring</span></span>
+    </button>
   </div>
-  ${buildTabbar(0, ['Brew', 'Origins', 'Ratio', 'Journal'], KOHI_ICONS)}
+  ${buildKohiNav(0)}
 </div>`,
         css: `
 ${KOHI_THEME_CSS}
-.dripper-card {
-  position: relative; flex: 1; min-height: 215px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
+#brewCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
 }
-#brewCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.tap-note {
-  position: absolute; bottom: 9px; left: 0; right: 0; text-align: center;
-  font-size: 8.5px; color: var(--app-muted); letter-spacing: 0.1em; pointer-events: none;
+.k1-head {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
 }
-.scale-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.scale-box {
-  padding: 11px 13px; border-radius: 16px;
+.k1-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
+.k1-temp {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px;
   background: var(--app-surface); border: 1px solid var(--app-line);
+  box-shadow: 0 3px 10px rgba(28, 20, 12, 0.05);
+  font-size: 9.5px; font-weight: 600;
 }
-.sc-lbl { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--app-muted); }
-.sc-val { display: block; font-size: 22px; font-weight: 600; margin-top: 2px; letter-spacing: -0.02em; }
-.sc-val small { font-size: 12px; color: var(--app-muted); margin-left: 2px; }
-.brew-actions { display: grid; grid-template-columns: 1fr 74px; gap: 8px; flex-shrink: 0; }
-.brew-primary {
-  padding: 11px; border-radius: 14px; border: none;
-  background: var(--accent); color: #fffaf3; font-size: 12px; font-weight: 600;
+.k-dot {
+  width: 4.5px; height: 4.5px; border-radius: 50%;
+  background: #df7d24; display: inline-block;
 }
-.brew-sec {
-  padding: 11px; border-radius: 14px; border: 1px solid var(--app-line);
-  background: var(--app-surface); color: var(--app-ink); font-size: 12px; font-weight: 600;
+.k1-spacer { position: relative; z-index: 3; flex: 1; cursor: pointer; }
+.k1-bottom {
+  position: relative; z-index: 4;
+  display: flex; flex-direction: column; gap: 11px;
+  margin-bottom: 12px; flex-shrink: 0;
+}
+.k1-weight-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.k1-grams { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.k1-dose { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; }
+.k-step {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--app-line); background: var(--app-surface-2);
+  color: var(--app-ink); font-size: 13px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.k1-bar {
+  position: relative; width: 100%; height: 36px; border-radius: 999px;
+  border: none; background: #1e1611; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+.k1-bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 82%;
+  background: linear-gradient(90deg, #52280d 0%, #7d4119 100%);
+  pointer-events: none;
+}
+.k1-bar-lbl {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #fff8f0; font-size: 10.5px; font-weight: 600;
 }
 `,
         js: `
 const canvas = document.getElementById('brewCanvas');
 const ctx = canvas.getContext('2d');
-const timeTxt = document.getElementById('timeTxt');
 const gramTxt = document.getElementById('gramTxt');
-const phaseTag = document.getElementById('phaseTag');
-const brewToggle = document.getElementById('brewToggle');
-const brewReset = document.getElementById('brewReset');
+const doseTxt = document.getElementById('doseTxt');
+const pourBtn = document.getElementById('pourBtn');
+const pourFill = document.getElementById('pourFill');
+const pourLabel = document.getElementById('pourLabel');
+const pourTap = document.getElementById('pourTap');
 
-let running = true;
-let brewSec = 68;
-let grams = 148;
-const ripples = [{ r: 10, a: 0.8 }, { r: 32, a: 0.45 }];
+let dose = 15;
+let pouring = true;
+let progress = 0.84;
+const ripples = [{ r: 4, a: 0.85 }, { r: 14, a: 0.45 }];
 
-brewToggle.addEventListener('click', () => {
-  running = !running;
-  brewToggle.textContent = running ? 'Pause Brew' : 'Resume Brew';
-});
-brewReset.addEventListener('click', () => {
-  brewSec = 0; grams = 0; running = true;
-  brewToggle.textContent = 'Pause Brew';
-  ripples.push({ r: 6, a: 0.9 });
-});
-canvas.addEventListener('pointerdown', () => {
-  ripples.push({ r: 6, a: 0.95 });
-  grams = Math.min(240, grams + 6.5);
-});
+function syncDose() {
+  doseTxt.textContent = dose + 'g';
+  gramTxt.textContent = String(dose * 16);
+}
+document.getElementById('doseDown').addEventListener('click', () => { dose = Math.max(10, dose - 1); syncDose(); });
+document.getElementById('doseUp').addEventListener('click', () => { dose = Math.min(24, dose + 1); syncDose(); });
+function togglePour() {
+  pouring = !pouring;
+  pourLabel.textContent = pouring ? 'Pouring' : 'Paused';
+}
+pourBtn.addEventListener('click', togglePour);
+pourTap.addEventListener('click', () => ripples.push({ r: 3, a: 0.95 }));
 
-let spawnAcc = 0;
+let ripAcc = 0;
 FORMA.createLoop(({ dt, elapsed }) => {
   const flow = Number(FORMA.params.flow || 1);
-  if (running) {
-    brewSec += dt;
-    if (brewSec > 165) { brewSec = 0; grams = 0; }
-    grams = Math.min(240, (brewSec / 150) * 240);
-    spawnAcc += dt * flow;
-    if (spawnAcc > 0.85) {
-      spawnAcc = 0;
-      ripples.push({ r: 6, a: 0.85 });
-    }
+  if (pouring) {
+    progress += dt * 0.035 * flow;
+    if (progress > 0.96) progress = 0.56;
+    ripAcc += dt * flow;
+    if (ripAcc > 0.72) { ripAcc = 0; ripples.push({ r: 3, a: 0.9 }); }
   }
-
-  const mm = String(Math.floor(brewSec / 60)).padStart(2, '0');
-  const ss = String(Math.floor(brewSec % 60)).padStart(2, '0');
-  timeTxt.textContent = mm + ':' + ss;
-  gramTxt.textContent = grams.toFixed(1);
-  phaseTag.textContent = brewSec < 40 ? 'BLOOM' : brewSec < 105 ? 'POUR 2/3' : 'DRAWDOWN';
+  pourFill.style.width = (progress * 100).toFixed(1) + '%';
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 200);
+  const w = Math.max(rect.width, 240), h = Math.max(rect.height, 500);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h / 2 - 4;
-  const R = Math.min(w, h) * 0.37;
-  const accent = FORMA.params.accent || '#92400e';
   const dark = FORMA.theme === 'dark';
+  ctx.fillStyle = dark ? '#120f0d' : '#faf7f2';
+  ctx.fillRect(0, 0, w, h);
 
-  // Ceramic outer rim
-  ctx.fillStyle = dark ? '#241e1a' : '#f2ece2';
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(34,27,22,0.12)';
-  ctx.lineWidth = 1.5;
+  // Soft warm golden light wash in upper right
+  const sun = ctx.createRadialGradient(w * 0.76, h * 0.14, 12, w * 0.68, h * 0.24, w * 0.92);
+  sun.addColorStop(0, dark ? 'rgba(220,140,68,0.16)' : 'rgba(245,204,152,0.42)');
+  sun.addColorStop(0.55, dark ? 'rgba(220,140,68,0.05)' : 'rgba(248,225,192,0.16)');
+  sun.addColorStop(1, 'rgba(250,247,242,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, w, h * 0.65);
+
+  const cx = w * 0.475;
+  const coneTopY = h * 0.315;
+  const coneBotY = h * 0.435;
+  const serverTopY = h * 0.455;
+  const serverBotY = h * 0.635;
+  const srvW = w * 0.34;
+
+  // 1. Soft floor shadow under glass carafe
+  const sh = ctx.createRadialGradient(cx, serverBotY + 5, 6, cx, serverBotY + 5, srvW * 0.95);
+  sh.addColorStop(0, dark ? 'rgba(0,0,0,0.65)' : 'rgba(62,40,20,0.20)');
+  sh.addColorStop(0.58, dark ? 'rgba(0,0,0,0.25)' : 'rgba(62,40,20,0.07)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
   ctx.beginPath();
-  ctx.arc(cx, cy, R + 12, 0, Math.PI * 2);
+  ctx.ellipse(cx, serverBotY + 6, srvW * 0.88, 12, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // 2. Delicate rising steam wisps above V60
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const sx = cx + (i - 1) * 16;
+    const phase = (elapsed * 0.55 + i * 0.33) % 1;
+    const alpha = Math.sin(phase * Math.PI) * (dark ? 0.16 : 0.28);
+    ctx.strokeStyle = 'rgba(255,252,246,' + alpha.toFixed(3) + ')';
+    ctx.lineWidth = 4 + phase * 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sx, coneTopY - 4 - phase * 18);
+    ctx.bezierCurveTo(
+      sx - 7 + Math.sin(elapsed * 1.4 + i) * 4, coneTopY - 20 - phase * 22,
+      sx + 7, coneTopY - 36 - phase * 24,
+      sx - 2, coneTopY - 50 - phase * 26
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 3. Borosilicate Glass Carafe C-handle (right side)
+  ctx.save();
+  ctx.strokeStyle = dark ? 'rgba(235,230,224,0.34)' : 'rgba(130,122,114,0.34)';
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx + srvW * 0.49, serverTopY + 12);
+  ctx.bezierCurveTo(
+    cx + srvW * 0.88, serverTopY + 10,
+    cx + srvW * 0.88, serverBotY - 14,
+    cx + srvW * 0.52, serverBotY - 16
+  );
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Carafe glass body path (reused for clipping liquid + outer stroke)
+  function carafePath() {
+    ctx.beginPath();
+    ctx.moveTo(cx - srvW * 0.54, serverTopY);
+    ctx.lineTo(cx - srvW * 0.45, serverTopY + 6);
+    ctx.quadraticCurveTo(cx - srvW * 0.56, serverBotY - 16, cx - srvW * 0.47, serverBotY - 4);
+    ctx.quadraticCurveTo(cx - srvW * 0.40, serverBotY + 5, cx, serverBotY + 5);
+    ctx.quadraticCurveTo(cx + srvW * 0.40, serverBotY + 5, cx + srvW * 0.47, serverBotY - 4);
+    ctx.quadraticCurveTo(cx + srvW * 0.56, serverBotY - 16, cx + srvW * 0.46, serverTopY + 4);
+    ctx.lineTo(cx + srvW * 0.48, serverTopY);
+    ctx.closePath();
+  }
+
+  // Translucent glass background tint
+  ctx.save();
+  carafePath();
+  const glassTint = ctx.createLinearGradient(cx - srvW * 0.5, 0, cx + srvW * 0.5, 0);
+  glassTint.addColorStop(0, dark ? 'rgba(255,255,255,0.12)' : 'rgba(220,215,208,0.34)');
+  glassTint.addColorStop(0.22, 'rgba(255,255,255,0.06)');
+  glassTint.addColorStop(0.8, 'rgba(255,255,255,0.05)');
+  glassTint.addColorStop(1, dark ? 'rgba(255,255,255,0.14)' : 'rgba(210,204,196,0.36)');
+  ctx.fillStyle = glassTint;
+  ctx.fill();
+  ctx.clip();
+
+  // 5. Brewed Amber-Chestnut Coffee inside glass server
+  const liqH = (serverBotY - serverTopY) * (0.44 + progress * 0.24);
+  const liqY = serverBotY + 4 - liqH;
+  const liqG = ctx.createLinearGradient(0, liqY, 0, serverBotY + 5);
+  liqG.addColorStop(0, '#c6681e');
+  liqG.addColorStop(0.28, '#933e0d');
+  liqG.addColorStop(0.75, '#5b2207');
+  liqG.addColorStop(1, '#a94f14'); // warm bottom glass caustic bounce
+  ctx.fillStyle = liqG;
+  ctx.fillRect(cx - srvW, liqY, srvW * 2, liqH + 6);
+
+  // Subtle vertical specular glass highlights on left/right walls over liquid
+  ctx.fillStyle = 'rgba(255,250,242,0.28)';
+  ctx.fillRect(cx - srvW * 0.41, serverTopY + 6, 4, serverBotY - serverTopY - 12);
+  ctx.fillStyle = 'rgba(255,250,242,0.18)';
+  ctx.fillRect(cx + srvW * 0.35, serverTopY + 6, 3, serverBotY - serverTopY - 12);
+
+  // Coffee meniscus surface ellipse + expanding golden ripples
+  ctx.fillStyle = '#cf7426';
+  ctx.beginPath();
+  ctx.ellipse(cx, liqY, srvW * 0.48, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    ripples[i].r += dt * 19 * flow;
+    ripples[i].a -= dt * 0.85 * flow;
+    if (ripples[i].a <= 0 || ripples[i].r > srvW * 0.42) { ripples.splice(i, 1); continue; }
+    ctx.strokeStyle = 'rgba(255, 224, 178,' + ripples[i].a.toFixed(3) + ')';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(cx, liqY, ripples[i].r, ripples[i].r * 0.26, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Live amber coffee stream dripping from V60 tip into carafe
+  if (pouring) {
+    const streamW = 2.4 + Math.sin(elapsed * 9) * 0.35;
+    const stG = ctx.createLinearGradient(0, coneBotY + 12, 0, liqY);
+    stG.addColorStop(0, '#7c340b');
+    stG.addColorStop(0.55, '#c46319');
+    stG.addColorStop(1, '#e8933c');
+    ctx.strokeStyle = stG;
+    ctx.lineWidth = streamW;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, coneBotY + 11);
+    ctx.lineTo(cx, liqY);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Crisp outer borosilicate glass outline
+  carafePath();
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(110,100,90,0.26)';
+  ctx.lineWidth = 1.3;
   ctx.stroke();
 
-  // Spiral ceramic ribs
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(34,27,22,0.07)';
-  ctx.lineWidth = 1.2;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * (R + 10), cy + Math.sin(a) * (R + 10));
-    ctx.quadraticCurveTo(cx + Math.cos(a + 0.35) * (R * 0.7), cy + Math.sin(a + 0.35) * (R * 0.7), cx + Math.cos(a + 0.5) * (R * 0.4), cy + Math.sin(a + 0.5) * (R * 0.4));
-    ctx.stroke();
-  }
-
-  // Coffee bed crema pool
-  const bed = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
-  bed.addColorStop(0, '#c68b53');
-  bed.addColorStop(0.55, accent);
-  bed.addColorStop(1, '#3b2112');
-  ctx.fillStyle = bed;
+  // 6. Matte White Ceramic V60 Flange Disc
+  const flW = srvW * 0.56;
+  ctx.fillStyle = dark ? '#3a342e' : '#dcd5c9';
   ctx.beginPath();
-  ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+  ctx.ellipse(cx, coneBotY + 12, flW, 6.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const flTop = ctx.createLinearGradient(cx - flW, coneBotY + 8, cx + flW, coneBotY + 8);
+  flTop.addColorStop(0, dark ? '#d8d0c4' : '#f3eee6');
+  flTop.addColorStop(0.45, '#ffffff');
+  flTop.addColorStop(1, dark ? '#a69d90' : '#ddd5c8');
+  ctx.fillStyle = flTop;
+  ctx.beginPath();
+  ctx.ellipse(cx, coneBotY + 9, flW, 5.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Expanding ripples clipped to coffee bed
+  // 7. Ribbed Matte Ceramic V60 Cone Dripper
+  const topW = srvW * 0.62;
+  const botW = srvW * 0.25;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, R - 3, 0, Math.PI * 2);
+  ctx.moveTo(cx - topW, coneTopY);
+  ctx.lineTo(cx - botW, coneBotY + 8);
+  ctx.ellipse(cx, coneBotY + 8, botW, 4, 0, Math.PI, 0, true);
+  ctx.lineTo(cx + topW, coneTopY);
+  ctx.closePath();
+
+  const cerG = ctx.createLinearGradient(cx - topW, 0, cx + topW, 0);
+  cerG.addColorStop(0, '#dbd3c6');
+  cerG.addColorStop(0.24, '#f7f3ec');
+  cerG.addColorStop(0.48, '#ede7dd');
+  cerG.addColorStop(0.76, '#d6cec1');
+  cerG.addColorStop(1, '#c5bbb0');
+  ctx.fillStyle = cerG;
+  ctx.fill();
+
+  // Subtle sculptural horizontal ceramic lathe bands / ribs
   ctx.clip();
-  for (let i = ripples.length - 1; i >= 0; i--) {
-    ripples[i].r += dt * 36 * flow;
-    ripples[i].a -= dt * 0.42 * flow;
-    if (ripples[i].a <= 0 || ripples[i].r > R) { ripples.splice(i, 1); continue; }
-    ctx.strokeStyle = 'rgba(255, 244, 226,' + ripples[i].a.toFixed(3) + ')';
-    ctx.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) {
+    const ry = coneTopY + 10 + i * 11;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(130,118,104,0.14)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, ripples[i].r, 0, Math.PI * 2);
+    ctx.ellipse(cx, ry, topW * (1 - i * 0.08), 5.5, 0, 0.1, Math.PI - 0.1);
     ctx.stroke();
   }
-
-  // Orbiting kettle pour dot
-  const pa = elapsed * 1.4 * flow;
-  const px = cx + Math.cos(pa) * (R * 0.32);
-  const py = cy + Math.sin(pa) * (R * 0.32);
-  ctx.fillStyle = '#fff7eb';
-  ctx.shadowColor = '#fff7eb';
-  ctx.shadowBlur = 8;
-  ctx.beginPath();
-  ctx.arc(px, py, 3.6, 0, Math.PI * 2);
-  ctx.fill();
   ctx.restore();
+
+  // Ceramic cone top rim + recessed warm interior
+  ctx.fillStyle = '#d3c8b8';
+  ctx.beginPath();
+  ctx.ellipse(cx, coneTopY, topW, 6.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#f8f5ef';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
 });
 `,
       },
-      // 02 Bean Origin Catalog
+      // 02 Beans Deck
       {
         index: '02',
-        titleZh: '豆单风味',
-        titleEn: 'Bean Origin Catalog',
-        subtitleZh: '精品产区豆单与交互式五轴风味雷达',
-        subtitleEn: 'Editorial roast cards with morphing flavor radar',
+        titleZh: '豆单卡片',
+        titleEn: 'Beans Deck',
+        subtitleZh: '洞石光影与烘焙咖啡豆立体卡堆切换',
+        subtitleEn: 'Stacked travertine stone bean cards with botanical sunlight shadows',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KŌHĪ · ROASTERY</div>
-      <div class="ios-title">Origin Catalog</div>
+<div class="kohi-screen">
+  <header class="k2-head">
+    <div class="k2-title">Beans</div>
+    <div class="k2-dots" id="deckDots">
+      <i class="on"></i><i></i><i></i><i></i>
     </div>
-    <div class="ios-badge mono" id="elevBadge">2,150M</div>
   </header>
-  <div class="ios-body">
-    <div class="radar-card">
-      <canvas id="radarCanvas"></canvas>
-      <div class="origin-notes mono" id="originNotes">Jasmine · Bergamot · White Peach</div>
-    </div>
-    <div class="bean-list">
-      <button class="bean-card tactile active" data-bean="0">
-        <div>
-          <div class="bean-name">Ethiopia Yirgacheffe</div>
-          <div class="bean-meta mono">Washed · Light Roast · 2,150m</div>
-        </div>
-        <span class="bean-score mono">91.5</span>
-      </button>
-      <button class="bean-card tactile" data-bean="1">
-        <div>
-          <div class="bean-name">Panama Boquete Geisha</div>
-          <div class="bean-meta mono">Natural · Nordic Light · 1,850m</div>
-        </div>
-        <span class="bean-score mono">94.0</span>
-      </button>
-      <button class="bean-card tactile" data-bean="2">
-        <div>
-          <div class="bean-name">Kenya Nyeri AA</div>
-          <div class="bean-meta mono">Double Washed · Medium-Light · 1,920m</div>
-        </div>
-        <span class="bean-score mono">90.2</span>
-      </button>
+  <div class="k2-deck" id="beanDeck">
+    <div class="deck-back"></div>
+    <div class="deck-front" id="deckFront">
+      <canvas id="beansCanvas"></canvas>
     </div>
   </div>
-  ${buildTabbar(1, ['Brew', 'Origins', 'Ratio', 'Journal'], KOHI_ICONS)}
+  <div class="k2-foot">
+    <div>
+      <div class="k2-name" id="beanName">Yirgacheffe</div>
+      <div class="k2-spec tabular" id="beanSpec">93° · 1:16</div>
+    </div>
+    <button id="nextBtn" class="k2-next tactile">Next →</button>
+  </div>
+  ${buildKohiNav(1)}
 </div>`,
         css: `
 ${KOHI_THEME_CSS}
-.radar-card {
-  position: relative; flex: 1; min-height: 185px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  padding-bottom: 10px; overflow: hidden;
-}
-#radarCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.origin-notes { position: relative; z-index: 2; font-size: 9.5px; color: var(--accent); font-weight: 600; }
-.bean-list { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
-.bean-card {
+.k2-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 12px; border-radius: 15px;
-  background: var(--app-surface); border: 1.5px solid var(--app-line);
-  color: var(--app-ink); text-align: left;
+  flex-shrink: 0;
 }
-.bean-card.active { border-color: var(--accent); }
-.bean-name { font-size: 12.5px; font-weight: 600; }
-.bean-meta { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
-.bean-score {
-  font-size: 11px; font-weight: 700; color: var(--accent);
-  padding: 4px 7px; border-radius: 8px; background: var(--app-surface-2);
+.k2-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
+.k2-dots { display: flex; align-items: center; gap: 4px; }
+.k2-dots i {
+  width: 4px; height: 4px; border-radius: 999px;
+  background: var(--app-muted); opacity: 0.45;
+  transition: width 220ms ease, opacity 220ms ease, background-color 220ms ease;
+}
+.k2-dots i.on { width: 13px; background: var(--app-ink); opacity: 1; }
+.k2-deck {
+  position: relative; flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  margin: 10px 0;
+}
+.deck-back {
+  position: absolute; width: 206px; height: 214px; border-radius: 22px;
+  background: linear-gradient(145deg, #c8bfb0 0%, #b3a796 100%);
+  transform: rotate(6.5deg) translate(9px, 4px);
+  box-shadow: 0 12px 26px rgba(32, 24, 16, 0.10);
+}
+.deck-front {
+  position: relative; z-index: 2; width: 212px; height: 220px;
+  border-radius: 22px; overflow: hidden; cursor: pointer;
+  box-shadow: 0 18px 36px rgba(32, 24, 16, 0.16), 0 3px 8px rgba(32, 24, 16, 0.08);
+  transition: transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  will-change: transform;
+}
+#beansCanvas { width: 100%; height: 100%; display: block; }
+.k2-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.k2-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+.k2-spec { font-size: 9.5px; color: var(--app-muted); margin-top: 2px; }
+.k2-next {
+  padding: 8px 15px; border-radius: 999px; border: none;
+  background: var(--kohi-dark); color: var(--app-bg);
+  font-size: 10.5px; font-weight: 600;
 }
 `,
         js: `
-const canvas = document.getElementById('radarCanvas');
+const canvas = document.getElementById('beansCanvas');
 const ctx = canvas.getContext('2d');
-const originNotes = document.getElementById('originNotes');
-const elevBadge = document.getElementById('elevBadge');
-const cards = Array.from(document.querySelectorAll('.bean-card'));
+const deckFront = document.getElementById('deckFront');
+const beanName = document.getElementById('beanName');
+const beanSpec = document.getElementById('beanSpec');
+const nextBtn = document.getElementById('nextBtn');
+const dots = Array.from(document.querySelectorAll('#deckDots i'));
 
-const AXES = ['Floral', 'Citrus', 'Sweet', 'Body', 'Clarity'];
-const BEANS = [
-  { elev: '2,150M', notes: 'Jasmine · Bergamot · White Peach', v: [0.92, 0.85, 0.78, 0.52, 0.90] },
-  { elev: '1,850M', notes: 'Orange Blossom · Honey · Oolong', v: [0.98, 0.76, 0.95, 0.62, 0.96] },
-  { elev: '1,920M', notes: 'Blackcurrant · Hibiscus · Cane Sugar', v: [0.64, 0.96, 0.82, 0.84, 0.78] }
+const ORIGINS = [
+  { name: 'Yirgacheffe', spec: '93° · 1:16', roast: ['#744a2a', '#4a2b15', '#2a160a'], seed: 11 },
+  { name: 'Boquete Geisha', spec: '92° · 1:17', roast: ['#855732', '#58361b', '#331c0c'], seed: 27 },
+  { name: 'Kenya Nyeri AA', spec: '94° · 1:15', roast: ['#613b20', '#3d2210', '#211006'], seed: 43 },
+  { name: 'Huila Pink', spec: '91° · 1:16', roast: ['#6d4325', '#462712', '#261308'], seed: 59 },
 ];
-let active = 0;
-const cur = [...BEANS[0].v];
+let idx = 0;
+const flipSpring = new FORMA.Spring(0, { stiffness: 190, damping: 18 });
 const idle = FORMA.createIdleController(stage, 4400);
-let lastFlip = 0;
+let lastAuto = 0;
 
-function pickBean(i) {
-  active = i;
-  cards.forEach((c, idx) => c.classList.toggle('active', idx === i));
-  originNotes.textContent = BEANS[i].notes;
-  elevBadge.textContent = BEANS[i].elev;
+function rand(s) {
+  const x = Math.sin(s * 127.1) * 43758.5453;
+  return x - Math.floor(x);
 }
-cards.forEach((c) => c.addEventListener('click', () => { idle.markInput(); pickBean(Number(c.dataset.bean)); }));
+
+function showOrigin(nextIdx) {
+  idx = nextIdx % ORIGINS.length;
+  beanName.textContent = ORIGINS[idx].name;
+  beanSpec.textContent = ORIGINS[idx].spec;
+  dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  flipSpring.snap(-14);
+  flipSpring.set(0);
+}
+nextBtn.addEventListener('click', () => { idle.markInput(); showOrigin(idx + 1); });
+deckFront.addEventListener('click', () => { idle.markInput(); showOrigin(idx + 1); });
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle && elapsed - lastFlip > 3.6) {
-    lastFlip = elapsed;
-    pickBean((active + 1) % BEANS.length);
+  if (idle.idle && elapsed - lastAuto > 4.2) {
+    lastAuto = elapsed;
+    showOrigin(idx + 1);
   }
-  const k = 1 - Math.exp(-dt * 6);
-  for (let i = 0; i < 5; i++) cur[i] = FORMA.lerp(cur[i], BEANS[active].v[i], k);
+  const tilt = flipSpring.step(dt);
+  const breatheRot = Math.sin(elapsed * 0.7) * 0.7;
+  deckFront.style.transform = 'rotate(' + (tilt * 0.25 + breatheRot).toFixed(2) + 'deg) translateX(' + tilt.toFixed(1) + 'px)';
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 180), h = Math.max(rect.height, 160);
+  const w = Math.max(rect.width, 190), h = Math.max(rect.height, 190);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h * 0.45;
-  const R = Math.min(w, h) * 0.31;
-  const accent = FORMA.params.accent || '#92400e';
-  const dark = FORMA.theme === 'dark';
+  // 1. Honed warm travertine stone slab surface
+  const stone = ctx.createLinearGradient(0, 0, w, h);
+  stone.addColorStop(0, '#e3dbd0');
+  stone.addColorStop(0.45, '#d5cab9');
+  stone.addColorStop(1, '#c6b8a4');
+  ctx.fillStyle = stone;
+  ctx.fillRect(0, 0, w, h);
 
-  // Rings
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(34,27,22,0.1)';
-  ctx.lineWidth = 1;
-  [0.35, 0.68, 1].forEach((f) => {
+  // Subtle horizontal sedimentary travertine veins
+  for (let i = 0; i < 16; i++) {
+    const y = (i / 16) * h + rand(i + 3) * 8;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,252,245,0.22)' : 'rgba(130,115,96,0.12)';
+    ctx.lineWidth = 1.5 + rand(i + 9) * 3;
     ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
-      const x = cx + Math.cos(a) * R * f, y = cy + Math.sin(a) * R * f;
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(w * 0.35, y + 4, w * 0.65, y - 3, w, y + 2);
+    ctx.stroke();
+  }
+
+  // Diagonal warm window sunlight band + soft botanical leaf shadow
+  const light = ctx.createLinearGradient(w * 0.15, 0, w * 0.85, h);
+  light.addColorStop(0, 'rgba(92,78,62,0.14)');
+  light.addColorStop(0.32, 'rgba(255,248,236,0.38)');
+  light.addColorStop(0.68, 'rgba(255,246,232,0.24)');
+  light.addColorStop(1, 'rgba(84,68,52,0.22)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, w, h);
+
+  // Soft dappled afternoon botanical leaf shadow in top-left corner
+  const drift = Math.sin(elapsed * 0.7) * 2.5;
+  ctx.save();
+  ctx.filter = 'blur(5px)';
+  ctx.fillStyle = 'rgba(78,62,46,0.16)';
+  ctx.beginPath();
+  ctx.moveTo(-6 + drift, -4);
+  ctx.quadraticCurveTo(28 + drift, 18, 62 + drift, 42);
+  ctx.quadraticCurveTo(42 + drift, 52, 16 + drift, 36);
+  ctx.quadraticCurveTo(38 + drift, 62, 52 + drift, 76);
+  ctx.quadraticCurveTo(22 + drift, 74, -4 + drift, 44);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 2. Cluster of ~24 photorealistic 3D roasted Arabica coffee beans
+  const o = ORIGINS[idx];
+  const count = 24;
+  for (let i = 0; i < count; i++) {
+    const s = o.seed + i * 7.3;
+    const rad = Math.sqrt(rand(s)) * w * 0.34;
+    const ang = rand(s + 1.4) * Math.PI * 2;
+    const bx = w * 0.5 + Math.cos(ang) * rad;
+    const by = h * 0.52 + Math.sin(ang) * rad * 0.96;
+    const rot = rand(s + 2.8) * Math.PI * 2;
+    const rx = 7.4 + rand(s + 4.1) * 2.2;
+    const ry = rx * 0.68;
+
+    ctx.save();
+    ctx.translate(bx, by);
+    // Directional cast shadow on stone
+    ctx.fillStyle = 'rgba(42, 28, 16, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(3.5, 4.2, rx * 0.96, ry * 0.9, rot, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3D roasted bean body
+    ctx.rotate(rot);
+    const bg = ctx.createRadialGradient(-rx * 0.28, -ry * 0.32, 1, 0, 0, rx * 1.15);
+    bg.addColorStop(0, o.roast[0]);
+    bg.addColorStop(0.55, o.roast[1]);
+    bg.addColorStop(1, o.roast[2]);
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Characteristic curved S-center crease + chaff highlight
+    ctx.strokeStyle = 'rgba(20, 10, 4, 0.72)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.78, 0.4);
+    ctx.bezierCurveTo(-rx * 0.25, -1.6, rx * 0.25, 1.6, rx * 0.78, -0.4);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(222, 178, 132, 0.32)';
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.65, -0.5);
+    ctx.bezierCurveTo(-rx * 0.2, -2.2, rx * 0.2, 0.9, rx * 0.65, -1.0);
+    ctx.stroke();
+    ctx.restore();
+  }
+});
+`,
+      },
+      // 03 Taste Swirl
+      {
+        index: '03',
+        titleZh: '风味漩涡',
+        titleEn: 'Taste Swirl',
+        subtitleZh: '白瓷杯俯视等高线风味液面与拖拽探针',
+        subtitleEn: 'Overhead porcelain cup with interactive topographic crema swirl',
+        html: `
+<div class="kohi-screen">
+  <header class="k3-head">
+    <div class="k3-title">Taste</div>
+    <div class="k3-origin">Yirgacheffe</div>
+  </header>
+  <div class="k3-stage">
+    <div class="porcelain-cup" id="cupRing">
+      <canvas id="swirlCanvas"></canvas>
+    </div>
+  </div>
+  <div class="k3-foot">
+    <div class="k3-note" id="noteTxt">Floral</div>
+    <div class="k3-spec tabular" id="tasteSpec">93° · 1:16</div>
+  </div>
+  ${buildKohiNav(2)}
+</div>`,
+        css: `
+${KOHI_THEME_CSS}
+.k3-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-shrink: 0;
+}
+.k3-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
+.k3-origin { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.k3-stage {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+}
+.porcelain-cup {
+  position: relative; width: 204px; height: 204px;
+  border-radius: 50%; padding: 6.5px;
+  background: linear-gradient(145deg, #ffffff 0%, #efebe4 100%);
+  box-shadow: 0 22px 44px rgba(38, 24, 12, 0.14), 0 4px 10px rgba(38, 24, 12, 0.06);
+  cursor: grab; touch-action: none;
+}
+#swirlCanvas {
+  width: 100%; height: 100%; border-radius: 50%; display: block;
+}
+.k3-foot {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.k3-note { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.k3-spec { font-size: 11px; font-weight: 600; color: var(--kohi-accent); }
+`,
+        js: `
+const cupRing = document.getElementById('cupRing');
+const canvas = document.getElementById('swirlCanvas');
+const ctx = canvas.getContext('2d');
+const noteTxt = document.getElementById('noteTxt');
+const tasteSpec = document.getElementById('tasteSpec');
+
+const pxS = new FORMA.Spring(-0.22, { stiffness: 160, damping: 20 });
+const pyS = new FORMA.Spring(-0.24, { stiffness: 160, damping: 20 });
+const idle = FORMA.createIdleController(stage, 3600);
+let dragging = false;
+
+const REGIONS = [
+  { name: 'Floral', spec: '93° · 1:16', x: -0.25, y: -0.25 },
+  { name: 'Bergamot', spec: '92° · 1:17', x: 0.28, y: -0.22 },
+  { name: 'Wild Honey', spec: '93° · 1:15', x: 0.02, y: 0.06 },
+  { name: 'Velvet Peach', spec: '91° · 1:16', x: -0.26, y: 0.28 },
+  { name: 'Dark Cacao', spec: '94° · 1:14', x: 0.26, y: 0.26 },
+];
+
+function setFromPointer(e) {
+  const r = cupRing.getBoundingClientRect();
+  let nx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
+  let ny = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
+  const dist = Math.hypot(nx, ny);
+  if (dist > 0.68) { nx = (nx / dist) * 0.68; ny = (ny / dist) * 0.68; }
+  pxS.set(nx);
+  pyS.set(ny);
+}
+cupRing.addEventListener('pointerdown', (e) => { dragging = true; cupRing.setPointerCapture(e.pointerId); idle.markInput(); setFromPointer(e); });
+cupRing.addEventListener('pointermove', (e) => { if (dragging) setFromPointer(e); });
+cupRing.addEventListener('pointerup', () => { dragging = false; });
+
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (idle.idle) {
+    pxS.set(-0.20 + Math.cos(elapsed * 0.65) * 0.26);
+    pyS.set(-0.18 + Math.sin(elapsed * 0.52) * 0.24);
+  }
+  const px = pxS.step(dt), py = pyS.step(dt);
+
+  // Find nearest sensory region
+  let best = REGIONS[0], bestD = 99;
+  for (const reg of REGIONS) {
+    const d = Math.hypot(px - reg.x, py - reg.y);
+    if (d < bestD) { bestD = d; best = reg; }
+  }
+  noteTxt.textContent = best.name;
+  tasteSpec.textContent = best.spec;
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(rect.width, 160), h = Math.max(rect.height, 160);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cx = w / 2, cy = h / 2, R = w / 2;
+  const rx = cx + px * R * 0.72;
+  const ry = cy + py * R * 0.72;
+
+  // Velvety chestnut-to-espresso crema radial fill centered softly toward probe
+  const crema = ctx.createRadialGradient(rx * 0.65 + cx * 0.35, ry * 0.65 + cy * 0.35, 6, cx, cy, R);
+  crema.addColorStop(0, '#c88c42');
+  crema.addColorStop(0.38, '#9d6224');
+  crema.addColorStop(0.76, '#6e3b14');
+  crema.addColorStop(1, '#3e1e08');
+  ctx.fillStyle = crema;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle inner porcelain cup shadow
+  const rimSh = ctx.createRadialGradient(cx, cy, R * 0.76, cx, cy, R);
+  rimSh.addColorStop(0, 'rgba(0,0,0,0)');
+  rimSh.addColorStop(1, 'rgba(20,9,2,0.42)');
+  ctx.fillStyle = rimSh;
+  ctx.fillRect(0, 0, w, h);
+
+  // Organic topographic swirl contour lines warped smoothly around probe
+  const rings = 7;
+  for (let k = 1; k <= rings; k++) {
+    const baseR = (k / (rings + 0.5)) * R * 1.05;
+    ctx.strokeStyle = 'rgba(255, 240, 214,' + (0.28 - k * 0.024).toFixed(3) + ')';
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    const steps = 64;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const wobble =
+        Math.sin(a * 3 + elapsed * 0.7 + k * 0.9) * (4 + k * 1.1) +
+        Math.cos(a * 2 - elapsed * 0.45 + px * 2) * (5 + k * 0.8);
+      const r = baseR + wobble;
+      const ox = FORMA.lerp(rx, cx, k / (rings + 1));
+      const oy = FORMA.lerp(ry, cy, k / (rings + 1));
+      const x = ox + Math.cos(a) * r;
+      const y = oy + Math.sin(a) * r;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
     ctx.stroke();
-  });
-
-  // Labels & spokes
-  ctx.font = '600 9px -apple-system, sans-serif';
-  ctx.fillStyle = dark ? '#a6988b' : '#7c6f63';
-  ctx.textAlign = 'center';
-  for (let i = 0; i < 5; i++) {
-    const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
-    ctx.stroke();
-    ctx.fillText(AXES[i], cx + Math.cos(a) * (R + 17), cy + Math.sin(a) * (R + 15) + 3);
   }
 
-  // Polygon
+  // Crisp floating white circular reticle probe
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = 1.6;
+  ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  ctx.shadowBlur = 6;
   ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
-    const pulse = 1 + Math.sin(elapsed * 2 + i) * 0.015;
-    const x = cx + Math.cos(a) * R * cur[i] * pulse;
-    const y = cy + Math.sin(a) * R * cur[i] * pulse;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = accent + '36';
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 2;
+  ctx.arc(rx, ry, 11.5, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.restore();
 });
 `,
       },
-      // 03 Extraction Ratio
-      {
-        index: '03',
-        titleZh: '萃取配比',
-        titleEn: 'Extraction Ratio',
-        subtitleZh: '1:15 黄金粉水比滑块与分段注水演算',
-        subtitleEn: 'Interactive 1:15 ratio slider recalculating dose & pour stages',
-        html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KŌHĪ · FORMULA</div>
-      <div class="ios-title">Brew Ratio</div>
-    </div>
-    <div class="ios-badge mono">93°C · FINE-MED</div>
-  </header>
-  <div class="ios-body">
-    <div class="ratio-hero">
-      <div class="ratio-big tabular">1 : <span id="ratioNum">15</span></div>
-      <div class="ratio-sub mono" id="yieldSub">16g Coffee → 240 ml Water</div>
-      <div class="dose-row">
-        <button id="doseDown" class="dose-btn tactile">−</button>
-        <span class="mono" id="doseLabel">Dose 16 g</span>
-        <button id="doseUp" class="dose-btn tactile">+</button>
-      </div>
-      <div id="ratioTrack" class="r-track tactile">
-        <div id="ratioFill" class="r-fill"></div>
-        <div id="ratioThumb" class="r-thumb"></div>
-      </div>
-      <div class="r-ticks mono"><span>1:12 Bold</span><span>1:15 Gold</span><span>1:18 Tea</span></div>
-    </div>
-    <div class="stages-card">
-      <div class="st-title">WATER STAGES</div>
-      <div class="st-bar"><i id="s1" style="width:20%"></i><i id="s2" style="width:45%"></i><i id="s3" style="width:35%"></i></div>
-      <div class="st-list mono">
-        <div><span>01 Bloom (0:40)</span><b id="w1">48 ml</b></div>
-        <div><span>02 Body Pour (1:15)</span><b id="w2">108 ml</b></div>
-        <div><span>03 Clarity Finish (2:15)</span><b id="w3">84 ml</b></div>
-      </div>
-    </div>
-  </div>
-  ${buildTabbar(2, ['Brew', 'Origins', 'Ratio', 'Journal'], KOHI_ICONS)}
-</div>`,
-        css: `
-${KOHI_THEME_CSS}
-.ratio-hero {
-  flex: 1; padding: 18px 15px 14px; border-radius: 22px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-}
-.ratio-big { font-size: 42px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-.ratio-sub { font-size: 10.5px; color: var(--accent); margin-top: 6px; font-weight: 600; }
-.dose-row {
-  margin: 14px 0 16px; display: flex; align-items: center; gap: 14px;
-  font-size: 11px; color: var(--app-muted);
-}
-.dose-btn {
-  width: 30px; height: 30px; border-radius: 999px;
-  border: 1px solid var(--app-line); background: var(--app-surface-2);
-  color: var(--app-ink); font-size: 16px;
-}
-.r-track {
-  position: relative; width: 100%; height: 22px; border-radius: 999px;
-  background: var(--app-surface-2); touch-action: none;
-}
-.r-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); opacity: 0.88; }
-.r-thumb {
-  position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%;
-  background: #ffffff; border: 1.5px solid rgba(0,0,0,0.16);
-  transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-}
-.r-ticks {
-  width: 100%; display: flex; justify-content: space-between;
-  font-size: 8.5px; color: var(--app-muted); margin-top: 6px;
-}
-.stages-card {
-  padding: 13px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  flex-shrink: 0;
-}
-.st-title { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--app-muted); margin-bottom: 8px; }
-.st-bar { display: flex; gap: 4px; height: 7px; margin-bottom: 10px; }
-.st-bar i { display: block; border-radius: 999px; background: var(--accent); }
-.st-bar i:nth-child(1) { opacity: 0.45; }
-.st-bar i:nth-child(2) { opacity: 0.78; }
-.st-bar i:nth-child(3) { opacity: 1; }
-.st-list { display: flex; flex-direction: column; gap: 6px; font-size: 10.5px; }
-.st-list div { display: flex; justify-content: space-between; }
-.st-list span { color: var(--app-muted); }
-`,
-        js: `
-const ratioNum = document.getElementById('ratioNum');
-const yieldSub = document.getElementById('yieldSub');
-const doseLabel = document.getElementById('doseLabel');
-const ratioTrack = document.getElementById('ratioTrack');
-const ratioFill = document.getElementById('ratioFill');
-const ratioThumb = document.getElementById('ratioThumb');
-const w1 = document.getElementById('w1');
-const w2 = document.getElementById('w2');
-const w3 = document.getElementById('w3');
-
-let dose = 16;
-const ratioSpring = new FORMA.Spring(15, { stiffness: 240, damping: 24 });
-const idle = FORMA.createIdleController(stage, 3600);
-
-function render(rVal) {
-  const r = Math.round(rVal * 2) / 2;
-  const total = Math.round(dose * r);
-  const b = Math.round(dose * 3);
-  const p2 = Math.round((total - b) * 0.56);
-  const p3 = Math.max(0, total - b - p2);
-  ratioNum.textContent = r % 1 === 0 ? String(r) : r.toFixed(1);
-  yieldSub.textContent = dose + 'g Coffee → ' + total + ' ml Water';
-  doseLabel.textContent = 'Dose ' + dose + ' g';
-  w1.textContent = b + ' ml';
-  w2.textContent = p2 + ' ml';
-  w3.textContent = p3 + ' ml';
-  const pct = FORMA.clamp((rVal - 12) / 6, 0, 1) * 100;
-  ratioFill.style.width = pct.toFixed(1) + '%';
-  ratioThumb.style.left = FORMA.clamp(pct, 6, 94).toFixed(1) + '%';
-}
-
-document.getElementById('doseDown').addEventListener('click', () => { idle.markInput(); dose = Math.max(12, dose - 1); });
-document.getElementById('doseUp').addEventListener('click', () => { idle.markInput(); dose = Math.min(24, dose + 1); });
-
-let dragging = false;
-function setFromPointer(e) {
-  const rect = ratioTrack.getBoundingClientRect();
-  const t = FORMA.clamp((e.clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
-  ratioSpring.set(12 + t * 6);
-}
-ratioTrack.addEventListener('pointerdown', (e) => { dragging = true; ratioTrack.setPointerCapture(e.pointerId); idle.markInput(); setFromPointer(e); });
-ratioTrack.addEventListener('pointermove', (e) => { if (dragging) setFromPointer(e); });
-ratioTrack.addEventListener('pointerup', () => { dragging = false; });
-
-FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) {
-    ratioSpring.set(15 + Math.sin(elapsed * 0.7) * 1.4);
-  }
-  render(ratioSpring.step(dt));
-});
-`,
-      },
-      // 04 Tasting Journal
+      // 04 Living Cup
       {
         index: '04',
-        titleZh: '品鉴笔记',
-        titleEn: 'Tasting Journal',
-        subtitleZh: '酸质 / 甜感 / 醇厚度感官滑块与风味标签',
-        subtitleEn: 'Sensory slider cards with live tasting profile tags',
+        titleZh: '动态液位',
+        titleEn: 'Living Cup',
+        subtitleZh: '极简浮动液位器皿与多杯份量即时换算',
+        subtitleEn: 'Floating minimalist liquid vessel card & live multi-cup scaler',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">KŌHĪ · CUPPING LOG</div>
-      <div class="ios-title">Tasting Notes</div>
-    </div>
-    <div class="ios-badge mono" id="cupScore">89.5 PTS</div>
+<div class="kohi-screen">
+  <header class="k4-head">
+    <div class="k4-title">Cup</div>
+    <div class="k4-origin">Yirgacheffe</div>
   </header>
-  <div class="ios-body">
-    <div class="tags-card">
-      <div class="tags-head">LIVE SENSORY PROFILE</div>
-      <div class="tag-wrap" id="tagWrap">
-        <span class="t-tag on" data-t="0">Bergamot</span>
-        <span class="t-tag on" data-t="1">Wild Honey</span>
-        <span class="t-tag on" data-t="2">Silky Tea</span>
-        <span class="t-tag" data-t="3">Dark Cacao</span>
-        <span class="t-tag on" data-t="4">Jasmine</span>
-      </div>
+  <div class="k4-stage">
+    <div class="cup-card" id="cupCard">
+      <div class="cup-grams tabular"><span id="cupGrams">240</span>g</div>
+      <canvas id="liqCanvas"></canvas>
+      <div class="cup-state" id="cupState">Pouring</div>
     </div>
-    <div class="sliders-card">
-      <div class="s-row" data-idx="0">
-        <div class="s-top"><span>Acidity · 酸质</span><b class="mono" id="sv0">8.6</b></div>
-        <div class="s-bar tactile"><div class="s-fill" id="sf0"></div></div>
-      </div>
-      <div class="s-row" data-idx="1">
-        <div class="s-top"><span>Sweetness · 甜感</span><b class="mono" id="sv1">9.1</b></div>
-        <div class="s-bar tactile"><div class="s-fill" id="sf1"></div></div>
-      </div>
-      <div class="s-row" data-idx="2">
-        <div class="s-top"><span>Body · 醇厚度</span><b class="mono" id="sv2">7.4</b></div>
-        <div class="s-bar tactile"><div class="s-fill" id="sf2"></div></div>
-      </div>
-    </div>
-    <button id="saveBtn" class="save-btn tactile">Log Cupping Entry</button>
   </div>
-  ${buildTabbar(3, ['Brew', 'Origins', 'Ratio', 'Journal'], KOHI_ICONS)}
+  <div class="k4-foot">
+    <div class="k4-count" id="cupCount">2 Cups</div>
+    <button id="addCupBtn" class="k4-add tactile">+ Add Cup</button>
+  </div>
+  ${buildKohiNav(3)}
 </div>`,
         css: `
 ${KOHI_THEME_CSS}
-.tags-card {
-  padding: 13px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+.k4-head {
+  display: flex; align-items: baseline; justify-content: space-between;
   flex-shrink: 0;
 }
-.tags-head { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--app-muted); margin-bottom: 9px; }
-.tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-.t-tag {
-  font-size: 10.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-  background: var(--app-surface-2); color: var(--app-muted);
-  transition: all 180ms ease;
+.k4-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.03em; }
+.k4-origin { font-size: 10px; color: var(--app-muted); font-weight: 500; }
+.k4-stage {
+  flex: 1; display: flex; align-items: center; justify-content: center;
 }
-.t-tag.on { background: var(--accent); color: #fffaf3; }
-.sliders-card {
-  flex: 1; padding: 14px; border-radius: 20px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
-  display: flex; flex-direction: column; justify-content: space-around;
+.cup-card {
+  position: relative; width: 166px; height: 248px;
+  border-radius: 26px; background: var(--app-surface);
+  box-shadow: 0 22px 44px rgba(32, 20, 10, 0.11), 0 3px 10px rgba(32, 20, 10, 0.05);
+  border: 1px solid var(--app-line);
+  overflow: hidden; cursor: pointer;
 }
-.s-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 7px; }
-.s-top b { color: var(--accent); }
-.s-bar {
-  position: relative; height: 14px; border-radius: 999px;
-  background: var(--app-surface-2); overflow: hidden; touch-action: none;
+.cup-grams {
+  position: relative; z-index: 3; text-align: center;
+  margin-top: 26px; font-size: 30px; font-weight: 700;
+  letter-spacing: -0.045em; line-height: 1;
 }
-.s-fill { height: 100%; border-radius: 999px; background: var(--accent); opacity: 0.88; }
-.save-btn {
-  padding: 12px; border-radius: 14px; border: none;
-  background: var(--app-ink); color: var(--app-bg);
-  font-size: 12px; font-weight: 600; flex-shrink: 0;
+#liqCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.cup-state {
+  position: absolute; bottom: 16px; left: 0; right: 0; z-index: 3;
+  text-align: center; font-size: 9.5px; font-weight: 600;
+  color: rgba(255, 246, 236, 0.92); letter-spacing: 0.02em;
+}
+.k4-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.k4-count { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.k4-add {
+  padding: 8px 14px; border-radius: 999px; border: none;
+  background: var(--kohi-dark); color: var(--app-bg);
+  font-size: 10px; font-weight: 600;
 }
 `,
         js: `
-const vals = [8.6, 9.1, 7.4];
-const springs = vals.map((v) => new FORMA.Spring(v, { stiffness: 230, damping: 24 }));
-const rows = Array.from(document.querySelectorAll('.s-row'));
-const tags = Array.from(document.querySelectorAll('.t-tag'));
-const cupScore = document.getElementById('cupScore');
-const saveBtn = document.getElementById('saveBtn');
-const idle = FORMA.createIdleController(stage, 3800);
+const canvas = document.getElementById('liqCanvas');
+const ctx = canvas.getContext('2d');
+const cupGrams = document.getElementById('cupGrams');
+const cupCount = document.getElementById('cupCount');
+const cupState = document.getElementById('cupState');
+const addCupBtn = document.getElementById('addCupBtn');
+const cupCard = document.getElementById('cupCard');
 
-rows.forEach((row) => {
-  const idx = Number(row.dataset.idx);
-  const bar = row.querySelector('.s-bar');
-  let down = false;
-  const setFrom = (e) => {
-    const r = bar.getBoundingClientRect();
-    const ratio = FORMA.clamp((e.clientX - r.left) / Math.max(r.width, 1), 0.1, 1);
-    springs[idx].set(4 + ratio * 6);
-  };
-  bar.addEventListener('pointerdown', (e) => { down = true; bar.setPointerCapture(e.pointerId); idle.markInput(); setFrom(e); });
-  bar.addEventListener('pointermove', (e) => { if (down) setFrom(e); });
-  bar.addEventListener('pointerup', () => { down = false; });
-});
+let cups = 2;
+const levelSpring = new FORMA.Spring(0.42, { stiffness: 110, damping: 14 });
+const gramSpring = new FORMA.Spring(240, { stiffness: 150, damping: 20 });
+const splashSpring = new FORMA.Spring(0, { stiffness: 180, damping: 10 });
 
-saveBtn.addEventListener('click', () => {
-  idle.markInput();
-  saveBtn.textContent = 'Saved to Roastery Log ✓';
-  setTimeout(() => { saveBtn.textContent = 'Log Cupping Entry'; }, 1600);
-});
+function bumpCup() {
+  cups = cups >= 4 ? 1 : cups + 1;
+  cupCount.textContent = cups === 1 ? '1 Cup' : cups + ' Cups';
+  gramSpring.set(cups * 120);
+  levelSpring.set(0.24 + cups * 0.12);
+  splashSpring.impulse(10);
+  cupState.textContent = cups === 4 ? 'Carafe Full' : 'Pouring';
+}
+addCupBtn.addEventListener('click', bumpCup);
+cupCard.addEventListener('click', bumpCup);
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  if (idle.idle) {
-    springs[0].set(8.3 + Math.sin(elapsed * 0.65) * 0.7);
-    springs[1].set(8.9 + Math.sin(elapsed * 0.55 + 1) * 0.6);
-    springs[2].set(7.5 + Math.sin(elapsed * 0.6 + 2.2) * 1.1);
+  const flow = Number(FORMA.params.flow || 1);
+  const lvl = FORMA.clamp(levelSpring.step(dt), 0.15, 0.78);
+  const gVal = gramSpring.step(dt);
+  const splash = splashSpring.step(dt);
+  cupGrams.textContent = String(Math.round(gVal));
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(rect.width, 140), h = Math.max(rect.height, 200);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
-  const cur = springs.map((s) => s.step(dt));
-  cur.forEach((v, i) => {
-    document.getElementById('sv' + i).textContent = v.toFixed(1);
-    document.getElementById('sf' + i).style.width = FORMA.clamp(((v - 4) / 6) * 100, 10, 100).toFixed(1) + '%';
-  });
-  const total = (65 + (cur[0] + cur[1] + cur[2]) * 0.96).toFixed(1);
-  cupScore.textContent = total + ' PTS';
-  tags[0].classList.toggle('on', cur[0] > 7.8);
-  tags[1].classList.toggle('on', cur[1] > 8.0);
-  tags[2].classList.toggle('on', cur[2] < 8.1);
-  tags[3].classList.toggle('on', cur[2] >= 8.1);
-  tags[4].classList.toggle('on', cur[0] + cur[1] > 16.5);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const baseY = h * (1 - lvl);
+  const amp = 4.2 + Math.abs(splash) * 0.7;
+
+  // Rear translucent warm golden crema wave
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 4) {
+    const y = baseY - 3 + Math.sin((x / w) * Math.PI * 2.2 - elapsed * 1.9 * flow + 1.2) * (amp * 0.85);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(222, 134, 52, 0.45)';
+  ctx.fill();
+
+  // Front rich amber-to-espresso coffee liquid wave
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 3) {
+    const y = baseY + Math.sin((x / w) * Math.PI * 2.0 + elapsed * 2.4 * flow) * amp;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  const liqG = ctx.createLinearGradient(0, baseY - 8, 0, h);
+  liqG.addColorStop(0, '#dc7b28');
+  liqG.addColorStop(0.28, '#9f4614');
+  liqG.addColorStop(0.72, '#5a2208');
+  liqG.addColorStop(1, '#311104');
+  ctx.fillStyle = liqG;
+  ctx.fill();
 });
 `,
       },
@@ -2395,677 +3547,1197 @@ FORMA.createLoop(({ dt, elapsed }) => {
     section: 'app',
     titleZh: 'Vektor · 极简纯电车控',
     titleEn: 'Vektor · Minimalist Pure EV Control',
-    summaryZh: '面向 800V 旗舰纯电车型的黑曜石暗黑四屏车控套件，涵盖矩阵车灯雕塑主控、双温区全景气流、底盘超充能量流与 3D 钛金 UWB 车钥匙。',
-    summaryEn: 'An obsidian dark 4-screen EV control suite featuring volumetric headlight vehicle control, dual-zone panoramic airflow, 800V chassis supercharging, and a tilting 3D titanium UWB key.',
+    summaryZh: '面向 800V 旗舰纯电轿跑的黑曜石四屏车控套件，涵盖俯视液态银车身与体积车灯、特写座舱全景气流、侧视 800V 分段超充与 3D 钛金 UWB 车钥匙。',
+    summaryEn: 'An obsidian dark 4-screen EV control suite featuring a liquid-silver GT coupe with volumetric headlights, macro cabin airflow & seat heating, 800V side-profile supercharging, and a 3D titanium UWB key fob.',
     tags: ['4 屏套系', '新能源汽车', '暗黑质感'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
-    accentColor: '#0284c7',
+    accentColor: '#38bdf8',
     params: [
-      { key: 'accent', labelZh: '电感蓝主色', labelEn: 'Electric Accent', type: 'color', defaultValue: '#0284c7' },
+      { key: 'accent', labelZh: '电感蓝主色', labelEn: 'Electric Accent', type: 'color', defaultValue: '#38bdf8' },
       { key: 'beam', labelZh: '光效能量强度', labelEn: 'Energy Intensity', type: 'range', defaultValue: 1, min: 0.4, max: 1.6, step: 0.05 },
     ],
     designNotes: {
-      intentZh: '以极暗炭黑金属层与体积光束突出新能源硬件秩序，将锁车、空调流线、超充与 UWB 钥匙浓缩为可单手掌控的卡片。',
-      intentEn: 'Combines matte carbon depth with volumetric lighting so locks, airflow, charging, and UWB proximity feel unmistakably automotive.',
-      useCasesZh: ['新能源汽车车主 App 主控', '车联网微信小程序', '800V 超充桩交互大屏与移动端'],
-      useCasesEn: ['EV companion mobile apps', 'Connected-vehicle mini-programs', 'Supercharging telemetry clients'],
-      engineeringZh: ['Canvas 车灯体积光锥与底盘电芯能量粒子流', '指针驱动 3D 倾斜金属反光与 UWB 雷达波纹'],
-      engineeringEn: ['Volumetric headlight beams & chassis battery particle flow', 'Pointer-tilted metallic key specular sweep & UWB proximity radar'],
+      intentZh: '以纯粹黑曜石底板衬托液态银轿跑曲面高光与冰蓝体积光束，极简无字图标胶囊导航让车控焦点完全回归硬件雕塑。',
+      intentEn: 'Pairs pure OLED obsidian with liquid-silver automotive body reflections and volumetric ice-blue lighting anchored by a minimal icon-only dock.',
+      useCasesZh: ['新能源汽车车主 App 主控', '旗舰纯电轿跑车联网客户端', '800V 超充与 UWB 数字钥匙系统'],
+      useCasesEn: ['Flagship EV companion apps', 'Connected-vehicle mobile suites', '800V supercharging & UWB digital key clients'],
+      engineeringZh: ['Canvas 液态银轿跑俯视/侧视雕塑着色、体积光锥与 10 辐轮毂', '全景座舱气流流线、可拖拽充电上限标尺与 3D 钛金钥匙 UWB 轨道'],
+      engineeringEn: ['Canvas liquid-silver top/side GT coupe shading, volumetric beams & 10-spoke wheels', 'Cabin airflow streamlines, draggable 800V cap marker & 3D titanium key UWB orbit'],
     },
     screens: [
-      // 01 Vehicle & Headlights
+      // 01 Cockpit
       {
         index: '01',
         titleZh: '车辆主控',
-        titleEn: 'Vehicle & Headlights',
-        subtitleZh: '黑曜石车身轮廓、体积车灯与 584km 续航',
-        subtitleEn: 'Obsidian EV silhouette, volumetric headlights & 584 km range',
+        titleEn: 'Cockpit',
+        subtitleZh: '液态银俯视轿跑、冰蓝矩阵车灯与 486km 续航',
+        subtitleEn: 'Liquid-silver top-down GT coupe, volumetric headlights & 486 km range',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VEKTOR · 01 GT</div>
-      <div class="ios-title">584 <small style="font-size:12px;color:var(--app-muted);font-weight:500">km</small></div>
+<div class="ev-screen e1-wrap">
+  <canvas id="evCanvas"></canvas>
+  <header class="e1-head">
+    <div class="e1-range tabular">486<small>km</small></div>
+    <div class="e1-soc">
+      <svg class="bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></svg>
+      <span class="tabular">82%</span>
+      <span class="mini-bat"><i></i></span>
     </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span id="lockBadge" class="mono">LOCKED</span></div>
   </header>
-  <div class="ios-body">
-    <div class="ev-stage">
-      <canvas id="evCanvas"></canvas>
-      <div class="ev-meta mono"><span>SOC 86%</span><span>PARKED · 21°C</span></div>
-    </div>
-    <div class="ev-actions">
-      <button id="btnLock" class="ev-btn tactile active"><span>Lock</span></button>
-      <button id="btnLights" class="ev-btn tactile active"><span>Lights</span></button>
-      <button id="btnTrunk" class="ev-btn tactile"><span>Trunk</span></button>
-      <button id="btnFlash" class="ev-btn tactile"><span>Flash</span></button>
-    </div>
+  <div class="e1-spacer" id="carTap"></div>
+  <div class="e1-ctrls">
+    <button id="btnLock" class="e-cir tactile active" aria-label="Toggle Lock">
+      <svg viewBox="0 0 24 24"><rect x="6" y="10.5" width="12" height="9.5" rx="2.5"/><path id="lockArc" d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+    </button>
+    <button id="btnClim" class="e-temp-pill tactile">
+      <i class="c-dot"></i>
+      <span class="tabular" id="climVal">20.5°</span>
+    </button>
+    <button id="btnTrunk" class="e-cir tactile" aria-label="Toggle Trunk">
+      <svg viewBox="0 0 24 24"><path d="M4 15h14l2-5-5-2-2 3H5z"/><path d="M15 8l2-3"/></svg>
+    </button>
   </div>
-  ${buildTabbar(0, ['Vehicle', 'Climate', 'Charge', 'Key'], VEKTOR_ICONS)}
+  ${buildVektorDock(0)}
 </div>`,
         css: `
 ${VEKTOR_THEME_CSS}
-.ev-stage {
-  position: relative; flex: 1; min-height: 255px;
-  border-radius: 24px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: flex-end;
+#evCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.e1-head {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
 }
-#evCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-.ev-meta {
-  position: relative; z-index: 2; width: 100%; padding: 11px 14px;
-  display: flex; justify-content: space-between;
-  font-size: 9.5px; color: var(--app-muted); pointer-events: none;
+.e1-range { font-size: 22px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.e1-range small { font-size: 9.5px; color: var(--app-muted); margin-left: 3px; font-weight: 400; }
+.e1-soc {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(14, 24, 34, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  font-size: 9px; font-weight: 600; color: #e2f2fc;
 }
-.ev-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; flex-shrink: 0; }
-.ev-btn {
-  height: 52px; border-radius: 15px; border: 1.5px solid var(--app-line);
-  background: var(--app-surface); color: var(--app-ink);
-  font-size: 10.5px; font-weight: 600;
+.e1-soc .bolt { width: 9px; height: 9px; fill: var(--ev-blue); stroke: none; }
+.mini-bat {
+  width: 14px; height: 7px; border-radius: 2px;
+  border: 1px solid rgba(56, 189, 248, 0.5); padding: 1px; display: inline-flex;
 }
-.ev-btn.active { border-color: var(--accent); background: var(--app-surface-2); color: var(--accent); }
+.mini-bat i { width: 82%; height: 100%; border-radius: 1px; background: var(--ev-blue); display: block; }
+.e1-spacer { position: relative; z-index: 3; flex: 1; cursor: pointer; }
+.e1-ctrls {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.e-cir {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(20, 24, 31, 0.86); color: #dce5f0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.e-cir svg {
+  width: 13.5px; height: 13.5px; stroke: currentColor; fill: none;
+  stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+}
+.e-cir.active { border-color: rgba(56, 189, 248, 0.45); color: #ffffff; }
+.e-temp-pill {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(20, 24, 31, 0.86); color: #f4f7fb;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 500;
+}
+.c-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: var(--ev-blue); box-shadow: 0 0 7px var(--ev-blue); }
 `,
         js: `
 const canvas = document.getElementById('evCanvas');
 const ctx = canvas.getContext('2d');
-const lockBadge = document.getElementById('lockBadge');
+const carTap = document.getElementById('carTap');
 const btnLock = document.getElementById('btnLock');
-const btnLights = document.getElementById('btnLights');
+const btnClim = document.getElementById('btnClim');
 const btnTrunk = document.getElementById('btnTrunk');
-const btnFlash = document.getElementById('btnFlash');
+const climVal = document.getElementById('climVal');
 
 let locked = true;
-let lightsOn = true;
 let trunkOpen = false;
-const beamSpring = new FORMA.Spring(1, { stiffness: 180, damping: 22 });
+let cabinT = 20.5;
+const beamSpring = new FORMA.Spring(1, { stiffness: 170, damping: 20 });
 const pulses = [];
 
 btnLock.addEventListener('click', () => {
   locked = !locked;
   btnLock.classList.toggle('active', locked);
-  lockBadge.textContent = locked ? 'LOCKED' : 'UNLOCKED';
-  pulses.push({ r: 22, a: 0.9 });
+  beamSpring.snap(1.45); beamSpring.set(1);
+  pulses.push({ r: 30, a: 0.85 });
 });
-btnLights.addEventListener('click', () => {
-  lightsOn = !lightsOn;
-  btnLights.classList.toggle('active', lightsOn);
-  beamSpring.set(lightsOn ? 1 : 0);
+btnClim.addEventListener('click', () => {
+  cabinT = cabinT >= 22.5 ? 19.5 : cabinT + 1.0;
+  climVal.textContent = cabinT.toFixed(1) + '°';
 });
 btnTrunk.addEventListener('click', () => {
   trunkOpen = !trunkOpen;
   btnTrunk.classList.toggle('active', trunkOpen);
-  pulses.push({ r: 26, a: 0.7 });
+  pulses.push({ r: 28, a: 0.7 });
 });
-btnFlash.addEventListener('click', () => {
-  beamSpring.snap(1.45);
-  beamSpring.set(lightsOn ? 1 : 0);
-  pulses.push({ r: 18, a: 0.95 });
+carTap.addEventListener('click', () => {
+  beamSpring.snap(1.55); beamSpring.set(1);
+  pulses.push({ r: 24, a: 0.9 });
 });
-canvas.addEventListener('click', () => btnLights.click());
+
+function drawTopDownGT(ctx, cx, cy, s, elapsed, beam, accent, bMul, trunkOpen) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+
+  // 1. Feathered volumetric ice-blue matrix headlight beams projecting forward
+  if (beam > 0.02) {
+    const fl = 1 + Math.sin(elapsed * 2.0) * 0.03;
+    ctx.save();
+    ctx.filter = 'blur(5px)';
+    [-38, 38].forEach((dx) => {
+      const g = ctx.createRadialGradient(dx, -114, 2, dx * 1.12, -165, 68 * fl);
+      g.addColorStop(0, 'rgba(218, 246, 255,' + Math.min(0.9, 0.72 * beam * bMul).toFixed(3) + ')');
+      g.addColorStop(0.38, 'rgba(56, 189, 248,' + Math.min(0.55, 0.34 * beam * bMul).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(dx * 1.06, -152, 13 * fl, 48 * fl, dx < 0 ? -0.1 : 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // 2. Ground contact shadow
+  const sh = ctx.createRadialGradient(0, 6, 24, 0, 6, 148);
+  sh.addColorStop(0, 'rgba(0,0,0,0.92)');
+  sh.addColorStop(0.75, 'rgba(0,0,0,0.45)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath();
+  ctx.ellipse(0, 8, 76, 142, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Slender aerodynamic side mirrors
+  ctx.fillStyle = '#9aa3b0';
+  ctx.beginPath();
+  ctx.ellipse(-57, -38, 12, 4.2, -0.22, 0, Math.PI * 2);
+  ctx.ellipse(57, -38, 12, 4.2, 0.22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4. Sculpted GT Fastback Liquid-Silver Body Silhouette
+  function bodyPath() {
+    ctx.beginPath();
+    ctx.moveTo(0, -128);
+    // Front nose & muscular front wheel arch right
+    ctx.bezierCurveTo(28, -128, 48, -114, 52, -88);
+    ctx.bezierCurveTo(56, -64, 53, -38, 50, -14);
+    // Sculpted waist into wide rear GT haunch right
+    ctx.bezierCurveTo(49, 14, 57, 46, 56, 78);
+    ctx.bezierCurveTo(55, 108, 38, 125, 0, 126);
+    // Mirror left side
+    ctx.bezierCurveTo(-38, 125, -55, 108, -56, 78);
+    ctx.bezierCurveTo(-57, 46, -49, 14, -50, -14);
+    ctx.bezierCurveTo(-53, -38, -56, -64, -52, -88);
+    ctx.bezierCurveTo(-48, -114, -28, -128, 0, -128);
+    ctx.closePath();
+  }
+
+  ctx.save();
+  bodyPath();
+  const silverG = ctx.createLinearGradient(-58, 0, 58, 0);
+  silverG.addColorStop(0, '#3a414c');
+  silverG.addColorStop(0.14, '#c4cbd4');
+  silverG.addColorStop(0.28, '#eef2f7');
+  silverG.addColorStop(0.46, '#9ca5b2');
+  silverG.addColorStop(0.56, '#7a8391');
+  silverG.addColorStop(0.75, '#dce2ea');
+  silverG.addColorStop(0.89, '#a5aebc');
+  silverG.addColorStop(1, '#313742');
+  ctx.fillStyle = silverG;
+  ctx.fill();
+
+  // Vertical studio specular sweep across hood & rear deck
+  const vSpec = ctx.createLinearGradient(0, -128, 0, 128);
+  vSpec.addColorStop(0, 'rgba(255,255,255,0.28)');
+  vSpec.addColorStop(0.25, 'rgba(255,255,255,0.06)');
+  vSpec.addColorStop(0.55, 'rgba(10,14,22,0.22)');
+  vSpec.addColorStop(0.85, 'rgba(255,255,255,0.20)');
+  vSpec.addColorStop(1, 'rgba(10,14,22,0.45)');
+  ctx.fillStyle = vSpec;
+  ctx.fill();
+
+  // Sculpted hood crease lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(-25, -116); ctx.quadraticCurveTo(-31, -82, -26, -54);
+  ctx.moveTo(25, -116); ctx.quadraticCurveTo(31, -82, 26, -54);
+  ctx.stroke();
+
+  // Outer body hairline rim
+  bodyPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // 5. Dark Tinted Teardrop Panoramic Glass Canopy
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, -64);
+  ctx.bezierCurveTo(28, -64, 40, -48, 38, -22);
+  ctx.bezierCurveTo(37, 14, 34, 58, 25, 86);
+  ctx.bezierCurveTo(18, 97, -18, 97, -25, 86);
+  ctx.bezierCurveTo(-34, 58, -37, 14, -38, -22);
+  ctx.bezierCurveTo(-40, -48, -28, -64, 0, -64);
+  ctx.closePath();
+
+  const glassG = ctx.createLinearGradient(-34, -60, 34, 90);
+  glassG.addColorStop(0, '#10151d');
+  glassG.addColorStop(0.32, '#2a3340');
+  glassG.addColorStop(0.55, '#0b0e14');
+  glassG.addColorStop(0.82, '#1f2732');
+  glassG.addColorStop(1, '#090c11');
+  ctx.fillStyle = glassG;
+  ctx.fill();
+  ctx.clip();
+
+  // Subtle interior cockpit console + seats visible beneath smoked glass
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.beginPath();
+  ctx.roundRect(-24, -14, 18, 34, 6);
+  ctx.roundRect(6, -14, 18, 34, 6);
+  ctx.fill();
+  // Warm subtle driver seat glow
+  const seatG = ctx.createRadialGradient(-15, 4, 2, -15, 4, 22);
+  seatG.addColorStop(0, 'rgba(249,115,22,0.42)');
+  seatG.addColorStop(1, 'rgba(249,115,22,0)');
+  ctx.fillStyle = seatG;
+  ctx.fillRect(-38, -24, 48, 56);
+
+  // Curved glass roof specular streak
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-22, -52);
+  ctx.bezierCurveTo(-28, -14, -26, 36, -18, 76);
+  ctx.stroke();
+  ctx.restore();
+
+  // Crisp bright metallic canopy frame
+  ctx.strokeStyle = 'rgba(235,242,250,0.42)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -64);
+  ctx.bezierCurveTo(28, -64, 40, -48, 38, -22);
+  ctx.bezierCurveTo(37, 14, 34, 58, 25, 86);
+  ctx.bezierCurveTo(18, 97, -18, 97, -25, 86);
+  ctx.bezierCurveTo(-34, 58, -37, 14, -38, -22);
+  ctx.bezierCurveTo(-40, -48, -28, -64, 0, -64);
+  ctx.stroke();
+
+  // 6. Front Matrix LED Corner Blades
+  ctx.save();
+  ctx.strokeStyle = '#e0f4ff';
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 10 * beam;
+  ctx.beginPath();
+  ctx.moveTo(-45, -104); ctx.quadraticCurveTo(-39, -114, -30, -118);
+  ctx.moveTo(45, -104); ctx.quadraticCurveTo(39, -114, 30, -118);
+  ctx.stroke();
+  ctx.restore();
+
+  // 7. Full-Width Glowing Crimson Rear LED Tail-Light Bar
+  ctx.save();
+  ctx.strokeStyle = trunkOpen ? '#ff6b7d' : '#f43f5e';
+  ctx.lineWidth = trunkOpen ? 3.4 : 2.6;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#f43f5e';
+  ctx.shadowBlur = trunkOpen ? 18 : 11;
+  ctx.beginPath();
+  ctx.moveTo(-40, 113);
+  ctx.quadraticCurveTo(0, 121, 40, 113);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
 
 FORMA.createLoop(({ dt, elapsed }) => {
-  const beam = FORMA.clamp(beamSpring.step(dt), 0, 1.5);
+  const beam = FORMA.clamp(beamSpring.step(dt), 0.2, 1.6);
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 220);
+  const w = Math.max(rect.width, 240), h = Math.max(rect.height, 500);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h * 0.54;
-  const accent = FORMA.params.accent || '#0284c7';
+  ctx.fillStyle = '#030508';
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.48;
+  const accent = FORMA.params.accent || '#38bdf8';
   const bMul = Number(FORMA.params.beam || 1);
 
-  // Lock/unlock acoustic pulses
+  // Subtle floor atmospheric aura
+  const aura = ctx.createRadialGradient(cx, cy, 18, cx, cy, w * 0.62);
+  aura.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, w, h);
+
+  // Expanding lock/flash acoustic rings
   for (let i = pulses.length - 1; i >= 0; i--) {
-    pulses[i].r += dt * 110;
+    pulses[i].r += dt * 130;
     pulses[i].a -= dt * 1.1;
     if (pulses[i].a <= 0) { pulses.splice(i, 1); continue; }
     ctx.strokeStyle = accent;
     ctx.globalAlpha = pulses[i].a;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, pulses[i].r * 0.85, pulses[i].r * 1.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, pulses[i].r * 0.62, pulses[i].r * 1.12, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
-  // Volumetric matrix headlight beams projecting upward
-  if (beam > 0.02) {
-    const fl = 1 + Math.sin(elapsed * 2.1) * 0.03;
-    [-25, 25].forEach((dx) => {
-      const g = ctx.createRadialGradient(cx + dx, cy - 68, 2, cx + dx * 1.4, cy - 135, 115 * fl);
-      g.addColorStop(0, 'rgba(224,244,255,' + Math.min(0.85, beam * 0.62 * bMul).toFixed(3) + ')');
-      g.addColorStop(0.5, accent + '44');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(cx + dx - 8, cy - 68);
-      ctx.lineTo(cx + dx + 8, cy - 68);
-      ctx.lineTo(cx + dx * 2.4 + 34, 0);
-      ctx.lineTo(cx + dx * 2.4 - 34, 0);
-      ctx.closePath();
-      ctx.fill();
-    });
-  }
-
-  // Sleek top-down EV sculptural body
-  const carW = 74, carH = 148;
-  ctx.save();
-  const bodyG = ctx.createLinearGradient(cx - carW / 2, cy, cx + carW / 2, cy);
-  bodyG.addColorStop(0, '#12161f');
-  bodyG.addColorStop(0.28, '#283142');
-  bodyG.addColorStop(0.5, '#191f2b');
-  bodyG.addColorStop(0.75, '#303b4f');
-  bodyG.addColorStop(1, '#10141c');
-  ctx.fillStyle = bodyG;
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.roundRect(cx - carW / 2, cy - carH / 2, carW, carH, [28, 28, 22, 22]);
-  ctx.fill();
-  ctx.stroke();
-
-  // Panoramic dark glass roof
-  const glassG = ctx.createLinearGradient(cx, cy - 42, cx, cy + 48);
-  glassG.addColorStop(0, '#070a10');
-  glassG.addColorStop(0.5, '#131b29');
-  glassG.addColorStop(1, '#080b12');
-  ctx.fillStyle = glassG;
-  ctx.beginPath();
-  ctx.roundRect(cx - 26, cy - 36, 52, 82, 16);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.stroke();
-
-  // LED light blade front
-  ctx.strokeStyle = beam > 0.05 ? '#e0f2fe' : 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 2.6;
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = beam > 0.05 ? 12 : 0;
-  ctx.beginPath();
-  ctx.moveTo(cx - 28, cy - 66);
-  ctx.quadraticCurveTo(cx, cy - 72, cx + 28, cy - 66);
-  ctx.stroke();
-
-  // Rear tail light bar (brighter if trunk open)
-  ctx.strokeStyle = trunkOpen ? '#fb7185' : 'rgba(244,63,94,0.55)';
-  ctx.shadowColor = '#f43f5e';
-  ctx.shadowBlur = trunkOpen ? 12 : 4;
-  ctx.beginPath();
-  ctx.moveTo(cx - 26, cy + 68);
-  ctx.lineTo(cx + 26, cy + 68);
-  ctx.stroke();
-  ctx.restore();
+  drawTopDownGT(ctx, cx, cy, Math.min(w / 245, h / 540) * 0.96, elapsed, beam, accent, bMul, trunkOpen);
 });
 `,
       },
-      // 02 Panoramic Climate
+      // 02 Cabin Climate
       {
         index: '02',
         titleZh: '全景空调',
-        titleEn: 'Panoramic Climate',
-        subtitleZh: '双温区座舱气流动画与左右独立步进调温',
-        subtitleEn: 'Animated dual-zone cabin airflow & left/right steppers',
+        titleEn: 'Cabin Climate',
+        subtitleZh: '特写全景座舱气流流线与座椅加热控制',
+        subtitleEn: 'Macro panoramic cabin airflow streamlines & seat heater toggles',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VEKTOR · CABIN AIR</div>
-      <div class="ios-title">Dual Climate</div>
-    </div>
-    <div class="ios-badge mono">HEPA PM 3</div>
+<div class="ev-screen e2-wrap">
+  <canvas id="airCanvas"></canvas>
+  <header class="e2-head">
+    <button id="tDown" class="e2-step tactile" aria-label="Decrease temp">−</button>
+    <div class="e2-temp tabular"><span id="tVal">20.5</span>°</div>
+    <button id="tUp" class="e2-step tactile" aria-label="Increase temp">+</button>
   </header>
-  <div class="ios-body">
-    <div class="air-stage">
-      <canvas id="airCanvas"></canvas>
-      <div class="zone-badges mono"><span>DRIVER</span><span>PASSENGER</span></div>
-    </div>
-    <div class="dual-ctrl">
-      <div class="zone-box">
-        <button id="lDown" class="z-btn tactile">−</button>
-        <div class="z-val tabular" id="lVal">20.5°</div>
-        <button id="lUp" class="z-btn tactile">+</button>
-      </div>
-      <div class="zone-box">
-        <button id="rDown" class="z-btn tactile">−</button>
-        <div class="z-val tabular" id="rVal">23.0°</div>
-        <button id="rUp" class="z-btn tactile">+</button>
-      </div>
-    </div>
-    <div class="air-pills">
-      <button id="btnBio" class="a-pill tactile active">Auto Flow</button>
-      <button id="btnSeat" class="a-pill tactile">Seat Heat</button>
-      <button id="btnDef" class="a-pill tactile">Defrost</button>
-    </div>
+  <div class="e2-seats">
+    <button id="seatL" class="seat-btn tactile active" aria-label="Driver seat heat">
+      <svg viewBox="0 0 24 24"><path d="M8 14c-1-1.5-1-3.2 0-4.8M12 14c-1-1.5-1-3.2 0-4.8M16 14c-1-1.5-1-3.2 0-4.8M6 17h12"/></svg>
+    </button>
+    <button id="seatR" class="seat-btn tactile" aria-label="Passenger seat heat">
+      <svg viewBox="0 0 24 24"><path d="M8 14c-1-1.5-1-3.2 0-4.8M12 14c-1-1.5-1-3.2 0-4.8M16 14c-1-1.5-1-3.2 0-4.8M6 17h12"/></svg>
+    </button>
   </div>
-  ${buildTabbar(1, ['Vehicle', 'Climate', 'Charge', 'Key'], VEKTOR_ICONS)}
+  ${buildVektorDock(1)}
 </div>`,
         css: `
 ${VEKTOR_THEME_CSS}
-.air-stage {
-  position: relative; flex: 1; min-height: 215px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: flex-end;
-}
-#airCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.zone-badges {
-  position: relative; z-index: 2; width: 100%; padding: 9px 22px;
-  display: flex; justify-content: space-between;
-  font-size: 8.5px; letter-spacing: 0.12em; color: var(--app-muted);
-}
-.dual-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
-.zone-box {
+#airCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.e2-head {
+  position: relative; z-index: 4;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 7px; border-radius: 15px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+  padding: 0 2px; flex-shrink: 0;
 }
-.z-btn {
-  width: 28px; height: 28px; border-radius: 9px;
-  border: 1px solid var(--app-line); background: var(--app-surface-2);
-  color: var(--app-ink); font-size: 15px;
+.e2-step {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 20, 28, 0.72); color: #e2eaf4;
+  font-size: 14px; font-weight: 400; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.z-val { font-size: 16px; font-weight: 700; }
-.air-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex-shrink: 0; }
-.a-pill {
-  padding: 9px 4px; border-radius: 12px;
-  border: 1px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-muted); font-size: 10px; font-weight: 600;
+.e2-temp { font-size: 30px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.e2-seats {
+  position: relative; z-index: 4; flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 38px;
+  padding-top: 26px;
 }
-.a-pill.active { border-color: var(--accent); color: var(--accent); background: var(--app-surface-2); }
+.seat-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 22, 30, 0.72); color: rgba(255, 255, 255, 0.55);
+  display: inline-flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.seat-btn svg {
+  width: 16px; height: 16px; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.seat-btn.active {
+  background: rgba(234, 88, 12, 0.24);
+  border-color: rgba(249, 115, 22, 0.78);
+  color: #fb923c;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.42);
+}
 `,
         js: `
 const canvas = document.getElementById('airCanvas');
 const ctx = canvas.getContext('2d');
-const lVal = document.getElementById('lVal');
-const rVal = document.getElementById('rVal');
-let leftT = 20.5, rightT = 23.0;
+const tVal = document.getElementById('tVal');
+const seatL = document.getElementById('seatL');
+const seatR = document.getElementById('seatR');
 
-function syncTxt() {
-  lVal.textContent = leftT.toFixed(1) + '°';
-  rVal.textContent = rightT.toFixed(1) + '°';
-}
-document.getElementById('lDown').addEventListener('click', () => { leftT = Math.max(16, leftT - 0.5); syncTxt(); });
-document.getElementById('lUp').addEventListener('click', () => { leftT = Math.min(28, leftT + 0.5); syncTxt(); });
-document.getElementById('rDown').addEventListener('click', () => { rightT = Math.max(16, rightT - 0.5); syncTxt(); });
-document.getElementById('rUp').addEventListener('click', () => { rightT = Math.min(28, rightT + 0.5); syncTxt(); });
-document.querySelectorAll('.a-pill').forEach((p) => p.addEventListener('click', () => p.classList.toggle('active')));
+const tempS = new FORMA.Spring(20.5, { stiffness: 200, damping: 22 });
+const idle = FORMA.createIdleController(stage, 4200);
 
-function tempColor(t, accent) {
-  return t >= 22.5 ? '#f97316' : t <= 20 ? '#38bdf8' : accent;
-}
+document.getElementById('tDown').addEventListener('click', () => { idle.markInput(); tempS.set(Math.max(16, tempS.target - 0.5)); });
+document.getElementById('tUp').addEventListener('click', () => { idle.markInput(); tempS.set(Math.min(28, tempS.target + 0.5)); });
+seatL.addEventListener('click', () => { idle.markInput(); seatL.classList.toggle('active'); });
+seatR.addEventListener('click', () => { idle.markInput(); seatR.classList.toggle('active'); });
 
-FORMA.createLoop(({ elapsed }) => {
+FORMA.createLoop(({ dt, elapsed }) => {
+  if (idle.idle) {
+    tempS.set(20.5 + Math.sin(elapsed * 0.55) * 1.0);
+  }
+  const t = tempS.step(dt);
+  tVal.textContent = (Math.round(t * 2) / 2).toFixed(1);
+
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 190);
+  const w = Math.max(rect.width, 240), h = Math.max(rect.height, 500);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h * 0.48;
-  const accent = FORMA.params.accent || '#0284c7';
+  ctx.fillStyle = '#030508';
+  ctx.fillRect(0, 0, w, h);
 
-  // Cabin wireframe outline
-  ctx.strokeStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(14,20,29,0.14)';
-  ctx.lineWidth = 1.4;
+  const cx = w * 0.5, cy = h * 0.53;
+  const accent = FORMA.params.accent || '#38bdf8';
+  const warm = t >= 23.0;
+  const flowCol = warm ? '#fb923c' : accent;
+
+  // 1. Macro Close-Up Top-Down Liquid-Silver GT Body & Roof
+  ctx.save();
+  ctx.translate(cx, cy);
+  const s = (w / 128);
+  ctx.scale(s, s);
+
+  // Side mirrors peeking at upper flanks
+  ctx.fillStyle = '#8b95a3';
   ctx.beginPath();
-  ctx.roundRect(cx - 58, cy - 72, 116, 144, 34);
-  ctx.stroke();
-
-  // Seat outlines
-  ctx.fillStyle = FORMA.theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(14,20,29,0.05)';
-  ctx.beginPath();
-  ctx.roundRect(cx - 42, cy - 16, 32, 46, 10);
-  ctx.roundRect(cx + 10, cy - 16, 32, 46, 10);
+  ctx.ellipse(-60, -48, 12, 4.5, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(60, -48, 12, 4.5, 0.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Dual-zone animated streamlines
-  const zones = [
-    { x0: cx - 26, col: tempColor(leftT, accent), dir: -1 },
-    { x0: cx + 26, col: tempColor(rightT, accent), dir: 1 }
-  ];
-  zones.forEach((z) => {
-    for (let i = 0; i < 4; i++) {
-      const ox = (i - 1.5) * 9;
-      ctx.save();
-      ctx.strokeStyle = z.col;
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.shadowColor = z.col;
-      ctx.shadowBlur = 8 * Number(FORMA.params.beam || 1);
-      ctx.setLineDash([16, 18]);
-      ctx.lineDashOffset = -elapsed * 58 - i * 11;
-      ctx.beginPath();
-      ctx.moveTo(z.x0 + ox * 0.5, cy - 62);
-      ctx.bezierCurveTo(
-        z.x0 + ox + Math.sin(elapsed * 2 + i) * 4, cy - 22,
-        z.x0 + ox * 1.4, cy + 16,
-        z.x0 + ox * 1.1, cy + 58
-      );
-      ctx.stroke();
-      ctx.restore();
-    }
+  // Wide metallic body
+  ctx.beginPath();
+  ctx.moveTo(0, -124);
+  ctx.bezierCurveTo(32, -124, 52, -110, 56, -82);
+  ctx.bezierCurveTo(60, -56, 56, -24, 54, 4);
+  ctx.bezierCurveTo(53, 32, 60, 62, 58, 88);
+  ctx.bezierCurveTo(56, 114, 38, 124, 0, 124);
+  ctx.bezierCurveTo(-38, 124, -56, 114, -58, 88);
+  ctx.bezierCurveTo(-60, 62, -53, 32, -54, 4);
+  ctx.bezierCurveTo(-56, -24, -60, -56, -56, -82);
+  ctx.bezierCurveTo(-52, -110, -32, -124, 0, -124);
+  ctx.closePath();
+
+  const bodyG = ctx.createLinearGradient(-60, 0, 60, 0);
+  bodyG.addColorStop(0, '#2c323c');
+  bodyG.addColorStop(0.12, '#a7b0bd');
+  bodyG.addColorStop(0.24, '#dce2ea');
+  bodyG.addColorStop(0.5, '#68717e');
+  bodyG.addColorStop(0.76, '#d6dde6');
+  bodyG.addColorStop(0.9, '#939caa');
+  bodyG.addColorStop(1, '#272d36');
+  ctx.fillStyle = bodyG;
+  ctx.fill();
+
+  // Wide panoramic dark smoked glass canopy
+  ctx.beginPath();
+  ctx.moveTo(0, -76);
+  ctx.bezierCurveTo(34, -76, 46, -56, 44, -22);
+  ctx.bezierCurveTo(43, 18, 38, 66, 28, 92);
+  ctx.bezierCurveTo(20, 102, -20, 102, -28, 92);
+  ctx.bezierCurveTo(-38, 66, -43, 18, -44, -22);
+  ctx.bezierCurveTo(-46, -56, -34, -76, 0, -76);
+  ctx.closePath();
+  const canopyG = ctx.createLinearGradient(0, -76, 0, 100);
+  canopyG.addColorStop(0, '#0a0e14');
+  canopyG.addColorStop(0.4, '#18202c');
+  canopyG.addColorStop(1, '#070a0f');
+  ctx.fillStyle = canopyG;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(235,243,252,0.34)';
+  ctx.lineWidth = 1.0;
+  ctx.stroke();
+
+  // Subtle interior front seats outline
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  ctx.beginPath();
+  ctx.roundRect(-30, -8, 22, 42, 7);
+  ctx.roundRect(8, -8, 22, 42, 7);
+  ctx.fill();
+  ctx.restore();
+
+  // Top & bottom obsidian vignette masks so macro car emerges cleanly beneath the temp header
+  ctx.fillStyle = '#030508';
+  ctx.fillRect(0, 0, w, 78);
+  const topMask = ctx.createLinearGradient(0, 76, 0, h * 0.25);
+  topMask.addColorStop(0, '#030508');
+  topMask.addColorStop(1, 'rgba(3,5,8,0)');
+  ctx.fillStyle = topMask;
+  ctx.fillRect(0, 76, w, h * 0.22);
+
+  const botMask = ctx.createLinearGradient(0, h * 0.72, 0, h * 0.89);
+  botMask.addColorStop(0, 'rgba(3,5,8,0)');
+  botMask.addColorStop(1, '#030508');
+  ctx.fillStyle = botMask;
+  ctx.fillRect(0, h * 0.70, w, h * 0.30);
+
+  // 2. Silky Luminous Vertical Cabin Airflow Streamlines
+  const lanes = [-42, -28, -14, 0, 14, 28, 42];
+  const bMul = Number(FORMA.params.beam || 1);
+  lanes.forEach((dx, i) => {
+    const startY = h * 0.24;
+    const endY = h * 0.79;
+    const sway = Math.sin(elapsed * 1.4 + i * 0.85) * 3.0;
+
+    const railG = ctx.createLinearGradient(0, startY, 0, endY);
+    railG.addColorStop(0, flowCol + '00');
+    railG.addColorStop(0.22, flowCol + '48');
+    railG.addColorStop(0.78, flowCol + '48');
+    railG.addColorStop(1, flowCol + '00');
+    ctx.strokeStyle = railG;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * 0.72, startY);
+    ctx.bezierCurveTo(cx + dx + sway, h * 0.43, cx + dx - sway, h * 0.61, cx + dx * 0.88, endY);
+    ctx.stroke();
+
+    // Long silky laminar light ribbons traveling smoothly down the cabin
+    const streakG = ctx.createLinearGradient(0, startY, 0, endY);
+    streakG.addColorStop(0, 'rgba(224,244,255,0)');
+    streakG.addColorStop(0.2, warm ? 'rgba(254,215,170,0.92)' : 'rgba(224,244,255,0.92)');
+    streakG.addColorStop(0.8, warm ? 'rgba(254,215,170,0.85)' : 'rgba(224,244,255,0.85)');
+    streakG.addColorStop(1, 'rgba(224,244,255,0)');
+
+    ctx.save();
+    ctx.strokeStyle = streakG;
+    ctx.lineWidth = 1.65;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = flowCol;
+    ctx.shadowBlur = 9 * bMul;
+    ctx.setLineDash([56, 48]);
+    ctx.lineDashOffset = -elapsed * (64 + (i % 3) * 11) - i * 27;
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * 0.72, startY);
+    ctx.bezierCurveTo(cx + dx + sway, h * 0.43, cx + dx - sway, h * 0.61, cx + dx * 0.88, endY);
+    ctx.stroke();
+    ctx.restore();
   });
+
+  // 3. Right-edge minimalist vertical climate tick ruler
+  const rx = w - 12;
+  const rTop = h * 0.34, rBot = h * 0.72;
+  const norm = FORMA.clamp((t - 16) / 12, 0, 1);
+  const activeY = FORMA.lerp(rBot, rTop, norm);
+  for (let i = 0; i <= 18; i++) {
+    const ty = rTop + (i / 18) * (rBot - rTop);
+    const near = Math.abs(ty - activeY) < 6;
+    ctx.strokeStyle = near ? flowCol : 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = near ? 2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(rx - (near ? 8 : 4), ty);
+    ctx.lineTo(rx, ty);
+    ctx.stroke();
+  }
 });
 `,
       },
-      // 03 800V Supercharging
+      // 03 800V Charge
       {
         index: '03',
         titleZh: '800V 超充',
-        titleEn: '800V Supercharging',
-        subtitleZh: '底盘电芯能量流、实时功率曲线与充电上限',
-        subtitleEn: 'Chassis battery energy flow, live kW curve & charge cap',
+        titleEn: '800V Charge',
+        subtitleZh: '侧视液态银轿跑、分段电芯与可调充电上限',
+        subtitleEn: 'Side-profile GT coupe, 800V segmented battery bar & draggable cap',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VEKTOR · 800V ARCHITECTURE</div>
-      <div class="ios-title">Supercharge</div>
+<div class="ev-screen e3-wrap">
+  <header class="e3-head">
+    <div class="e3-soc tabular"><span id="socNum">82</span><small>%</small></div>
+    <div class="e3-right">
+      <div class="e3-km tabular" id="kmTxt">486 km</div>
+      <div class="e3-eta tabular" id="etaTxt">18 min</div>
     </div>
-    <div class="ios-badge mono" style="color:var(--accent)">268 kW</div>
   </header>
-  <div class="ios-body">
-    <div class="chg-stage">
-      <canvas id="chgCanvas"></canvas>
-      <div class="chg-readout">
-        <div class="chg-soc tabular"><span id="socNum">64</span><small>%</small></div>
-        <div class="chg-eta mono" id="etaTxt">14 min to 80% Cap</div>
-      </div>
-    </div>
-    <div class="cap-card">
-      <div class="cap-head">
-        <span>Charge Limit Cap</span>
-        <span class="mono" id="capVal">80%</span>
-      </div>
-      <div class="cap-btns" id="capBtns">
-        <button class="cap-b tactile active" data-cap="80">80% Daily</button>
-        <button class="cap-b tactile" data-cap="90">90% Long</button>
-        <button class="cap-b tactile" data-cap="100">100% Trip</button>
-      </div>
-    </div>
+  <div class="e3-stage" id="chgStage">
+    <canvas id="chgCanvas"></canvas>
   </div>
-  ${buildTabbar(2, ['Vehicle', 'Climate', 'Charge', 'Key'], VEKTOR_ICONS)}
+  <button id="chgPill" class="e3-pill tactile">
+    <svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></svg>
+    <span class="tabular" id="kwTxt">248 kW · Charging</span>
+  </button>
+  ${buildVektorDock(2)}
 </div>`,
         css: `
 ${VEKTOR_THEME_CSS}
-.chg-stage {
-  position: relative; flex: 1; min-height: 235px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: flex-end;
-}
-#chgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chg-readout {
-  position: relative; z-index: 2; width: 100%; padding: 12px 15px;
-  display: flex; align-items: baseline; justify-content: space-between;
-}
-.chg-soc { font-size: 32px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
-.chg-soc small { font-size: 14px; color: var(--app-muted); margin-left: 2px; }
-.chg-eta { font-size: 10px; color: var(--app-muted); }
-.cap-card {
-  padding: 13px 14px; border-radius: 18px;
-  background: var(--app-surface); border: 1px solid var(--app-line);
+.e3-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
   flex-shrink: 0;
 }
-.cap-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 9px; }
-.cap-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-.cap-b {
-  padding: 9px 4px; border-radius: 11px;
-  border: 1.5px solid var(--app-line); background: var(--app-surface-2);
-  color: var(--app-muted); font-size: 10px; font-weight: 600;
+.e3-soc { font-size: 34px; font-weight: 300; letter-spacing: -0.045em; line-height: 0.95; }
+.e3-soc small { font-size: 13px; color: var(--app-muted); margin-left: 2px; font-weight: 400; }
+.e3-right { text-align: right; padding-top: 3px; }
+.e3-km { font-size: 11.5px; font-weight: 500; }
+.e3-eta { font-size: 9.5px; color: var(--ev-blue); margin-top: 2px; font-weight: 500; }
+.e3-stage {
+  position: relative; flex: 1; min-height: 280px;
+  margin: 0 -16px; cursor: ew-resize; touch-action: none;
 }
-.cap-b.active { border-color: var(--accent); color: var(--accent); }
+#chgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.e3-pill {
+  margin: 0 auto 22px; padding: 10px 22px; border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  background: rgba(10, 26, 40, 0.62); color: #e6f4fc;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 10.5px; font-weight: 500; flex-shrink: 0;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
+}
+.e3-pill svg { width: 10px; height: 10px; fill: var(--ev-blue); stroke: none; }
 `,
         js: `
 const canvas = document.getElementById('chgCanvas');
 const ctx = canvas.getContext('2d');
+const chgStage = document.getElementById('chgStage');
+const chgPill = document.getElementById('chgPill');
+const kwTxt = document.getElementById('kwTxt');
 const socNum = document.getElementById('socNum');
+const kmTxt = document.getElementById('kmTxt');
 const etaTxt = document.getElementById('etaTxt');
-const capVal = document.getElementById('capVal');
-const capBtns = Array.from(document.querySelectorAll('.cap-b'));
 
-let cap = 80;
-let soc = 64;
-const particles = Array.from({ length: 18 }, (_, i) => ({ t: i / 18, lane: (i % 3) - 1 }));
+let charging = true;
+const capS = new FORMA.Spring(0.90, { stiffness: 180, damping: 22 });
+let draggingCap = false;
 
-capBtns.forEach((b) => {
-  b.addEventListener('click', () => {
-    cap = Number(b.dataset.cap);
-    capBtns.forEach((el) => el.classList.toggle('active', el === b));
-    capVal.textContent = cap + '%';
-    const rem = Math.max(4, Math.round((cap - soc) * 0.85));
-    etaTxt.textContent = rem + ' min to ' + cap + '% Cap';
-  });
+chgPill.addEventListener('click', () => {
+  charging = !charging;
+  kwTxt.textContent = charging ? '248 kW · Charging' : '0 kW · Paused';
 });
 
+function setCapFromPointer(e) {
+  const r = chgStage.getBoundingClientRect();
+  const pad = 22;
+  const ratio = FORMA.clamp((e.clientX - r.left - pad) / Math.max(r.width - pad * 2, 1), 0.70, 1.0);
+  capS.set(Math.round(ratio * 20) / 20);
+}
+chgStage.addEventListener('pointerdown', (e) => { draggingCap = true; chgStage.setPointerCapture(e.pointerId); setCapFromPointer(e); });
+chgStage.addEventListener('pointermove', (e) => { if (draggingCap) setCapFromPointer(e); });
+chgStage.addEventListener('pointerup', () => { draggingCap = false; });
+
+function drawWheel(ctx, x, y, r, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  // Tire
+  ctx.fillStyle = '#0c0e12';
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.stroke();
+  // Alloy rim outer ring
+  ctx.fillStyle = '#1b2029';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#9aa5b4'; ctx.lineWidth = 1.4; ctx.stroke();
+  // 10 crisp alloy spokes
+  ctx.strokeStyle = '#c5ceda'; ctx.lineWidth = 1.1;
+  for (let i = 0; i < 10; i++) {
+    const a = rot + (i / 10) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18);
+    ctx.lineTo(Math.cos(a) * r * 0.70, Math.sin(a) * r * 0.70);
+    ctx.stroke();
+  }
+  // Center hub
+  ctx.fillStyle = '#dce3ec';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawSideGT(ctx, cx, baseY, w, accent, elapsed) {
+  const carW = w * 0.86;
+  const x0 = cx - carW * 0.5;
+  const wheelR = carW * 0.088;
+  const rearWX = x0 + carW * 0.21;
+  const frontWX = x0 + carW * 0.81;
+  const wheelY = baseY - wheelR;
+
+  // Floor shadow & subtle electric underbody glow
+  const ug = ctx.createRadialGradient(cx, baseY + 6, 12, cx, baseY + 12, carW * 0.55);
+  ug.addColorStop(0, accent + '36');
+  ug.addColorStop(0.6, accent + '0c');
+  ug.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ug;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 12, carW * 0.56, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sleek side-profile GT Fastback body silhouette (facing right)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.02, wheelY - 4);
+  // Rear bumper & crisp fastback deck
+  ctx.lineTo(x0 + carW * 0.01, wheelY - 22);
+  ctx.quadraticCurveTo(x0 + carW * 0.04, wheelY - 30, x0 + carW * 0.14, wheelY - 33);
+  // Sweeping coupe roofline
+  ctx.bezierCurveTo(x0 + carW * 0.30, wheelY - 50, x0 + carW * 0.48, wheelY - 52, x0 + carW * 0.65, wheelY - 34);
+  // Low aerodynamic sloping hood
+  ctx.bezierCurveTo(x0 + carW * 0.78, wheelY - 32, x0 + carW * 0.94, wheelY - 26, x0 + carW * 0.99, wheelY - 12);
+  // Front splitter & lower rocker line
+  ctx.quadraticCurveTo(x0 + carW * 0.98, wheelY + 2, x0 + carW * 0.91, wheelY + 3);
+  ctx.lineTo(x0 + carW * 0.08, wheelY + 3);
+  ctx.closePath();
+
+  const paintG = ctx.createLinearGradient(0, wheelY - 52, 0, wheelY + 4);
+  paintG.addColorStop(0, '#eef3f8');
+  paintG.addColorStop(0.32, '#c8d0dc');
+  paintG.addColorStop(0.52, '#6c7583');
+  paintG.addColorStop(0.66, '#b8c2cf');
+  paintG.addColorStop(0.86, '#39404c');
+  paintG.addColorStop(1, '#1a1f27');
+  ctx.fillStyle = paintG;
+  ctx.fill();
+
+  // Crisp bright shoulder crease highlight
+  ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.05, wheelY - 24);
+  ctx.bezierCurveTo(x0 + carW * 0.36, wheelY - 28, x0 + carW * 0.72, wheelY - 24, x0 + carW * 0.94, wheelY - 16);
+  ctx.stroke();
+  ctx.restore();
+
+  // Dark tinted greenhouse side windows
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.21, wheelY - 30);
+  ctx.bezierCurveTo(x0 + carW * 0.34, wheelY - 45, x0 + carW * 0.49, wheelY - 46, x0 + carW * 0.62, wheelY - 31);
+  ctx.closePath();
+  ctx.fillStyle = '#0c1018';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(220,230,242,0.45)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+  // B-pillar
+  ctx.strokeStyle = '#141922';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.43, wheelY - 44);
+  ctx.lineTo(x0 + carW * 0.41, wheelY - 30);
+  ctx.stroke();
+  ctx.restore();
+
+  // Rear crimson LED tail lamp & front ice-blue matrix headlamp
+  ctx.save();
+  ctx.strokeStyle = '#f43f5e';
+  ctx.lineWidth = 2.6;
+  ctx.shadowColor = '#f43f5e';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.015, wheelY - 23);
+  ctx.lineTo(x0 + carW * 0.07, wheelY - 23);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#e0f4ff';
+  ctx.lineWidth = 2.2;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(x0 + carW * 0.91, wheelY - 19);
+  ctx.lineTo(x0 + carW * 0.98, wheelY - 15);
+  ctx.stroke();
+  ctx.restore();
+
+  // Wheel arches + alloy wheels
+  ctx.fillStyle = '#040609';
+  ctx.beginPath();
+  ctx.arc(rearWX, wheelY + 1, wheelR + 3, 0, Math.PI * 2);
+  ctx.arc(frontWX, wheelY + 1, wheelR + 3, 0, Math.PI * 2);
+  ctx.fill();
+  drawWheel(ctx, rearWX, wheelY + 1, wheelR, 0.2);
+  drawWheel(ctx, frontWX, wheelY + 1, wheelR, 0.4);
+
+  return { portX: x0 + carW * 0.69, portY: wheelY - 18 };
+}
+
 FORMA.createLoop(({ dt, elapsed }) => {
-  soc = 62 + ((elapsed * 1.6) % (cap - 60));
-  socNum.textContent = String(Math.round(soc));
+  const cap = FORMA.clamp(capS.step(dt), 0.70, 1.0);
+  const soc = 0.82;
+  socNum.textContent = '82';
+  const kwLive = charging ? Math.round(248 + Math.sin(elapsed * 2.1) * 3) : 0;
+  if (charging) kwTxt.textContent = kwLive + ' kW · Charging';
+  const capPct = Math.round(cap * 100);
+  const capKm = Math.round(capPct * 5.93);
+  etaTxt.textContent = Math.max(4, Math.round((capPct - 82) * 2.2)) + ' min';
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 210);
+  const w = Math.max(rect.width, 240), h = Math.max(rect.height, 260);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2;
-  const accent = FORMA.params.accent || '#0284c7';
+  const cx = w * 0.5;
+  const accent = FORMA.params.accent || '#38bdf8';
   const bMul = Number(FORMA.params.beam || 1);
+  const carBaseY = h * 0.50;
 
-  // Chassis battery pack cells (2 cols x 6 rows)
-  const packW = 92, packH = 112;
-  const px = cx - packW / 2, py = 26;
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(px - 6, py - 6, packW + 12, packH + 12, 14);
-  ctx.stroke();
+  // 1. Draw side-profile GT coupe
+  const port = drawSideGT(ctx, cx, carBaseY, w, accent, elapsed);
 
-  const litCells = Math.round((soc / 100) * 12);
-  for (let row = 0; row < 6; row++) {
-    for (let col = 0; col < 2; col++) {
-      const idx = (5 - row) * 2 + col;
-      const lit = idx < litCells;
-      const cellX = px + col * 48;
-      const cellY = py + row * 19;
-      ctx.save();
-      ctx.fillStyle = lit ? accent : 'rgba(255,255,255,0.08)';
-      if (lit) {
-        ctx.globalAlpha = 0.72 + Math.sin(elapsed * 4 - row * 0.6) * 0.24;
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = 10 * bMul;
+  // 2. Horizontal 800V Segmented Battery Bar
+  const padX = 20;
+  const barW = w - padX * 2;
+  const barY = h * 0.64;
+  const barH = 11;
+  const segs = 16;
+  const gap = 2.4;
+  const segW = (barW - gap * (segs - 1)) / segs;
+  const litSegs = Math.round(soc * segs);
+
+  // Soft glow beneath battery bar
+  const barGlow = ctx.createRadialGradient(cx, barY + barH / 2, 10, cx, barY + 10, barW * 0.55);
+  barGlow.addColorStop(0, accent + '30');
+  barGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = barGlow;
+  ctx.fillRect(0, barY - 18, w, 64);
+
+  for (let i = 0; i < segs; i++) {
+    const sx = padX + i * (segW + gap);
+    const isLit = i < litSegs;
+    const isHead = i === litSegs - 1;
+    ctx.save();
+    if (isLit) {
+      const frac = i / Math.max(litSegs - 1, 1);
+      ctx.fillStyle = isHead
+        ? '#e0f4ff'
+        : frac < 0.55 ? '#2b6cb0' : '#38bdf8';
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = (isHead ? 14 : 6) * bMul;
+      if (charging) {
+        const wave = 0.8 + Math.sin(elapsed * 4.5 - i * 0.45) * 0.2;
+        ctx.globalAlpha = isHead ? 1 : wave;
       }
-      ctx.beginPath();
-      ctx.roundRect(cellX, cellY, 44, 14, 4);
-      ctx.fill();
-      ctx.restore();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
     }
-  }
-
-  // Energy particles streaming from top charge port into battery pack
-  particles.forEach((p) => {
-    p.t = (p.t + dt * 0.75) % 1;
-    const x = cx + p.lane * 20;
-    const y = p.t * (py + packH);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.globalAlpha = Math.sin(p.t * Math.PI) * 0.85;
     ctx.beginPath();
-    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+    ctx.roundRect(sx, barY, segW, barH, 2.8);
     ctx.fill();
-    ctx.globalAlpha = 1;
-  });
-
-  // Mini live kW curve near bottom
-  const gy = h - 54;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  for (let i = 0; i <= 24; i++) {
-    const x = 16 + (i / 24) * (w - 32);
-    const curve = i < 14 ? 1 - Math.abs(i - 6) * 0.03 : Math.max(0.25, 1 - (i - 14) * 0.07);
-    const y = gy - curve * 22 + Math.sin(elapsed * 3 + i * 0.4) * 1.2;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    ctx.restore();
   }
+
+  // 3. Glowing charge-port energy line arcing from fender port into battery head
+  if (charging) {
+    const headX = padX + (litSegs - 0.5) * (segW + gap);
+    ctx.save();
+    ctx.strokeStyle = accent + '78';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(port.portX, port.portY);
+    ctx.quadraticCurveTo(port.portX - 8, (port.portY + barY) * 0.52, headX, barY);
+    ctx.stroke();
+
+    // Animated energy spark bead along the arc
+    const tBead = (elapsed * 0.9) % 1;
+    const bx = (1 - tBead) * (1 - tBead) * port.portX + 2 * (1 - tBead) * tBead * (port.portX - 8) + tBead * tBead * headX;
+    const by = (1 - tBead) * (1 - tBead) * port.portY + 2 * (1 - tBead) * tBead * ((port.portY + barY) * 0.52) + tBead * tBead * barY;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 4. Vertical Charge Limit Cap Marker (pill above + hairline + km below)
+  const capX = padX + cap * barW;
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(capX, 28);
+  ctx.lineTo(capX, barY + barH + 14);
   ctx.stroke();
+
+  // Cap pill badge above
+  const pillW = 36, pillH = 18;
+  const pillX = FORMA.clamp(capX - pillW / 2, 12, w - pillW - 12);
+  ctx.fillStyle = 'rgba(18, 22, 30, 0.92)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(pillX, 12, pillW, pillH, 9);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f4f7fb';
+  ctx.font = '600 8.5px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(capPct + '%', pillX + pillW / 2, 24);
+
+  // Target km label below bar
+  ctx.fillStyle = '#768499';
+  ctx.font = '500 8.5px -apple-system, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(capKm + ' km', Math.min(w - 14, capX + 12), barY + barH + 26);
 });
 `,
       },
-      // 04 3D UWB Car Key
+      // 04 Digital Key
       {
         index: '04',
         titleZh: '钛金车钥匙',
-        titleEn: '3D UWB Car Key',
-        subtitleZh: '倾斜拉丝钛金数字钥匙与 UWB 近场雷达',
-        subtitleEn: 'Tilting brushed titanium UWB digital key & proximity radar',
+        titleEn: 'Digital Key',
+        subtitleZh: '3D 雕塑钛金黑曜石车钥匙与 UWB 雷达环',
+        subtitleEn: '3D sculpted brushed-titanium UWB smart key fob & proximity radar',
         html: `
-<div class="ios-screen">
-  <header class="ios-header">
-    <div>
-      <div class="ios-eyebrow">VEKTOR · UWB DIGITAL KEY</div>
-      <div class="ios-title">Titanium Key</div>
-    </div>
-    <div class="ios-badge"><span class="ios-dot"></span><span class="mono">1.4 M</span></div>
+<div class="ev-screen e4-wrap">
+  <header class="e4-head">
+    <span class="e4-dot" id="keyDot"></span>
+    <span id="keyState">Locked</span>
   </header>
-  <div class="ios-body">
-    <div class="key-stage" id="keyStage">
-      <canvas id="radarBg"></canvas>
-      <div class="ti-card" id="tiCard">
-        <div class="ti-sheen" id="tiSheen"></div>
-        <div class="ti-top">
-          <span class="ti-brand">VEKTOR</span>
-          <span class="ti-chip mono">UWB</span>
-        </div>
-        <div class="ti-bot">
-          <div class="ti-model">01 GT · FOUNDERS</div>
-          <div class="ti-id mono">KEY #0042 · ACTIVE</div>
-        </div>
-      </div>
-    </div>
-    <div class="key-triggers">
-      <button class="k-btn tactile" data-act="Frunk Opened">Frunk</button>
-      <button class="k-btn tactile primary" data-act="Doors Unlocked">Unlock</button>
-      <button class="k-btn tactile" data-act="Trunk Opened">Trunk</button>
-    </div>
-    <div class="key-toast mono" id="keyToast">UWB Ultra-Wideband · Ready</div>
+  <div class="e4-stage" id="keyStage">
+    <canvas id="keyCanvas"></canvas>
   </div>
-  ${buildTabbar(3, ['Vehicle', 'Climate', 'Charge', 'Key'], VEKTOR_ICONS)}
+  <div class="e4-actions">
+    <div class="e4-act">
+      <button id="btnFrunk" class="e-cir tactile" aria-label="Open Frunk">
+        <svg viewBox="0 0 24 24"><path d="M4 15h15l-2-5-5-2-2 3H5z"/><path d="M8 8L6 5"/></svg>
+      </button>
+      <span>Frunk</span>
+    </div>
+    <div class="e4-act">
+      <button id="btnRear" class="e-cir tactile" aria-label="Open Trunk">
+        <svg viewBox="0 0 24 24"><path d="M4 15h14l2-5-5-2-2 3H5z"/><path d="M16 8l2-3"/></svg>
+      </button>
+      <span>Trunk</span>
+    </div>
+  </div>
+  ${buildVektorDock(3)}
 </div>`,
         css: `
 ${VEKTOR_THEME_CSS}
-.key-stage {
-  position: relative; flex: 1; min-height: 220px;
-  border-radius: 22px; background: var(--app-surface);
-  border: 1px solid var(--app-line); overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  perspective: 700px; touch-action: none;
+.e4-head {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12px; font-weight: 500; color: #dbe4f0;
+  margin-top: 2px; flex-shrink: 0;
 }
-#radarBg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ti-card {
-  position: relative; z-index: 2; width: 198px; height: 120px;
-  border-radius: 16px; padding: 14px 15px;
-  background: linear-gradient(135deg, #3c4352 0%, #1d212b 45%, #4a5364 100%);
-  border: 1px solid rgba(255,255,255,0.26);
-  box-shadow: 0 18px 36px rgba(0,0,0,0.45);
-  display: flex; flex-direction: column; justify-content: space-between;
-  color: #f3f6fb; overflow: hidden; will-change: transform;
+.e4-dot {
+  width: 4.5px; height: 4.5px; border-radius: 50%;
+  background: #6c7788; transition: background-color 200ms ease, box-shadow 200ms ease;
 }
-.ti-sheen {
-  position: absolute; inset: -40%; pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.32) 50%, transparent 65%);
+.e4-dot.unlocked { background: var(--ev-blue); box-shadow: 0 0 8px var(--ev-blue); }
+.e4-stage {
+  position: relative; flex: 1; min-height: 290px;
+  margin: 0 -16px; cursor: pointer; touch-action: none;
 }
-.ti-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
-.ti-brand { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; }
-.ti-chip { font-size: 8.5px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.14); }
-.ti-bot { position: relative; z-index: 2; }
-.ti-model { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
-.ti-id { font-size: 8.5px; opacity: 0.65; margin-top: 2px; }
-.key-triggers { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; flex-shrink: 0; }
-.k-btn {
-  padding: 12px 6px; border-radius: 14px;
-  border: 1px solid var(--app-line); background: var(--app-surface);
-  color: var(--app-ink); font-size: 11.5px; font-weight: 600;
+#keyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.e4-actions {
+  display: flex; align-items: center; justify-content: center; gap: 28px;
+  margin-bottom: 22px; flex-shrink: 0;
 }
-.k-btn.primary { background: var(--accent); color: #ffffff; border-color: transparent; }
-.key-toast { text-align: center; font-size: 9.5px; color: var(--app-muted); flex-shrink: 0; }
+.e4-act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.e4-act span { font-size: 8.5px; color: var(--app-muted); font-weight: 500; }
+.e-cir {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(20, 24, 31, 0.86); color: #dce5f0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.e-cir svg {
+  width: 13.5px; height: 13.5px; stroke: currentColor; fill: none;
+  stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+}
+.e-cir.active { border-color: rgba(56, 189, 248, 0.55); color: var(--ev-blue); }
 `,
         js: `
 const keyStage = document.getElementById('keyStage');
-const tiCard = document.getElementById('tiCard');
-const tiSheen = document.getElementById('tiSheen');
-const canvas = document.getElementById('radarBg');
+const canvas = document.getElementById('keyCanvas');
 const ctx = canvas.getContext('2d');
-const keyToast = document.getElementById('keyToast');
+const keyDot = document.getElementById('keyDot');
+const keyState = document.getElementById('keyState');
+const btnFrunk = document.getElementById('btnFrunk');
+const btnRear = document.getElementById('btnRear');
 
-const rxS = new FORMA.Spring(0, { stiffness: 180, damping: 18 });
-const ryS = new FORMA.Spring(0, { stiffness: 180, damping: 18 });
+let unlocked = false;
+const tiltX = new FORMA.Spring(0.18, { stiffness: 150, damping: 18 });
+const tiltY = new FORMA.Spring(0, { stiffness: 150, damping: 18 });
 const idle = FORMA.createIdleController(keyStage, 2600);
-let pingBoost = 0;
+const pings = [];
 
 keyStage.addEventListener('pointermove', (e) => {
   const r = keyStage.getBoundingClientRect();
   const nx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
   const ny = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
-  ryS.set(nx * 18);
-  rxS.set(-ny * 14);
+  tiltX.set(nx * 0.55);
+  tiltY.set(ny * 0.45);
 });
-keyStage.addEventListener('pointerleave', () => { rxS.set(0); ryS.set(0); });
+keyStage.addEventListener('pointerleave', () => { tiltX.set(0.18); tiltY.set(0); });
+keyStage.addEventListener('click', () => {
+  unlocked = !unlocked;
+  keyDot.classList.toggle('unlocked', unlocked);
+  keyState.textContent = unlocked ? 'Unlocked' : 'Locked';
+  pings.push({ r: 34, a: 0.95 });
+});
+btnFrunk.addEventListener('click', () => { btnFrunk.classList.toggle('active'); pings.push({ r: 30, a: 0.8 }); });
+btnRear.addEventListener('click', () => { btnRear.classList.toggle('active'); pings.push({ r: 30, a: 0.8 }); });
 
-document.querySelectorAll('.k-btn').forEach((b) => {
-  b.addEventListener('click', () => {
-    pingBoost = 1;
-    keyToast.textContent = b.dataset.act + ' · UWB Verified ✓';
-    keyToast.style.color = 'var(--accent)';
-    setTimeout(() => {
-      keyToast.textContent = 'UWB Ultra-Wideband · Ready';
-      keyToast.style.color = '';
-    }, 1700);
-  });
-});
+function fobPath(ctx, w, h) {
+  ctx.beginPath();
+  ctx.moveTo(0, -h * 0.5);
+  ctx.bezierCurveTo(w * 0.42, -h * 0.5, w * 0.54, -h * 0.36, w * 0.50, -h * 0.14);
+  ctx.bezierCurveTo(w * 0.44, h * 0.06, w * 0.48, h * 0.28, w * 0.41, h * 0.42);
+  ctx.bezierCurveTo(w * 0.33, h * 0.52, -w * 0.33, h * 0.52, -w * 0.41, h * 0.42);
+  ctx.bezierCurveTo(-w * 0.48, h * 0.28, -w * 0.44, h * 0.06, -w * 0.50, -h * 0.14);
+  ctx.bezierCurveTo(-w * 0.54, -h * 0.36, -w * 0.42, -h * 0.5, 0, -h * 0.5);
+  ctx.closePath();
+}
 
 FORMA.createLoop(({ dt, elapsed }) => {
   if (idle.idle) {
-    ryS.set(Math.sin(elapsed * 0.9) * 12);
-    rxS.set(Math.cos(elapsed * 0.7) * 8);
+    tiltX.set(0.18 + Math.sin(elapsed * 0.8) * 0.22);
+    tiltY.set(Math.cos(elapsed * 0.6) * 0.14);
   }
-  const rx = rxS.step(dt), ry = ryS.step(dt);
-  tiCard.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-  tiSheen.style.transform = 'translateX(' + (ry * 2.6).toFixed(1) + 'px)';
-  pingBoost = Math.max(0, pingBoost - dt * 1.6);
+  const tx = tiltX.step(dt), ty = tiltY.step(dt);
 
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(rect.width, 200), h = Math.max(rect.height, 200);
+  const w = Math.max(rect.width, 220), h = Math.max(rect.height, 260);
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2, cy = h / 2;
-  const accent = FORMA.params.accent || '#0284c7';
-  for (let i = 0; i < 4; i++) {
-    const prog = ((elapsed * (0.38 + pingBoost * 0.4) + i * 0.25) % 1);
-    const rad = 28 + prog * Math.max(w, h) * 0.56;
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = (1 - prog) * (0.32 + pingBoost * 0.4);
-    ctx.lineWidth = 1.4;
+  const cx = w * 0.5, cy = h * 0.49;
+  const accent = FORMA.params.accent || '#38bdf8';
+  const bMul = Number(FORMA.params.beam || 1);
+
+  // Subtle concentric UWB halo circles
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+  ctx.lineWidth = 1;
+  [82, 114].forEach((rad) => {
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // Tilted 3D elliptical dotted UWB radar orbit
+  ctx.save();
+  ctx.translate(cx, cy + 4);
+  ctx.rotate(-0.34);
+  const dots = 64;
+  const orbR = 96;
+  for (let i = 0; i < dots; i++) {
+    const a = (i / dots) * Math.PI * 2 + elapsed * 0.35;
+    const x = Math.cos(a) * orbR;
+    const y = Math.sin(a) * orbR * 0.34;
+    const depth = (Math.sin(a) + 1) * 0.5;
+    ctx.fillStyle = i % 16 === 0 ? accent : 'rgba(180,210,235,' + (0.12 + depth * 0.35).toFixed(2) + ')';
     ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.arc(x, y, i % 16 === 0 ? 1.8 : 0.95, 0, Math.PI * 2);
+    ctx.fill();
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // Interactive UWB ping pulses
+  for (let i = pings.length - 1; i >= 0; i--) {
+    pings[i].r += dt * 115;
+    pings[i].a -= dt * 1.1;
+    if (pings[i].a <= 0) { pings.splice(i, 1); continue; }
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = pings[i].a;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, pings[i].r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // 3D Sculpted Brushed-Titanium & Obsidian-Glass Smart Key Fob
+  const fw = 76, fh = 178;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(0.11 + tx * 0.14);
+
+  // Side extruded titanium thickness shadow (creates authentic 3D depth)
+  ctx.save();
+  ctx.translate(6 + tx * 8, 5 + ty * 6);
+  fobPath(ctx, fw + 4, fh + 2);
+  const sideG = ctx.createLinearGradient(-fw * 0.5, -fh * 0.5, fw * 0.5, fh * 0.5);
+  sideG.addColorStop(0, '#4f5256');
+  sideG.addColorStop(0.35, '#9d9a92');
+  sideG.addColorStop(0.65, '#3a3b3e');
+  sideG.addColorStop(1, '#7c7972');
+  ctx.fillStyle = sideG;
+  ctx.fill();
+  ctx.restore();
+
+  // Outer machined brushed-titanium bevel chassis
+  fobPath(ctx, fw, fh);
+  const tiG = ctx.createLinearGradient(-fw * 0.6 + tx * 28, -fh * 0.4, fw * 0.6 + tx * 28, fh * 0.4);
+  tiG.addColorStop(0, '#626366');
+  tiG.addColorStop(0.22, '#e2dfd7');
+  tiG.addColorStop(0.45, '#8a8985');
+  tiG.addColorStop(0.72, '#d5d2ca');
+  tiG.addColorStop(1, '#4c4d50');
+  ctx.fillStyle = tiG;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  // Flush glossy obsidian black glass inner faceplate
+  ctx.save();
+  fobPath(ctx, fw * 0.78, fh * 0.89);
+  const obG = ctx.createLinearGradient(-fw * 0.4, -fh * 0.45, fw * 0.4, fh * 0.45);
+  obG.addColorStop(0, '#141820');
+  obG.addColorStop(0.32, '#07090d');
+  obG.addColorStop(0.68, '#10151e');
+  obG.addColorStop(1, '#040508');
+  ctx.fillStyle = obG;
+  ctx.fill();
+  ctx.clip();
+
+  // Moving diagonal studio glass reflection sheen
+  const sheenX = -10 + tx * 42;
+  const shG = ctx.createLinearGradient(sheenX - 24, -fh * 0.5, sheenX + 24, fh * 0.5);
+  shG.addColorStop(0, 'rgba(255,255,255,0)');
+  shG.addColorStop(0.45, 'rgba(255,255,255,0.14)');
+  shG.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+  shG.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = shG;
+  ctx.fillRect(-fw, -fh, fw * 2, fh * 2);
+  ctx.restore();
+
+  // Top luminous ice-blue LED status slit
+  ctx.save();
+  ctx.fillStyle = unlocked ? '#a5f3fc' : '#bae6fd';
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = (unlocked ? 14 : 9) * bMul;
+  ctx.beginPath();
+  ctx.roundRect(-7, -fh * 0.34, 14, 2.6, 1.3);
+  ctx.fill();
+  ctx.restore();
+
+  // Minimalist centered lock/unlock glyph on obsidian glass
+  ctx.save();
+  ctx.strokeStyle = unlocked ? accent : 'rgba(230,238,248,0.48)';
+  ctx.lineWidth = 1.35;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.roundRect(-5.5, -1, 11, 8.5, 2);
+  ctx.stroke();
+  ctx.beginPath();
+  if (unlocked) {
+    ctx.arc(0, -1, 3.4, Math.PI, Math.PI * 1.78, false);
+  } else {
+    ctx.arc(0, -1, 3.4, Math.PI, 0, false);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
 });
 `,
       },

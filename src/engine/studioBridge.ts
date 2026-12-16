@@ -20,6 +20,9 @@ export const STUDIO_BRIDGE_JS = `
   function applyAccentVar() {
     if (FORMA.params && typeof FORMA.params.accent === 'string') {
       document.documentElement.style.setProperty('--accent', FORMA.params.accent);
+      if (document.body) {
+        document.body.style.setProperty('--accent', FORMA.params.accent);
+      }
     }
   }
 

@@ -8,136 +8,210 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '月付/年付液态切换价格卡',
     titleEn: 'Monthly/Annual Billing Card',
-    summaryZh: '月付/年付液态胶囊平滑切换，驱动等宽数字滚轮在 $29 与 $19 间精准滚动并弹跳呈现 -34% 省钱徽章。',
-    summaryEn: 'Liquid monthly/annual billing switch smoothly rolling tabular price digits ($29 <-> $19) and popping a -34% savings pill.',
+    summaryZh: '月付/年付液态胶囊平滑切换，驱动等宽数字滚轮在 $39 与 $29 间精准滚动并点亮冰蓝光晕与省钱徽章。',
+    summaryEn: 'Liquid monthly/yearly billing switch rolling tabular price digits ($39 <-> $29) with ice-blue savings wash and feature check highlights.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'monthlyPrice', labelZh: '月付价格', labelEn: 'Monthly Price', type: 'range', defaultValue: 29, min: 15, max: 99, step: 1, unit: '$' },
-      { key: 'discountPct', labelZh: '年付折扣', labelEn: 'Annual Discount', type: 'range', defaultValue: 34, min: 10, max: 50, step: 2, unit: '%' },
-      { key: 'accent', labelZh: '主题强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'monthlyPrice', labelZh: '月付价格', labelEn: 'Monthly Price', type: 'range', defaultValue: 39, min: 15, max: 99, step: 1, unit: '$' },
+      { key: 'discountPct', labelZh: '年付折扣', labelEn: 'Annual Discount', type: 'range', defaultValue: 25, min: 10, max: 50, step: 1, unit: '%' },
+      { key: 'accent', labelZh: '主题强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0284c7' },
     ],
     html: `
-      <div class="bt-card" id="btCard">
-        <div class="bt-top">
-          <div class="bt-seg" id="btSeg" role="tablist">
-            <div class="bt-thumb" id="btThumb"></div>
-            <button class="bt-tab" id="btMonthly" type="button">Monthly</button>
-            <button class="bt-tab" id="btAnnual" type="button">Annual</button>
-          </div>
-          <span class="bt-save" id="btSave">-34%</span>
+      <div class="bt-shell" id="btShell">
+        <div class="bt-seg" id="btSeg" role="tablist">
+          <div class="bt-thumb" id="btThumb"></div>
+          <button class="bt-tab" id="btMonthly" type="button">Monthly</button>
+          <button class="bt-tab" id="btAnnual" type="button">
+            <span>Yearly</span>
+            <span class="bt-inline-pct" id="btInlinePct">-25%</span>
+          </button>
         </div>
-        <div class="bt-plan-row">
-          <div>
-            <div class="bt-plan-name">Forma Pro</div>
-            <div class="bt-plan-note" id="btNote">Billed $228 yearly</div>
-          </div>
-          <div class="bt-price-wrap tabular">
-            <span class="bt-curr">$</span>
-            <div class="bt-digits" id="btDigits"></div>
-            <span class="bt-per">/mo</span>
+        <div class="bt-card" id="btCard">
+          <div class="bt-wash" id="btWash"></div>
+          <div class="bt-inner">
+            <div class="bt-head">
+              <span class="bt-brand mono">FORMA PRO</span>
+              <span class="bt-flex mono" id="btFlex">FLEXIBLE</span>
+              <span class="bt-save mono" id="btSave">★ SAVE 25%</span>
+            </div>
+            <div class="bt-price-row">
+              <div class="bt-price-wrap tabular">
+                <span class="bt-curr">$</span>
+                <div class="bt-digits" id="btDigits"></div>
+                <div class="bt-unit-col">
+                  <span class="bt-strike tabular" id="btStrike">$39</span>
+                  <span class="bt-per">/mo</span>
+                </div>
+              </div>
+            </div>
+            <div class="bt-note" id="btNote">Billed monthly · Cancel anytime</div>
+            <div class="bt-divider"></div>
+            <ul class="bt-list" id="btList">
+              <li><span class="bt-ck">✓</span><span class="bt-ft">Unlimited production workspaces</span><span class="bt-tag mono">Team</span></li>
+              <li><span class="bt-ck">✓</span><span class="bt-ft">Real-time usage &amp; audit telemetry</span><span class="bt-tag mono">Live</span></li>
+              <li><span class="bt-ck">✓</span><span class="bt-ft">Priority SLA &amp; dedicated SSO</span><span class="bt-tag mono">99.99%</span></li>
+            </ul>
+            <button class="bt-cta" id="btCta" type="button">Start Monthly Pro →</button>
           </div>
         </div>
-        <button class="bt-cta" id="btCta" type="button">Start 14-day Trial</button>
       </div>
     `,
     css: `
-      .bt-card {
-        width: 372px;
-        padding: 22px 22px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.08);
+      .bt-shell {
         display: flex;
         flex-direction: column;
-        gap: 18px;
-      }
-      [data-theme="dark"] .bt-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      }
-      .bt-top {
-        display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
+        width: 312px;
+        max-width: 92vw;
       }
       .bt-seg {
         position: relative;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1.24fr;
         padding: 3px;
         border-radius: 999px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        background: #eef2f6;
+        border: 1px solid #e2e8f0;
         width: 214px;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme="dark"] .bt-seg {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
       }
       .bt-thumb {
         position: absolute;
         top: 3px;
         left: 3px;
-        width: calc(50% - 3px);
         height: calc(100% - 6px);
         border-radius: 999px;
-        background: var(--card-bg);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10), 0 0 0 0.5px var(--line);
-        will-change: transform;
+        background: #ffffff;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10), 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+        will-change: transform, width;
+      }
+      [data-theme="dark"] .bt-thumb {
+        background: rgba(255, 255, 255, 0.16);
       }
       .bt-tab {
         position: relative;
         z-index: 2;
         border: 0;
         background: transparent;
-        padding: 7px 0;
-        font-size: 12.5px;
+        padding: 6px 10px;
+        font-size: 11.5px;
         font-weight: 600;
-        color: var(--ink-2);
+        color: #64748b;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         transition: color 180ms ease;
       }
-      .bt-tab.active { color: var(--ink); }
-      .bt-save {
-        padding: 5px 10px;
-        border-radius: 999px;
-        font-size: 11.5px;
+      .bt-tab.active { color: #0f172a; }
+      [data-theme="dark"] .bt-tab.active { color: #f8fafc; }
+      .bt-inline-pct {
+        font-size: 9.5px;
         font-weight: 700;
+        padding: 1.5px 5.5px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent);
         font-variant-numeric: tabular-nums;
-        background: color-mix(in srgb, var(--apple-green) 16%, transparent);
-        color: var(--apple-green);
-        border: 1px solid color-mix(in srgb, var(--apple-green) 34%, transparent);
+      }
+      .bt-card {
+        position: relative;
+        width: 100%;
+        border-radius: 22px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+        transition: border-color 280ms ease, box-shadow 280ms ease;
+      }
+      .bt-card.yearly {
+        border-color: color-mix(in srgb, var(--accent) 36%, #e2e8f0);
+        box-shadow: 0 22px 48px color-mix(in srgb, var(--accent) 15%, rgba(15, 23, 42, 0.08)), 0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme="dark"] .bt-card {
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
+      }
+      .bt-wash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--accent) 19%, transparent) 0%, color-mix(in srgb, var(--accent) 6%, transparent) 42%, transparent 72%);
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity;
+      }
+      .bt-inner {
+        position: relative;
+        z-index: 2;
+        padding: 18px 20px 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .bt-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 22px;
+        margin-bottom: 10px;
+      }
+      .bt-brand {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #334155;
+      }
+      [data-theme="dark"] .bt-brand { color: #cbd5e1; }
+      .bt-flex {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: #94a3b8;
+        position: absolute;
+        right: 20px;
+        transition: opacity 200ms ease, transform 220ms ease;
+      }
+      .bt-card.yearly .bt-flex {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      .bt-save {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+        color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 14%, transparent);
         will-change: transform, opacity;
       }
-      .bt-plan-row {
+      .bt-price-row {
         display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .bt-plan-name {
-        font-size: 17px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--ink);
-      }
-      .bt-plan-note {
-        margin-top: 3px;
-        font-size: 12px;
-        color: var(--ink-2);
+        align-items: baseline;
       }
       .bt-price-wrap {
         display: inline-flex;
-        align-items: baseline;
-        gap: 1px;
-        color: var(--ink);
+        align-items: flex-start;
+        color: var(--ink, #0f172a);
       }
       .bt-curr {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--ink-2);
-        transform: translateY(-10px);
+        font-size: 19px;
+        font-weight: 700;
+        margin-top: 4px;
+        margin-right: 1px;
+        color: #334155;
       }
+      [data-theme="dark"] .bt-curr { color: #cbd5e1; }
       .bt-digits {
         display: inline-flex;
         height: 44px;
@@ -160,37 +234,110 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         height: 44px;
         line-height: 44px;
         font-size: 38px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: -0.04em;
         text-align: center;
       }
+      .bt-unit-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        margin-left: 5px;
+        margin-top: 9px;
+        line-height: 1.1;
+      }
+      .bt-strike {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-decoration: line-through;
+        opacity: 0;
+        transform: translateY(3px);
+        transition: opacity 220ms ease, transform 220ms ease;
+      }
+      .bt-card.yearly .bt-strike {
+        opacity: 1;
+        transform: translateY(0);
+      }
       .bt-per {
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--ink-2);
-        margin-left: 2px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #64748b;
+      }
+      .bt-note {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #64748b;
+        min-height: 16px;
+      }
+      .bt-note-hl {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .bt-divider {
+        height: 1px;
+        background: #f1f5f9;
+        margin: 12px 0 11px;
+      }
+      [data-theme="dark"] .bt-divider { background: rgba(255, 255, 255, 0.08); }
+      .bt-list {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .bt-list li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11.5px;
+        color: #334155;
+      }
+      [data-theme="dark"] .bt-list li { color: #cbd5e1; }
+      .bt-ck {
+        font-size: 11px;
+        font-weight: 800;
+        color: #64748b;
+        transition: color 240ms ease;
+      }
+      .bt-card.yearly .bt-ck { color: var(--accent); }
+      .bt-ft { flex: 1; }
+      .bt-tag {
+        font-size: 9.5px;
+        color: #94a3b8;
+        font-weight: 600;
       }
       .bt-cta {
         border: 0;
-        border-radius: 14px;
-        padding: 11px 16px;
-        background: var(--accent);
+        border-radius: 999px;
+        padding: 10.5px 16px;
+        background: #0f172a;
         color: #ffffff;
-        font-size: 13.5px;
+        font-size: 12px;
         font-weight: 600;
+        letter-spacing: 0.01em;
         cursor: pointer;
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 28%, transparent);
-        transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 160ms ease;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+        transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background 180ms ease;
+      }
+      [data-theme="dark"] .bt-cta {
+        background: var(--accent);
       }
       .bt-cta:active { transform: scale(0.97); }
     `,
     js: `
+      const shell = document.getElementById('btShell');
       const card = document.getElementById('btCard');
+      const wash = document.getElementById('btWash');
       const seg = document.getElementById('btSeg');
       const thumb = document.getElementById('btThumb');
       const btnM = document.getElementById('btMonthly');
       const btnA = document.getElementById('btAnnual');
+      const inlinePct = document.getElementById('btInlinePct');
       const saveEl = document.getElementById('btSave');
+      const strikeEl = document.getElementById('btStrike');
       const noteEl = document.getElementById('btNote');
       const digitsEl = document.getElementById('btDigits');
       const ctaEl = document.getElementById('btCta');
@@ -211,31 +358,40 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         col.appendChild(strip);
         digitsEl.appendChild(col);
         cols.push(strip);
-        digitSprings.push(new FORMA.Spring(0, { stiffness: 220, damping: 24 }));
+        digitSprings.push(new FORMA.Spring(0, { stiffness: 150, damping: 21 }));
       }
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const thumbSpring = new FORMA.Spring(1, { stiffness: 320, damping: 26 });
-      const badgeScale = new FORMA.Spring(1, { stiffness: 380, damping: 18 });
-      let annual = true;
-      let lastCycle = -1;
+      const idle = FORMA.createIdleController(shell, 2600);
+      const thumbSpring = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+      const badgeSpring = new FORMA.Spring(0, { stiffness: 320, damping: 20 });
+      let annual = false;
+      let lastPhase = -1;
 
       function computePrice() {
-        const m = Math.round(Number(FORMA.params.monthlyPrice) || 29);
-        const pct = Math.round(Number(FORMA.params.discountPct) || 34);
+        const m = Math.round(Number(FORMA.params.monthlyPrice) || 39);
+        const pct = Math.round(Number(FORMA.params.discountPct) || 25);
         const a = Math.max(1, Math.round(m * (1 - pct / 100)));
-        return { m, a, pct, active: annual ? a : m };
+        const saveYr = Math.max(0, (m - a) * 12);
+        return { m, a, pct, saveYr, active: annual ? a : m };
       }
 
       function syncTargets(animateBadge) {
         const p = computePrice();
         btnM.classList.toggle('active', !annual);
         btnA.classList.toggle('active', annual);
+        card.classList.toggle('yearly', annual);
         thumbSpring.set(annual ? 1 : 0);
-        badgeScale.set(annual ? 1 : 0.72);
-        if (animateBadge && annual) badgeScale.impulse(4.2);
-        saveEl.textContent = '-' + p.pct + '%';
-        noteEl.textContent = annual ? ('Billed $' + (p.a * 12) + ' yearly') : 'Billed monthly · Cancel anytime';
+        badgeSpring.set(annual ? 1 : 0);
+        if (animateBadge && annual) badgeSpring.impulse(3.2);
+        inlinePct.textContent = '-' + p.pct + '%';
+        saveEl.textContent = '★ SAVE ' + p.pct + '%';
+        strikeEl.textContent = '$' + p.m;
+        if (annual) {
+          noteEl.innerHTML = 'Billed $' + (p.a * 12) + ' annually · <span class="bt-note-hl">Save $' + p.saveYr + '/yr</span>';
+        } else {
+          noteEl.textContent = 'Billed monthly · Cancel anytime';
+        }
+        ctaEl.textContent = annual ? 'Start Yearly Pro →' : 'Start Monthly Pro →';
         const s = String(p.active).padStart(2, '0');
         digitSprings[0].set(Number(s[0]));
         digitSprings[1].set(Number(s[1]));
@@ -244,9 +400,9 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       btnM.addEventListener('click', () => { annual = false; idle.markInput(); syncTargets(true); });
       btnA.addEventListener('click', () => { annual = true; idle.markInput(); syncTargets(true); });
       ctaEl.addEventListener('click', () => {
-        ctaEl.textContent = annual ? 'Annual Trial Active ✓' : 'Monthly Trial Active ✓';
+        ctaEl.textContent = annual ? 'Yearly Pro Activated ✓' : 'Monthly Pro Activated ✓';
         idle.markInput();
-        setTimeout(() => { ctaEl.textContent = 'Start 14-day Trial'; }, 1400);
+        setTimeout(() => { ctaEl.textContent = annual ? 'Start Yearly Pro →' : 'Start Monthly Pro →'; }, 1300);
       });
 
       FORMA.onUpdate(() => syncTargets(false));
@@ -259,20 +415,28 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cycle = Math.floor(t / 2.2) % 2;
-          if (cycle !== lastCycle) {
-            lastCycle = cycle;
-            annual = cycle === 0;
+          const cyc = t % 4.6;
+          const phase = cyc >= 1.15 && cyc < 3.65 ? 1 : 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            annual = phase === 1;
             syncTargets(true);
           }
         }
-        const tv = thumbSpring.step(dt);
-        const halfW = (seg.clientWidth - 6) * 0.5;
-        thumb.style.transform = 'translate3d(' + (tv * halfW).toFixed(2) + 'px, 0, 0)';
 
-        const bs = Math.max(0.5, badgeScale.step(dt));
-        saveEl.style.transform = 'scale(' + bs.toFixed(3) + ')';
-        saveEl.style.opacity = annual ? '1' : '0.42';
+        const tv = FORMA.clamp(thumbSpring.step(dt), -0.05, 1.05);
+        const mW = btnM.offsetWidth || 92;
+        const aW = btnA.offsetWidth || 114;
+        const w = FORMA.lerp(mW, aW, FORMA.clamp(tv, 0, 1));
+        const x = tv * mW;
+        thumb.style.width = w.toFixed(2) + 'px';
+        thumb.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
+
+        const bs = badgeSpring.step(dt);
+        const bc = FORMA.clamp(bs, 0, 1.25);
+        saveEl.style.opacity = FORMA.clamp(bs, 0, 1).toFixed(3);
+        saveEl.style.transform = 'scale(' + (0.76 + bc * 0.24).toFixed(3) + ')';
+        wash.style.opacity = FORMA.clamp(bs, 0, 1).toFixed(3);
 
         for (let i = 0; i < 2; i++) {
           const dv = digitSprings[i].step(dt);
@@ -289,101 +453,187 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '弹性用量实时算费标尺',
     titleEn: 'Elastic Usage Quota Pricing Slider',
-    summaryZh: '磁吸档位刻度尺实时联动算费，拖拽或点击刻度时阻尼滑块吸附至档位并平滑滚动月费总额。',
-    summaryEn: 'Interactive usage tier slider with magnetic detent stops calculating live pricing and rolling tabular monthly cost.',
+    summaryZh: '磁吸档位刻度标尺与悬浮黑色读数气泡实时联动算费，拖拽或滑动时动态更新请求量、阶梯折扣与月付总额。',
+    summaryEn: 'Interactive API & compute quota ruler with floating dark callout pill, magnetic tier detents, live unit rate, and volume discounts.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'unitRate', labelZh: '费率系数', labelEn: 'Rate Multiplier', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'magnetism', labelZh: '磁吸强度', labelEn: 'Magnetism', type: 'range', defaultValue: 0.78, min: 0.2, max: 1.0, step: 0.05 },
-      { key: 'accent', labelZh: '轨道高光', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '轨道高光', labelEn: 'Accent', type: 'color', defaultValue: '#0284c7' },
     ],
     html: `
       <div class="qs-card" id="qsCard">
         <div class="qs-head">
-          <div>
-            <div class="qs-kicker mono">API REQUEST QUOTA</div>
-            <div class="qs-tier-row">
-              <span class="qs-quota tabular" id="qsQuota">100k</span>
-              <span class="qs-badge" id="qsTier">Pro Tier</span>
+          <div class="qs-left">
+            <div class="qs-kicker mono">API &amp; COMPUTE QUOTA ESTIMATOR</div>
+            <div class="qs-val-line">
+              <span class="qs-quota tabular" id="qsQuota">70K</span>
+              <span class="qs-unit mono">REQ / MO</span>
             </div>
           </div>
-          <div class="qs-cost tabular">
-            <span class="qs-cost-val" id="qsCost">$89</span>
-            <span class="qs-cost-sub">/month</span>
+          <div class="qs-right">
+            <div class="qs-badge mono" id="qsTier">• STARTER TIER</div>
+            <div class="qs-cost tabular">
+              <span class="qs-cost-val" id="qsCost">$65</span><span class="qs-cost-sub">/mo</span>
+            </div>
           </div>
         </div>
-        <div class="qs-rail-wrap" id="qsRail">
-          <div class="qs-track">
-            <div class="qs-fill" id="qsFill"></div>
+        <div class="qs-ruler-area">
+          <div class="qs-tip mono" id="qsTip">70K</div>
+          <div class="qs-ticks" id="qsTicks"></div>
+          <div class="qs-rail-wrap" id="qsRail">
+            <div class="qs-track">
+              <div class="qs-fill" id="qsFill"></div>
+            </div>
+            <div class="qs-thumb" id="qsThumb"><span class="qs-thumb-dot"></span></div>
           </div>
-          <div class="qs-stops" id="qsStops"></div>
-          <div class="qs-thumb" id="qsThumb"></div>
         </div>
-        <div class="qs-labels mono" id="qsLabels">
-          <span>10k</span><span>50k</span><span>100k</span><span>250k</span><span>500k</span>
+        <div class="qs-stops-row" id="qsLabels">
+          <div class="qs-stop" data-i="0"><span>Starter</span><em class="mono">50K</em></div>
+          <div class="qs-stop" data-i="1"><span>Growth</span><em class="mono">250K</em></div>
+          <div class="qs-stop" data-i="2"><span>Scale</span><em class="mono">1M</em></div>
+          <div class="qs-stop" data-i="3"><span>Enterprise</span><em class="mono">3.5M</em></div>
+        </div>
+        <div class="qs-foot mono">
+          <span id="qsEff">EFFECTIVE RATE  $0.93 / 1K REQ</span>
+          <span><em class="qs-vol" id="qsVol">BASELINE RATE</em> · ZERO LOCK-IN</span>
         </div>
       </div>
     `,
     css: `
       .qs-card {
-        width: 410px;
-        padding: 22px 24px 20px;
+        width: 468px;
+        max-width: 93vw;
+        padding: 20px 24px 16px;
         border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 22px 48px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.03);
       }
       [data-theme="dark"] .qs-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
       }
       .qs-head {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
-        margin-bottom: 22px;
+        align-items: flex-start;
+        margin-bottom: 18px;
       }
       .qs-kicker {
-        font-size: 10px;
+        font-size: 9px;
+        font-weight: 700;
         letter-spacing: 0.12em;
-        color: var(--ink-3);
+        color: #94a3b8;
         margin-bottom: 6px;
       }
-      .qs-tier-row {
+      .qs-val-line {
         display: flex;
-        align-items: center;
-        gap: 8px;
+        align-items: baseline;
+        gap: 6px;
       }
       .qs-quota {
-        font-size: 26px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        color: var(--ink);
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        color: var(--ink, #0f172a);
+        line-height: 1;
+      }
+      .qs-unit {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+      .qs-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
       }
       .qs-badge {
-        font-size: 11px;
-        font-weight: 600;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
         padding: 3px 9px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 13%, transparent);
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
         color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
       }
-      .qs-cost { text-align: right; }
       .qs-cost-val {
-        font-size: 30px;
-        font-weight: 700;
+        font-size: 27px;
+        font-weight: 800;
         letter-spacing: -0.03em;
-        color: var(--ink);
+        color: var(--ink, #0f172a);
+        line-height: 1;
       }
       .qs-cost-sub {
-        font-size: 12px;
-        color: var(--ink-2);
+        font-size: 11px;
+        font-weight: 600;
+        color: #94a3b8;
         margin-left: 2px;
       }
+      .qs-ruler-area {
+        position: relative;
+        padding-top: 28px;
+      }
+      .qs-tip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 3.5px 9px;
+        border-radius: 7px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+        will-change: transform;
+      }
+      .qs-tip::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -4px;
+        width: 8px;
+        height: 8px;
+        background: #0f172a;
+        transform: translateX(-50%) rotate(45deg);
+        border-radius: 1px;
+      }
+      .qs-ticks {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 30px;
+        height: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        pointer-events: none;
+      }
+      .qs-tick {
+        width: 1px;
+        height: 6px;
+        background: #cbd5e1;
+        border-radius: 1px;
+      }
+      .qs-tick.major {
+        height: 11px;
+        background: #94a3b8;
+      }
+      [data-theme="dark"] .qs-tick { background: rgba(255, 255, 255, 0.16); }
+      [data-theme="dark"] .qs-tick.major { background: rgba(255, 255, 255, 0.34); }
       .qs-rail-wrap {
         position: relative;
-        height: 36px;
+        height: 30px;
+        margin-top: 10px;
         display: flex;
         align-items: center;
         cursor: ew-resize;
@@ -392,55 +642,81 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .qs-track {
         position: relative;
         width: 100%;
-        height: 7px;
+        height: 6px;
         border-radius: 999px;
-        background: var(--card-surface);
+        background: #e2e8f0;
         overflow: hidden;
       }
+      [data-theme="dark"] .qs-track { background: rgba(255, 255, 255, 0.12); }
       .qs-fill {
         height: 100%;
-        width: 50%;
+        width: 12%;
         border-radius: 999px;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 72%, #38bdf8), var(--accent));
+        background: linear-gradient(90deg, #38bdf8, var(--accent));
         will-change: width;
-      }
-      .qs-stops {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-      }
-      .qs-dot {
-        position: absolute;
-        top: 50%;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        transform: translate(-50%, -50%);
-        background: var(--line-strong);
-        transition: background 180ms ease, transform 180ms ease;
-      }
-      .qs-dot.passed {
-        background: var(--card-bg);
-        box-shadow: 0 0 0 2px var(--accent);
       }
       .qs-thumb {
         position: absolute;
         top: 50%;
         left: 0;
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
         border-radius: 50%;
         background: #ffffff;
         border: 2.5px solid var(--accent);
-        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 4px 12px rgba(15, 23, 42, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         will-change: transform;
       }
-      .qs-labels {
+      .qs-thumb-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .qs-stops-row {
         display: flex;
         justify-content: space-between;
-        margin-top: 6px;
+        margin-top: 4px;
+        margin-bottom: 14px;
+      }
+      .qs-stop {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
         font-size: 10.5px;
-        color: var(--ink-3);
+        font-weight: 600;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: color 180ms ease;
+      }
+      .qs-stop:nth-child(2), .qs-stop:nth-child(3) { text-align: center; }
+      .qs-stop:last-child { text-align: right; }
+      .qs-stop em {
+        font-style: normal;
+        font-size: 9px;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+      .qs-stop.active { color: var(--ink, #0f172a); }
+      .qs-stop.active em { color: var(--accent); }
+      .qs-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 11px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+      [data-theme="dark"] .qs-foot { border-top-color: rgba(255, 255, 255, 0.08); }
+      .qs-vol {
+        font-style: normal;
+        color: var(--accent);
       }
     `,
     js: `
@@ -448,31 +724,45 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       const rail = document.getElementById('qsRail');
       const fillEl = document.getElementById('qsFill');
       const thumbEl = document.getElementById('qsThumb');
-      const stopsEl = document.getElementById('qsStops');
+      const tipEl = document.getElementById('qsTip');
+      const ticksEl = document.getElementById('qsTicks');
       const quotaEl = document.getElementById('qsQuota');
       const tierEl = document.getElementById('qsTier');
       const costEl = document.getElementById('qsCost');
+      const effEl = document.getElementById('qsEff');
+      const volEl = document.getElementById('qsVol');
+      const stopNodes = Array.from(card.querySelectorAll('.qs-stop'));
 
-      const stops = [0, 0.25, 0.5, 0.75, 1];
+      for (let i = 0; i <= 36; i++) {
+        const tk = document.createElement('div');
+        tk.className = 'qs-tick' + (i % 12 === 0 ? ' major' : '');
+        ticksEl.appendChild(tk);
+      }
+
+      const stops = [0, 0.333, 0.667, 1];
+      const waypoints = [0.06, 0.333, 0.345, 0.70, 0.94];
       const tiers = [
-        { q: '10k', name: 'Starter', base: 19 },
-        { q: '50k', name: 'Growth', base: 49 },
-        { q: '100k', name: 'Pro Tier', base: 89 },
-        { q: '250k', name: 'Scale', base: 179 },
-        { q: '500k', name: 'Enterprise', base: 299 }
+        { name: 'STARTER TIER', vol: 'BASELINE RATE', reqK: 50, price: 49 },
+        { name: 'GROWTH TIER', vol: 'VOLUME -19%', reqK: 250, price: 149 },
+        { name: 'SCALE TIER', vol: 'VOLUME -35%', reqK: 1000, price: 419 },
+        { name: 'ENTERPRISE TIER', vol: 'CUSTOM SLA -52%', reqK: 3800, price: 1065 }
       ];
 
-      const dots = stops.map((s) => {
-        const d = document.createElement('div');
-        d.className = 'qs-dot';
-        d.style.left = (s * 100) + '%';
-        stopsEl.appendChild(d);
-        return d;
-      });
+      function fmtReq(reqK) {
+        if (reqK >= 1000) {
+          const m = reqK / 1000;
+          return m >= 3 ? m.toFixed(1) + 'M' : m.toFixed(2) + 'M';
+        }
+        return Math.round(reqK / 5) * 5 + 'K';
+      }
 
-      const idle = FORMA.createIdleController(card, 2200);
-      const pos = new FORMA.Spring(0.5, { stiffness: 280, damping: 26 });
-      const costSpring = new FORMA.Spring(89, { stiffness: 210, damping: 24 });
+      function fmtMoney(v) {
+        return '$' + Math.round(v).toLocaleString('en-US');
+      }
+
+      const idle = FORMA.createIdleController(card, 2400);
+      const pos = new FORMA.Spring(0.06, { stiffness: 180, damping: 24 });
+      const costSpring = new FORMA.Spring(65, { stiffness: 190, damping: 23 });
       const pressSpring = new FORMA.Spring(1, { stiffness: 420, damping: 24 });
       let dragging = false;
 
@@ -480,8 +770,7 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const r = rail.getBoundingClientRect();
         const raw = FORMA.clamp((clientX - r.left) / (r.width || 1), 0, 1);
         const mag = Number(FORMA.params.magnetism) || 0.78;
-        const snapped = FORMA.magneticSnap(raw, stops, 0.085, mag);
-        pos.set(snapped);
+        pos.set(FORMA.magneticSnap(raw, stops, 0.065, mag));
       }
 
       rail.addEventListener('pointerdown', (e) => {
@@ -498,40 +787,62 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         if (!dragging) return;
         dragging = false;
         pressSpring.set(1);
-        const idx = Math.round(pos.target * 4);
-        pos.set(stops[idx]);
       };
       rail.addEventListener('pointerup', endDrag);
       rail.addEventListener('pointercancel', endDrag);
 
+      stopNodes.forEach((node, idx) => {
+        node.addEventListener('click', () => {
+          idle.markInput();
+          pos.set(stops[idx]);
+        });
+      });
+
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle && !dragging) {
-          const stepIdx = Math.floor(t / 1.45) % stops.length;
-          pos.set(stops[stepIdx]);
+          const cyc = t % 5.2;
+          let target = waypoints[0];
+          if (cyc < 0.85) target = 0.06;
+          else if (cyc < 1.85) target = 0.333;
+          else if (cyc < 2.55) target = 0.345;
+          else if (cyc < 3.65) target = 0.705;
+          else target = 0.94;
+          pos.set(target);
         }
 
         const v = FORMA.clamp(pos.step(dt), 0, 1);
         const ps = pressSpring.step(dt);
-        const idx = FORMA.clamp(Math.round(v * 4), 0, 4);
-        const mult = Number(FORMA.params.unitRate) || 1.0;
-
-        // Interpolate base cost smoothly along stops
-        const segF = v * 4;
-        const i0 = Math.min(3, Math.floor(segF));
+        const segF = v * 3;
+        const i0 = Math.min(2, Math.floor(segF));
         const frac = segF - i0;
-        const interpBase = FORMA.lerp(tiers[i0].base, tiers[i0 + 1].base, frac) * mult;
-        costSpring.set(interpBase);
-        const dispCost = Math.round(costSpring.step(dt));
+        const reqK = FORMA.lerp(tiers[i0].reqK, tiers[i0 + 1].reqK, frac);
+        const mult = Number(FORMA.params.unitRate) || 1.0;
+        const rawPrice = FORMA.lerp(tiers[i0].price, tiers[i0 + 1].price, frac) * mult;
+        costSpring.set(rawPrice);
+        const dispCost = costSpring.step(dt);
+        const tierIdx = FORMA.clamp(Math.round(v * 3), 0, 3);
 
-        const rw = rail.clientWidth || 360;
+        const rw = rail.clientWidth || 420;
+        const x = v * rw;
         fillEl.style.width = (v * 100).toFixed(2) + '%';
-        thumbEl.style.transform = 'translate3d(' + (v * rw - 12).toFixed(2) + 'px, -50%, 0) scale(' + ps.toFixed(3) + ')';
-        quotaEl.textContent = tiers[idx].q;
-        tierEl.textContent = tiers[idx].name;
-        costEl.textContent = '$' + dispCost;
-        for (let i = 0; i < dots.length; i++) {
-          dots[i].classList.toggle('passed', v >= stops[i] - 0.01);
+        thumbEl.style.transform = 'translate3d(' + (x - 10).toFixed(2) + 'px, -50%, 0) scale(' + ps.toFixed(3) + ')';
+
+        const qStr = fmtReq(reqK);
+        tipEl.textContent = qStr;
+        const tw = tipEl.offsetWidth || 40;
+        const tx = FORMA.clamp(x - tw * 0.5, 0, Math.max(0, rw - tw));
+        tipEl.style.transform = 'translate3d(' + tx.toFixed(2) + 'px, 0, 0)';
+
+        quotaEl.textContent = qStr;
+        tierEl.textContent = '• ' + tiers[tierIdx].name;
+        costEl.textContent = fmtMoney(dispCost);
+        const perK = dispCost / Math.max(1, reqK);
+        effEl.textContent = 'EFFECTIVE RATE  $' + perK.toFixed(2) + ' / 1K REQ';
+        volEl.textContent = tiers[tierIdx].vol;
+
+        for (let i = 0; i < stopNodes.length; i++) {
+          stopNodes[i].classList.toggle('active', i === tierIdx);
         }
       });
     `,
@@ -544,51 +855,49 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '支付核验光学涟漪印章',
     titleEn: 'Optical Payment Verification Seal',
-    summaryZh: '暗黑曜石支付回执中的核验印章，逐帧扩散多层光学同心涟漪并弹性绘出 Apple-Green 核验对勾。',
-    summaryEn: 'Verified obsidian payment stamp emitting concentric optical ripples and an Apple-green spring check seal.',
+    summaryZh: '暗黑曜石光学核验印章，先以精密刻度圆环扫描至 100%，随后爆发双层光学涟漪并绘出确认对勾与金额回执胶囊。',
+    summaryEn: 'Obsidian optical verification dial scanning 0-100%, bursting concentric luminous shockwave rings, drawing a crisp check, and revealing a confirmed receipt pill.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'rippleSpeed', labelZh: '涟漪速度', labelEn: 'Ripple Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'ringCount', labelZh: '涟漪层数', labelEn: 'Ripple Rings', type: 'range', defaultValue: 3, min: 2, max: 5, step: 1 },
-      { key: 'accent', labelZh: '核验光色', labelEn: 'Seal Accent', type: 'color', defaultValue: '#30d158' },
+      { key: 'accent', labelZh: '核验光色', labelEn: 'Seal Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="ps-card" id="psCard">
-        <div class="ps-seal-zone" id="psZone">
-          <canvas class="ps-canvas" id="psCanvas" width="220" height="220"></canvas>
-          <div class="ps-core" id="psCore">
-            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-              <path id="psCheck" d="M9.5 18.5L15.4 24.4L26.8 12.6" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <div class="ps-wrap" id="psWrap">
+        <div class="ps-seal-zone">
+          <canvas class="ps-canvas" id="psCanvas"></canvas>
+          <div class="ps-center">
+            <span class="ps-pct mono" id="psPct">96%</span>
+            <svg class="ps-svg" id="psSvg" viewBox="0 0 44 44" width="44" height="44" fill="none">
+              <path id="psCheck" d="M12.5 22.8L19.2 29.4L32.2 15.6" stroke="#f0f9ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
         </div>
-        <div class="ps-meta">
-          <div class="ps-status mono" id="psStatus">VERIFIED · SETTLED</div>
-          <div class="ps-amount tabular">$248.00</div>
-          <div class="ps-sub">Click seal to re-verify optical signature</div>
+        <div class="ps-pill mono" id="psPill">
+          <span class="ps-dot"></span>
+          <span class="ps-amt tabular">$249.00</span>
+          <span class="ps-sep"></span>
+          <span class="ps-lbl">CONFIRMED</span>
         </div>
       </div>
     `,
     css: `
-      .ps-card {
-        width: 396px;
-        padding: 18px 24px;
-        border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      .ps-wrap {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 18px;
+        justify-content: center;
+        gap: 14px;
         cursor: pointer;
+        user-select: none;
       }
       .ps-seal-zone {
         position: relative;
-        width: 148px;
-        height: 148px;
-        flex-shrink: 0;
+        width: 264px;
+        height: 264px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -596,130 +905,218 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       .ps-canvas {
         position: absolute;
         inset: 0;
-        width: 148px;
-        height: 148px;
+        width: 264px;
+        height: 264px;
         pointer-events: none;
       }
-      .ps-core {
+      .ps-center {
         position: relative;
         z-index: 2;
-        width: 64px;
-        height: 64px;
+        width: 120px;
+        height: 120px;
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 82%, #ffffff), var(--accent));
-        box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.55);
         display: flex;
         align-items: center;
         justify-content: center;
-        will-change: transform;
       }
-      .ps-meta { flex: 1; }
-      .ps-status {
+      .ps-pct {
+        position: absolute;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #cbd5e1;
+        will-change: opacity, transform;
+      }
+      .ps-svg {
+        position: relative;
+        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 75%, transparent));
+        will-change: opacity, transform;
+      }
+      .ps-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(10, 16, 28, 0.88);
+        border: 1px solid color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.1));
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px color-mix(in srgb, var(--accent) 18%, transparent);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+        will-change: opacity, transform;
+      }
+      .ps-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .ps-amt {
+        color: #f8fafc;
+        font-weight: 700;
         font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        color: var(--accent);
-        margin-bottom: 6px;
+        letter-spacing: 0.04em;
       }
-      .ps-amount {
-        font-size: 32px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        color: var(--ink);
-        line-height: 1.05;
+      .ps-sep {
+        width: 1px;
+        height: 10px;
+        background: rgba(148, 163, 184, 0.25);
       }
-      .ps-sub {
-        margin-top: 7px;
-        font-size: 11.5px;
-        color: var(--ink-2);
-        line-height: 1.35;
+      .ps-lbl {
+        color: #cbd5e1;
+        font-weight: 600;
       }
     `,
     js: `
-      const card = document.getElementById('psCard');
+      const wrap = document.getElementById('psWrap');
       const canvas = document.getElementById('psCanvas');
       const ctx = canvas.getContext('2d');
-      const core = document.getElementById('psCore');
+      const pctEl = document.getElementById('psPct');
+      const svgEl = document.getElementById('psSvg');
       const checkPath = document.getElementById('psCheck');
-      const statusEl = document.getElementById('psStatus');
+      const pillEl = document.getElementById('psPill');
 
+      const S = 264;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 148 * dpr;
-      canvas.height = 148 * dpr;
+      canvas.width = S * dpr;
+      canvas.height = S * dpr;
       ctx.scale(dpr, dpr);
 
-      const pathLen = 30;
+      const pathLen = 36;
       checkPath.style.strokeDasharray = String(pathLen);
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const scaleSpring = new FORMA.Spring(1, { stiffness: 320, damping: 16 });
-      const checkSpring = new FORMA.Spring(1, { stiffness: 180, damping: 20 });
-      let burstPhase = 0;
+      let manualClock = -1;
 
-      function triggerStamp() {
-        burstPhase = 0.001;
-        scaleSpring.snap(0.76);
-        scaleSpring.set(1);
-        scaleSpring.impulse(3.2);
-        checkSpring.snap(0);
-        checkSpring.set(1);
-        statusEl.textContent = 'VERIFIED · SETTLED';
-      }
-
-      card.addEventListener('click', () => {
-        idle.markInput();
-        triggerStamp();
+      wrap.addEventListener('click', () => {
+        manualClock = 0;
       });
 
-      let lastCycle = -1;
+      function hexToRgb(hex) {
+        const c = (hex || '#38bdf8').replace('#', '');
+        const n = parseInt(c.length === 3 ? c.split('').map((x) => x + x).join('') : c, 16);
+        if (Number.isNaN(n)) return [56, 189, 248];
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
       FORMA.createLoop(({ dt, elapsed }) => {
-        const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.rippleSpeed) || 1.0;
         const rings = Math.max(2, Math.round(Number(FORMA.params.ringCount) || 3));
-        const accent = String(FORMA.params.accent || '#30d158');
+        const rgb = hexToRgb(String(FORMA.params.accent || '#38bdf8'));
+        const rgba = (a) => 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
 
-        if (idle.idle) {
-          const cycle = Math.floor((t * spd) / 2.6);
-          if (cycle !== lastCycle) {
-            lastCycle = cycle;
-            triggerStamp();
+        let localT;
+        if (manualClock >= 0) {
+          manualClock += dt * spd;
+          if (manualClock >= 4.8) manualClock = -1;
+          localT = manualClock >= 0 ? manualClock : ((elapsed * spd) % 4.8);
+        } else {
+          localT = (Math.max(0, elapsed) * spd) % 4.8;
+        }
+
+        const scanDone = localT >= 1.12;
+        const scanP = FORMA.clamp(localT / 1.12, 0, 1);
+        const postT = Math.max(0, localT - 1.12);
+
+        const checkP = scanDone ? FORMA.clamp((postT - 0.04) / 0.56, 0, 1) : 0;
+        const easeCheck = 1 - Math.pow(1 - checkP, 3);
+        const pillP = scanDone ? FORMA.clamp((postT - 0.2) / 0.5, 0, 1) : 0;
+        const easePill = 1 - Math.pow(1 - pillP, 3);
+
+        pctEl.style.opacity = scanDone ? '0' : (1 - Math.max(0, (scanP - 0.88) / 0.12)).toFixed(3);
+        pctEl.textContent = Math.round(78 + scanP * 22) + '%';
+
+        svgEl.style.opacity = scanDone ? '1' : '0';
+        const cScale = scanDone ? (0.9 + 0.22 * easeCheck + Math.exp(-postT * 5.0) * 0.1) : 0.85;
+        svgEl.style.transform = 'scale(' + cScale.toFixed(3) + ')';
+        checkPath.style.strokeDashoffset = (pathLen * (1 - easeCheck)).toFixed(2);
+
+        pillEl.style.opacity = easePill.toFixed(3);
+        pillEl.style.transform = 'translate3d(0, ' + ((1 - easePill) * 8).toFixed(2) + 'px, 0)';
+
+        ctx.clearRect(0, 0, S, S);
+        const cx = S * 0.5;
+        const cy = S * 0.5;
+        const rBase = 64;
+
+        const flashBoost = scanDone ? Math.exp(-postT * 2.2) * 0.36 : 0;
+        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 128);
+        halo.addColorStop(0, rgba(0.22 + flashBoost));
+        halo.addColorStop(0.55, rgba(0.08 + flashBoost * 0.45));
+        halo.addColorStop(1, rgba(0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 128, 0, Math.PI * 2);
+        ctx.fill();
+
+        const discGrad = ctx.createRadialGradient(cx - 14, cy - 18, 4, cx, cy, rBase);
+        discGrad.addColorStop(0, 'rgba(34, 52, 82, 0.58)');
+        discGrad.addColorStop(1, 'rgba(7, 11, 19, 0.90)');
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rBase, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tickCount = 52;
+        for (let i = 0; i < tickCount; i++) {
+          const ang = (i / tickCount) * Math.PI * 2 - Math.PI * 0.5;
+          const activeTick = scanDone || (i / tickCount) <= scanP;
+          const len = i % 4 === 0 ? 7 : 4;
+          const r1 = rBase - 12;
+          const r2 = r1 + len;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          ctx.strokeStyle = activeTick ? rgba(0.62) : 'rgba(148, 163, 184, 0.18)';
+          ctx.lineWidth = i % 4 === 0 ? 1.3 : 0.95;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, rBase, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.shadowColor = rgba(0.95);
+        ctx.shadowBlur = scanDone ? (18 + flashBoost * 34) : 12;
+        ctx.beginPath();
+        const endAng = -Math.PI * 0.5 + (scanDone ? Math.PI * 2 : scanP * Math.PI * 2);
+        ctx.arc(cx, cy, rBase, -Math.PI * 0.5, endAng);
+        ctx.strokeStyle = scanDone ? 'rgba(224, 242, 254, ' + Math.min(1, 0.85 + flashBoost).toFixed(3) + ')' : rgba(0.95);
+        ctx.lineWidth = scanDone ? (2.4 + flashBoost * 4.2) : 2.4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        if (scanDone) {
+          for (let i = 0; i < rings; i++) {
+            const delay = i * 0.28;
+            const rp = (postT - delay) / 1.9;
+            if (rp > 0 && rp < 1.15) {
+              const ep = 1 - Math.pow(1 - Math.min(1, rp), 2.1);
+              const rr = rBase + 6 + ep * 58;
+              const alpha = Math.max(0, Math.sin(Math.min(1, rp) * Math.PI) * (i === 0 ? 0.95 : 0.72));
+              ctx.save();
+              ctx.shadowColor = rgba(Math.min(1, alpha * 1.1));
+              ctx.shadowBlur = 16;
+              ctx.beginPath();
+              ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+              ctx.strokeStyle = i === 0 ? 'rgba(186, 230, 253, ' + alpha.toFixed(3) + ')' : rgba(alpha);
+              ctx.lineWidth = (2.6 - i * 0.35) * (1 - rp * 0.32);
+              ctx.stroke();
+              ctx.restore();
+            }
           }
-        }
-
-        burstPhase += dt * spd * 0.72;
-        const sc = scaleSpring.step(dt);
-        const ch = FORMA.clamp(checkSpring.step(dt), 0, 1);
-
-        core.style.transform = 'scale(' + sc.toFixed(3) + ')';
-        checkPath.style.strokeDashoffset = (pathLen * (1 - ch)).toFixed(2);
-
-        ctx.clearRect(0, 0, 148, 148);
-        const cx = 74;
-        const cy = 74;
-
-        for (let i = 0; i < rings; i++) {
-          const p = (t * 0.42 * spd + i / rings) % 1;
-          const r = 32 + p * 40;
-          const alpha = (1 - p) * (1 - p) * 0.55;
+          const breath = 0.5 + 0.5 * Math.sin(postT * 2.2);
           ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = accent;
-          ctx.globalAlpha = alpha;
-          ctx.lineWidth = 1.6 * (1 - p * 0.5);
+          ctx.arc(cx, cy, rBase + 22 + breath * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(0.2 + breath * 0.1);
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         }
-
-        if (burstPhase > 0 && burstPhase < 1.15) {
-          const bp = Math.min(1, burstPhase);
-          const br = 30 + bp * 42;
-          ctx.beginPath();
-          ctx.arc(cx, cy, br, 0, Math.PI * 2);
-          ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = (1 - bp) * 0.55;
-          ctx.lineWidth = 2.2 * (1 - bp * 0.6);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
       });
     `,
   },
@@ -731,141 +1128,271 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '阶梯套餐悬浮气泡对照',
     titleEn: 'Proportional Plan Tier Bubbles',
-    summaryZh: '三颗按配额面积比例缩放的磨砂玻璃悬浮气泡，柔缓呼吸起伏并支持点击切换选中态与配额摘要。',
-    summaryEn: 'Three smoothly bobbing proportional frosted glass bubbles comparing Starter, Pro, and Scale plan quotas.',
+    summaryZh: '三颗按配额面积比例缩放的通透磨砂玻璃气泡，选中时以冰蓝折光高光膨胀并牵引底部参数胶囊丝滑对齐。',
+    summaryEn: 'Three proportional pearlescent glass bubbles (Free 12, Pro 108, Studio ∞) inflating with sky-blue caustic glow and gliding a stemmed spec pill underneath.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'floatAmp', labelZh: '悬浮振幅', labelEn: 'Float Amplitude', type: 'range', defaultValue: 6.5, min: 2, max: 12, step: 0.5, unit: 'px' },
-      { key: 'scaleGap', labelZh: '选中放大', labelEn: 'Active Pop', type: 'range', defaultValue: 1.09, min: 1.02, max: 1.18, step: 0.01, unit: 'x' },
+      { key: 'floatAmp', labelZh: '悬浮振幅', labelEn: 'Float Amplitude', type: 'range', defaultValue: 4.5, min: 1, max: 10, step: 0.5, unit: 'px' },
+      { key: 'scaleGap', labelZh: '选中放大', labelEn: 'Active Pop', type: 'range', defaultValue: 1.12, min: 1.04, max: 1.2, step: 0.01, unit: 'x' },
       { key: 'accent', labelZh: '气泡主色', labelEn: 'Accent', type: 'color', defaultValue: '#0284c7' },
     ],
     html: `
       <div class="tb-wrap" id="tbWrap">
-        <div class="tb-bubbles" id="tbBubbles">
-          <button class="tb-bub tb-b0" data-idx="0" type="button">
-            <span class="tb-name">Starter</span>
-            <span class="tb-cap tabular">20 GB</span>
-            <span class="tb-pr mono">$12</span>
-          </button>
-          <button class="tb-bub tb-b1 active" data-idx="1" type="button">
-            <span class="tb-name">Pro</span>
-            <span class="tb-cap tabular">120 GB</span>
-            <span class="tb-pr mono">$39</span>
-          </button>
-          <button class="tb-bub tb-b2" data-idx="2" type="button">
-            <span class="tb-name">Scale</span>
-            <span class="tb-cap tabular">500 GB</span>
-            <span class="tb-pr mono">$99</span>
-          </button>
+        <div class="tb-stage" id="tbStage">
+          <div class="tb-axis"></div>
+          <div class="tb-bubbles" id="tbBubbles">
+            <button class="tb-bub tb-b0" data-idx="0" type="button">
+              <span class="tb-tier mono">FREE</span>
+              <span class="tb-num tabular">12</span>
+              <span class="tb-sub mono">PROJECTS</span>
+              <span class="tb-anchor"></span>
+            </button>
+            <button class="tb-bub tb-b1" data-idx="1" type="button">
+              <span class="tb-tier mono">PRO</span>
+              <span class="tb-num tabular">108</span>
+              <span class="tb-sub mono">PROJECTS</span>
+              <span class="tb-anchor"></span>
+            </button>
+            <button class="tb-bub tb-b2" data-idx="2" type="button">
+              <span class="tb-tier mono">STUDIO</span>
+              <span class="tb-num tabular">∞</span>
+              <span class="tb-sub mono">UNLIMITED</span>
+              <span class="tb-anchor"></span>
+            </button>
+          </div>
         </div>
-        <div class="tb-foot" id="tbFoot">Pro · 120 GB NVMe · 8 team seats included</div>
+        <div class="tb-callout-track">
+          <div class="tb-stem" id="tbStem"></div>
+          <div class="tb-pill" id="tbPill">
+            <span class="tb-price mono" id="tbPrice">$0 /mo</span>
+            <span class="tb-desc" id="tbDesc">2 GB Cloud · Community Support</span>
+          </div>
+        </div>
       </div>
     `,
     css: `
       .tb-wrap {
-        width: 432px;
+        width: 472px;
+        max-width: 94vw;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 16px;
       }
-      .tb-bubbles {
+      .tb-stage {
+        position: relative;
         width: 100%;
         height: 176px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+      }
+      .tb-axis {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 50%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #e2e8f0 16%, #e2e8f0 84%, transparent);
+        pointer-events: none;
+      }
+      [data-theme="dark"] .tb-axis {
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12) 16%, rgba(255,255,255,0.12) 84%, transparent);
+      }
+      .tb-bubbles {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
       }
       .tb-bub {
+        position: relative;
         border-radius: 50%;
-        border: 1px solid var(--line-strong);
-        background: radial-gradient(circle at 30% 24%, var(--glass-border), var(--glass-bg));
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+        border: 1.5px solid #e2e8f0;
+        background: radial-gradient(circle at 34% 24%, #ffffff 0%, #f8fafc 58%, #f1f5f9 100%);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.9);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 2px;
         cursor: pointer;
-        color: var(--ink);
+        color: #0f172a;
         will-change: transform;
-        transition: border-color 220ms ease, box-shadow 220ms ease;
+        transition: border-color 240ms ease, box-shadow 240ms ease, background 240ms ease;
       }
-      .tb-b0 { width: 92px; height: 92px; }
-      .tb-b1 { width: 120px; height: 120px; }
-      .tb-b2 { width: 148px; height: 148px; }
+      [data-theme="dark"] .tb-bub {
+        border-color: rgba(255, 255, 255, 0.14);
+        background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+        color: #f8fafc;
+      }
+      .tb-b0 { width: 96px; height: 96px; }
+      .tb-b1 { width: 122px; height: 122px; }
+      .tb-b2 { width: 142px; height: 142px; }
       .tb-bub.active {
-        border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-        background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--accent) 22%, var(--card-bg)), color-mix(in srgb, var(--accent) 9%, var(--card-bg)));
-        box-shadow: 0 18px 38px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+        border-color: color-mix(in srgb, var(--accent) 72%, #7dd3fc);
+        background: radial-gradient(circle at 50% 82%, color-mix(in srgb, var(--accent) 26%, #ffffff) 0%, color-mix(in srgb, var(--accent) 8%, #ffffff) 48%, #ffffff 100%);
+        box-shadow: 0 16px 36px color-mix(in srgb, var(--accent) 24%, transparent), inset 0 -10px 22px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 2px 6px rgba(255, 255, 255, 0.95);
       }
-      .tb-name { font-size: 11px; font-weight: 600; color: var(--ink-2); }
-      .tb-cap { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-      .tb-b2 .tb-cap { font-size: 19px; }
-      .tb-pr { font-size: 11.5px; color: var(--accent); font-weight: 600; }
-      .tb-foot {
-        padding: 8px 16px;
+      .tb-tier {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #94a3b8;
+        transition: color 220ms ease;
+      }
+      .tb-bub.active .tb-tier { color: var(--accent); }
+      .tb-num {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+      }
+      .tb-b1 .tb-num { font-size: 28px; }
+      .tb-b2 .tb-num { font-size: 34px; line-height: 0.92; }
+      .tb-sub {
+        font-size: 7.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+      }
+      .tb-anchor {
+        position: absolute;
+        bottom: 9px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        transition: background 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+      }
+      .tb-bub.active .tb-anchor {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        transform: scale(1.15);
+      }
+      .tb-callout-track {
+        position: relative;
+        width: 100%;
+        height: 68px;
+      }
+      .tb-stem {
+        position: absolute;
+        top: -8px;
+        left: 0;
+        width: 1.5px;
+        height: 36px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 22%, transparent));
+        pointer-events: none;
+        will-change: transform;
+      }
+      .tb-pill {
+        position: absolute;
+        top: 28px;
+        left: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 14px 6px 7px;
         border-radius: 999px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        font-size: 12px;
-        color: var(--ink-2);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        white-space: nowrap;
+        will-change: transform;
       }
+      [data-theme="dark"] .tb-pill {
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+      .tb-price {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 13%, #ffffff);
+        color: var(--accent);
+      }
+      .tb-desc {
+        font-size: 11px;
+        font-weight: 500;
+        color: #475569;
+      }
+      [data-theme="dark"] .tb-desc { color: #cbd5e1; }
     `,
     js: `
       const wrap = document.getElementById('tbWrap');
-      const foot = document.getElementById('tbFoot');
+      const stemEl = document.getElementById('tbStem');
+      const pillEl = document.getElementById('tbPill');
+      const priceEl = document.getElementById('tbPrice');
+      const descEl = document.getElementById('tbDesc');
       const btns = Array.from(wrap.querySelectorAll('.tb-bub'));
-      const notes = [
-        'Starter · 20 GB NVMe · Ideal for solo builders',
-        'Pro · 120 GB NVMe · 8 team seats included',
-        'Scale · 500 GB NVMe · Dedicated SLA & audit logs'
+      const specs = [
+        { price: '$0 /mo', desc: '2 GB Cloud · Community Support' },
+        { price: '$29 /mo', desc: 'Priority GPU · Live Audit · 99.9% SLA' },
+        { price: '$99 /mo', desc: 'Dedicated Cluster · Custom SSO' }
       ];
 
       const idle = FORMA.createIdleController(wrap, 2400);
-      const springs = btns.map((_, i) => new FORMA.Spring(i === 1 ? 1.09 : 1, { stiffness: 260, damping: 18 }));
-      let activeIdx = 1;
+      const springs = btns.map((_, i) => new FORMA.Spring(i === 0 ? 1.12 : 0.96, { stiffness: 230, damping: 19 }));
+      const stemX = new FORMA.Spring(70, { stiffness: 220, damping: 24 });
+      let activeIdx = 0;
       let lastCycle = -1;
 
-      function select(idx) {
+      function getBubbleCenterX(idx) {
+        const wr = wrap.getBoundingClientRect();
+        const br = btns[idx].getBoundingClientRect();
+        if (!wr.width || !br.width) return [70, 232, 380][idx];
+        return (br.left + br.width * 0.5) - wr.left;
+      }
+
+      function select(idx, impulse) {
         activeIdx = idx;
-        const pop = Number(FORMA.params.scaleGap) || 1.09;
+        const pop = Number(FORMA.params.scaleGap) || 1.12;
         btns.forEach((b, i) => {
           b.classList.toggle('active', i === idx);
-          springs[i].set(i === idx ? pop : 0.96);
-          if (i === idx) springs[i].impulse(1.8);
+          springs[i].set(i === idx ? pop : 0.94);
+          if (impulse && i === idx) springs[i].impulse(1.6);
         });
-        foot.textContent = notes[idx];
+        priceEl.textContent = specs[idx].price;
+        descEl.textContent = specs[idx].desc;
+        stemX.set(getBubbleCenterX(idx));
       }
 
       btns.forEach((b, i) => {
-        b.addEventListener('click', () => { idle.markInput(); select(i); });
-        b.addEventListener('pointerenter', () => { idle.markInput(); select(i); });
+        b.addEventListener('click', () => { idle.markInput(); select(i, true); });
+        b.addEventListener('pointerenter', () => { idle.markInput(); select(i, true); });
       });
 
-      FORMA.onUpdate(() => select(activeIdx));
+      FORMA.onUpdate(() => select(activeIdx, false));
+      select(0, false);
+      stemX.snap(getBubbleCenterX(0));
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
-        const amp = Number(FORMA.params.floatAmp) || 6.5;
+        const amp = Number(FORMA.params.floatAmp) || 4.5;
 
         if (idle.idle) {
-          const cycle = Math.floor(t / 2.2) % 3;
-          if (cycle !== lastCycle) {
-            lastCycle = cycle;
-            select(cycle);
+          const cyc = t % 4.5;
+          const idx = cyc < 1.0 ? 0 : (cyc < 2.6 ? 1 : 2);
+          if (idx !== lastCycle) {
+            lastCycle = idx;
+            select(idx, true);
           }
         }
 
+        const cx = stemX.step(dt);
+        stemEl.style.transform = 'translate3d(' + cx.toFixed(2) + 'px, 0, 0)';
+        const wrapW = wrap.clientWidth || 472;
+        const pillW = pillEl.offsetWidth || 240;
+        const px = FORMA.clamp(cx - pillW * 0.5, 4, Math.max(4, wrapW - pillW - 4));
+        pillEl.style.transform = 'translate3d(' + px.toFixed(2) + 'px, 0, 0)';
+
         btns.forEach((b, i) => {
           const sc = springs[i].step(dt);
-          const y = Math.sin(t * 1.65 + i * 2.1) * amp;
+          const y = Math.sin(t * 1.55 + i * 1.9) * amp;
           b.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) scale(' + sc.toFixed(3) + ')';
         });
       });
@@ -879,211 +1406,356 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '实时报价机械翻牌屏',
     titleEn: 'Split-Flap Live Quote Ticker',
-    summaryZh: '暗黑机械机场翻牌质感报价屏，USD/EUR 与 BTC 汇率实时跳动时触发逐位 3D 翻页与涨跌徽章。',
-    summaryEn: 'Dark mechanical split-flap ticker smoothly flipping live USD/EUR and BTC quotes with 3D hinged digits.',
+    summaryZh: '暗黑机械机场翻牌质感指数屏，六位独立上下铰链叶片在报价跳动时逐位 3D 折叠翻转并更新涨跌胶囊与底栏行情。',
+    summaryEn: 'Dark mechanical split-flap index quotation board flipping six hinged 3D digit leaves with live delta pill and market footer.',
     tags: ['微交互', '暗黑质感', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'tickRate', labelZh: '刷新频率', labelEn: 'Tick Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.2, step: 0.1, unit: 'x' },
       { key: 'volatility', labelZh: '波动幅度', labelEn: 'Volatility', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.0, step: 0.2, unit: 'x' },
-      { key: 'accent', labelZh: '上涨高亮', labelEn: 'Up Accent', type: 'color', defaultValue: '#30d158' },
+      { key: 'accent', labelZh: '高亮光色', labelEn: 'Index Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="rt-board" id="rtBoard">
+        <div class="rt-glow"></div>
         <div class="rt-head mono">
-          <span><i class="rt-live"></i>LIVE MARKET FLAP</span>
-          <span>CLICK TO TICK</span>
-        </div>
-        <div class="rt-row">
-          <div class="rt-pair">
-            <div class="rt-sym">USD / EUR</div>
-            <div class="rt-delta up mono" id="rtD0">+0.18%</div>
+          <div class="rt-title-grp">
+            <span class="rt-sq"></span>
+            <span class="rt-brand">FORMA INDEX</span>
+            <span class="rt-sub">LIVE QUOTATION BOARD</span>
           </div>
-          <div class="rt-flaps mono" id="rtF0"></div>
+          <div class="rt-delta" id="rtDelta">+1.42%</div>
         </div>
-        <div class="rt-row">
-          <div class="rt-pair">
-            <div class="rt-sym">BTC / USD</div>
-            <div class="rt-delta up mono" id="rtD1">+2.41%</div>
-          </div>
-          <div class="rt-flaps mono" id="rtF1"></div>
+        <div class="rt-flaps mono" id="rtFlaps"></div>
+        <div class="rt-foot mono">
+          <span>USD / CNY <strong id="rtFx">7.2418</strong></span>
+          <span>24H VOL <strong id="rtVol">$14.82B</strong></span>
+          <span>SPLIT-FLAP · 180-01</span>
         </div>
       </div>
     `,
     css: `
       .rt-board {
-        width: 424px;
-        padding: 18px 20px;
+        position: relative;
+        width: 454px;
+        max-width: 93vw;
+        padding: 18px 22px 16px;
         border-radius: 22px;
-        background: #0d0d10;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: linear-gradient(180deg, #121722 0%, #0a0d14 100%);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 16px;
         cursor: pointer;
-        color: #f5f5f7;
+        color: #f8fafc;
+        overflow: hidden;
+      }
+      .rt-glow {
+        position: absolute;
+        top: -54px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 280px;
+        height: 110px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
+        pointer-events: none;
       }
       .rt-head {
-        display: flex;
-        justify-content: space-between;
-        font-size: 10px;
-        letter-spacing: 0.13em;
-        color: #8e8e93;
-      }
-      .rt-live {
-        display: inline-block;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-        margin-right: 6px;
-        vertical-align: middle;
-        box-shadow: 0 0 8px var(--accent);
-      }
-      .rt-row {
+        position: relative;
+        z-index: 2;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 12px;
-        border-radius: 14px;
-        background: #16161a;
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
       }
-      .rt-sym {
-        font-size: 13px;
+      .rt-title-grp {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .rt-sq {
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .rt-brand {
         font-weight: 700;
-        letter-spacing: 0.02em;
+        color: #f1f5f9;
+      }
+      .rt-sub {
+        color: #64748b;
+        font-size: 8.5px;
       }
       .rt-delta {
-        margin-top: 3px;
-        font-size: 11px;
-        font-weight: 600;
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--accent) 14%, rgba(15, 23, 42, 0.8));
+        border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
       }
-      .rt-delta.up { color: var(--accent); }
-      .rt-delta.down { color: var(--apple-red); }
       .rt-flaps {
-        display: flex;
-        gap: 4px;
-        perspective: 360px;
-      }
-      .rt-tile {
         position: relative;
-        width: 26px;
-        height: 36px;
-        border-radius: 6px;
-        background: linear-gradient(180deg, #25252b 0%, #1c1c21 49%, #141418 51%, #1f1f25 100%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+        z-index: 2;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 18px;
-        font-weight: 700;
-        color: #f5f5f7;
+        gap: 6px;
+        perspective: 520px;
+      }
+      .rt-slot {
+        position: relative;
+        width: 54px;
+        height: 68px;
+        border-radius: 9px;
+        background: #0d111a;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(148, 163, 184, 0.14);
         transform-style: preserve-3d;
+      }
+      .rt-half {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 50%;
+        overflow: hidden;
+        backface-visibility: hidden;
+        display: flex;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 68px;
+      }
+      .rt-top {
+        top: 0;
+        border-radius: 9px 9px 0 0;
+        background: linear-gradient(180deg, #21293a 0%, #171d2a 100%);
+        align-items: flex-start;
+      }
+      .rt-bot {
+        bottom: 0;
+        border-radius: 0 0 9px 9px;
+        background: linear-gradient(180deg, #131824 0%, #1c2332 100%);
+        align-items: flex-end;
+      }
+      .rt-leaf {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 50%;
+        transform-origin: bottom center;
+        overflow: hidden;
+        border-radius: 9px 9px 0 0;
+        background: linear-gradient(180deg, #263044 0%, #192030 100%);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        font-size: 36px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 68px;
+        z-index: 4;
         will-change: transform;
       }
-      .rt-tile::after {
-        content: "";
+      .rt-leaf-bot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 50%;
+        transform-origin: top center;
+        overflow: hidden;
+        border-radius: 0 0 9px 9px;
+        background: linear-gradient(180deg, #151b28 0%, #1f2738 100%);
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        font-size: 36px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 68px;
+        z-index: 3;
+        will-change: transform;
+      }
+      .rt-hinge {
         position: absolute;
         left: 0;
         right: 0;
         top: 50%;
-        height: 1px;
-        background: rgba(0, 0, 0, 0.65);
+        height: 2px;
+        margin-top: -1px;
+        background: rgba(5, 8, 14, 0.88);
+        z-index: 6;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
       }
-      .rt-tile.punct {
-        width: 12px;
-        background: transparent;
-        border-color: transparent;
-        box-shadow: none;
-        color: #8e8e93;
+      .rt-punct {
+        width: 14px;
+        height: 68px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 11px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #64748b;
       }
-      .rt-tile.punct::after { display: none; }
+      .rt-punct.dot { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+      .rt-foot {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 11px;
+        border-top: 1px solid rgba(148, 163, 184, 0.10);
+        font-size: 8.5px;
+        letter-spacing: 0.09em;
+        color: #64748b;
+      }
+      .rt-foot strong {
+        color: #cbd5e1;
+        font-weight: 600;
+        margin-left: 4px;
+      }
     `,
     js: `
       const board = document.getElementById('rtBoard');
-      const f0 = document.getElementById('rtF0');
-      const f1 = document.getElementById('rtF1');
-      const d0 = document.getElementById('rtD0');
-      const d1 = document.getElementById('rtD1');
+      const flapsEl = document.getElementById('rtFlaps');
+      const deltaEl = document.getElementById('rtDelta');
+      const fxEl = document.getElementById('rtFx');
+      const volEl = document.getElementById('rtVol');
 
-      function makeRow(container, initialStr) {
-        const tiles = [];
-        for (let i = 0; i < initialStr.length; i++) {
-          const ch = initialStr[i];
+      const quotes = [
+        { str: '4,829.60', delta: '+1.42%', fx: '7.2418', vol: '$14.82B' },
+        { str: '4,842.15', delta: '+1.68%', fx: '7.2394', vol: '$15.14B' },
+        { str: '4,857.40', delta: '+2.01%', fx: '7.2361', vol: '$15.49B' },
+        { str: '4,836.85', delta: '+1.56%', fx: '7.2402', vol: '$15.02B' }
+      ];
+
+      const slots = [];
+      const initStr = quotes[0].str;
+      for (let i = 0; i < initStr.length; i++) {
+        const ch = initStr[i];
+        if (ch === ',' || ch === '.') {
+          const p = document.createElement('div');
+          p.className = 'rt-punct' + (ch === '.' ? ' dot' : '');
+          p.textContent = ch;
+          flapsEl.appendChild(p);
+          slots.push({ punct: true });
+        } else {
           const el = document.createElement('div');
-          el.className = 'rt-tile' + (ch === '.' || ch === ',' ? ' punct' : '');
-          el.textContent = ch;
-          container.appendChild(el);
-          tiles.push({ el, ch, flip: 0 });
+          el.className = 'rt-slot';
+          const top = document.createElement('div');
+          top.className = 'rt-half rt-top';
+          top.textContent = ch;
+          const bot = document.createElement('div');
+          bot.className = 'rt-half rt-bot';
+          bot.textContent = ch;
+          const leafTop = document.createElement('div');
+          leafTop.className = 'rt-leaf';
+          leafTop.textContent = ch;
+          const leafBot = document.createElement('div');
+          leafBot.className = 'rt-leaf-bot';
+          leafBot.textContent = ch;
+          leafBot.style.transform = 'rotateX(90deg)';
+          const hinge = document.createElement('div');
+          hinge.className = 'rt-hinge';
+          el.append(top, bot, leafTop, leafBot, hinge);
+          flapsEl.appendChild(el);
+          slots.push({ punct: false, cur: ch, prev: ch, target: ch, prog: 1, delay: 0, top, bot, leafTop, leafBot });
         }
-        return tiles;
       }
 
-      const row0 = makeRow(f0, '0.9241');
-      const row1 = makeRow(f1, '94,280');
-      let eurVal = 0.9241;
-      let btcVal = 94280;
-      let stepCount = 0;
-
-      function updateRow(tiles, nextStr) {
-        for (let i = 0; i < tiles.length; i++) {
-          const ch = nextStr[i] || ' ';
-          if (tiles[i].ch !== ch) {
-            tiles[i].ch = ch;
-            tiles[i].el.textContent = ch;
-            tiles[i].flip = 1;
+      let qIdx = 0;
+      function applyQuote(idx) {
+        const q = quotes[idx % quotes.length];
+        deltaEl.textContent = q.delta;
+        fxEl.textContent = q.fx;
+        volEl.textContent = q.vol;
+        let stagger = 0;
+        for (let i = 0; i < slots.length; i++) {
+          const s = slots[i];
+          if (s.punct) continue;
+          const nextCh = q.str[i] || '0';
+          if (s.target !== nextCh) {
+            s.prev = s.cur;
+            s.target = nextCh;
+            s.prog = 0;
+            s.delay = stagger * 0.085;
+            stagger++;
           }
         }
       }
 
-      function tickQuote() {
-        stepCount++;
-        const vol = Number(FORMA.params.volatility) || 1.0;
-        const eDelta = (Math.sin(stepCount * 1.7) * 0.0018 + Math.cos(stepCount * 0.9) * 0.0009) * vol;
-        eurVal = FORMA.clamp(eurVal + eDelta, 0.8800, 0.9799);
-        const bDelta = Math.round((Math.cos(stepCount * 1.3) * 140 + Math.sin(stepCount * 2.1) * 85) * vol);
-        btcVal = FORMA.clamp(btcVal + bDelta, 86000, 99850);
+      const idle = FORMA.createIdleController(board, 2400);
+      board.addEventListener('click', () => {
+        idle.markInput();
+        qIdx = (qIdx + 1) % quotes.length;
+        applyQuote(qIdx);
+      });
 
-        updateRow(row0, eurVal.toFixed(4));
-        const bStr = String(Math.round(btcVal));
-        updateRow(row1, bStr.slice(0, 2) + ',' + bStr.slice(2));
-
-        const ePct = ((eurVal - 0.9224) / 0.9224 * 100);
-        d0.textContent = (ePct >= 0 ? '+' : '') + ePct.toFixed(2) + '%';
-        d0.className = 'rt-delta mono ' + (ePct >= 0 ? 'up' : 'down');
-
-        const bPct = ((btcVal - 92060) / 92060 * 100);
-        d1.textContent = (bPct >= 0 ? '+' : '') + bPct.toFixed(2) + '%';
-        d1.className = 'rt-delta mono ' + (bPct >= 0 ? 'up' : 'down');
-      }
-
-      const idle = FORMA.createIdleController(board, 2000);
-      board.addEventListener('click', () => { idle.markInput(); tickQuote(); });
-
-      let lastTick = -1;
+      let lastPhase = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.tickRate) || 1.0;
+
         if (idle.idle) {
-          const idx = Math.floor(t * spd * 0.72);
-          if (idx !== lastTick) {
-            lastTick = idx;
-            tickQuote();
+          const cyc = (t * spd) % 7.2;
+          let phase = 0;
+          if (cyc >= 1.05 && cyc < 3.45) phase = 1;
+          else if (cyc >= 3.45 && cyc < 5.35) phase = 2;
+          else if (cyc >= 5.35) phase = 3;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            qIdx = phase;
+            applyQuote(qIdx);
           }
         }
-        const all = row0.concat(row1);
-        for (let i = 0; i < all.length; i++) {
-          const tile = all[i];
-          if (tile.flip > 0.001) {
-            tile.flip = Math.max(0, tile.flip - dt * 4.6);
-            const deg = Math.sin(tile.flip * Math.PI) * -58;
-            tile.el.style.transform = 'rotateX(' + deg.toFixed(1) + 'deg)';
-          } else {
-            tile.el.style.transform = 'rotateX(0deg)';
+
+        for (let i = 0; i < slots.length; i++) {
+          const s = slots[i];
+          if (s.punct) continue;
+          if (s.prog < 1) {
+            if (s.delay > 0) {
+              s.delay = Math.max(0, s.delay - dt);
+              continue;
+            }
+            s.prog = Math.min(1, s.prog + dt * 2.15 * spd);
+            s.top.textContent = s.target;
+            s.bot.textContent = s.prev;
+            s.leafTop.textContent = s.prev;
+            s.leafBot.textContent = s.target;
+
+            if (s.prog < 0.5) {
+              const p1 = s.prog * 2;
+              const ang = -p1 * 90;
+              s.leafTop.style.display = 'flex';
+              s.leafTop.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
+              s.leafBot.style.display = 'none';
+            } else {
+              const p2 = (s.prog - 0.5) * 2;
+              const ang = (1 - p2) * 90;
+              s.leafTop.style.display = 'none';
+              s.leafBot.style.display = 'flex';
+              s.leafBot.style.transform = 'rotateX(' + ang.toFixed(1) + 'deg)';
+            }
+
+            if (s.prog >= 1) {
+              s.cur = s.target;
+              s.prev = s.target;
+              s.top.textContent = s.cur;
+              s.bot.textContent = s.cur;
+              s.leafTop.style.display = 'none';
+              s.leafBot.style.display = 'none';
+            }
           }
         }
       });
@@ -1097,209 +1769,286 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '团队席位计价步进器',
     titleEn: 'Team Seat Pricing Stepper',
-    summaryZh: '团队席位 +/- 步进器联动成员头像胶囊弹入弹出，实时计算并平滑滚动等宽月付总价。',
-    summaryEn: 'Team seat +/- stepper dynamically popping member badges and smoothly rolling tabular total seat pricing.',
+    summaryZh: '极简横向玻璃药丸席位步进器，点击 +/- 触发席位容量进度条伸缩与总价蓝色高亮弹性滚动。',
+    summaryEn: 'Sleek horizontal pill seat stepper with tactile +/- glow, bottom capacity progress bar, and blue-accented rolling monthly pricing.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'seatPrice', labelZh: '单席位价', labelEn: 'Price per Seat', type: 'range', defaultValue: 18, min: 8, max: 48, step: 2, unit: '$' },
-      { key: 'initialSeats', labelZh: '初始席位', labelEn: 'Base Seats', type: 'range', defaultValue: 5, min: 1, max: 16, step: 1 },
-      { key: 'accent', labelZh: '步进强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'seatPrice', labelZh: '单席位价', labelEn: 'Price per Seat', type: 'range', defaultValue: 9, min: 5, max: 39, step: 1, unit: '$' },
+      { key: 'initialSeats', labelZh: '初始席位', labelEn: 'Base Seats', type: 'range', defaultValue: 4, min: 1, max: 12, step: 1 },
+      { key: 'accent', labelZh: '步进强调色', labelEn: 'Accent', type: 'color', defaultValue: '#0284c7' },
     ],
     html: `
-      <div class="ss-card" id="ssCard">
-        <div class="ss-top">
-          <div>
-            <div class="ss-title">Workspace Seats</div>
-            <div class="ss-sub tabular" id="ssSub">$18 per member / month</div>
-          </div>
-          <div class="ss-avatars" id="ssAvatars"></div>
-        </div>
-        <div class="ss-bottom">
-          <div class="ss-stepper">
+      <div class="ss-pill" id="ssCard">
+        <div class="ss-aura" id="ssAura"></div>
+        <div class="ss-left">
+          <div class="ss-ctrl">
             <button class="ss-btn" id="ssMinus" type="button" aria-label="Remove seat">−</button>
-            <div class="ss-count tabular" id="ssCount">5</div>
+            <div class="ss-seat-readout">
+              <span class="ss-count tabular" id="ssCount">4</span>
+              <span class="ss-word">Seats</span>
+            </div>
             <button class="ss-btn" id="ssPlus" type="button" aria-label="Add seat">+</button>
           </div>
-          <div class="ss-total tabular">
-            <div class="ss-total-label">Monthly Total</div>
-            <div class="ss-total-num" id="ssTotal">$90</div>
+          <div class="ss-bar">
+            <div class="ss-bar-fill" id="ssBarFill"></div>
           </div>
+        </div>
+        <div class="ss-sep"></div>
+        <div class="ss-right">
+          <div class="ss-price-line tabular">
+            <span class="ss-curr" id="ssCurr">$</span>
+            <span class="ss-total-num" id="ssTotal">36</span>
+            <span class="ss-per">/mo</span>
+          </div>
+          <div class="ss-sub" id="ssSub"><span class="ss-dot"></span>$9 / seat · Billed monthly</div>
         </div>
       </div>
     `,
     css: `
-      .ss-card {
+      .ss-pill {
+        position: relative;
         width: 392px;
-        padding: 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-      [data-theme="dark"] .ss-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .ss-top {
+        max-width: 92vw;
+        padding: 15px 22px 16px 18px;
+        border-radius: 22px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 18px 42px color-mix(in srgb, var(--accent) 14%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.04);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 18px;
+        overflow: hidden;
       }
-      .ss-title {
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+      [data-theme="dark"] .ss-pill {
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
       }
-      .ss-sub {
-        margin-top: 3px;
-        font-size: 12px;
-        color: var(--ink-2);
+      .ss-aura {
+        position: absolute;
+        right: -20px;
+        top: -28px;
+        width: 190px;
+        height: 120px;
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%);
+        opacity: 0.45;
+        pointer-events: none;
+        will-change: opacity;
       }
-      .ss-avatars {
+      .ss-left {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 168px;
+      }
+      .ss-ctrl {
         display: flex;
         align-items: center;
+        justify-content: space-between;
+        gap: 10px;
       }
-      .ss-av {
-        width: 28px;
-        height: 28px;
+      .ss-btn {
+        width: 32px;
+        height: 32px;
         border-radius: 50%;
-        border: 2px solid var(--card-bg);
-        margin-left: -8px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 10.5px;
-        font-weight: 700;
-        color: #fff;
-        transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 180ms ease;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        transition: transform 140ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
       }
-      .ss-av:first-child { margin-left: 0; }
-      .ss-bottom {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-top: 16px;
-        border-top: 1px solid var(--line);
+      [data-theme="dark"] .ss-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
       }
-      .ss-stepper {
+      .ss-btn.lit {
+        background: color-mix(in srgb, var(--accent) 14%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+        color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .ss-btn:active { transform: scale(0.9); }
+      .ss-seat-readout {
         display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 4px;
-        border-radius: 999px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        align-items: baseline;
+        gap: 5px;
       }
-      .ss-btn {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        border: 0;
-        background: var(--card-bg);
-        color: var(--ink);
-        font-size: 18px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-        transition: transform 130ms ease, background 150ms ease;
-      }
-      .ss-btn:active { transform: scale(0.92); }
       .ss-count {
-        min-width: 28px;
-        text-align: center;
-        font-size: 17px;
-        font-weight: 700;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink, #0f172a);
         will-change: transform;
       }
-      .ss-total { text-align: right; }
-      .ss-total-label {
-        font-size: 11px;
-        color: var(--ink-3);
+      .ss-word {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+      .ss-bar {
+        width: 100%;
+        height: 3.5px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+      }
+      [data-theme="dark"] .ss-bar { background: rgba(255, 255, 255, 0.12); }
+      .ss-bar-fill {
+        height: 100%;
+        width: 40%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, var(--accent));
+        will-change: width;
+      }
+      .ss-sep {
+        width: 1px;
+        height: 44px;
+        background: #f1f5f9;
+        flex-shrink: 0;
+      }
+      [data-theme="dark"] .ss-sep { background: rgba(255, 255, 255, 0.1); }
+      .ss-right {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .ss-price-line {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 2px;
+      }
+      .ss-curr {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+        transition: color 240ms ease;
       }
       .ss-total-num {
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        color: var(--ink, #0f172a);
+        line-height: 1;
+        transition: color 240ms ease;
+      }
+      .ss-price-line.flash .ss-total-num {
         color: var(--accent);
-        line-height: 1.1;
+      }
+      .ss-per {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #94a3b8;
+        margin-left: 2px;
+      }
+      .ss-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 500;
+        color: #94a3b8;
+        white-space: nowrap;
+      }
+      .ss-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: var(--accent);
       }
     `,
     js: `
       const card = document.getElementById('ssCard');
-      const avWrap = document.getElementById('ssAvatars');
+      const aura = document.getElementById('ssAura');
       const countEl = document.getElementById('ssCount');
       const totalEl = document.getElementById('ssTotal');
+      const priceLine = totalEl.parentElement;
       const subEl = document.getElementById('ssSub');
+      const barFill = document.getElementById('ssBarFill');
       const btnM = document.getElementById('ssMinus');
       const btnP = document.getElementById('ssPlus');
 
-      const palette = ['#007aff', '#34c759', '#5856d6', '#ff9500', '#0284c7', '#af52de'];
-      const letters = ['A', 'M', 'K', 'L', 'S', 'J'];
-      const idle = FORMA.createIdleController(card, 2300);
+      const idle = FORMA.createIdleController(card, 2400);
+      let seats = Math.round(Number(FORMA.params.initialSeats) || 4);
+      const rate0 = Number(FORMA.params.seatPrice) || 9;
+      const totalSpring = new FORMA.Spring(seats * rate0, { stiffness: 190, damping: 22 });
+      const barSpring = new FORMA.Spring(seats / 10, { stiffness: 200, damping: 24 });
+      const popSpring = new FORMA.Spring(1, { stiffness: 400, damping: 18 });
+      let flashTimer = 0.65;
+      let litBtn = 'plus';
 
-      let seats = Math.round(Number(FORMA.params.initialSeats) || 5);
-      const totalSpring = new FORMA.Spring(seats * 18, { stiffness: 200, damping: 22 });
-      const popSpring = new FORMA.Spring(1, { stiffness: 420, damping: 18 });
-
-      function renderAvatars() {
-        avWrap.textContent = '';
-        const visible = Math.min(seats, 5);
-        for (let i = 0; i < visible; i++) {
-          const el = document.createElement('div');
-          el.className = 'ss-av';
-          el.style.background = palette[i % palette.length];
-          el.textContent = letters[i % letters.length];
-          avWrap.appendChild(el);
-        }
-        if (seats > 5) {
-          const extra = document.createElement('div');
-          extra.className = 'ss-av';
-          extra.style.background = 'var(--ink-2)';
-          extra.textContent = '+' + (seats - 5);
-          avWrap.appendChild(extra);
-        }
-      }
-
-      function setSeats(next, impulse) {
-        seats = FORMA.clamp(next, 1, 24);
-        const rate = Number(FORMA.params.seatPrice) || 18;
-        subEl.textContent = '$' + rate + ' per member / month';
+      function setSeats(next, dir) {
+        const clamped = FORMA.clamp(next, 1, 12);
+        const rate = Number(FORMA.params.seatPrice) || 9;
+        seats = clamped;
+        subEl.innerHTML = '<span class="ss-dot"></span>$' + rate + ' / seat · Billed monthly';
         countEl.textContent = String(seats);
         totalSpring.set(seats * rate);
-        if (impulse) popSpring.impulse(3.2);
-        renderAvatars();
+        barSpring.set(FORMA.clamp(seats / 10, 0.1, 1));
+        if (dir !== 0) {
+          popSpring.impulse(dir > 0 ? 2.6 : -2.2);
+          flashTimer = 0.85;
+          litBtn = dir > 0 ? 'plus' : 'minus';
+        }
       }
 
-      btnM.addEventListener('click', () => { idle.markInput(); setSeats(seats - 1, true); });
-      btnP.addEventListener('click', () => { idle.markInput(); setSeats(seats + 1, true); });
+      btnM.addEventListener('click', () => { idle.markInput(); setSeats(seats - 1, -1); });
+      btnP.addEventListener('click', () => { idle.markInput(); setSeats(seats + 1, 1); });
 
       FORMA.onUpdate(({ reason }) => {
-        if (reason === 'reset') seats = Math.round(Number(FORMA.params.initialSeats) || 5);
-        setSeats(seats, false);
+        if (reason === 'reset') seats = Math.round(Number(FORMA.params.initialSeats) || 4);
+        setSeats(seats, 0);
       });
-      setSeats(seats, false);
-      totalSpring.snap(seats * (Number(FORMA.params.seatPrice) || 18));
+      setSeats(seats, 0);
+      totalSpring.snap(seats * rate0);
+      barSpring.snap(FORMA.clamp(seats / 10, 0.1, 1));
 
-      const demoSeq = [5, 7, 10, 8, 4, 6];
-      let lastIdx = 0;
+      let lastPhase = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const idx = Math.floor((t + 1.05) / 1.5) % demoSeq.length;
-          if (idx !== lastIdx) {
-            lastIdx = idx;
-            setSeats(demoSeq[idx], true);
+          const cyc = t % 5.0;
+          let phase = 0;
+          if (cyc < 1.0) phase = 0;
+          else if (cyc < 2.55) phase = 1;
+          else if (cyc < 3.9) phase = 2;
+          else phase = 3;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            const base = Math.round(Number(FORMA.params.initialSeats) || 4);
+            if (phase === 0) setSeats(base, -1);
+            else if (phase === 1) setSeats(base + 1, 1);
+            else if (phase === 2) setSeats(base + 2, 1);
+            else setSeats(base, -1);
           }
         }
+
+        if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
+        const isFlashing = flashTimer > 0.05;
+        priceLine.classList.toggle('flash', isFlashing);
+        btnP.classList.toggle('lit', isFlashing && litBtn === 'plus');
+        btnM.classList.toggle('lit', isFlashing && litBtn === 'minus');
+        aura.style.opacity = (0.28 + Math.min(1, flashTimer * 1.4) * 0.55).toFixed(3);
+
         const tv = Math.round(totalSpring.step(dt));
+        const bv = FORMA.clamp(barSpring.step(dt), 0.08, 1);
         const pv = popSpring.step(dt);
-        totalEl.textContent = '$' + tv;
-        countEl.style.transform = 'scale(' + pv.toFixed(3) + ')';
+        totalEl.textContent = String(tv);
+        barFill.style.width = (bv * 100).toFixed(2) + '%';
+        countEl.style.transform = 'scale(' + FORMA.clamp(pv, 0.85, 1.2).toFixed(3) + ')';
       });
     `,
   },
@@ -1311,192 +2060,249 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '电子发票流转盖章行',
     titleEn: 'Invoice Status Stamp Row',
-    summaryZh: '极简电子发票条目按 Draft → Sent → Paid 流转，结算完成瞬间以弹性阻尼压下 Apple-Green 已支付印章。',
-    summaryEn: 'Clean invoice row cycling Draft -> Sent -> Paid with a tactile green Paid stamp seal and subtle card recoil.',
+    summaryZh: '极简白色电子发票单行卡片按 Draft → Sent → Paid 平滑流转，三点进度链与右侧胶囊同步切换至高亮蓝已支付态。',
+    summaryEn: 'Refined light invoice row cycling Draft -> Sent -> Paid with a 3-dot progress chain, morphing status pill, and luminous blue settled border.',
     tags: ['微交互', '弹簧动画', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'cycleSpeed', labelZh: '流转节奏', labelEn: 'Cycle Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'stampTilt', labelZh: '印章倾角', labelEn: 'Stamp Angle', type: 'range', defaultValue: -10, min: -18, max: 0, step: 1, unit: '°' },
-      { key: 'accent', labelZh: '印章色', labelEn: 'Stamp Color', type: 'color', defaultValue: '#34c759' },
+      { key: 'recoilPower', labelZh: '盖章弹性', labelEn: 'Stamp Recoil', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.8, step: 0.1, unit: 'x' },
+      { key: 'accent', labelZh: '状态蓝', labelEn: 'Settled Blue', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="is-row" id="isRow">
-        <div class="is-left">
-          <div class="is-inv mono">INV-2048</div>
-          <div class="is-client">Studio Design Retainer</div>
-          <div class="is-steps" id="isSteps">
-            <span class="is-st" data-s="0">Draft</span>
-            <span class="is-sep">→</span>
-            <span class="is-st" data-s="1">Sent</span>
-            <span class="is-sep">→</span>
-            <span class="is-st" data-s="2">Paid</span>
+        <div class="is-ico" id="isIco">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <rect x="4" y="2.8" width="12" height="14.4" rx="2.2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 7.2H13M7 10.2H13M7 13.2H10.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="is-mid">
+          <div class="is-title-line tabular">
+            <span class="is-inv">INV-2048</span>
+            <span class="is-amt">$1,200</span>
+          </div>
+          <div class="is-chain">
+            <span class="is-dot" data-d="0"></span>
+            <span class="is-link" data-l="0"></span>
+            <span class="is-dot" data-d="1"></span>
+            <span class="is-link" data-l="1"></span>
+            <span class="is-dot" data-d="2"></span>
+            <span class="is-net">Net 15</span>
           </div>
         </div>
-        <div class="is-right">
-          <div class="is-amt tabular">$4,200.00</div>
-          <div class="is-pill" id="isPill">Draft</div>
-        </div>
-        <div class="is-stamp mono" id="isStamp">PAID ✓</div>
+        <button class="is-pill" id="isPill" type="button">
+          <span class="is-pill-ico" id="isPillIco">○</span>
+          <span id="isPillTxt">Draft</span>
+        </button>
       </div>
     `,
     css: `
       .is-row {
         position: relative;
-        width: 428px;
-        padding: 20px 22px;
-        border-radius: 22px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
+        width: 392px;
+        max-width: 92vw;
+        padding: 14px 18px;
+        border-radius: 18px;
+        background: var(--card-bg, #ffffff);
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 14px;
         cursor: pointer;
         will-change: transform;
+        transition: border-color 260ms ease, box-shadow 280ms ease;
+      }
+      .is-row.sent {
+        border-color: color-mix(in srgb, var(--accent) 28%, #e2e8f0);
+      }
+      .is-row.paid {
+        border-color: color-mix(in srgb, var(--accent) 72%, #93c5fd);
+        box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
       }
       [data-theme="dark"] .is-row {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.12);
       }
-      .is-inv {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        color: var(--ink-3);
-      }
-      .is-client {
-        margin-top: 3px;
-        font-size: 15.5px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-      .is-steps {
-        margin-top: 10px;
+      .is-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
         display: flex;
         align-items: center;
-        gap: 6px;
-        font-size: 11.5px;
-        color: var(--ink-3);
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
       }
-      .is-st {
-        padding: 2px 7px;
-        border-radius: 6px;
-        transition: background 180ms ease, color 180ms ease;
+      [data-theme="dark"] .is-ico {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.1);
       }
-      .is-st.active {
-        background: var(--card-surface);
-        color: var(--ink);
-        font-weight: 600;
+      .is-row.sent .is-ico,
+      .is-row.paid .is-ico {
+        background: color-mix(in srgb, var(--accent) 11%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+        color: var(--accent);
       }
-      .is-st.done { color: var(--accent); font-weight: 600; }
-      .is-right { text-align: right; }
-      .is-amt {
-        font-size: 20px;
+      .is-mid {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .is-title-line {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        color: var(--ink, #0f172a);
+      }
+      .is-inv {
+        font-size: 13px;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
+      }
+      .is-amt {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink, #0f172a);
+      }
+      .is-chain {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .is-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        transition: background 220ms ease, transform 220ms ease;
+      }
+      .is-dot.on {
+        background: var(--accent);
+        transform: scale(1.1);
+      }
+      .is-link {
+        width: 11px;
+        height: 1.5px;
+        background: #e2e8f0;
+        border-radius: 1px;
+        transition: background 240ms ease;
+      }
+      .is-link.on { background: color-mix(in srgb, var(--accent) 65%, #93c5fd); }
+      .is-net {
+        margin-left: 6px;
+        font-size: 10px;
+        font-weight: 500;
+        color: #94a3b8;
       }
       .is-pill {
-        display: inline-block;
-        margin-top: 7px;
-        padding: 4px 10px;
+        min-width: 92px;
+        height: 32px;
+        padding: 0 14px;
         border-radius: 999px;
-        font-size: 11px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11.5px;
         font-weight: 600;
-        background: var(--card-surface);
-        color: var(--ink-2);
-        transition: background 200ms ease, color 200ms ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+        will-change: transform;
+        transition: background 240ms ease, color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
       }
       .is-pill.sent {
-        background: color-mix(in srgb, var(--apple-blue) 14%, transparent);
-        color: var(--apple-blue);
+        background: color-mix(in srgb, var(--accent) 10%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+        color: var(--accent);
       }
       .is-pill.paid {
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-        color: var(--accent);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #60a5fa), var(--accent));
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 38%, transparent);
       }
-      .is-stamp {
-        position: absolute;
-        right: 112px;
-        top: 50%;
-        padding: 5px 12px;
-        border-radius: 8px;
-        border: 2px solid var(--accent);
-        color: var(--accent);
-        background: color-mix(in srgb, var(--accent) 10%, var(--card-bg));
-        font-size: 13px;
-        font-weight: 800;
-        letter-spacing: 0.14em;
-        pointer-events: none;
-        will-change: transform, opacity;
+      .is-pill-ico {
+        font-size: 11px;
+        line-height: 1;
+        font-weight: 700;
       }
     `,
     js: `
       const row = document.getElementById('isRow');
       const pill = document.getElementById('isPill');
-      const stamp = document.getElementById('isStamp');
-      const stepEls = Array.from(row.querySelectorAll('.is-st'));
+      const pillIco = document.getElementById('isPillIco');
+      const pillTxt = document.getElementById('isPillTxt');
+      const dots = Array.from(row.querySelectorAll('.is-dot'));
+      const links = Array.from(row.querySelectorAll('.is-link'));
 
-      const idle = FORMA.createIdleController(row, 2400);
-      const stampScale = new FORMA.Spring(1.9, { stiffness: 360, damping: 18 });
-      const stampOpacity = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
-      const recoil = new FORMA.Spring(1, { stiffness: 420, damping: 20 });
+      const idle = FORMA.createIdleController(row, 2600);
+      const pillSpring = new FORMA.Spring(1, { stiffness: 380, damping: 18 });
+      const rowSpring = new FORMA.Spring(1, { stiffness: 420, damping: 22 });
 
       let stageIdx = 0;
-      let lastCycle = -1;
+      let lastPhase = -1;
 
-      function applyStage(idx) {
+      function applyStage(idx, animate) {
         stageIdx = idx % 3;
-        stepEls.forEach((el, i) => {
-          el.classList.toggle('active', i === stageIdx);
-          el.classList.toggle('done', i < stageIdx || (stageIdx === 2 && i === 2));
-        });
+        row.classList.toggle('sent', stageIdx === 1);
+        row.classList.toggle('paid', stageIdx === 2);
+        dots.forEach((d, i) => d.classList.toggle('on', i <= stageIdx));
+        links.forEach((l, i) => l.classList.toggle('on', i < stageIdx));
+
+        const pwr = Number(FORMA.params.recoilPower) || 1.0;
         if (stageIdx === 0) {
-          pill.textContent = 'Draft';
           pill.className = 'is-pill';
-          stampScale.set(1.75);
-          stampOpacity.set(0);
+          pillIco.textContent = '○';
+          pillTxt.textContent = 'Draft';
         } else if (stageIdx === 1) {
-          pill.textContent = 'Sent · Due 7d';
           pill.className = 'is-pill sent';
-          stampScale.set(1.75);
-          stampOpacity.set(0);
+          pillIco.textContent = '↗';
+          pillTxt.textContent = 'Sent';
+          if (animate) pillSpring.impulse(2.2 * pwr);
         } else {
-          pill.textContent = 'Settled';
           pill.className = 'is-pill paid';
-          stampScale.snap(1.85);
-          stampScale.set(1);
-          stampOpacity.set(1);
-          recoil.impulse(-1.4);
+          pillIco.textContent = '✓';
+          pillTxt.textContent = 'Paid';
+          if (animate) {
+            pillSpring.impulse(3.2 * pwr);
+            rowSpring.impulse(-1.15 * pwr);
+          }
         }
       }
 
       row.addEventListener('click', () => {
         idle.markInput();
-        applyStage((stageIdx + 1) % 3);
+        applyStage((stageIdx + 1) % 3, true);
       });
 
-      applyStage(0);
+      applyStage(0, false);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.cycleSpeed) || 1.0;
         if (idle.idle) {
-          const cyc = Math.floor((t * spd) / 1.55) % 3;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            applyStage(cyc);
+          const cyc = (t * spd) % 4.6;
+          let phase = 0;
+          if (cyc < 0.95) phase = 0;
+          else if (cyc < 1.85) phase = 1;
+          else phase = 2;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            applyStage(phase, true);
           }
         }
-        const sc = stampScale.step(dt);
-        const op = FORMA.clamp(stampOpacity.step(dt), 0, 1);
-        const rc = recoil.step(dt);
-        const tilt = Number(FORMA.params.stampTilt);
-        const deg = Number.isFinite(tilt) ? tilt : -10;
-        stamp.style.opacity = op.toFixed(3);
-        stamp.style.transform = 'translate3d(0, -50%, 0) rotate(' + deg + 'deg) scale(' + sc.toFixed(3) + ')';
-        row.style.transform = 'scale(' + rc.toFixed(4) + ')';
+        const ps = pillSpring.step(dt);
+        const rs = rowSpring.step(dt);
+        pill.style.transform = 'scale(' + FORMA.clamp(ps, 0.88, 1.16).toFixed(3) + ')';
+        row.style.transform = 'scale(' + FORMA.clamp(rs, 0.96, 1.03).toFixed(4) + ')';
       });
     `,
   },
@@ -1508,75 +2314,83 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '小费比例磁吸选择条',
     titleEn: 'Magnetic Tip Percentage Bar',
-    summaryZh: '15% / 18% / 20% / 25% 磁吸弹簧滑块选择条，切换瞬间平滑重算小费与实付总额。',
-    summaryEn: 'Magnetic 15% / 18% / 20% / 25% tip selector bar with gliding spring indicator and live subtotal recalculation.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '深邃暗黑台面上的 10% / 15% / 20% / 25% 发光磁吸选择条，滑动瞬间平滑滚动小费与实付总额。',
+    summaryEn: 'Dark obsidian 10% / 15% / 20% / 25% luminous magnetic tip selector bar with elastic gliding indicator and smooth live total.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'subtotal', labelZh: '账单小计', labelEn: 'Subtotal', type: 'range', defaultValue: 64, min: 20, max: 240, step: 4, unit: '$' },
-      { key: 'springStiffness', labelZh: '磁吸刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 320, min: 160, max: 480, step: 20 },
-      { key: 'accent', labelZh: '胶囊高亮', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'subtotal', labelZh: '账单小计', labelEn: 'Subtotal', type: 'range', defaultValue: 40, min: 20, max: 200, step: 5, unit: '$' },
+      { key: 'springStiffness', labelZh: '磁吸刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 260, min: 140, max: 460, step: 20 },
+      { key: 'accent', labelZh: '胶囊高亮', labelEn: 'Accent', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: `
-      <div class="tp-card" id="tpCard">
-        <div class="tp-row">
-          <span class="tp-label">Add a tip</span>
-          <span class="tp-tip tabular" id="tpTip">+$11.52</span>
-        </div>
+      <div class="tp-wrap" id="tpCard">
+        <div class="tp-sub mono" id="tpSub">$40 + $6.00 TIP</div>
+        <div class="tp-total tabular" id="tpTotal">$46.00</div>
         <div class="tp-bar" id="tpBar">
           <div class="tp-pill" id="tpPill"></div>
-          <button class="tp-opt" data-idx="0" type="button">15%</button>
-          <button class="tp-opt active" data-idx="1" type="button">18%</button>
+          <button class="tp-opt" data-idx="0" type="button">10%</button>
+          <button class="tp-opt active" data-idx="1" type="button">15%</button>
           <button class="tp-opt" data-idx="2" type="button">20%</button>
           <button class="tp-opt" data-idx="3" type="button">25%</button>
-        </div>
-        <div class="tp-foot">
-          <span class="tp-sub tabular" id="tpSub">Subtotal $64.00</span>
-          <span class="tp-total tabular" id="tpTotal">Total $75.52</span>
         </div>
       </div>
     `,
     css: `
-      .tp-card {
-        width: 388px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
+      .tp-wrap {
+        width: 344px;
+        max-width: 92vw;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-      }
-      [data-theme="dark"] .tp-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .tp-row, .tp-foot {
-        display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 6px;
       }
-      .tp-label { font-size: 14.5px; font-weight: 700; }
-      .tp-tip { font-size: 14px; font-weight: 700; color: var(--accent); }
+      .tp-sub {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .tp-sub em {
+        font-style: normal;
+        color: color-mix(in srgb, var(--accent) 82%, #93c5fd);
+      }
+      .tp-total {
+        font-size: 38px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        line-height: 1.08;
+        margin-bottom: 10px;
+        text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 24%, transparent);
+      }
+      [data-theme="light"] .tp-total { color: #0f172a; }
       .tp-bar {
         position: relative;
+        width: 100%;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        padding: 4px;
+        padding: 5px;
         border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      [data-theme="light"] .tp-bar {
+        background: #eef2f6;
+        border-color: #e2e8f0;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
       }
       .tp-pill {
         position: absolute;
-        top: 4px;
-        left: 4px;
-        width: calc(25% - 2px);
-        height: calc(100% - 8px);
-        border-radius: 12px;
-        background: var(--accent);
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 32%, transparent);
+        top: 5px;
+        left: 5px;
+        height: calc(100% - 10px);
+        border-radius: 11px;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 76%, #93c5fd), var(--accent));
+        box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 62%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
         will-change: transform;
       }
       .tp-opt {
@@ -1584,65 +2398,69 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         z-index: 2;
         border: 0;
         background: transparent;
-        padding: 10px 0;
-        font-size: 13.5px;
+        padding: 11px 0;
+        font-size: 13px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        color: var(--ink-2);
+        color: #64748b;
         cursor: pointer;
         transition: color 180ms ease;
       }
       .tp-opt.active { color: #ffffff; }
-      .tp-sub { font-size: 12px; color: var(--ink-2); }
-      .tp-total { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
     `,
     js: `
       const card = document.getElementById('tpCard');
       const bar = document.getElementById('tpBar');
       const pill = document.getElementById('tpPill');
-      const tipEl = document.getElementById('tpTip');
       const subEl = document.getElementById('tpSub');
       const totEl = document.getElementById('tpTotal');
       const opts = Array.from(bar.querySelectorAll('.tp-opt'));
-      const rates = [0.15, 0.18, 0.20, 0.25];
+      const rates = [0.10, 0.15, 0.20, 0.25];
 
-      const idle = FORMA.createIdleController(card, 2300);
-      const slide = new FORMA.Spring(1, { stiffness: 320, damping: 24 });
-      const tipSpring = new FORMA.Spring(64 * 0.18, { stiffness: 220, damping: 24 });
+      const idle = FORMA.createIdleController(card, 2400);
+      const slide = new FORMA.Spring(1, { stiffness: 260, damping: 24 });
+      const tipSpring = new FORMA.Spring(40 * 0.15, { stiffness: 170, damping: 22 });
       let activeIdx = 1;
-      let lastCycle = -1;
+      let lastPhase = -1;
 
       function pick(idx) {
         activeIdx = idx;
         opts.forEach((o, i) => o.classList.toggle('active', i === idx));
-        slide.stiffness = Number(FORMA.params.springStiffness) || 320;
+        slide.stiffness = Number(FORMA.params.springStiffness) || 260;
         slide.set(idx);
-        const sub = Number(FORMA.params.subtotal) || 64;
+        const sub = Number(FORMA.params.subtotal) || 40;
         tipSpring.set(sub * rates[idx]);
       }
 
-      opts.forEach((o, i) => o.addEventListener('click', () => { idle.markInput(); pick(i); }));
+      opts.forEach((o, i) => o.addEventListener('click', (e) => { e.stopPropagation(); idle.markInput(); pick(i); }));
+      card.addEventListener('click', () => { idle.markInput(); pick((activeIdx + 1) % 4); });
       FORMA.onUpdate(() => pick(activeIdx));
       pick(1);
+      tipSpring.snap((Number(FORMA.params.subtotal) || 40) * rates[1]);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = Math.floor(t / 1.6) % 4;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            pick(cyc);
+          const cyc = t % 4.6;
+          let phase = 1;
+          if (cyc < 0.65) phase = 1;
+          else if (cyc < 2.45) phase = 2;
+          else if (cyc < 3.75) phase = 3;
+          else phase = 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            pick(phase);
           }
         }
         const sv = slide.step(dt);
         const tv = tipSpring.step(dt);
-        const sub = Number(FORMA.params.subtotal) || 64;
-        const slotW = (bar.clientWidth - 8) / 4;
+        const sub = Number(FORMA.params.subtotal) || 40;
+        const slotW = (bar.clientWidth - 10) / 4;
+        const stretch = 1 + Math.min(0.14, Math.abs(slide.velocity) * 0.014);
         pill.style.width = slotW.toFixed(2) + 'px';
-        pill.style.transform = 'translate3d(' + (sv * slotW).toFixed(2) + 'px, 0, 0)';
-        tipEl.textContent = '+$' + tv.toFixed(2);
-        subEl.textContent = 'Subtotal $' + sub.toFixed(2);
-        totEl.textContent = 'Total $' + (sub + tv).toFixed(2);
+        pill.style.transform = 'translate3d(' + (sv * slotW).toFixed(2) + 'px, 0, 0) scaleX(' + stretch.toFixed(3) + ')';
+        subEl.innerHTML = '$' + Math.round(sub) + ' + <em>$' + tv.toFixed(2) + '</em> TIP';
+        totEl.textContent = '$' + (sub + tv).toFixed(2);
       });
     `,
   },
@@ -1654,168 +2472,283 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '月度预算刻度进度卡',
     titleEn: 'Monthly Budget Cap Meter',
-    summaryZh: '精密标尺月度消费进度卡，随花费逼近预算上限平滑由冷蓝过渡为暖琥珀与警示红，支持快捷记账。',
-    summaryEn: 'Calibrated monthly spend meter smoothly shifting from cool sapphire to warm amber near the cap.',
+    summaryZh: '精密标尺月度消费进度卡，内置可拖拽进度条与 70% CAP 阈值标针，触碰预算上限时标针点亮蓝光。',
+    summaryEn: 'Calibrated light monthly budget meter with interactive scrubbed bar and a glowing 70% CAP threshold pin.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'budgetCap', labelZh: '预算上限', labelEn: 'Budget Cap', type: 'range', defaultValue: 2400, min: 1000, max: 5000, step: 200, unit: '$' },
-      { key: 'warnThreshold', labelZh: '预警阈值', labelEn: 'Amber Threshold', type: 'range', defaultValue: 72, min: 50, max: 90, step: 5, unit: '%' },
-      { key: 'accent', labelZh: '安全冷色', labelEn: 'Safe Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'warnThreshold', labelZh: '上限标针', labelEn: 'Cap Pin', type: 'range', defaultValue: 70, min: 50, max: 90, step: 5, unit: '%' },
+      { key: 'accent', labelZh: '进度高亮', labelEn: 'Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="bm-card" id="bmCard">
         <div class="bm-head">
           <div>
-            <div class="bm-kicker mono">MONTHLY SPEND CAP</div>
-            <div class="bm-val tabular"><span id="bmSpent">$1,420</span> <span class="bm-of" id="bmOf">/ $2,400</span></div>
+            <div class="bm-top-line tabular">
+              <strong>Monthly Budget</strong>
+              <span class="bm-mini-spent" id="bmMini">$1,524</span>
+              <span class="bm-mini-of" id="bmMiniOf">/ $2,400</span>
+            </div>
+            <div class="bm-val-line tabular">
+              <span class="bm-spent" id="bmSpent">$1,524</span>
+              <span class="bm-of" id="bmOf">spent of $2,400 limit</span>
+            </div>
           </div>
-          <div class="bm-badge mono" id="bmPct">59%</div>
+          <div class="bm-badge tabular" id="bmPct">63%</div>
         </div>
-        <div class="bm-meter">
-          <div class="bm-bar" id="bmBar"></div>
-          <div class="bm-ticks">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <div class="bm-meter-zone" id="bmMeter">
+          <div class="bm-track">
+            <div class="bm-bar" id="bmBar"></div>
+          </div>
+          <div class="bm-pin" id="bmPin">
+            <span class="bm-pin-head"></span>
+            <span class="bm-pin-stem"></span>
           </div>
         </div>
-        <div class="bm-actions">
-          <button class="bm-chip" id="bmAdd1" type="button">+$220 Dining</button>
-          <button class="bm-chip" id="bmAdd2" type="button">+$440 Travel</button>
-          <button class="bm-chip bm-reset" id="bmReset" type="button">Reset</button>
+        <div class="bm-axis mono">
+          <span>$0</span>
+          <span class="bm-mid-lbl" id="bmMid">$1,200</span>
+          <span class="bm-cap-lbl" id="bmCapLbl">70% CAP</span>
+          <span id="bmMax">$2,400</span>
         </div>
       </div>
     `,
     css: `
       .bm-card {
-        width: 410px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
+        width: 404px;
+        max-width: 92vw;
+        padding: 20px 22px 18px;
+        border-radius: 22px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 46px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.03);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
       }
       [data-theme="dark"] .bm-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.12);
       }
       .bm-head {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: flex-start;
+        gap: 12px;
       }
-      .bm-kicker { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3); }
-      .bm-val { margin-top: 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
-      .bm-of { font-size: 14px; font-weight: 500; color: var(--ink-2); }
-      .bm-badge {
-        padding: 5px 10px;
-        border-radius: 999px;
-        font-size: 12px;
+      .bm-top-line {
+        font-size: 10.5px;
+        color: #64748b;
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+      }
+      .bm-top-line strong {
+        color: var(--ink, #0f172a);
         font-weight: 700;
-        transition: background 220ms ease, color 220ms ease;
       }
-      .bm-meter {
-        position: relative;
-        height: 18px;
+      .bm-mini-spent {
+        color: var(--ink, #0f172a);
+        font-weight: 700;
+      }
+      .bm-mini-of { color: #94a3b8; }
+      .bm-val-line {
+        margin-top: 4px;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .bm-spent {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink, #0f172a);
+        line-height: 1.05;
+      }
+      .bm-of {
+        font-size: 11px;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+      .bm-badge {
+        padding: 4px 10px;
         border-radius: 999px;
-        background: var(--card-surface);
+        font-size: 11px;
+        font-weight: 700;
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+        color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+        transition: box-shadow 220ms ease, background 220ms ease;
+      }
+      .bm-badge.capped {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .bm-meter-zone {
+        position: relative;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        cursor: ew-resize;
+        touch-action: none;
+      }
+      .bm-track {
+        position: relative;
+        width: 100%;
+        height: 16px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
         overflow: hidden;
-        border: 1px solid var(--line);
+      }
+      [data-theme="dark"] .bm-track {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
       }
       .bm-bar {
         height: 100%;
-        width: 50%;
-        border-radius: 999px;
+        width: 63%;
+        border-radius: 7px;
+        background: linear-gradient(90deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 82%, #3b82f6) 60%, var(--accent) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
         will-change: width;
       }
-      .bm-ticks {
+      .bm-pin {
         position: absolute;
-        inset: 0;
+        top: 0;
+        bottom: 0;
+        left: 70%;
+        transform: translateX(-50%);
         display: flex;
-        justify-content: space-evenly;
+        flex-direction: column;
         align-items: center;
         pointer-events: none;
       }
-      .bm-ticks i {
-        width: 1px;
-        height: 8px;
-        background: rgba(128, 128, 128, 0.28);
+      .bm-pin-head {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1.8px solid #64748b;
+        transition: border-color 220ms ease, box-shadow 220ms ease;
       }
-      .bm-actions {
-        display: flex;
-        gap: 8px;
+      .bm-pin-stem {
+        width: 1.5px;
+        flex: 1;
+        background: #64748b;
+        transition: background 220ms ease, box-shadow 220ms ease;
       }
-      .bm-chip {
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink);
-        padding: 6px 11px;
-        border-radius: 10px;
-        font-size: 11.5px;
+      .bm-pin.hit .bm-pin-head {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+      .bm-pin.hit .bm-pin-stem {
+        background: var(--accent);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+      }
+      .bm-axis {
+        position: relative;
+        height: 14px;
+        font-size: 9px;
         font-weight: 600;
-        cursor: pointer;
-        transition: transform 130ms ease;
+        color: #94a3b8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
-      .bm-chip:active { transform: scale(0.96); }
-      .bm-reset { margin-left: auto; color: var(--ink-2); }
+      .bm-mid-lbl {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .bm-cap-lbl {
+        position: absolute;
+        left: 70%;
+        transform: translateX(-50%);
+        color: #475569;
+        font-weight: 700;
+        transition: color 220ms ease;
+      }
+      .bm-cap-lbl.hit { color: var(--accent); }
     `,
     js: `
       const card = document.getElementById('bmCard');
+      const meter = document.getElementById('bmMeter');
+      const miniEl = document.getElementById('bmMini');
+      const miniOf = document.getElementById('bmMiniOf');
       const spentEl = document.getElementById('bmSpent');
       const ofEl = document.getElementById('bmOf');
       const pctEl = document.getElementById('bmPct');
       const barEl = document.getElementById('bmBar');
-      const add1 = document.getElementById('bmAdd1');
-      const add2 = document.getElementById('bmAdd2');
-      const resetBtn = document.getElementById('bmReset');
+      const pinEl = document.getElementById('bmPin');
+      const midEl = document.getElementById('bmMid');
+      const capLbl = document.getElementById('bmCapLbl');
+      const maxEl = document.getElementById('bmMax');
 
       const idle = FORMA.createIdleController(card, 2400);
-      const ratioSpring = new FORMA.Spring(0.55, { stiffness: 180, damping: 24 });
-      let targetRatio = 0.55;
+      const ratioSpring = new FORMA.Spring(0.635, { stiffness: 170, damping: 24 });
+      let dragging = false;
 
-      function addSpend(delta) {
-        const cap = Number(FORMA.params.budgetCap) || 2400;
-        targetRatio = FORMA.clamp(targetRatio + delta / cap, 0.08, 1.0);
-        ratioSpring.set(targetRatio);
+      function setFromX(clientX) {
+        const r = meter.getBoundingClientRect();
+        const u = FORMA.clamp((clientX - r.left) / (r.width || 1), 0.05, 0.98);
+        const warn = (Number(FORMA.params.warnThreshold) || 70) / 100;
+        const snapped = Math.abs(u - warn) < 0.03 ? warn : u;
+        ratioSpring.set(snapped);
       }
 
-      add1.addEventListener('click', () => { idle.markInput(); addSpend(220); });
-      add2.addEventListener('click', () => { idle.markInput(); addSpend(440); });
-      resetBtn.addEventListener('click', () => { idle.markInput(); targetRatio = 0.32; ratioSpring.set(targetRatio); });
+      meter.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        meter.setPointerCapture(e.pointerId);
+        idle.markInput();
+        setFromX(e.clientX);
+      });
+      meter.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        setFromX(e.clientX);
+      });
+      const stopDrag = () => { dragging = false; };
+      meter.addEventListener('pointerup', stopDrag);
+      meter.addEventListener('pointercancel', stopDrag);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const cap = Number(FORMA.params.budgetCap) || 2400;
-        const warn = (Number(FORMA.params.warnThreshold) || 72) / 100;
+        const warnPct = Number(FORMA.params.warnThreshold) || 70;
+        const warn = warnPct / 100;
 
-        if (idle.idle) {
-          targetRatio = 0.34 + (Math.sin(t * 0.9 - 0.6) * 0.5 + 0.5) * 0.61;
-          ratioSpring.set(targetRatio);
+        if (idle.idle && !dragging) {
+          const cyc = t % 4.6;
+          let target = 0.635;
+          if (cyc < 0.85) target = 0.635;
+          else if (cyc < 2.65) target = warn;
+          else if (cyc < 3.65) target = 0.624;
+          else target = 0.34;
+          ratioSpring.set(target);
         }
 
-        const r = FORMA.clamp(ratioSpring.step(dt), 0, 1);
+        const r = FORMA.clamp(ratioSpring.step(dt), 0.04, 1);
         const pct = Math.round(r * 100);
         const spent = Math.round(r * cap);
-
-        let barColor = 'var(--accent)';
-        let pillBg = 'color-mix(in srgb, var(--accent) 14%, transparent)';
-        if (r >= 0.9) {
-          barColor = 'var(--apple-red)';
-          pillBg = 'color-mix(in srgb, var(--apple-red) 16%, transparent)';
-        } else if (r >= warn) {
-          barColor = 'var(--apple-amber)';
-          pillBg = 'color-mix(in srgb, var(--apple-amber) 16%, transparent)';
-        }
+        const hitCap = r >= warn - 0.008;
 
         barEl.style.width = (r * 100).toFixed(2) + '%';
-        barEl.style.background = barColor;
-        spentEl.textContent = '$' + spent.toLocaleString('en-US');
-        ofEl.textContent = '/ $' + cap.toLocaleString('en-US');
+        pinEl.style.left = warnPct + '%';
+        capLbl.style.left = warnPct + '%';
+        capLbl.textContent = warnPct + '% CAP';
+        pinEl.classList.toggle('hit', hitCap);
+        capLbl.classList.toggle('hit', hitCap);
+        pctEl.classList.toggle('capped', hitCap);
+
+        const sStr = '$' + spent.toLocaleString('en-US');
+        const cStr = '$' + cap.toLocaleString('en-US');
+        miniEl.textContent = sStr;
+        miniOf.textContent = '/ ' + cStr;
+        spentEl.textContent = sStr;
+        ofEl.textContent = 'spent of ' + cStr + ' limit';
+        midEl.textContent = '$' + Math.round(cap * 0.5).toLocaleString('en-US');
+        maxEl.textContent = cStr;
         pctEl.textContent = pct + '%';
-        pctEl.style.background = pillBg;
-        pctEl.style.color = barColor;
       });
     `,
   },
@@ -1827,161 +2760,280 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '年化收益实时复利卡',
     titleEn: 'Compound APY Yield Ticker',
-    summaryZh: '暗黑金库高息复利卡片，等宽微美分实时向上跳动累计收益（4.85% APY），并配以流动收益波形。',
-    summaryEn: 'Dark high-yield treasury vault ticking micro-cents smoothly upward at 4.85% APY with an animated compound sparkline.',
+    summaryZh: '暗黑金库复利收益卡，蓝色等宽美分滚轮逐帧向上滚动，同步发射彗星光脉并绘制平滑复合收益曲线。',
+    summaryEn: 'Dark treasury APY card rolling luminous sky-blue cent digits upward with a horizontal comet pulse bar and smooth compound sparkline.',
     tags: ['微交互', '暗黑质感', '卡片'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
       { key: 'apyRate', labelZh: '年化收益率', labelEn: 'APY Rate', type: 'range', defaultValue: 4.85, min: 2.0, max: 8.5, step: 0.05, unit: '%' },
-      { key: 'tickBoost', labelZh: '演示倍率', labelEn: 'Tick Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 3.0, step: 0.25, unit: 'x' },
-      { key: 'accent', labelZh: '收益荧光', labelEn: 'Yield Accent', type: 'color', defaultValue: '#30d158' },
+      { key: 'tickBoost', labelZh: '演示倍率', labelEn: 'Tick Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.5, step: 0.25, unit: 'x' },
+      { key: 'accent', labelZh: '收益光色', labelEn: 'Yield Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="ya-card" id="yaCard">
-        <div class="ya-top">
-          <div class="ya-name">Treasury Vault</div>
-          <div class="ya-apy mono" id="yaApy">4.85% APY</div>
-        </div>
+        <div class="ya-aura"></div>
+        <div class="ya-apy mono" id="yaApy"><span class="ya-dot"></span>4.85% APY</div>
         <div class="ya-bal tabular">
-          <span class="ya-main" id="yaMain">$48,250.</span><span class="ya-frac" id="yaFrac">1482</span>
+          <span class="ya-curr">$</span>
+          <span class="ya-main" id="yaMain">12,480.</span>
+          <div class="ya-cents" id="yaCents"></div>
         </div>
-        <canvas class="ya-spark" id="yaSpark" width="356" height="46"></canvas>
-        <div class="ya-foot">
-          <span class="ya-earned mono" id="yaEarned">+$194.82 this month</span>
-          <button class="ya-btn" id="yaBoost" type="button">+$5,000</button>
+        <div class="ya-pulse-rail">
+          <div class="ya-comet" id="yaComet"></div>
         </div>
+        <canvas class="ya-spark" id="yaSpark"></canvas>
       </div>
     `,
     css: `
       .ya-card {
-        width: 404px;
-        padding: 20px 22px 18px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        position: relative;
+        width: 372px;
+        max-width: 92vw;
+        padding: 20px 24px 16px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #101622 0%, #090c14 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: flex;
         flex-direction: column;
-        gap: 12px;
-      }
-      .ya-top, .ya-foot {
-        display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 12px;
+        overflow: hidden;
+        cursor: pointer;
       }
-      .ya-name { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+      .ya-aura {
+        position: absolute;
+        top: -46px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 240px;
+        height: 110px;
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%);
+        pointer-events: none;
+      }
       .ya-apy {
-        padding: 4px 10px;
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3.5px 11px;
         border-radius: 999px;
-        font-size: 11.5px;
+        font-size: 9.5px;
         font-weight: 700;
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
-        color: var(--accent);
-        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        letter-spacing: 0.1em;
+        background: color-mix(in srgb, var(--accent) 12%, rgba(15, 23, 42, 0.8));
+        color: color-mix(in srgb, var(--accent) 75%, #e0f2fe);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      }
+      .ya-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
       }
       .ya-bal {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
+        margin: 2px 0 4px;
+      }
+      .ya-curr {
+        font-size: 20px;
+        font-weight: 600;
+        color: #64748b;
+        margin-right: 3px;
+        transform: translateY(-4px);
+      }
+      .ya-main {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        color: #f8fafc;
+      }
+      .ya-cents {
+        display: inline-flex;
+        height: 40px;
+        overflow: hidden;
+        mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+      }
+      .ya-col {
+        width: 21px;
+        height: 40px;
+        overflow: hidden;
+      }
+      .ya-strip {
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+      }
+      .ya-cell {
+        height: 40px;
+        line-height: 40px;
         font-size: 34px;
         font-weight: 700;
         letter-spacing: -0.03em;
-        line-height: 1.05;
+        text-align: center;
+        color: var(--accent);
+        text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
       }
-      .ya-frac { color: var(--accent); opacity: 0.9; font-size: 26px; }
-      .ya-spark { width: 100%; height: 46px; display: block; }
-      .ya-earned { font-size: 11.5px; color: var(--accent); }
-      .ya-btn {
-        border: 1px solid var(--line-strong);
-        background: var(--card-surface);
-        color: var(--ink);
-        padding: 5px 11px;
+      .ya-pulse-rail {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 2px;
         border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: transform 130ms ease;
+        background: rgba(148, 163, 184, 0.14);
+        overflow: visible;
       }
-      .ya-btn:active { transform: scale(0.95); }
+      .ya-comet {
+        position: absolute;
+        top: -1px;
+        left: 0;
+        width: 56px;
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 85%, #ffffff));
+        box-shadow: 0 0 14px var(--accent);
+        will-change: transform, opacity;
+      }
+      .ya-spark {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 36px;
+        display: block;
+      }
     `,
     js: `
       const card = document.getElementById('yaCard');
       const apyEl = document.getElementById('yaApy');
       const mainEl = document.getElementById('yaMain');
-      const fracEl = document.getElementById('yaFrac');
-      const earnedEl = document.getElementById('yaEarned');
-      const boostBtn = document.getElementById('yaBoost');
+      const centsWrap = document.getElementById('yaCents');
+      const cometEl = document.getElementById('yaComet');
       const canvas = document.getElementById('yaSpark');
       const ctx = canvas.getContext('2d');
 
+      const W = 324;
+      const H = 36;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 360 * dpr;
-      canvas.height = 46 * dpr;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      let principal = 48250.1482;
-      const principalSpring = new FORMA.Spring(principal, { stiffness: 140, damping: 22 });
+      const strips = [];
+      const springs = [];
+      for (let c = 0; c < 2; c++) {
+        const col = document.createElement('div');
+        col.className = 'ya-col';
+        const strip = document.createElement('div');
+        strip.className = 'ya-strip';
+        for (let d = 0; d <= 9; d++) {
+          const cell = document.createElement('div');
+          cell.className = 'ya-cell';
+          cell.textContent = String(d);
+          strip.appendChild(cell);
+        }
+        col.appendChild(strip);
+        centsWrap.appendChild(col);
+        strips.push(strip);
+        springs.push(new FORMA.Spring(c === 0 ? 9 : 3, { stiffness: 135, damping: 20 }));
+      }
 
-      boostBtn.addEventListener('click', () => {
-        principal += 5000;
-        if (principal > 98000) principal = 48250.1482;
-        principalSpring.set(principal);
+      let totalCents = 1248093;
+      let manualBump = 0;
+      let lastTick = 0;
+
+      function syncDigits(centsInt) {
+        const whole = Math.floor(centsInt / 100);
+        const rem = centsInt % 100;
+        mainEl.textContent = whole.toLocaleString('en-US') + '.';
+        springs[0].set(Math.floor(rem / 10));
+        springs[1].set(rem % 10);
+      }
+
+      card.addEventListener('click', () => {
+        manualBump += 1;
+        syncDigits(totalCents + manualBump);
       });
 
       FORMA.onUpdate(({ reason }) => {
         if (reason === 'reset') {
-          principal = 48250.1482;
-          principalSpring.snap(principal);
+          manualBump = 0;
+          lastTick = 0;
+          syncDigits(totalCents);
         }
       });
+
+      syncDigits(totalCents);
+      springs[0].snap(9);
+      springs[1].snap(3);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const apy = Number(FORMA.params.apyRate) || 4.85;
         const spd = Number(FORMA.params.tickBoost) || 1.0;
-        const accent = String(FORMA.params.accent || '#30d158');
+        const accent = String(FORMA.params.accent || '#38bdf8');
 
-        // Smooth accelerated micro-cent yield for visual clarity
-        principal += dt * spd * (principal * (apy / 100) / 365 / 24) * 14;
-        principalSpring.set(principal);
-        const disp = principalSpring.step(dt);
+        apyEl.innerHTML = '<span class="ya-dot"></span>' + apy.toFixed(2) + '% APY';
 
-        apyEl.textContent = apy.toFixed(2) + '% APY';
-        const whole = Math.floor(disp);
-        const frac = (disp - whole).toFixed(4).slice(2);
-        mainEl.textContent = '$' + whole.toLocaleString('en-US') + '.';
-        fracEl.textContent = frac;
-        const monthly = disp * (apy / 100) / 12;
-        earnedEl.textContent = '+$' + monthly.toFixed(2) + ' / mo est.';
+        const tickPeriod = 1.25 / spd;
+        const tickIdx = Math.floor(t / tickPeriod);
+        if (tickIdx !== lastTick) {
+          lastTick = tickIdx;
+          syncDigits(totalCents + tickIdx + manualBump);
+        }
 
-        ctx.clearRect(0, 0, 360, 46);
-        const pts = 42;
+        const railW = card.clientWidth - 48;
+        const phase = (t % tickPeriod) / tickPeriod;
+        const cx = phase * Math.max(120, railW - 56);
+        cometEl.style.transform = 'translate3d(' + cx.toFixed(2) + 'px, 0, 0)';
+        cometEl.style.opacity = Math.sin(phase * Math.PI).toFixed(3);
+
+        for (let i = 0; i < 2; i++) {
+          const dv = springs[i].step(dt);
+          strips[i].style.transform = 'translate3d(0, ' + (-dv * 40).toFixed(2) + 'px, 0)';
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        const pts = 40;
         ctx.beginPath();
+        let endY = 12;
         for (let i = 0; i <= pts; i++) {
           const u = i / pts;
-          const x = u * 356 + 2;
-          const trend = 38 - u * 24 - Math.sin(u * 5 + t * 1.4) * 2.4 - Math.cos(u * 9 - t * 0.9) * 1.3;
-          if (i === 0) ctx.moveTo(x, trend);
-          else ctx.lineTo(x, trend);
+          const x = u * (W - 8) + 2;
+          const y = 30 - Math.pow(u, 1.35) * 20 - Math.sin(u * 4.5 + t * 0.9) * 1.4;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          if (i === pts) endY = y;
         }
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.lineTo(358, 46);
-        ctx.lineTo(2, 46);
+        ctx.lineTo(W - 6, H);
+        ctx.lineTo(2, H);
         ctx.closePath();
-        const grad = ctx.createLinearGradient(0, 8, 0, 46);
+        const grad = ctx.createLinearGradient(0, 6, 0, H);
         grad.addColorStop(0, accent);
         grad.addColorStop(1, 'transparent');
-        ctx.globalAlpha = 0.2;
+        ctx.globalAlpha = 0.16;
         ctx.fillStyle = grad;
         ctx.fill();
         ctx.globalAlpha = 1;
 
-        const endY = 38 - 24 - Math.sin(5 + t * 1.4) * 2.4 - Math.cos(9 - t * 0.9) * 1.3;
         ctx.beginPath();
-        ctx.arc(356, endY, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = accent;
+        ctx.arc(W - 6, endY, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 8;
         ctx.fill();
+        ctx.shadowBlur = 0;
       });
     `,
   },
@@ -1993,94 +3045,186 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: 'AA 分账比例分配滑轨',
     titleEn: 'Multi-Person Bill Split Slider',
-    summaryZh: '双节点交互滑轨实时重分配三位好友的账单份额，三色进度条与等宽金额联动平衡。',
-    summaryEn: 'Interactive dual-handle divider rebalancing 3 friends’ bill shares smoothly with crisp tabular amounts.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑金融质感双向分账卡片，拖拽发光中心滑钮实时重分配 Share A / Share B 占比徽章与精确金额。',
+    summaryEn: 'Dark obsidian 2-way split bill card with glowing center slider rebalancing Share A and Share B percentage pills and live tabular amounts.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'billTotal', labelZh: '账单总额', labelEn: 'Total Bill', type: 'range', defaultValue: 180, min: 60, max: 600, step: 15, unit: '$' },
-      { key: 'handleSnappy', labelZh: '滑块刚度', labelEn: 'Handle Stiffness', type: 'range', defaultValue: 280, min: 150, max: 440, step: 20 },
-      { key: 'accent', labelZh: '主分账色', labelEn: 'Primary Share', type: 'color', defaultValue: '#007aff' },
+      { key: 'billTotal', labelZh: '账单总额', labelEn: 'Total Bill', type: 'range', defaultValue: 100, min: 40, max: 500, step: 10, unit: '$' },
+      { key: 'handleSnappy', labelZh: '滑块刚度', labelEn: 'Handle Stiffness', type: 'range', defaultValue: 220, min: 120, max: 420, step: 20 },
+      { key: 'accent', labelZh: '主分账色', labelEn: 'Primary Share', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: `
       <div class="sb-card" id="sbCard">
-        <div class="sb-head">
-          <span class="sb-title">Split Dinner Bill</span>
-          <span class="sb-total tabular" id="sbTotal">$180.00</span>
-        </div>
-        <div class="sb-track-wrap" id="sbWrap">
-          <div class="sb-segs">
-            <div class="sb-seg s0" id="sbS0"></div>
-            <div class="sb-seg s1" id="sbS1"></div>
-            <div class="sb-seg s2" id="sbS2"></div>
+        <div class="sb-head mono">
+          <div class="sb-h-left">
+            <span class="sb-ico">◐</span>
+            <span class="sb-title">SPLIT BILL</span>
+            <span class="sb-way">2-WAY</span>
           </div>
-          <div class="sb-knob" id="sbK0" data-k="0"></div>
-          <div class="sb-knob" id="sbK1" data-k="1"></div>
+          <div class="sb-h-right">TOTAL <strong class="tabular" id="sbTotal">$100.00</strong></div>
         </div>
         <div class="sb-grid">
-          <div class="sb-person">
-            <span class="sb-dot d0"></span>
-            <span class="sb-name">Alex</span>
-            <span class="sb-amt tabular" id="sbA0">$60</span>
-            <span class="sb-pct mono" id="sbP0">33%</span>
+          <div class="sb-tile a">
+            <div class="sb-t-top mono">
+              <span><i class="sb-dot a"></i>SHARE A</span>
+              <span class="sb-pct a" id="sbP0">48%</span>
+            </div>
+            <div class="sb-amt tabular" id="sbA0">$48.17</div>
           </div>
-          <div class="sb-person">
-            <span class="sb-dot d1"></span>
-            <span class="sb-name">Maya</span>
-            <span class="sb-amt tabular" id="sbA1">$60</span>
-            <span class="sb-pct mono" id="sbP1">34%</span>
+          <div class="sb-tile b">
+            <div class="sb-t-top mono">
+              <span><i class="sb-dot b"></i>SHARE B</span>
+              <span class="sb-pct b" id="sbP1">52%</span>
+            </div>
+            <div class="sb-amt tabular" id="sbA1">$51.83</div>
           </div>
-          <div class="sb-person">
-            <span class="sb-dot d2"></span>
-            <span class="sb-name">Liam</span>
-            <span class="sb-amt tabular" id="sbA2">$60</span>
-            <span class="sb-pct mono" id="sbP2">33%</span>
+        </div>
+        <div class="sb-track-wrap" id="sbWrap">
+          <div class="sb-track">
+            <div class="sb-fill" id="sbFill"></div>
           </div>
+          <div class="sb-knob" id="sbKnob"><span></span></div>
+        </div>
+        <div class="sb-axis mono">
+          <span>25%</span><span>50%</span><span>75%</span>
         </div>
       </div>
     `,
     css: `
       .sb-card {
-        width: 416px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
+        width: 396px;
+        max-width: 92vw;
+        padding: 18px 20px 15px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #111623 0%, #0a0d16 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 26px 58px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: flex;
         flex-direction: column;
-        gap: 16px;
-      }
-      [data-theme="dark"] .sb-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        gap: 13px;
+        color: #f8fafc;
       }
       .sb-head {
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: baseline;
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        color: #64748b;
       }
-      .sb-title { font-size: 15px; font-weight: 700; }
-      .sb-total { font-size: 19px; font-weight: 700; color: var(--ink); }
-      .sb-track-wrap {
-        position: relative;
-        height: 30px;
+      .sb-h-left {
         display: flex;
         align-items: center;
-        touch-action: none;
+        gap: 6px;
       }
-      .sb-segs {
-        width: 100%;
-        height: 12px;
+      .sb-ico {
+        color: var(--accent);
+        font-size: 11px;
+      }
+      .sb-title {
+        color: #e2e8f0;
+        font-weight: 700;
+      }
+      .sb-way {
+        padding: 2px 6px;
         border-radius: 999px;
-        overflow: hidden;
-        display: flex;
-        gap: 3px;
+        font-size: 8.5px;
+        font-weight: 700;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        color: color-mix(in srgb, var(--accent) 75%, #e0f2fe);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
       }
-      .sb-seg { height: 100%; border-radius: 4px; }
-      .sb-seg.s0 { background: var(--accent); }
-      .sb-seg.s1 { background: #34c759; }
-      .sb-seg.s2 { background: #ff9500; }
+      .sb-h-right strong {
+        color: #f8fafc;
+        font-size: 10.5px;
+        margin-left: 4px;
+      }
+      .sb-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .sb-tile {
+        padding: 12px 13px;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .sb-tile.a {
+        background: color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.72));
+        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      }
+      .sb-tile.b {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      .sb-t-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        color: #94a3b8;
+      }
+      .sb-dot {
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        margin-right: 5px;
+        vertical-align: middle;
+      }
+      .sb-dot.a { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+      .sb-dot.b { background: #94a3b8; }
+      .sb-pct {
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 8.5px;
+        font-weight: 700;
+      }
+      .sb-pct.a {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        color: #93c5fd;
+      }
+      .sb-pct.b {
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+      }
+      .sb-amt {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        line-height: 1.05;
+      }
+      .sb-track-wrap {
+        position: relative;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        cursor: ew-resize;
+        touch-action: none;
+        margin-top: 2px;
+      }
+      .sb-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        overflow: hidden;
+      }
+      .sb-fill {
+        height: 100%;
+        width: 48%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), #38bdf8);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+        will-change: width;
+      }
       .sb-knob {
         position: absolute;
         top: 50%;
@@ -2088,106 +3232,94 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: #ffffff;
-        border: 2px solid var(--ink);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        cursor: ew-resize;
+        background: #0f172a;
+        border: 2.5px solid #60a5fa;
+        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 75%, transparent), 0 4px 10px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         will-change: transform;
       }
-      .sb-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
+      .sb-knob span {
+        width: 2px;
+        height: 8px;
+        border-radius: 999px;
+        background: #e0f2fe;
       }
-      .sb-person {
-        padding: 10px;
-        border-radius: 14px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+      .sb-axis {
         display: flex;
-        flex-direction: column;
-        gap: 2px;
+        justify-content: space-around;
+        font-size: 8.5px;
+        color: #475569;
+        margin-top: -5px;
       }
-      .sb-dot { width: 8px; height: 8px; border-radius: 50%; margin-bottom: 3px; }
-      .sb-dot.d0 { background: var(--accent); }
-      .sb-dot.d1 { background: #34c759; }
-      .sb-dot.d2 { background: #ff9500; }
-      .sb-name { font-size: 11px; color: var(--ink-2); font-weight: 600; }
-      .sb-amt { font-size: 16px; font-weight: 700; }
-      .sb-pct { font-size: 10.5px; color: var(--ink-3); }
     `,
     js: `
       const card = document.getElementById('sbCard');
       const wrap = document.getElementById('sbWrap');
       const totalEl = document.getElementById('sbTotal');
-      const s0 = document.getElementById('sbS0');
-      const s1 = document.getElementById('sbS1');
-      const s2 = document.getElementById('sbS2');
-      const k0 = document.getElementById('sbK0');
-      const k1 = document.getElementById('sbK1');
-      const amts = [document.getElementById('sbA0'), document.getElementById('sbA1'), document.getElementById('sbA2')];
-      const pcts = [document.getElementById('sbP0'), document.getElementById('sbP1'), document.getElementById('sbP2')];
+      const fillEl = document.getElementById('sbFill');
+      const knobEl = document.getElementById('sbKnob');
+      const a0 = document.getElementById('sbA0');
+      const a1 = document.getElementById('sbA1');
+      const p0 = document.getElementById('sbP0');
+      const p1 = document.getElementById('sbP1');
 
       const idle = FORMA.createIdleController(card, 2300);
-      const sp0 = new FORMA.Spring(0.33, { stiffness: 280, damping: 26 });
-      const sp1 = new FORMA.Spring(0.67, { stiffness: 280, damping: 26 });
-      let activeKnob = -1;
+      const sp = new FORMA.Spring(0.4817, { stiffness: 220, damping: 24 });
+      let dragging = false;
 
-      function startDrag(idx, e) {
-        activeKnob = idx;
+      function setFromX(clientX) {
+        const r = wrap.getBoundingClientRect();
+        const u = FORMA.clamp((clientX - r.left) / (r.width || 1), 0.12, 0.88);
+        sp.set(u);
+      }
+
+      wrap.addEventListener('pointerdown', (e) => {
+        dragging = true;
         wrap.setPointerCapture(e.pointerId);
         idle.markInput();
-      }
-      k0.addEventListener('pointerdown', (e) => startDrag(0, e));
-      k1.addEventListener('pointerdown', (e) => startDrag(1, e));
-
-      wrap.addEventListener('pointermove', (e) => {
-        if (activeKnob < 0) return;
-        const r = wrap.getBoundingClientRect();
-        const u = FORMA.clamp((e.clientX - r.left) / (r.width || 1), 0.12, 0.88);
-        if (activeKnob === 0) sp0.set(Math.min(u, sp1.target - 0.14));
-        else sp1.set(Math.max(u, sp0.target + 0.14));
+        setFromX(e.clientX);
       });
-      const stopDrag = () => { activeKnob = -1; };
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        setFromX(e.clientX);
+      });
+      const stopDrag = () => { dragging = false; };
       wrap.addEventListener('pointerup', stopDrag);
       wrap.addEventListener('pointercancel', stopDrag);
 
       FORMA.onUpdate(() => {
-        const st = Number(FORMA.params.handleSnappy) || 280;
-        sp0.stiffness = st;
-        sp1.stiffness = st;
+        sp.stiffness = Number(FORMA.params.handleSnappy) || 220;
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
-        if (idle.idle && activeKnob < 0) {
-          sp0.set(0.32 + Math.sin(t * 1.15) * 0.12);
-          sp1.set(0.67 + Math.cos(t * 0.92) * 0.11);
+        if (idle.idle && !dragging) {
+          const cyc = t % 4.6;
+          let target = 0.4817;
+          if (cyc < 0.85) target = 0.4817;
+          else if (cyc < 1.65) target = 0.6006;
+          else if (cyc < 2.55) target = 0.6612;
+          else if (cyc < 3.55) target = 0.3968;
+          else target = 0.3413;
+          sp.set(target);
         }
-        const v0 = FORMA.clamp(sp0.step(dt), 0.1, 0.78);
-        const v1 = FORMA.clamp(sp1.step(dt), v0 + 0.12, 0.92);
-        const w0 = v0;
-        const w1 = v1 - v0;
-        const w2 = 1 - v1;
 
-        s0.style.width = (w0 * 100).toFixed(2) + '%';
-        s1.style.width = (w1 * 100).toFixed(2) + '%';
-        s2.style.width = (w2 * 100).toFixed(2) + '%';
+        const v = FORMA.clamp(sp.step(dt), 0.1, 0.9);
+        const rw = wrap.clientWidth || 356;
+        fillEl.style.width = (v * 100).toFixed(2) + '%';
+        knobEl.style.transform = 'translate3d(' + (v * rw - 11).toFixed(2) + 'px, -50%, 0)';
 
-        const rw = wrap.clientWidth || 360;
-        k0.style.transform = 'translate3d(' + (v0 * rw - 11).toFixed(2) + 'px, -50%, 0)';
-        k1.style.transform = 'translate3d(' + (v1 * rw - 11).toFixed(2) + 'px, -50%, 0)';
-
-        const total = Number(FORMA.params.billTotal) || 180;
+        const total = Number(FORMA.params.billTotal) || 100;
         totalEl.textContent = '$' + total.toFixed(2);
-        const p0 = Math.round(w0 * 100);
-        const p1 = Math.round(w1 * 100);
-        const p2 = Math.max(0, 100 - p0 - p1);
-        const pArr = [p0, p1, p2];
-        for (let i = 0; i < 3; i++) {
-          pcts[i].textContent = pArr[i] + '%';
-          amts[i].textContent = '$' + (total * pArr[i] / 100).toFixed(2);
-        }
+        const amtA = total * v;
+        const amtB = total - amtA;
+        const pctA = Math.round(v * 100);
+        a0.textContent = '$' + amtA.toFixed(2);
+        a1.textContent = '$' + amtB.toFixed(2);
+        p0.textContent = pctA + '%';
+        p1.textContent = (100 - pctA) + '%';
       });
     `,
   },
@@ -2199,32 +3331,43 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '银行卡一键冰封冻结卡',
     titleEn: 'Card One-Tap Frost Freeze',
-    summaryZh: '暗黑金属虚拟卡一键冰封，点击冻结后半透明冰晶霜层与寒光折射扫过卡面并锁定卡片状态。',
-    summaryEn: 'Sleek dark payment card crystallizing with a translucent icy frost overlay and frost shimmer when frozen.',
-    tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
+    summaryZh: '浅色拉丝钛金属卡一键冰封，冰晶霜面与斜向寒光扫过卡面，搭配底部极简冰封拨动开关。',
+    summaryEn: 'Brushed light titanium card crystallizing under an icy frost glaze with crystalline flakes, diagonal specular sheen, and a sleek Freeze pill switch.',
+    tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'frostIntensity', labelZh: '冰霜浓度', labelEn: 'Frost Density', type: 'range', defaultValue: 0.85, min: 0.35, max: 1.0, step: 0.05 },
+      { key: 'frostIntensity', labelZh: '冰霜浓度', labelEn: 'Frost Density', type: 'range', defaultValue: 0.88, min: 0.35, max: 1.0, step: 0.05 },
       { key: 'shimmerSpeed', labelZh: '寒光流速', labelEn: 'Shimmer Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.0, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '冰晶色', labelEn: 'Frost Tint', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'accent', labelZh: '冰晶色', labelEn: 'Frost Tint', type: 'color', defaultValue: '#0284c7' },
     ],
     html: `
       <div class="cf-stage" id="cfStage">
-        <div class="cf-card" id="cfCard">
+        <div class="cf-card frozen" id="cfCard">
           <div class="cf-top">
-            <span class="cf-brand mono">FORMA BLACK</span>
-            <span class="cf-state mono" id="cfState">ACTIVE</span>
+            <div class="cf-chip-row">
+              <div class="cf-chip"></div>
+              <svg class="cf-nfc" viewBox="0 0 18 18" width="14" height="14" fill="none">
+                <path d="M5.5 6.5a4 4 0 0 1 0 5M8.5 4.5a7 7 0 0 1 0 9M11.5 2.8a9.5 9.5 0 0 1 0 12.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="cf-net"><span></span><span></span></div>
           </div>
-          <div class="cf-chip"></div>
-          <div class="cf-num mono">••••  ••••  ••••  4829</div>
+          <div class="cf-num mono">•••• &nbsp;•••• &nbsp;•••• &nbsp;<strong>4829</strong></div>
           <div class="cf-bottom">
-            <span class="cf-holder">ALEX CHEN</span>
-            <span class="cf-exp mono">09/29</span>
+            <div class="cf-holder-grp">
+              <span class="cf-meta mono">METAL CARD</span>
+              <span class="cf-holder">FORMA STUDIO</span>
+            </div>
+            <span class="cf-exp mono">09 / 29</span>
           </div>
-          <canvas class="cf-frost" id="cfFrost" width="324" height="190"></canvas>
+          <canvas class="cf-frost" id="cfFrost"></canvas>
         </div>
-        <button class="cf-btn" id="cfBtn" type="button">❄ Freeze Card</button>
+        <button class="cf-toggle frozen" id="cfBtn" type="button">
+          <span class="cf-flake">❄</span>
+          <span class="cf-tgl-lbl">Freeze</span>
+          <span class="cf-sw"><i class="cf-sw-knob"></i></span>
+        </button>
       </div>
     `,
     css: `
@@ -2236,19 +3379,25 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .cf-card {
         position: relative;
-        width: 324px;
-        height: 190px;
-        padding: 20px 22px;
-        border-radius: 22px;
-        background: linear-gradient(135deg, #20222a 0%, #101116 62%, #181a22 100%);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        color: #f5f5f7;
+        width: 304px;
+        height: 184px;
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #e6edf5 100%);
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+        color: #1e293b;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        cursor: pointer;
         will-change: transform;
+        transition: border-color 300ms ease, box-shadow 300ms ease;
+      }
+      .cf-card.frozen {
+        border-color: color-mix(in srgb, var(--accent) 52%, #bae6fd);
+        box-shadow: 0 20px 46px color-mix(in srgb, var(--accent) 24%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       }
       .cf-top, .cf-bottom {
         position: relative;
@@ -2257,37 +3406,63 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         justify-content: space-between;
         align-items: center;
       }
-      .cf-brand { font-size: 11px; letter-spacing: 0.18em; color: rgba(255, 255, 255, 0.72); }
-      .cf-state {
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 10px;
-        font-weight: 700;
-        background: rgba(48, 209, 88, 0.16);
-        color: #30d158;
-        transition: all 240ms ease;
-      }
-      .cf-state.frozen {
-        background: color-mix(in srgb, var(--accent) 26%, transparent);
-        color: #e0f2fe;
+      .cf-chip-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
       .cf-chip {
-        position: relative;
-        z-index: 2;
-        width: 38px;
-        height: 28px;
-        border-radius: 6px;
-        background: linear-gradient(135deg, #d8ccb8, #8d7f68);
-        opacity: 0.9;
+        width: 34px;
+        height: 24px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
+      .cf-nfc { color: #94a3b8; }
+      .cf-net {
+        display: flex;
+        align-items: center;
+      }
+      .cf-net span {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 1.4px solid #cbd5e1;
+      }
+      .cf-net span:last-child { margin-left: -7px; }
       .cf-num {
         position: relative;
         z-index: 2;
-        font-size: 17px;
-        letter-spacing: 0.12em;
+        font-size: 14.5px;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
       }
-      .cf-holder { font-size: 11px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.7); }
-      .cf-exp { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+      .cf-num strong {
+        color: #1e293b;
+        font-weight: 700;
+      }
+      .cf-holder-grp {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .cf-meta {
+        font-size: 7.5px;
+        letter-spacing: 0.12em;
+        color: #94a3b8;
+      }
+      .cf-holder {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #475569;
+      }
+      .cf-exp {
+        font-size: 10px;
+        font-weight: 600;
+        color: #64748b;
+      }
       .cf-frost {
         position: absolute;
         inset: 0;
@@ -2295,83 +3470,121 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         height: 100%;
         z-index: 4;
         pointer-events: none;
-        border-radius: 22px;
+        border-radius: 19px;
       }
-      .cf-btn {
-        border: 1px solid var(--line-strong);
-        background: var(--card-bg);
-        color: var(--ink);
-        padding: 9px 18px;
+      .cf-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px 6px 13px;
         border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 600;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
         cursor: pointer;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-        transition: transform 130ms ease, border-color 200ms ease;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 600;
+        transition: border-color 240ms ease, box-shadow 240ms ease, color 240ms ease;
       }
-      .cf-btn:active { transform: scale(0.96); }
-      .cf-btn.frozen {
-        border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+      .cf-toggle.frozen {
+        border-color: color-mix(in srgb, var(--accent) 36%, #bae6fd);
         color: var(--accent);
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 16%, transparent);
       }
+      .cf-flake { font-size: 12px; }
+      .cf-sw {
+        position: relative;
+        width: 34px;
+        height: 19px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        transition: background 240ms ease;
+      }
+      .cf-toggle.frozen .cf-sw { background: var(--accent); }
+      .cf-sw-knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
+        transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+      .cf-toggle.frozen .cf-sw-knob { transform: translateX(15px); }
     `,
     js: `
       const stageEl = document.getElementById('cfStage');
       const card = document.getElementById('cfCard');
-      const stateEl = document.getElementById('cfState');
       const btn = document.getElementById('cfBtn');
       const canvas = document.getElementById('cfFrost');
       const ctx = canvas.getContext('2d');
 
+      const W = 304;
+      const H = 184;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 324 * dpr;
-      canvas.height = 190 * dpr;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      // Precompute crystalline ice facets
-      const shards = [];
-      for (let i = 0; i < 26; i++) {
-        const angle = (i / 26) * Math.PI * 2;
-        const dist = 0.2 + ((i * 37) % 100) / 115;
-        shards.push({
-          x: 162 + Math.cos(angle) * 155 * dist,
-          y: 95 + Math.sin(angle) * 90 * dist,
-          r: 16 + (i % 5) * 9,
-          rot: (i * 0.7) % Math.PI,
-          delay: (1 - dist) * 0.45
-        });
+      const flakes = [
+        { x: 54, y: 42, r: 9 }, { x: 146, y: 36, r: 7 }, { x: 248, y: 58, r: 10 },
+        { x: 96, y: 128, r: 8 }, { x: 212, y: 136, r: 9 }, { x: 266, y: 146, r: 6 },
+        { x: 38, y: 148, r: 7 }
+      ];
+
+      function drawSnowflake(x, y, r, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + alpha.toFixed(3) + ')';
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -r);
+          ctx.moveTo(0, -r * 0.55);
+          ctx.lineTo(-r * 0.24, -r * 0.78);
+          ctx.moveTo(0, -r * 0.55);
+          ctx.lineTo(r * 0.24, -r * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       const idle = FORMA.createIdleController(stageEl, 2400);
-      const freezeSpring = new FORMA.Spring(0, { stiffness: 160, damping: 22 });
+      const freezeSpring = new FORMA.Spring(0, { stiffness: 150, damping: 22 });
       const bumpSpring = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
       let frozen = false;
-      let lastCycle = -1;
+      let lastPhase = 0;
 
       function setFrozen(next) {
         frozen = next;
         freezeSpring.set(frozen ? 1 : 0);
-        bumpSpring.impulse(frozen ? -1.5 : 1.5);
-        stateEl.textContent = frozen ? 'FROZEN' : 'ACTIVE';
-        stateEl.classList.toggle('frozen', frozen);
-        btn.textContent = frozen ? '☀ Unfreeze Card' : '❄ Freeze Card';
+        bumpSpring.impulse(frozen ? -1.2 : 1.2);
+        card.classList.toggle('frozen', frozen);
         btn.classList.toggle('frozen', frozen);
       }
+
+      setFrozen(false);
+      freezeSpring.snap(0);
 
       btn.addEventListener('click', () => { idle.markInput(); setFrozen(!frozen); });
       card.addEventListener('click', () => { idle.markInput(); setFrozen(!frozen); });
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
-        const density = Number(FORMA.params.frostIntensity) || 0.85;
+        const density = Number(FORMA.params.frostIntensity) || 0.88;
         const spd = Number(FORMA.params.shimmerSpeed) || 1.0;
-        const accent = String(FORMA.params.accent || '#38bdf8');
 
         if (idle.idle) {
-          const cyc = Math.floor(t / 2.4) % 2;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            setFrozen(cyc === 1);
+          const cyc = t % 4.8;
+          const phase = cyc >= 0.85 && cyc < 3.9 ? 1 : 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setFrozen(phase === 1);
           }
         }
 
@@ -2379,51 +3592,38 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const sc = bumpSpring.step(dt);
         card.style.transform = 'scale(' + sc.toFixed(4) + ')';
 
-        ctx.clearRect(0, 0, 324, 190);
+        ctx.clearRect(0, 0, W, H);
         if (f > 0.005) {
-          // Icy frosted wash
-          const grad = ctx.createRadialGradient(162, 95, 18, 162, 95, 190);
-          grad.addColorStop(0, 'rgba(224, 242, 254, ' + (f * 0.22 * density).toFixed(3) + ')');
-          grad.addColorStop(1, 'rgba(56, 189, 248, ' + (f * 0.44 * density).toFixed(3) + ')');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 324, 190);
+          // Pale luminous ice glaze
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, 'rgba(224, 242, 254, ' + (0.38 * f * density).toFixed(3) + ')');
+          g.addColorStop(0.5, 'rgba(186, 230, 253, ' + (0.48 * f * density).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(125, 211, 252, ' + (0.44 * f * density).toFixed(3) + ')');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
 
-          // Crystalline hexagonal ice facets
-          for (let i = 0; i < shards.length; i++) {
-            const s = shards[i];
-            const local = FORMA.clamp((f - s.delay) / 0.55, 0, 1);
-            if (local <= 0) continue;
-            ctx.save();
-            ctx.translate(s.x, s.y);
-            ctx.rotate(s.rot);
-            ctx.beginPath();
-            const rr = s.r * local;
-            for (let k = 0; k < 6; k++) {
-              const a = (k / 6) * Math.PI * 2;
-              const px = Math.cos(a) * rr;
-              const py = Math.sin(a) * rr;
-              if (k === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-            ctx.fillStyle = 'rgba(240, 249, 255, ' + (local * 0.16 * density).toFixed(3) + ')';
-            ctx.fill();
-            ctx.strokeStyle = accent;
-            ctx.globalAlpha = local * 0.42 * density;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.restore();
+          // Corner frost vignette
+          const edge = ctx.createRadialGradient(W * 0.5, H * 0.5, 44, W * 0.5, H * 0.5, 195);
+          edge.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          edge.addColorStop(1, 'rgba(125, 211, 252, ' + (0.42 * f * density).toFixed(3) + ')');
+          ctx.fillStyle = edge;
+          ctx.fillRect(0, 0, W, H);
+
+          // Delicate snowflakes
+          for (let i = 0; i < flakes.length; i++) {
+            const fl = flakes[i];
+            drawSnowflake(fl.x, fl.y, fl.r, 0.72 * f * density);
           }
 
-          // Diagonal ice sheen sweep
-          const sweepX = ((t * 110 * spd) % 480) - 90;
-          const sheen = ctx.createLinearGradient(sweepX - 45, 0, sweepX + 45, 190);
-          sheen.addColorStop(0, 'rgba(255,255,255,0)');
-          sheen.addColorStop(0.5, 'rgba(255,255,255,' + (0.28 * f).toFixed(3) + ')');
-          sheen.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.globalAlpha = 1;
+          // Diagonal specular frost sweep peaking around t=1.30s
+          const sweepPhase = ((t * spd * 0.52) + 0.16) % 1.4;
+          const sx = (sweepPhase - 0.2) * (W + 180) - 60;
+          const sheen = ctx.createLinearGradient(sx - 55, 0, sx + 55, H);
+          sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          sheen.addColorStop(0.5, 'rgba(255, 255, 255, ' + (0.62 * f).toFixed(3) + ')');
+          sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
           ctx.fillStyle = sheen;
-          ctx.fillRect(0, 0, 324, 190);
+          ctx.fillRect(0, 0, W, H);
         }
       });
     `,
@@ -2436,195 +3636,275 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '目标储蓄罐液态进度卡',
     titleEn: 'Liquid Savings Vault Jar',
-    summaryZh: '半透明玻璃目标储蓄罐内含双层晃动液态波浪与微气泡，点击存钱触发液面涌动并升高百分比。',
-    summaryEn: 'Translucent glass savings jar filling with sloshing liquid waves, rising bubbles, and live progress percentage.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑玻璃储蓄金库容器，内部双层钴蓝液态波浪与悬浮气泡随进度实时起伏，点击金库注资触发涌浪。',
+    summaryEn: 'Dark obsidian glass reserve vault filling with dual-layer glowing cobalt waves, rising micro-bubbles, and live funded pill.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'waveAmp', labelZh: '液面波幅', labelEn: 'Wave Amplitude', type: 'range', defaultValue: 5.5, min: 2, max: 10, step: 0.5, unit: 'px' },
-      { key: 'goalAmount', labelZh: '目标金额', labelEn: 'Goal Amount', type: 'range', defaultValue: 3000, min: 1000, max: 8000, step: 500, unit: '$' },
-      { key: 'accent', labelZh: '液体色调', labelEn: 'Liquid Color', type: 'color', defaultValue: '#0284c7' },
+      { key: 'waveAmp', labelZh: '液面波幅', labelEn: 'Wave Amplitude', type: 'range', defaultValue: 5.0, min: 2, max: 10, step: 0.5, unit: 'px' },
+      { key: 'goalAmount', labelZh: '目标金额', labelEn: 'Goal Amount', type: 'range', defaultValue: 10000, min: 2000, max: 25000, step: 1000, unit: '$' },
+      { key: 'accent', labelZh: '液体色调', labelEn: 'Liquid Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
-      <div class="sj-card" id="sjCard">
-        <div class="sj-jar-box">
-          <div class="sj-lid"></div>
-          <div class="sj-jar">
-            <canvas class="sj-canvas" id="sjCanvas" width="116" height="148"></canvas>
-            <div class="sj-pct tabular" id="sjPct">64%</div>
+      <div class="sj-vault" id="sjCard">
+        <canvas class="sj-canvas" id="sjCanvas"></canvas>
+        <div class="sj-top mono">
+          <div class="sj-tag"><span class="sj-dot"></span>RESERVE VAULT</div>
+          <div class="sj-goal">
+            <span class="sj-g-lbl">GOAL</span>
+            <strong class="tabular" id="sjGoal">$10,000</strong>
           </div>
         </div>
-        <div class="sj-info">
-          <div class="sj-kicker mono">SAVINGS GOAL</div>
-          <div class="sj-title">Tokyo Autumn Trip</div>
-          <div class="sj-saved tabular" id="sjSaved">$1,920 <span class="sj-of" id="sjOf">/ $3,000</span></div>
-          <button class="sj-btn" id="sjBtn" type="button">+ Deposit $250</button>
+        <div class="sj-goal-line"></div>
+        <div class="sj-center">
+          <div class="sj-amt tabular" id="sjAmt">$5,330</div>
+          <div class="sj-pill mono" id="sjPill"><span class="sj-p-dot"></span>53% FUNDED</div>
         </div>
       </div>
     `,
     css: `
-      .sj-card {
-        width: 400px;
-        padding: 20px 24px;
-        border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+      .sj-vault {
+        position: relative;
+        width: 316px;
+        height: 208px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, #0d1320 0%, #070a12 100%);
+        border: 1.5px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), 0 0 36px color-mix(in srgb, var(--accent) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        cursor: pointer;
+        user-select: none;
+        will-change: transform;
+      }
+      .sj-canvas {
+        position: absolute;
+        inset: 0;
+        width: 316px;
+        height: 208px;
+        display: block;
+      }
+      .sj-top {
+        position: relative;
+        z-index: 3;
+        padding: 14px 16px 0;
         display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .sj-tag {
+        display: inline-flex;
         align-items: center;
-        gap: 22px;
+        gap: 6px;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #94a3b8;
       }
-      [data-theme="dark"] .sj-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      .sj-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 8px #38bdf8;
       }
-      .sj-jar-box {
+      .sj-goal {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .sj-g-lbl {
+        font-size: 7.5px;
+        letter-spacing: 0.12em;
+        color: #475569;
+      }
+      .sj-goal strong {
+        font-size: 9.5px;
+        color: #cbd5e1;
+        font-weight: 700;
+      }
+      .sj-goal-line {
+        position: relative;
+        z-index: 2;
+        margin: 10px 16px 0;
+        border-top: 1px dashed rgba(148, 163, 184, 0.18);
+      }
+      .sj-center {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 34px;
+        z-index: 4;
         display: flex;
         flex-direction: column;
         align-items: center;
-        flex-shrink: 0;
-      }
-      .sj-lid {
-        width: 66px;
-        height: 11px;
-        border-radius: 6px 6px 2px 2px;
-        background: var(--line-strong);
-        margin-bottom: 3px;
-      }
-      .sj-jar {
-        position: relative;
-        width: 116px;
-        height: 148px;
-        border-radius: 24px 24px 30px 30px;
-        border: 1.5px solid var(--line-strong);
-        background: var(--card-surface);
-        overflow: hidden;
-        box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.35);
-      }
-      .sj-canvas { width: 116px; height: 148px; display: block; }
-      .sj-pct {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--ink);
-        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.5);
+        gap: 8px;
         pointer-events: none;
       }
-      [data-theme="dark"] .sj-pct { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
-      .sj-info { flex: 1; }
-      .sj-kicker { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3); }
-      .sj-title { margin-top: 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-      .sj-saved { margin-top: 8px; font-size: 22px; font-weight: 700; }
-      .sj-of { font-size: 13px; font-weight: 500; color: var(--ink-2); }
-      .sj-btn {
-        margin-top: 14px;
-        border: 0;
-        border-radius: 12px;
-        padding: 9px 14px;
-        background: var(--accent);
-        color: #fff;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 28%, transparent);
-        transition: transform 130ms ease;
+      .sj-amt {
+        font-size: 31px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        color: #ffffff;
+        line-height: 1;
+        text-shadow: 0 4px 18px rgba(4, 10, 26, 0.55);
       }
-      .sj-btn:active { transform: scale(0.96); }
+      .sj-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3.5px 10px;
+        border-radius: 999px;
+        background: rgba(7, 13, 28, 0.56);
+        border: 1px solid rgba(125, 211, 252, 0.28);
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #e0f2fe;
+        backdrop-filter: blur(6px);
+      }
+      .sj-p-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 6px #38bdf8;
+      }
     `,
     js: `
       const card = document.getElementById('sjCard');
       const canvas = document.getElementById('sjCanvas');
       const ctx = canvas.getContext('2d');
-      const pctEl = document.getElementById('sjPct');
-      const savedEl = document.getElementById('sjSaved');
-      const ofEl = document.getElementById('sjOf');
-      const btn = document.getElementById('sjBtn');
+      const amtEl = document.getElementById('sjAmt');
+      const pillEl = document.getElementById('sjPill');
+      const goalEl = document.getElementById('sjGoal');
 
+      const W = 316;
+      const H = 208;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 116 * dpr;
-      canvas.height = 148 * dpr;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const fillSpring = new FORMA.Spring(0.62, { stiffness: 120, damping: 16 });
-      const sloshSpring = new FORMA.Spring(0, { stiffness: 160, damping: 10 });
-      let targetFill = 0.62;
+      function hexToRgb(hex) {
+        const c = (hex || '#2563eb').replace('#', '');
+        const n = parseInt(c.length === 3 ? c.split('').map((x) => x + x).join('') : c, 16);
+        if (Number.isNaN(n)) return [37, 99, 235];
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
 
-      btn.addEventListener('click', () => {
+      const idle = FORMA.createIdleController(card, 2400);
+      const fillSpring = new FORMA.Spring(0.533, { stiffness: 110, damping: 16 });
+      const sloshSpring = new FORMA.Spring(0, { stiffness: 150, damping: 9 });
+      let targetFill = 0.533;
+
+      card.addEventListener('click', () => {
         idle.markInput();
-        const goal = Number(FORMA.params.goalAmount) || 3000;
-        targetFill += 250 / goal;
-        if (targetFill > 0.96) targetFill = 0.28;
+        targetFill += 0.14;
+        if (targetFill > 0.88) targetFill = 0.36;
         fillSpring.set(targetFill);
-        sloshSpring.impulse(14);
+        sloshSpring.impulse(12);
       });
+
+      const bubbles = [];
+      for (let i = 0; i < 14; i++) {
+        bubbles.push({
+          x: 24 + ((i * 67) % (W - 48)),
+          speed: 0.18 + (i % 5) * 0.055,
+          phase: (i * 0.19) % 1,
+          r: 1.2 + (i % 3) * 0.75
+        });
+      }
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
-        const amp = Number(FORMA.params.waveAmp) || 5.5;
-        const goal = Number(FORMA.params.goalAmount) || 3000;
-        const accent = String(FORMA.params.accent || '#0284c7');
+        const amp = Number(FORMA.params.waveAmp) || 5.0;
+        const goal = Number(FORMA.params.goalAmount) || 10000;
+        const rgb = hexToRgb(String(FORMA.params.accent || '#2563eb'));
 
         if (idle.idle) {
-          targetFill = 0.34 + (Math.sin(t * 0.72) * 0.5 + 0.5) * 0.52;
+          const cyc = t % 4.6;
+          if (cyc < 0.75) targetFill = 0.533;
+          else if (cyc < 1.55) targetFill = 0.660;
+          else if (cyc < 2.55) targetFill = 0.791;
+          else if (cyc < 3.45) targetFill = 0.777;
+          else targetFill = 0.58;
           fillSpring.set(targetFill);
         }
 
-        const f = FORMA.clamp(fillSpring.step(dt), 0.08, 0.96);
+        const f = FORMA.clamp(fillSpring.step(dt), 0.15, 0.90);
         const slosh = sloshSpring.step(dt);
-        const baseY = 148 * (1 - f);
+        const baseY = H * (1 - f * 0.86);
 
-        ctx.clearRect(0, 0, 116, 148);
+        ctx.clearRect(0, 0, W, H);
 
-        // Back wave
+        // Back wave layer
         ctx.beginPath();
-        ctx.moveTo(0, 148);
-        for (let x = 0; x <= 116; x += 4) {
-          const y = baseY + Math.sin(x * 0.065 - t * 2.6) * (amp * 0.75 + Math.abs(slosh) * 0.35);
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 6) {
+          const y = baseY - 3 + Math.sin(x * 0.028 - t * 2.2) * (amp * 0.7 + Math.abs(slosh) * 0.3);
           ctx.lineTo(x, y);
         }
-        ctx.lineTo(116, 148);
+        ctx.lineTo(W, H);
         ctx.closePath();
-        ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.36;
+        ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.32)';
         ctx.fill();
 
-        // Front wave
+        // Front deep liquid gradient
+        const liqGrad = ctx.createLinearGradient(0, baseY - 8, 0, H);
+        liqGrad.addColorStop(0, 'rgba(56, 189, 248, 0.92)');
+        liqGrad.addColorStop(0.28, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.92)');
+        liqGrad.addColorStop(1, 'rgba(11, 26, 66, 0.98)');
+
         ctx.beginPath();
-        ctx.moveTo(0, 148);
-        for (let x = 0; x <= 116; x += 4) {
-          const y = baseY + Math.sin(x * 0.055 + t * 3.1) * (amp + Math.abs(slosh) * 0.45);
+        ctx.moveTo(0, H);
+        const crestPts = [];
+        for (let x = 0; x <= W; x += 4) {
+          const y = baseY + Math.sin(x * 0.024 + t * 2.7) * (amp + Math.abs(slosh) * 0.42) + Math.cos(x * 0.045 - t * 1.6) * (amp * 0.35);
           ctx.lineTo(x, y);
+          crestPts.push([x, y]);
         }
-        ctx.lineTo(116, 148);
+        ctx.lineTo(W, H);
         ctx.closePath();
-        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = liqGrad;
         ctx.fill();
 
-        // Rising bubbles
-        ctx.fillStyle = '#ffffff';
-        for (let b = 0; b < 5; b++) {
-          const bx = 20 + b * 20 + Math.sin(t * 2 + b) * 4;
-          const progress = (t * 0.45 + b * 0.21) % 1;
-          const by = 146 - progress * (146 - baseY - 4);
-          if (by > baseY + 6) {
-            ctx.globalAlpha = (1 - progress) * 0.55;
+        // Bright luminous meniscus rim along crest
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < crestPts.length; i++) {
+          if (i === 0) ctx.moveTo(crestPts[i][0], crestPts[i][1]);
+          else ctx.lineTo(crestPts[i][0], crestPts[i][1]);
+        }
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.9)';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.restore();
+
+        // Rising micro-bubbles
+        ctx.fillStyle = '#e0f2fe';
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          const p = (t * b.speed + b.phase) % 1;
+          const by = H - 6 - p * (H - baseY - 12);
+          const bx = b.x + Math.sin(t * 2.1 + i) * 4;
+          if (by > baseY + 10) {
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.48;
             ctx.beginPath();
-            ctx.arc(bx, by, 2 + (b % 2), 0, Math.PI * 2);
+            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
 
+        const saved = Math.round((f * goal) / 10) * 10;
         const pct = Math.round(f * 100);
-        const saved = Math.round(f * goal);
-        pctEl.textContent = pct + '%';
-        savedEl.childNodes[0].textContent = '$' + saved.toLocaleString('en-US') + ' ';
-        ofEl.textContent = '/ $' + goal.toLocaleString('en-US');
+        amtEl.textContent = '$' + saved.toLocaleString('en-US');
+        pillEl.innerHTML = '<span class="sj-p-dot"></span>' + pct + '% FUNDED';
+        goalEl.textContent = '$' + goal.toLocaleString('en-US');
       });
     `,
   },
@@ -2636,170 +3916,225 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '跨境汇款流光确认条',
     titleEn: 'Cross-Border Wire Stream Pill',
-    summaryZh: '暗黑跨境汇款胶囊，定向光流由 USD 通道高速射向 EUR 节点并在到账瞬间转为 Apple-Green 确认徽章。',
-    summaryEn: 'Dark cross-border transfer pill animating a directional light stream from USD to EUR into a confirmed checkmark.',
-    tags: ['微交互', '暗黑质感', '弹簧动画'],
+    summaryZh: '极简纯白双向账户汇款胶囊，发光蓝金额胶囊携流光尾迹由 Checking 滑向 Savings 并在入账瞬间点亮确认。',
+    summaryEn: 'Crisp light Checking -> Savings transfer pill gliding a luminous blue $2,500 packet across directional chevrons into Credited confirmation.',
+    tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'dark',
+    defaultStageTheme: 'light',
     params: [
-      { key: 'streamSpeed', labelZh: '汇款流速', labelEn: 'Stream Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.2, step: 0.1, unit: 'x' },
-      { key: 'amountUsd', labelZh: '汇出美元', labelEn: 'USD Amount', type: 'range', defaultValue: 1250, min: 250, max: 5000, step: 250, unit: '$' },
-      { key: 'accent', labelZh: '流光色', labelEn: 'Stream Color', type: 'color', defaultValue: '#38bdf8' },
+      { key: 'streamSpeed', labelZh: '汇款流速', labelEn: 'Stream Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
+      { key: 'amountUsd', labelZh: '转账金额', labelEn: 'Amount', type: 'range', defaultValue: 2500, min: 500, max: 9500, step: 500, unit: '$' },
+      { key: 'accent', labelZh: '流光色', labelEn: 'Stream Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
-      <div class="wt-wrap" id="wtWrap">
-        <div class="wt-pill" id="wtPill">
-          <div class="wt-node">
-            <span class="wt-code mono">USD</span>
-            <span class="wt-val tabular" id="wtUsd">$1,250</span>
+      <div class="wt-pill" id="wtPill">
+        <div class="wt-node" id="wtSrc">
+          <svg class="wt-ico" viewBox="0 0 18 18" width="13" height="13" fill="none">
+            <rect x="2.2" y="4.2" width="13.6" height="9.6" rx="2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M2.2 7.4h13.6" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="wt-name">Checking</span>
+          <span class="wt-acc mono">•• 4821</span>
+        </div>
+        <div class="wt-lane" id="wtLane">
+          <div class="wt-trail" id="wtTrail"></div>
+          <div class="wt-chevrons" id="wtChevs">
+            <span>›</span><span>›</span><span>›</span><span>›</span><span>›</span>
           </div>
-          <div class="wt-channel">
-            <canvas class="wt-canvas" id="wtCanvas" width="144" height="36"></canvas>
-            <div class="wt-check" id="wtCheck">✓</div>
-          </div>
-          <div class="wt-node wt-right">
-            <span class="wt-code mono">EUR</span>
-            <span class="wt-val tabular" id="wtEur">€1,155</span>
+          <div class="wt-packet tabular" id="wtPacket">
+            <span class="wt-ck" id="wtCk">✓</span>
+            <span id="wtAmt">$2,500</span>
           </div>
         </div>
-        <div class="wt-status mono" id="wtStatus">ROUTING SWIFT · SEPA INSTANT</div>
+        <div class="wt-node" id="wtDst">
+          <svg class="wt-ico" viewBox="0 0 18 18" width="13" height="13" fill="none">
+            <rect x="2.8" y="3.2" width="12.4" height="11.6" rx="2.4" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="9" cy="9" r="2.1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="wt-name">Savings</span>
+          <span class="wt-acc mono" id="wtDstSub">•• 9042</span>
+        </div>
       </div>
     `,
     css: `
-      .wt-wrap {
+      .wt-pill {
+        width: 404px;
+        max-width: 93vw;
+        height: 72px;
+        padding: 7px 9px;
+        border-radius: 999px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+      }
+      [data-theme="dark"] .wt-pill {
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+      .wt-node {
+        width: 96px;
+        height: 100%;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 12px;
+        justify-content: center;
+        gap: 1px;
+        flex-shrink: 0;
+        transition: border-color 240ms ease, background 240ms ease, box-shadow 240ms ease;
       }
-      .wt-pill {
-        width: 422px;
-        padding: 14px 20px;
-        border-radius: 999px;
-        background: var(--card-bg);
-        border: 1px solid var(--line-strong);
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        cursor: pointer;
-        transition: transform 130ms ease;
+      [data-theme="dark"] .wt-node {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.1);
       }
-      .wt-pill:active { transform: scale(0.98); }
-      .wt-node { display: flex; flex-direction: column; gap: 2px; min-width: 82px; }
-      .wt-right { text-align: right; }
-      .wt-code { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); font-weight: 700; }
-      .wt-val { font-size: 18px; font-weight: 700; }
-      .wt-channel {
+      .wt-node.lit {
+        background: color-mix(in srgb, var(--accent) 9%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 52%, #93c5fd);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+      }
+      .wt-ico { color: #64748b; margin-bottom: 1px; }
+      .wt-node.lit .wt-ico { color: var(--accent); }
+      .wt-name {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--ink, #0f172a);
+        line-height: 1.1;
+      }
+      .wt-acc {
+        font-size: 8px;
+        font-weight: 600;
+        color: #94a3b8;
+        letter-spacing: 0.04em;
+      }
+      .wt-node.lit .wt-acc { color: var(--accent); }
+      .wt-lane {
         position: relative;
         flex: 1;
-        height: 36px;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
       }
-      .wt-canvas { width: 100%; height: 36px; display: block; }
-      .wt-check {
+      .wt-trail {
         position: absolute;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: var(--apple-green);
-        color: #ffffff;
-        font-size: 15px;
-        font-weight: 800;
+        left: 2px;
+        top: 50%;
+        height: 2px;
+        width: 0;
+        margin-top: -1px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 65%, #38bdf8));
+        pointer-events: none;
+      }
+      .wt-chevrons {
         display: flex;
         align-items: center;
-        justify-content: center;
-        box-shadow: 0 0 18px rgba(48, 209, 88, 0.55);
-        will-change: transform, opacity;
+        gap: 11px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #cbd5e1;
+        pointer-events: none;
       }
-      .wt-status {
-        font-size: 10.5px;
-        letter-spacing: 0.12em;
-        color: var(--ink-2);
+      .wt-chevrons span {
+        transition: color 180ms ease, opacity 180ms ease;
       }
+      .wt-chevrons span.on {
+        color: var(--accent);
+        opacity: 1;
+      }
+      .wt-packet {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #0f172a;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        will-change: transform;
+        transition: background 240ms ease, color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+      }
+      .wt-packet.active {
+        background: linear-gradient(135deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 82%, #3b82f6) 55%, var(--accent) 100%);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 48%, transparent);
+      }
+      .wt-ck {
+        display: none;
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .wt-packet.done .wt-ck { display: inline; }
     `,
     js: `
-      const wrap = document.getElementById('wtWrap');
       const pill = document.getElementById('wtPill');
-      const usdEl = document.getElementById('wtUsd');
-      const eurEl = document.getElementById('wtEur');
-      const checkEl = document.getElementById('wtCheck');
-      const statusEl = document.getElementById('wtStatus');
-      const canvas = document.getElementById('wtCanvas');
-      const ctx = canvas.getContext('2d');
+      const lane = document.getElementById('wtLane');
+      const trail = document.getElementById('wtTrail');
+      const packet = document.getElementById('wtPacket');
+      const amtEl = document.getElementById('wtAmt');
+      const srcEl = document.getElementById('wtSrc');
+      const dstEl = document.getElementById('wtDst');
+      const dstSub = document.getElementById('wtDstSub');
+      const chevs = Array.from(document.querySelectorAll('#wtChevs span'));
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 180 * dpr;
-      canvas.height = 36 * dpr;
-      ctx.scale(dpr, dpr);
-
-      const idle = FORMA.createIdleController(wrap, 2400);
-      const checkSpring = new FORMA.Spring(0, { stiffness: 360, damping: 18 });
-      let phase = 0;
-
-      function restart() {
-        phase = 0;
-        checkSpring.snap(0);
-      }
-
-      pill.addEventListener('click', () => { idle.markInput(); restart(); });
+      let manualClock = -1;
+      pill.addEventListener('click', () => { manualClock = 0.9; });
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const spd = Number(FORMA.params.streamSpeed) || 1.0;
-        const usd = Number(FORMA.params.amountUsd) || 1250;
-        const eur = Math.round(usd * 0.924);
-        const accent = String(FORMA.params.accent || '#38bdf8');
+        const usd = Number(FORMA.params.amountUsd) || 2500;
+        amtEl.textContent = '$' + usd.toLocaleString('en-US');
 
-        usdEl.textContent = '$' + usd.toLocaleString('en-US');
-        eurEl.textContent = '€' + eur.toLocaleString('en-US');
+        let lt;
+        if (manualClock >= 0) {
+          manualClock += dt * spd;
+          if (manualClock >= 4.4) manualClock = -1;
+          lt = manualClock >= 0 ? manualClock : ((elapsed * spd) % 4.4);
+        } else {
+          lt = (Math.max(0, elapsed) * spd) % 4.4;
+        }
 
-        phase += dt * spd * 0.36;
-        if (phase > 1.35 && idle.idle) phase = 0;
+        // 0..0.9s: idle at left white
+        // 0.9..1.55s: ignite blue & start launch
+        // 1.55..3.05s: glide smoothly to right
+        // 3.05..4.4s: landed with checkmark + Credited
+        const active = lt >= 0.9;
+        const rawP = FORMA.clamp((lt - 1.15) / 1.9, 0, 1);
+        const eased = rawP < 0.5 ? 2 * rawP * rawP : 1 - Math.pow(-2 * rawP + 2, 2) / 2;
+        const done = lt >= 3.02;
 
-        const settled = phase >= 0.78;
-        checkSpring.set(settled ? 1 : 0);
-        const cs = FORMA.clamp(checkSpring.step(dt), 0, 1.3);
-        checkEl.style.transform = 'scale(' + cs.toFixed(3) + ')';
-        checkEl.style.opacity = settled ? '1' : '0';
-        statusEl.textContent = settled ? 'SETTLED · €' + eur.toLocaleString('en-US') + ' RECEIVED' : 'STREAMING FX · 0.9240 MID-MARKET';
-        statusEl.style.color = settled ? 'var(--apple-green)' : 'var(--ink-2)';
+        const laneW = lane.clientWidth || 184;
+        const pktW = packet.offsetWidth || 68;
+        const maxX = Math.max(0, laneW - pktW);
+        const x = eased * maxX;
 
-        ctx.clearRect(0, 0, 180, 36);
-        // Base rail
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(6, 18);
-        ctx.lineTo(174, 18);
-        ctx.stroke();
+        packet.classList.toggle('active', active);
+        packet.classList.toggle('done', done);
+        packet.style.transform = 'translate3d(' + x.toFixed(2) + 'px, -50%, 0)';
 
-        const prog = FORMA.clamp(phase / 0.78, 0, 1);
-        const headX = 6 + prog * 168;
-        const grad = ctx.createLinearGradient(Math.max(6, headX - 72), 18, headX, 18);
-        grad.addColorStop(0, 'transparent');
-        grad.addColorStop(1, settled ? '#30d158' : accent);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(6, 18);
-        ctx.lineTo(headX, 18);
-        ctx.stroke();
+        trail.style.width = (active ? (x + pktW * 0.35) : 0).toFixed(2) + 'px';
+        trail.style.opacity = active ? '0.9' : '0';
 
-        // Directional photon beads
-        if (!settled) {
-          for (let i = 0; i < 4; i++) {
-            const u = (Math.max(0, elapsed) * 1.1 * spd + i * 0.25) % 1;
-            const bx = 10 + u * 160;
-            ctx.fillStyle = accent;
-            ctx.globalAlpha = Math.sin(u * Math.PI) * 0.9;
-            ctx.beginPath();
-            ctx.arc(bx, 18, 2.4, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
+        srcEl.classList.toggle('lit', !done && active && rawP < 0.25);
+        dstEl.classList.toggle('lit', done);
+        dstSub.textContent = done ? 'Credited' : '•• 9042';
+
+        for (let i = 0; i < chevs.length; i++) {
+          const u = (i + 0.5) / chevs.length;
+          chevs[i].classList.toggle('on', active && u <= eased + 0.14);
         }
       });
     `,
@@ -2812,164 +4147,180 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '汇率双币翻转转换条',
     titleEn: 'Dual-Currency Swap Pill',
-    summaryZh: '中置转换按钮弹性旋转 180°，上下双币槽位平滑互换并实时滚动重算兑换汇率与结果。',
-    summaryEn: 'Quick dual-currency swap button rotating 180° with spring physics to flip currencies and recalculate live FX rate.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑悬浮双币胶囊槽位，中置发光翻转圆钮旋转 180° 并驱动 EUR 与 USD 槽位物理交叉互换。',
+    summaryEn: 'Dark obsidian dual-currency pill pair with a glowing center swap orb rotating 180° and physically cross-swapping EUR and USD slots.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'usdAmount', labelZh: '基准金额', labelEn: 'Base Amount', type: 'range', defaultValue: 1000, min: 100, max: 5000, step: 100 },
-      { key: 'fxRate', labelZh: 'USD→JPY汇率', labelEn: 'FX Rate', type: 'range', defaultValue: 153.4, min: 120, max: 175, step: 0.2 },
-      { key: 'accent', labelZh: '翻转钮色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'usdAmount', labelZh: '基准美元', labelEn: 'USD Amount', type: 'range', defaultValue: 49, min: 10, max: 500, step: 1, unit: '$' },
+      { key: 'fxRate', labelZh: 'USD→EUR汇率', labelEn: 'FX Rate', type: 'range', defaultValue: 0.9224, min: 0.75, max: 1.15, step: 0.01 },
+      { key: 'accent', labelZh: '翻转光色', labelEn: 'Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="cs-card" id="csCard">
-        <div class="cs-stack">
-          <div class="cs-slot" id="csTop">
-            <span class="cs-cur mono" id="csCodeA">USD</span>
-            <span class="cs-num tabular" id="csValA">1,000.00</span>
+      <div class="cs-stack" id="csCard">
+        <div class="cs-slot top-focus" id="csSlotEur">
+          <div class="cs-left">
+            <span class="cs-badge" id="csBadgeEur">€</span>
+            <span class="cs-code">EUR</span>
           </div>
-          <button class="cs-swap" id="csSwap" type="button" aria-label="Swap currencies">⇅</button>
-          <div class="cs-slot" id="csBot">
-            <span class="cs-cur mono" id="csCodeB">JPY</span>
-            <span class="cs-num tabular" id="csValB">153,400</span>
-          </div>
+          <span class="cs-num tabular" id="csValEur">€45.20</span>
         </div>
-        <div class="cs-rate mono" id="csRate">1 USD = 153.40 JPY · Zero Fee</div>
+        <div class="cs-slot" id="csSlotUsd">
+          <div class="cs-left">
+            <span class="cs-badge" id="csBadgeUsd">$</span>
+            <span class="cs-code">USD</span>
+          </div>
+          <span class="cs-num tabular" id="csValUsd">$49.00</span>
+        </div>
+        <button class="cs-swap" id="csSwap" type="button" aria-label="Swap currencies">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <path d="M5.5 8.5A4.8 4.8 0 0 1 14 6.6M14.5 11.5A4.8 4.8 0 0 1 6 13.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12.2 6.8h2.2V4.6M7.8 13.2H5.6v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     `,
     css: `
-      .cs-card {
-        width: 376px;
-        padding: 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      [data-theme="dark"] .cs-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
       .cs-stack {
         position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        width: 332px;
+        max-width: 92vw;
+        height: 118px;
       }
       .cs-slot {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 54px;
+        padding: 0 18px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, #131a28 0%, #0d121d 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 14px 16px;
-        border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        color: #cbd5e1;
         will-change: transform;
+        transition: border-color 240ms ease, box-shadow 240ms ease;
       }
-      .cs-cur {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        font-size: 12px;
+      .cs-slot.top-focus {
+        border-color: color-mix(in srgb, var(--accent) 34%, rgba(148, 163, 184, 0.2));
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 22px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        color: #f8fafc;
+      }
+      .cs-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .cs-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #94a3b8;
+        font-size: 11px;
         font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
+      }
+      .cs-slot.top-focus .cs-badge {
+        background: color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.8));
+        border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+        color: var(--accent);
+      }
+      .cs-code {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
       }
       .cs-num {
-        font-size: 22px;
+        font-size: 14.5px;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
       }
       .cs-swap {
         position: absolute;
         left: 50%;
         top: 50%;
-        z-index: 3;
-        width: 38px;
-        height: 38px;
-        margin-left: -19px;
-        margin-top: -19px;
+        z-index: 4;
+        width: 36px;
+        height: 36px;
+        margin-left: -18px;
+        margin-top: -18px;
         border-radius: 50%;
-        border: 3px solid var(--card-bg);
-        background: var(--accent);
-        color: #ffffff;
-        font-size: 16px;
-        font-weight: 700;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 62%, rgba(255, 255, 255, 0.2));
+        background: #0a101d;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 34%, transparent);
+        box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 44%, transparent), 0 6px 16px rgba(0, 0, 0, 0.65);
         will-change: transform;
-      }
-      .cs-rate {
-        text-align: center;
-        font-size: 11px;
-        color: var(--ink-2);
       }
     `,
     js: `
       const card = document.getElementById('csCard');
       const swapBtn = document.getElementById('csSwap');
-      const slotTop = document.getElementById('csTop');
-      const slotBot = document.getElementById('csBot');
-      const codeA = document.getElementById('csCodeA');
-      const codeB = document.getElementById('csCodeB');
-      const valA = document.getElementById('csValA');
-      const valB = document.getElementById('csValB');
-      const rateEl = document.getElementById('csRate');
+      const slotEur = document.getElementById('csSlotEur');
+      const slotUsd = document.getElementById('csSlotUsd');
+      const valEur = document.getElementById('csValEur');
+      const valUsd = document.getElementById('csValUsd');
 
       const idle = FORMA.createIdleController(card, 2400);
-      const rotSpring = new FORMA.Spring(0, { stiffness: 260, damping: 20 });
-      const nudgeSpring = new FORMA.Spring(0, { stiffness: 320, damping: 20 });
+      const swapSpring = new FORMA.Spring(0, { stiffness: 220, damping: 22 });
+      const rotSpring = new FORMA.Spring(0, { stiffness: 240, damping: 20 });
       let swapped = false;
       let turns = 0;
-      let lastCycle = -1;
+      let lastPhase = 0;
 
-      function syncDisplay() {
-        const amt = Number(FORMA.params.usdAmount) || 1000;
-        const fx = Number(FORMA.params.fxRate) || 153.4;
-        if (!swapped) {
-          codeA.textContent = 'USD';
-          codeB.textContent = 'JPY';
-          valA.textContent = '$' + amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          valB.textContent = '¥' + Math.round(amt * fx).toLocaleString('en-US');
-          rateEl.textContent = '1 USD = ' + fx.toFixed(2) + ' JPY · Zero Fee';
-        } else {
-          codeA.textContent = 'JPY';
-          codeB.textContent = 'USD';
-          const jpyAmt = Math.round(amt * 100);
-          valA.textContent = '¥' + jpyAmt.toLocaleString('en-US');
-          valB.textContent = '$' + (jpyAmt / fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          rateEl.textContent = '100 JPY = $' + (100 / fx).toFixed(4) + ' USD · Zero Fee';
-        }
+      function syncAmounts() {
+        const usd = Number(FORMA.params.usdAmount) || 49;
+        const fx = Number(FORMA.params.fxRate) || 0.9224;
+        valUsd.textContent = '$' + usd.toFixed(2);
+        valEur.textContent = '€' + (usd * fx).toFixed(2);
       }
 
-      function doSwap() {
-        swapped = !swapped;
+      function applySwap(next) {
+        swapped = next;
         turns += 180;
+        swapSpring.set(swapped ? 1 : 0);
         rotSpring.set(turns);
-        nudgeSpring.impulse(7.5);
-        syncDisplay();
+        slotEur.classList.toggle('top-focus', !swapped);
+        slotUsd.classList.toggle('top-focus', swapped);
       }
 
-      swapBtn.addEventListener('click', () => { idle.markInput(); doSwap(); });
-      FORMA.onUpdate(syncDisplay);
-      syncDisplay();
+      swapBtn.addEventListener('click', () => { idle.markInput(); applySwap(!swapped); });
+      card.addEventListener('click', (e) => {
+        if (e.target !== swapBtn) { idle.markInput(); applySwap(!swapped); }
+      });
+
+      FORMA.onUpdate(syncAmounts);
+      syncAmounts();
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = Math.floor(t / 2.2);
-          if (cyc !== lastCycle && cyc > 0) {
-            lastCycle = cyc;
-            doSwap();
+          const cyc = t % 4.8;
+          const phase = cyc >= 2.4 ? 1 : 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            applySwap(phase === 1);
           }
         }
+        const s = swapSpring.step(dt);
         const deg = rotSpring.step(dt);
-        const n = nudgeSpring.step(dt);
+        const yEur = s * 64;
+        const yUsd = (1 - s) * 64;
+        slotEur.style.transform = 'translate3d(0, ' + yEur.toFixed(2) + 'px, 0)';
+        slotUsd.style.transform = 'translate3d(0, ' + yUsd.toFixed(2) + 'px, 0)';
         swapBtn.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
-        slotTop.style.transform = 'translate3d(0, ' + (n * 1.4).toFixed(2) + 'px, 0)';
-        slotBot.style.transform = 'translate3d(0, ' + (-n * 1.4).toFixed(2) + 'px, 0)';
       });
     `,
   },
@@ -2981,140 +4332,183 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '撕票优惠券兑换胶囊',
     titleEn: 'Peel-to-Redeem Coupon Ticket',
-    summaryZh: '虚线打孔优惠券票根支持点击撕离并 3D 翻起，顺滑显露 FORMA25 优惠码与已复制绿色提示。',
-    summaryEn: 'Perforated coupon ticket smoothly peeling its right stub edge to reveal and copy the FORMA25 promo code.',
+    summaryZh: '极简纯白打孔优惠券胶囊，右侧票根沿虚线撕离偏转并点亮钴蓝 -20% ✓ 兑换态。',
+    summaryEn: 'Clean notched SAVE20 coupon ticket peeling its right stub into a luminous cobalt -20% ✓ redeemed badge.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'peelTension', labelZh: '撕票弹性', labelEn: 'Peel Stiffness', type: 'range', defaultValue: 220, min: 130, max: 360, step: 15 },
-      { key: 'discountLabel', labelZh: '折扣标签', labelEn: 'Discount Label', type: 'text', defaultValue: '25% OFF' },
-      { key: 'accent', labelZh: '票根强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'discountLabel', labelZh: '优惠码', labelEn: 'Coupon Code', type: 'text', defaultValue: 'SAVE20' },
+      { key: 'accent', labelZh: '票根高亮', labelEn: 'Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="cp-stage" id="cpStage">
-        <div class="cp-ticket">
-          <div class="cp-body">
-            <div class="cp-kicker mono" id="cpDisc">25% OFF</div>
-            <div class="cp-code mono" id="cpCode">FORMA25</div>
-            <div class="cp-hint" id="cpHint">Click stub to peel & redeem</div>
+        <div class="cp-ticket" id="cpTicket">
+          <div class="cp-body" id="cpBody">
+            <span class="cp-notch left"></span>
+            <span class="cp-tag-ico">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
+                <path d="M2.5 8.5V3.5a1 1 0 0 1 1-1h5l5 5-5 5-5-5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="5.7" cy="5.7" r="1" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="cp-code mono" id="cpCode">SAVE20</span>
           </div>
-          <div class="cp-perf"></div>
           <button class="cp-stub" id="cpStub" type="button">
-            <span class="cp-stub-txt mono">PEEL</span>
-            <span class="cp-stub-ic">↗</span>
+            <span class="cp-notch right"></span>
+            <span class="cp-stub-txt" id="cpStubTxt">Apply</span>
           </button>
         </div>
       </div>
     `,
     css: `
       .cp-stage {
-        perspective: 600px;
+        perspective: 640px;
+        cursor: pointer;
       }
       .cp-ticket {
         position: relative;
-        width: 396px;
-        height: 122px;
+        width: 316px;
+        height: 62px;
         display: flex;
         align-items: stretch;
-        filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.09));
+        filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.07));
       }
       .cp-body {
+        position: relative;
         flex: 1;
-        padding: 18px 22px;
-        border-radius: 20px 8px 8px 20px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        border-right: 0;
+        padding: 0 18px 0 22px;
+        border-radius: 13px 4px 4px 13px;
+        background: var(--card-bg, #ffffff);
+        border: 1.5px solid #e2e8f0;
+        border-right: 1.5px dashed #cbd5e1;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
+        align-items: center;
+        gap: 9px;
+        transition: border-color 240ms ease, box-shadow 240ms ease;
       }
-      .cp-kicker {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
+      .cp-body.redeemed {
+        border-color: color-mix(in srgb, var(--accent) 56%, #93c5fd);
+        border-right-color: color-mix(in srgb, var(--accent) 42%, #93c5fd);
+        box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .cp-tag-ico {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 11%, #ffffff);
         color: var(--accent);
-      }
-      .cp-code {
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: var(--ink);
-      }
-      .cp-hint {
-        font-size: 11.5px;
-        color: var(--ink-2);
-      }
-      .cp-hint.ok { color: var(--apple-green); font-weight: 600; }
-      .cp-perf {
-        width: 2px;
-        background: repeating-linear-gradient(to bottom, var(--line-strong) 0 6px, transparent 6px 12px);
-      }
-      .cp-stub {
-        width: 102px;
-        border-radius: 8px 20px 20px 8px;
-        border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
-        border-left: 0;
-        background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 76%, #000));
-        color: #ffffff;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        flex-shrink: 0;
+      }
+      .cp-code {
+        font-size: 14.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--ink, #0f172a);
+      }
+      .cp-stub {
+        position: relative;
+        width: 108px;
+        border-radius: 4px 13px 13px 4px;
+        border: 1.5px solid #e2e8f0;
+        border-left: 0;
+        background: #ffffff;
+        color: #334155;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
         transform-origin: left center;
-        will-change: transform, opacity;
+        will-change: transform;
+        transition: background 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease;
       }
-      .cp-stub-txt { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; }
-      .cp-stub-ic { font-size: 18px; }
+      .cp-stub.primed {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, #e0f2fe), color-mix(in srgb, var(--accent) 42%, #bfdbfe));
+        border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+        color: color-mix(in srgb, var(--accent) 85%, #1e3a8a);
+      }
+      .cp-stub.redeemed {
+        background: linear-gradient(135deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 84%, #3b82f6) 52%, var(--accent) 100%);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 42%, transparent);
+      }
+      .cp-stub-txt {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .cp-notch {
+        position: absolute;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        margin-top: -6px;
+        border-radius: 50%;
+        background: var(--stage-bg, #ffffff);
+      }
+      .cp-notch.left { left: -7px; border-right: 1.5px solid #e2e8f0; }
+      .cp-body.redeemed .cp-notch.left { border-right-color: color-mix(in srgb, var(--accent) 56%, #93c5fd); }
+      .cp-notch.right { right: -7px; border-left: 1.5px solid #e2e8f0; }
+      .cp-stub.redeemed .cp-notch.right { border-left-color: transparent; }
     `,
     js: `
       const stageEl = document.getElementById('cpStage');
+      const bodyEl = document.getElementById('cpBody');
       const stub = document.getElementById('cpStub');
-      const discEl = document.getElementById('cpDisc');
-      const hintEl = document.getElementById('cpHint');
+      const stubTxt = document.getElementById('cpStubTxt');
+      const codeEl = document.getElementById('cpCode');
 
       const idle = FORMA.createIdleController(stageEl, 2400);
-      const peelSpring = new FORMA.Spring(0, { stiffness: 220, damping: 20 });
-      let peeled = false;
-      let lastCycle = 0;
+      const peelSpring = new FORMA.Spring(0.28, { stiffness: 220, damping: 20 });
+      let mode = 1; // 0 = resting, 1 = primed blue-tint, 2 = peeled -20% ✓
+      let lastPhase = 1;
 
-      function setPeeled(next) {
-        peeled = next;
+      function setMode(next) {
+        mode = next;
         peelSpring.stiffness = Number(FORMA.params.peelTension) || 220;
-        peelSpring.set(peeled ? 1 : 0);
-        hintEl.textContent = peeled ? 'Code FORMA25 copied ✓' : 'Click stub to peel & redeem';
-        hintEl.classList.toggle('ok', peeled);
+        peelSpring.set(mode === 2 ? 1 : (mode === 1 ? 0.28 : 0));
+        bodyEl.classList.toggle('redeemed', mode === 2);
+        stub.classList.toggle('primed', mode === 1);
+        stub.classList.toggle('redeemed', mode === 2);
+        stubTxt.textContent = mode === 2 ? '-20% ✓' : 'Apply';
       }
 
-      stub.addEventListener('click', () => { idle.markInput(); setPeeled(!peeled); });
-      stageEl.addEventListener('click', (e) => {
-        if (e.target !== stub) { idle.markInput(); setPeeled(!peeled); }
+      stageEl.addEventListener('click', () => {
+        idle.markInput();
+        setMode(mode === 2 ? 0 : 2);
       });
 
       FORMA.onUpdate(() => {
-        discEl.textContent = String(FORMA.params.discountLabel || '25% OFF');
+        codeEl.textContent = String(FORMA.params.discountLabel || 'SAVE20');
       });
+      setMode(1);
+      peelSpring.snap(0.28);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = Math.floor((t + 1.75) / 2.2) % 2;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            setPeeled(cyc === 1);
+          const cyc = t % 4.4;
+          let phase = 1;
+          if (cyc < 0.85) phase = 1;
+          else if (cyc < 2.65) phase = 2;
+          else if (cyc < 3.55) phase = 1;
+          else phase = 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setMode(phase);
           }
         }
-        const p = FORMA.clamp(peelSpring.step(dt), 0, 1.2);
-        const tx = p * 26;
-        const ty = p * 12;
-        const rotZ = p * 16;
-        const rotY = -p * 32;
+        const p = FORMA.clamp(peelSpring.step(dt), 0, 1.25);
+        const tx = p * 12;
+        const ty = p * 5;
+        const rotZ = p * 6.5;
+        const rotY = -p * 14;
         stub.style.transform = 'translate3d(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px, 0) rotateY(' + rotY.toFixed(1) + 'deg) rotateZ(' + rotZ.toFixed(1) + 'deg)';
-        stub.style.opacity = (1 - p * 0.28).toFixed(3);
       });
     `,
   },
@@ -3126,80 +4520,78 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '安全码翻转验卡模块',
     titleEn: '3D CVV Card Flip Verifier',
-    summaryZh: '暗黑银行卡支持 3D 空间 180° 翻转，聚焦安全码时聚光灯环精准锁亮背面磁条下方的 CVV 区域。',
-    summaryEn: 'Dark payment card flipping 180° in 3D perspective to spotlight the CVV security strip on focus or toggle.',
+    summaryZh: '悬浮暗黑钛金属银行卡在 3D 空间优雅翻转 180°，背面磁条下方 CVV 842 区域点亮冰蓝聚光框。',
+    summaryEn: 'Floating dark titanium payment card flipping 180° in 3D space to spotlight the glowing blue 842 CVV security box on the back.',
     tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'dark',
     params: [
-      { key: 'flipStiffness', labelZh: '翻转刚度', labelEn: 'Flip Stiffness', type: 'range', defaultValue: 180, min: 100, max: 320, step: 20 },
-      { key: 'tiltDepth', labelZh: '悬浮倾角', labelEn: 'Hover Tilt', type: 'range', defaultValue: 10, min: 4, max: 20, step: 2, unit: '°' },
+      { key: 'flipStiffness', labelZh: '翻转刚度', labelEn: 'Flip Stiffness', type: 'range', defaultValue: 135, min: 80, max: 280, step: 15 },
+      { key: 'tiltDepth', labelZh: '悬浮倾角', labelEn: 'Hover Tilt', type: 'range', defaultValue: 10, min: 4, max: 18, step: 2, unit: '°' },
       { key: 'accent', labelZh: '聚光环色', labelEn: 'Spotlight Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
-      <div class="cv-wrap" id="cvWrap">
-        <div class="cv-scene">
-          <div class="cv-card" id="cvCard">
-            <div class="cv-face cv-front">
-              <div class="cv-f-top">
-                <span class="mono cv-bank">TITANIUM</span>
-                <span class="cv-dot"></span>
-              </div>
-              <div class="cv-num mono">4242  ••••  ••••  9018</div>
-              <div class="cv-f-bot">
-                <span>S. NAKAMOTO</span>
-                <span class="mono">11/28</span>
-              </div>
+      <div class="cv-scene" id="cvWrap">
+        <div class="cv-card" id="cvCard">
+          <div class="cv-face cv-front">
+            <div class="cv-f-top">
+              <div class="cv-brand-mark"><span></span><span></span></div>
+              <svg class="cv-nfc" viewBox="0 0 18 18" width="14" height="14" fill="none">
+                <path d="M5.5 6.5a4 4 0 0 1 0 5M8.5 4.5a7 7 0 0 1 0 9M11.5 2.8a9.5 9.5 0 0 1 0 12.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
             </div>
-            <div class="cv-face cv-back">
-              <div class="cv-mag"></div>
-              <div class="cv-sig-row">
-                <div class="cv-sig">Authorized Signature</div>
-                <div class="cv-cvv mono" id="cvSpot">842</div>
-              </div>
-              <div class="cv-b-note mono">3-DIGIT SECURITY CODE</div>
+            <div class="cv-chip"></div>
+            <div class="cv-f-bot mono">
+              <span class="cv-num">•••• &nbsp;<strong>8492</strong></span>
+              <span class="cv-exp">08/29</span>
             </div>
           </div>
-        </div>
-        <div class="cv-controls">
-          <button class="cv-pill active" id="cvBtnFront" type="button">Card Front</button>
-          <button class="cv-pill" id="cvBtnBack" type="button">Focus CVV</button>
+          <div class="cv-face cv-back">
+            <div class="cv-back-glow"></div>
+            <div class="cv-mag"></div>
+            <div class="cv-sig-row">
+              <div class="cv-sig">
+                <svg viewBox="0 0 130 24" width="110" height="20" fill="none">
+                  <path d="M6 16c10-12 18 6 28-4s16 8 28-3 18 7 32-4 18 6 28-2" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="cv-cvv mono">842</div>
+            </div>
+            <div class="cv-lines">
+              <span></span><span></span>
+            </div>
+          </div>
         </div>
       </div>
     `,
     css: `
-      .cv-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-      }
       .cv-scene {
-        width: 322px;
-        height: 186px;
-        perspective: 900px;
+        width: 304px;
+        height: 188px;
+        perspective: 1000px;
+        cursor: pointer;
       }
       .cv-card {
         position: relative;
         width: 100%;
         height: 100%;
         transform-style: preserve-3d;
-        cursor: pointer;
         will-change: transform;
       }
       .cv-face {
         position: absolute;
         inset: 0;
-        border-radius: 22px;
+        border-radius: 18px;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
-        background: linear-gradient(135deg, #21232d 0%, #101117 68%, #1a1d27 100%);
+        background: linear-gradient(145deg, #272f40 0%, #141924 48%, #0b0e16 100%);
         border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        color: #f5f5f7;
+        box-shadow: 0 26px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+        overflow: hidden;
       }
       .cv-front {
-        padding: 20px 22px;
+        padding: 18px 20px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -3208,105 +4600,121 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 11px;
-        letter-spacing: 0.12em;
-        color: rgba(255, 255, 255, 0.72);
       }
-      .cv-dot {
-        width: 24px;
+      .cv-brand-mark {
+        display: flex;
+        align-items: center;
+      }
+      .cv-brand-mark span {
+        width: 16px;
         height: 16px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, var(--accent), #a855f7);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.22);
       }
-      .cv-num { font-size: 17px; letter-spacing: 0.12em; }
+      .cv-brand-mark span:last-child { margin-left: -6px; background: rgba(255, 255, 255, 0.08); }
+      .cv-nfc { color: rgba(255, 255, 255, 0.36); }
+      .cv-chip {
+        width: 34px;
+        height: 24px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 55%, #64748b 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      }
+      .cv-num {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+      }
+      .cv-num strong { color: #f8fafc; font-weight: 700; }
+      .cv-exp { font-size: 9.5px; color: #64748b; }
       .cv-back {
         transform: rotateY(180deg);
-        padding: 22px 0;
+        padding: 18px 0 20px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
+      .cv-back-glow {
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        width: 150px;
+        height: 110px;
+        transform: translateY(-45%);
+        background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
+        pointer-events: none;
+      }
       .cv-mag {
-        height: 36px;
-        background: #060608;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        position: relative;
+        z-index: 2;
+        height: 32px;
+        background: #05070c;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       }
       .cv-sig-row {
+        position: relative;
+        z-index: 2;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 0 22px;
+        gap: 12px;
+        padding: 0 20px;
       }
       .cv-sig {
         flex: 1;
-        height: 34px;
-        border-radius: 6px;
-        background: repeating-linear-gradient(45deg, #27272f 0 6px, #202028 6px 12px);
+        height: 36px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         display: flex;
         align-items: center;
-        padding-left: 10px;
-        font-size: 10px;
-        color: rgba(255, 255, 255, 0.45);
+        padding-left: 8px;
       }
       .cv-cvv {
         padding: 7px 14px;
         border-radius: 8px;
-        background: #ffffff;
-        color: #111111;
-        font-size: 16px;
+        background: #0c1424;
+        color: #ffffff;
+        font-size: 13.5px;
         font-weight: 800;
         letter-spacing: 0.1em;
-        box-shadow: 0 0 0 3px var(--accent), 0 0 20px var(--accent);
+        border: 1.5px solid var(--accent);
+        box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 62%, transparent), inset 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
       }
-      .cv-b-note {
-        padding: 0 22px;
-        font-size: 10px;
-        letter-spacing: 0.14em;
-        color: var(--accent);
-      }
-      .cv-controls {
+      .cv-lines {
+        position: relative;
+        z-index: 2;
+        padding: 0 20px;
         display: flex;
-        gap: 8px;
+        flex-direction: column;
+        gap: 5px;
       }
-      .cv-pill {
-        border: 1px solid var(--line);
-        background: var(--card-bg);
-        color: var(--ink-2);
-        padding: 6px 14px;
+      .cv-lines span {
+        height: 3px;
+        width: 92px;
         border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
+        background: rgba(255, 255, 255, 0.09);
       }
-      .cv-pill.active {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
+      .cv-lines span:last-child { width: 58px; }
     `,
     js: `
       const wrap = document.getElementById('cvWrap');
       const card = document.getElementById('cvCard');
-      const btnF = document.getElementById('cvBtnFront');
-      const btnB = document.getElementById('cvBtnBack');
 
       const idle = FORMA.createIdleController(wrap, 2400);
-      const flipSpring = new FORMA.Spring(0, { stiffness: 180, damping: 20 });
+      const flipSpring = new FORMA.Spring(0, { stiffness: 135, damping: 18 });
       const tiltX = new FORMA.Spring(0, { stiffness: 180, damping: 22 });
       let showBack = false;
-      let lastCycle = -1;
+      let lastPhase = -1;
 
       function setSide(back) {
         showBack = back;
-        flipSpring.stiffness = Number(FORMA.params.flipStiffness) || 180;
+        flipSpring.stiffness = Number(FORMA.params.flipStiffness) || 135;
         flipSpring.set(back ? 180 : 0);
-        btnF.classList.toggle('active', !back);
-        btnB.classList.toggle('active', back);
       }
 
-      btnF.addEventListener('click', () => { idle.markInput(); setSide(false); });
-      btnB.addEventListener('click', () => { idle.markInput(); setSide(true); });
-      card.addEventListener('click', () => { idle.markInput(); setSide(!showBack); });
+      wrap.addEventListener('click', () => { idle.markInput(); setSide(!showBack); });
       wrap.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect();
         const ny = ((e.clientY - r.top) / (r.height || 1) - 0.5) * -2;
@@ -3318,12 +4726,13 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = Math.floor(t / 2.3) % 2;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            setSide(cyc === 1);
+          const cyc = t % 4.8;
+          const phase = cyc >= 0.72 && cyc < 3.65 ? 1 : 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setSide(phase === 1);
           }
-          tiltX.set(Math.sin(t * 1.4) * 4);
+          tiltX.set(Math.sin(t * 1.3) * 3.5);
         }
         const ry = flipSpring.step(dt);
         const rx = tiltX.step(dt);
@@ -3339,132 +4748,200 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '极速支付确认浮层卡',
     titleEn: 'Express Pay Confirmation Sheet',
-    summaryZh: '紧凑 Apple 风格极速结账浮层，点击支付触发蓝色生物识别扫描环并丝滑形变为 Apple-Green 已支付对勾。',
-    summaryEn: 'Compact checkout sheet animating a biometric scan ring smoothly into an Apple-green Paid checkmark.',
+    summaryZh: '纯白紧凑 Apple 风格极速结账浮层，蓝色验证扫描环顺滑形变为光晕实心蓝对勾与 Paid 确认态。',
+    summaryEn: 'Minimal white Express Pay checkout sheet morphing a spinning blue verification ring into a luminous blue checkmark orb and Paid status.',
     tags: ['微交互', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'paySpeed', labelZh: '验证速度', labelEn: 'Verify Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.0, step: 0.1, unit: 'x' },
       { key: 'amount', labelZh: '支付金额', labelEn: 'Amount', type: 'range', defaultValue: 49, min: 9, max: 299, step: 10, unit: '$' },
-      { key: 'accent', labelZh: '成功绿', labelEn: 'Confirm Color', type: 'color', defaultValue: '#34c759' },
+      { key: 'accent', labelZh: '确认蓝', labelEn: 'Confirm Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="ep-sheet" id="epSheet">
         <div class="ep-head">
-          <span class="ep-brand">Express Pay</span>
-          <span class="ep-card-tag mono">•••• 4829</span>
+          <div class="ep-brand-grp">
+            <span class="ep-app-ico"><i></i></span>
+            <span class="ep-brand">Forma Pro</span>
+          </div>
+          <span class="ep-amt tabular" id="epAmt">$49.00</span>
         </div>
-        <div class="ep-line">
-          <span>Forma Studio License</span>
-          <strong class="tabular" id="epAmt">$49.00</strong>
+        <div class="ep-body">
+          <div class="ep-orb-zone" id="epOrbZone">
+            <div class="ep-halo" id="epHalo"></div>
+            <svg class="ep-ring" id="epRing" viewBox="0 0 56 56" width="56" height="56">
+              <circle cx="28" cy="28" r="23" fill="none" stroke="#e2e8f0" stroke-width="2.2"/>
+              <circle id="epArc" cx="28" cy="28" r="23" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="96"/>
+            </svg>
+            <div class="ep-orb" id="epOrb">
+              <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+                <path id="epCheck" d="M7.5 14.5L12 18.8L20.5 9.8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ep-label" id="epLabel">Verifying</div>
         </div>
-        <button class="ep-trigger" id="epBtn" type="button">
-          <svg class="ep-ring" viewBox="0 0 48 48" width="48" height="48">
-            <circle cx="24" cy="24" r="20" fill="none" stroke="var(--line-strong)" stroke-width="3"/>
-            <circle id="epArc" cx="24" cy="24" r="20" fill="none" stroke="#007aff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 24 24)"/>
-            <path id="epCheck" d="M15.5 24.5L21.5 30.2L33 18.5" fill="none" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="28" stroke-dashoffset="28"/>
-          </svg>
-          <span class="ep-label" id="epLabel">Confirm with Touch ID</span>
-        </button>
       </div>
     `,
     css: `
       .ep-sheet {
-        width: 354px;
-        padding: 20px 22px;
-        border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.10);
+        width: 286px;
+        max-width: 90vw;
+        padding: 18px 20px 22px;
+        border-radius: 22px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 24px 52px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03);
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 22px;
+        cursor: pointer;
+        user-select: none;
       }
       [data-theme="dark"] .ep-sheet {
-        box-shadow: 0 24px 52px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
       }
-      .ep-head, .ep-line {
+      .ep-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
-      .ep-brand { font-size: 14px; font-weight: 700; }
-      .ep-card-tag {
-        font-size: 11px;
-        padding: 3px 8px;
-        border-radius: 8px;
-        background: var(--card-surface);
-        color: var(--ink-2);
+      .ep-brand-grp {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .ep-line {
-        padding: 12px 0;
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-        font-size: 13.5px;
-        color: var(--ink-2);
+      .ep-app-ico {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-      .ep-line strong { font-size: 19px; color: var(--ink); }
-      .ep-trigger {
-        border: 0;
-        background: transparent;
+      .ep-app-ico i {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #ffffff;
+      }
+      .ep-brand {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink, #0f172a);
+      }
+      .ep-amt {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink, #0f172a);
+      }
+      .ep-body {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 8px;
-        padding: 4px 0 0;
-        cursor: pointer;
-        color: var(--ink);
+        gap: 12px;
+        padding-bottom: 4px;
       }
-      .ep-ring { will-change: transform; }
-      .ep-label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-      .ep-label.done { color: var(--accent); }
+      .ep-orb-zone {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ep-halo {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 13%, transparent);
+        border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+        opacity: 0;
+        transform: scale(0.7);
+        will-change: transform, opacity;
+      }
+      .ep-ring {
+        position: absolute;
+        will-change: transform, opacity;
+      }
+      .ep-orb {
+        position: relative;
+        z-index: 2;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--accent) 72%, #93c5fd), var(--accent));
+        box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 44%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0.3);
+        will-change: transform, opacity;
+      }
+      .ep-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--accent);
+        transition: color 220ms ease;
+      }
+      .ep-label.done {
+        color: var(--ink, #0f172a);
+        font-weight: 700;
+      }
     `,
     js: `
       const sheet = document.getElementById('epSheet');
-      const btn = document.getElementById('epBtn');
       const amtEl = document.getElementById('epAmt');
-      const arc = document.getElementById('epArc');
+      const halo = document.getElementById('epHalo');
+      const ring = document.getElementById('epRing');
+      const orb = document.getElementById('epOrb');
       const check = document.getElementById('epCheck');
       const label = document.getElementById('epLabel');
 
-      const idle = FORMA.createIdleController(sheet, 2500);
-      const pop = new FORMA.Spring(1, { stiffness: 380, damping: 18 });
-      let phase = 0;
+      const orbSpring = new FORMA.Spring(0, { stiffness: 320, damping: 18 });
+      let manualClock = -1;
 
-      function triggerPay() {
-        phase = 0.01;
-        pop.impulse(-1.4);
-      }
-      btn.addEventListener('click', () => { idle.markInput(); triggerPay(); });
+      sheet.addEventListener('click', () => {
+        manualClock = 0;
+        orbSpring.snap(0);
+      });
 
-      FORMA.createLoop(({ dt }) => {
+      FORMA.createLoop(({ dt, elapsed }) => {
         const spd = Number(FORMA.params.paySpeed) || 1.0;
         const amt = Number(FORMA.params.amount) || 49;
-        const accent = String(FORMA.params.accent || '#34c759');
         amtEl.textContent = '$' + amt.toFixed(2);
 
-        phase += dt * spd * 0.44;
-        if (phase > 1.45 && idle.idle) phase = 0;
-
-        if (phase < 0.65) {
-          const p = FORMA.smoothstep(0, 0.65, phase);
-          arc.setAttribute('stroke', '#007aff');
-          arc.style.strokeDashoffset = (126 * (1 - p)).toFixed(2);
-          check.style.strokeDashoffset = '28';
-          label.textContent = p > 0.08 ? 'Authenticating…' : 'Confirm with Touch ID';
-          label.className = 'ep-label';
+        let lt;
+        if (manualClock >= 0) {
+          manualClock += dt * spd;
+          if (manualClock >= 4.4) manualClock = -1;
+          lt = manualClock >= 0 ? manualClock : ((elapsed * spd) % 4.4);
         } else {
-          const cp = FORMA.smoothstep(0.65, 0.92, phase);
-          arc.setAttribute('stroke', accent);
-          arc.style.strokeDashoffset = '0';
-          check.style.strokeDashoffset = (28 * (1 - cp)).toFixed(2);
-          label.textContent = 'Paid ✓';
-          label.className = 'ep-label done';
+          lt = (Math.max(0, elapsed) * spd) % 4.4;
         }
 
-        const sc = pop.step(dt);
-        btn.querySelector('.ep-ring').style.transform = 'scale(' + sc.toFixed(3) + ')';
+        const paid = lt >= 0.92;
+        orbSpring.set(paid ? 1 : 0);
+        const ov = FORMA.clamp(orbSpring.step(dt), 0, 1.25);
+
+        ring.style.transform = 'rotate(' + (lt * 340).toFixed(1) + 'deg) scale(' + (1 - Math.min(1, ov) * 0.15).toFixed(3) + ')';
+        ring.style.opacity = (1 - Math.min(1, ov)).toFixed(3);
+
+        orb.style.opacity = Math.min(1, ov * 1.4).toFixed(3);
+        orb.style.transform = 'scale(' + (0.35 + ov * 0.65).toFixed(3) + ')';
+
+        halo.style.opacity = (Math.min(1, ov) * 0.95).toFixed(3);
+        halo.style.transform = 'scale(' + (0.72 + ov * 0.28).toFixed(3) + ')';
+
+        const ckP = paid ? FORMA.clamp((lt - 0.98) / 0.34, 0, 1) : 0;
+        const eCk = 1 - Math.pow(1 - ckP, 3);
+        check.style.strokeDashoffset = (22 * (1 - eCk)).toFixed(2);
+
+        label.textContent = paid ? 'Paid' : 'Verifying';
+        label.classList.toggle('done', paid);
       });
     `,
   },
@@ -3476,150 +4953,180 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '包裹物流实时轨迹条',
     titleEn: 'Live Package Route Rail',
-    summaryZh: '四节点快递轨迹条，实时追踪图标沿已点亮路线平滑滑行，点击任意节点即刻查看物流时间与 ETA。',
-    summaryEn: '4-milestone package courier rail with smoothly gliding transit marker, illuminated progress, and live ETA badge.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑曜石四节点快递轨迹卡片，白芯冰蓝信标沿流光路线平滑滑行并逐节点点亮状态与送达签收。',
+    summaryEn: 'Dark obsidian 4-milestone courier rail gliding a luminous cyan-core beacon across Packed, Hub, Out, and Done.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
       { key: 'transitSpeed', labelZh: '滑行速度', labelEn: 'Transit Speed', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.2, step: 0.1, unit: 'x' },
-      { key: 'pulseGlow', labelZh: '呼吸光晕', labelEn: 'Beacon Glow', type: 'range', defaultValue: 1.0, min: 0.3, max: 1.8, step: 0.1 },
-      { key: 'accent', labelZh: '轨迹色', labelEn: 'Route Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'pulseGlow', labelZh: '信标光晕', labelEn: 'Beacon Glow', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.8, step: 0.1 },
+      { key: 'accent', labelZh: '轨迹光色', labelEn: 'Route Color', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="sr-card" id="srCard">
         <div class="sr-head">
-          <div>
-            <div class="sr-kicker mono">TRACKING · FX-90418</div>
-            <div class="sr-title" id="srTitle">In Transit to Local Hub</div>
-          </div>
-          <div class="sr-eta mono" id="srEta">ETA 14:30</div>
+          <div class="sr-status"><span class="sr-sdot"></span><span id="srTitle">In Transit</span></div>
+          <div class="sr-eta mono" id="srEta">ETA Today</div>
         </div>
         <div class="sr-rail" id="srRail">
           <div class="sr-bg"></div>
           <div class="sr-fill" id="srFill"></div>
-          <div class="sr-pin" id="srPin"><i></i></div>
           <button class="sr-node" data-i="0" style="left:0%" type="button"></button>
           <button class="sr-node" data-i="1" style="left:33.33%" type="button"></button>
           <button class="sr-node" data-i="2" style="left:66.66%" type="button"></button>
           <button class="sr-node" data-i="3" style="left:100%" type="button"></button>
+          <div class="sr-pin" id="srPin"><span class="sr-halo" id="srHalo"></span><i></i></div>
         </div>
-        <div class="sr-labels">
-          <span>Packed</span><span>Transit</span><span>Local Hub</span><span>Delivered</span>
+        <div class="sr-labels" id="srLabels">
+          <span>Packed</span><span>Hub</span><span>Out</span><span>Done</span>
         </div>
       </div>
     `,
     css: `
       .sr-card {
-        width: 424px;
-        padding: 20px 24px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
-      }
-      [data-theme="dark"] .sr-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        width: 348px;
+        max-width: 92vw;
+        padding: 16px 22px 17px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #111623 0%, #090c14 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        cursor: pointer;
+        user-select: none;
       }
       .sr-head {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 24px;
+        align-items: center;
+        margin-bottom: 22px;
       }
-      .sr-kicker { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3); }
-      .sr-title { margin-top: 4px; font-size: 15.5px; font-weight: 700; }
-      .sr-eta {
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 11px;
+      .sr-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
         font-weight: 700;
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
-        color: var(--accent);
+        color: #f1f5f9;
+      }
+      .sr-sdot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .sr-eta {
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #64748b;
       }
       .sr-rail {
         position: relative;
-        height: 28px;
-        margin: 0 8px;
+        height: 22px;
+        margin: 0 6px;
       }
       .sr-bg, .sr-fill {
         position: absolute;
         top: 50%;
         left: 0;
-        height: 4px;
-        margin-top: -2px;
+        height: 2px;
+        margin-top: -1px;
         border-radius: 999px;
       }
-      .sr-bg { width: 100%; background: var(--card-surface); }
-      .sr-fill { width: 40%; background: var(--accent); }
+      .sr-bg { width: 100%; background: rgba(148, 163, 184, 0.18); }
+      .sr-fill {
+        width: 0%;
+        background: linear-gradient(90deg, #2563eb, var(--accent));
+        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 75%, transparent);
+        will-change: width;
+      }
       .sr-node {
         position: absolute;
         top: 50%;
-        width: 14px;
-        height: 14px;
+        width: 8px;
+        height: 8px;
         transform: translate(-50%, -50%);
         border-radius: 50%;
-        border: 2.5px solid var(--line-strong);
-        background: var(--card-bg);
+        border: 1.5px solid rgba(148, 163, 184, 0.35);
+        background: #0c101b;
         cursor: pointer;
         padding: 0;
+        transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
       }
-      .sr-node.done { border-color: var(--accent); background: var(--accent); }
+      .sr-node.done {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 35%, #0c101b);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+      }
       .sr-pin {
         position: absolute;
         top: 50%;
         left: 0;
-        z-index: 3;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: 3px solid var(--card-bg);
-        box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent);
+        z-index: 4;
+        width: 10px;
+        height: 10px;
         pointer-events: none;
         will-change: transform;
       }
       .sr-pin i {
         position: absolute;
-        inset: -7px;
+        inset: 0;
         border-radius: 50%;
-        border: 2px solid var(--accent);
+        background: #f0f9ff;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 85%, #ffffff), 0 0 16px var(--accent), 0 0 28px color-mix(in srgb, var(--accent) 75%, transparent);
+      }
+      .sr-halo {
+        position: absolute;
+        inset: -10px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 52%, transparent), transparent 72%);
         will-change: transform, opacity;
       }
       .sr-labels {
         display: flex;
         justify-content: space-between;
         margin-top: 8px;
-        font-size: 11px;
-        color: var(--ink-2);
-        font-weight: 500;
+        font-size: 9px;
+        font-weight: 600;
+        color: #475569;
       }
+      .sr-labels span { transition: color 220ms ease; }
+      .sr-labels span.active { color: #e2e8f0; }
     `,
     js: `
       const card = document.getElementById('srCard');
       const rail = document.getElementById('srRail');
       const fill = document.getElementById('srFill');
       const pin = document.getElementById('srPin');
-      const halo = pin.querySelector('i');
+      const halo = document.getElementById('srHalo');
       const titleEl = document.getElementById('srTitle');
       const etaEl = document.getElementById('srEta');
       const nodes = Array.from(rail.querySelectorAll('.sr-node'));
+      const lbls = Array.from(document.querySelectorAll('#srLabels span'));
 
-      const meta = [
-        { t: 'Order Packed at Studio', e: 'ETA Tomorrow' },
-        { t: 'In Transit · Air Freight', e: 'ETA Today 18:00' },
-        { t: 'Out for Local Delivery', e: 'ETA 14:30' },
-        { t: 'Delivered at Front Desk', e: 'Signed ✓' }
-      ];
-
+      const stops = [0, 0.3333, 0.6666, 1];
       const idle = FORMA.createIdleController(card, 2400);
-      const progSpring = new FORMA.Spring(0.5, { stiffness: 140, damping: 22 });
+      const progSpring = new FORMA.Spring(0, { stiffness: 145, damping: 21 });
+      let stepIdx = 0;
+      let lastPhase = 0;
+
+      function setStep(idx) {
+        stepIdx = idx % 4;
+        progSpring.set(stops[stepIdx]);
+      }
 
       nodes.forEach((n, i) => {
-        n.addEventListener('click', () => {
+        n.addEventListener('click', (e) => {
+          e.stopPropagation();
           idle.markInput();
-          progSpring.set(i / 3);
+          setStep(i);
         });
+      });
+      card.addEventListener('click', () => {
+        idle.markInput();
+        setStep((stepIdx + 1) % 4);
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
@@ -3628,23 +5135,33 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         const glow = Number(FORMA.params.pulseGlow) || 1.0;
 
         if (idle.idle) {
-          const u = ((t * 0.24 * spd) % 1.25);
-          progSpring.set(Math.min(1, u));
+          const cyc = (t * spd) % 4.6;
+          let phase = 0;
+          if (cyc < 0.85) phase = 0;
+          else if (cyc < 1.75) phase = 1;
+          else if (cyc < 2.65) phase = 2;
+          else phase = 3;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setStep(phase);
+          }
         }
 
         const p = FORMA.clamp(progSpring.step(dt), 0, 1);
-        const rw = rail.clientWidth || 350;
+        const rw = rail.clientWidth || 292;
         fill.style.width = (p * 100).toFixed(2) + '%';
-        pin.style.transform = 'translate3d(' + (p * rw - 11).toFixed(2) + 'px, -50%, 0)';
+        pin.style.transform = 'translate3d(' + (p * rw - 5).toFixed(2) + 'px, -50%, 0)';
 
-        const pulse = (t * 1.4) % 1;
-        halo.style.transform = 'scale(' + (0.7 + pulse * 0.9 * glow).toFixed(3) + ')';
-        halo.style.opacity = ((1 - pulse) * 0.6).toFixed(3);
+        const breath = 0.85 + Math.sin(t * 3.2) * 0.18;
+        halo.style.transform = 'scale(' + (breath * glow).toFixed(3) + ')';
+        halo.style.opacity = Math.min(1, 0.72 * glow).toFixed(3);
 
-        const idx = Math.min(3, Math.floor(p * 3 + 0.15));
-        titleEl.textContent = meta[idx].t;
-        etaEl.textContent = meta[idx].e;
-        nodes.forEach((n, i) => n.classList.toggle('done', p >= i / 3 - 0.02));
+        const active = Math.min(3, Math.round(p * 3));
+        const delivered = active === 3 && p > 0.94;
+        titleEl.textContent = delivered ? 'Delivered' : 'In Transit';
+        etaEl.textContent = delivered ? 'Signed' : 'ETA Today';
+        nodes.forEach((n, i) => n.classList.toggle('done', p >= stops[i] - 0.02));
+        lbls.forEach((l, i) => l.classList.toggle('active', i === active));
       });
     `,
   },
@@ -3656,27 +5173,35 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '晶体心愿单收藏胶囊',
     titleEn: 'Crystalline Wishlist Heart Chip',
-    summaryZh: '磨砂晶体心愿单胶囊，点击收藏时爱心弹性回弹并迸发十道微火花与冲击波纹，计数平滑跳增。',
-    summaryEn: 'Frosted wishlist chip bursting crisp radial micro-sparks and elastic heart bounce with live count toggle.',
+    summaryZh: '极简纯白心愿单收藏胶囊，点击收藏时钴蓝爱心弹性迸发晶体火花并驱动末位数字向上滚翻点亮。',
+    summaryEn: 'Minimal white wishlist chip bursting crystalline cobalt micro-sparks on like and vertically rolling the final digit 128 -> 129 in blue.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'sparkRadius', labelZh: '火花半径', labelEn: 'Spark Radius', type: 'range', defaultValue: 30, min: 18, max: 46, step: 2, unit: 'px' },
-      { key: 'bounceStiffness', labelZh: '爱心回弹', labelEn: 'Bounce Stiffness', type: 'range', defaultValue: 380, min: 200, max: 560, step: 20 },
-      { key: 'accent', labelZh: '红心主色', labelEn: 'Heart Color', type: 'color', defaultValue: '#ff3b30' },
+      { key: 'sparkRadius', labelZh: '火花半径', labelEn: 'Spark Radius', type: 'range', defaultValue: 26, min: 16, max: 42, step: 2, unit: 'px' },
+      { key: 'bounceStiffness', labelZh: '爱心回弹', labelEn: 'Bounce Stiffness', type: 'range', defaultValue: 360, min: 200, max: 540, step: 20 },
+      { key: 'accent', labelZh: '爱心主色', labelEn: 'Heart Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
       <div class="wh-wrap" id="whWrap">
         <button class="wh-chip" id="whChip" type="button">
           <span class="wh-icon-box">
-            <canvas class="wh-fx" id="whFx" width="110" height="110"></canvas>
-            <svg class="wh-heart" id="whHeart" viewBox="0 0 24 24" width="24" height="24">
-              <path d="M12 20.6l-1.4-1.3C5.6 14.8 2.4 11.9 2.4 8.3 2.4 5.4 4.7 3.2 7.6 3.2c1.6 0 3.2.8 4.4 2 1.2-1.2 2.8-2 4.4-2 2.9 0 5.2 2.2 5.2 5.1 0 3.6-3.2 6.5-8.2 11l-1.4 1.3z"/>
+            <canvas class="wh-fx" id="whFx"></canvas>
+            <svg class="wh-heart" id="whHeart" viewBox="0 0 24 24" width="26" height="26">
+              <path d="M12 20.4l-1.3-1.2C5.9 14.9 2.8 12.1 2.8 8.6 2.8 5.8 5 3.6 7.8 3.6c1.6 0 3.1.8 4.2 2 1.1-1.2 2.6-2 4.2-2 2.8 0 5 2.2 5 5 0 3.5-3.1 6.3-7.9 10.6L12 20.4z"/>
             </svg>
           </span>
-          <span class="wh-text" id="whText">Save to Wishlist</span>
-          <span class="wh-count tabular" id="whCount">128</span>
+          <span class="wh-sep"></span>
+          <span class="wh-count tabular">
+            <span class="wh-prefix">12</span>
+            <span class="wh-roll-win">
+              <span class="wh-roll-strip" id="whStrip">
+                <span>8</span>
+                <span class="wh-nine">9</span>
+              </span>
+            </span>
+          </span>
         </button>
       </div>
     `,
@@ -3688,24 +5213,23 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       }
       .wh-chip {
         position: relative;
+        height: 62px;
+        padding: 0 28px 0 22px;
+        border-radius: 999px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.03);
         display: inline-flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px 18px 12px 14px;
-        border-radius: 999px;
-        background: var(--glass-bg);
-        border: 1px solid var(--line-strong);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--glass-border);
-        color: var(--ink);
+        gap: 18px;
+        color: var(--ink, #0f172a);
         cursor: pointer;
-        transition: transform 130ms ease, border-color 200ms ease;
+        transition: transform 130ms ease, border-color 220ms ease, box-shadow 240ms ease;
       }
       .wh-chip:active { transform: scale(0.96); }
       .wh-chip.liked {
-        border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-        box-shadow: 0 16px 36px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 var(--glass-border);
+        border-color: color-mix(in srgb, var(--accent) 32%, #e2e8f0);
+        box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.03);
       }
       .wh-icon-box {
         position: relative;
@@ -3719,8 +5243,8 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 110px;
-        height: 110px;
+        width: 120px;
+        height: 120px;
         transform: translate(-50%, -50%);
         pointer-events: none;
       }
@@ -3728,26 +5252,45 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: relative;
         z-index: 2;
         fill: transparent;
-        stroke: var(--ink-2);
-        stroke-width: 1.9;
+        stroke: #475569;
+        stroke-width: 1.7;
         will-change: transform;
-        transition: fill 160ms ease, stroke 160ms ease;
+        transition: fill 180ms ease, stroke 180ms ease, filter 200ms ease;
       }
       .wh-chip.liked .wh-heart {
         fill: var(--accent);
         stroke: var(--accent);
+        filter: drop-shadow(0 5px 12px color-mix(in srgb, var(--accent) 48%, transparent));
       }
-      .wh-text { font-size: 14px; font-weight: 600; }
+      .wh-sep {
+        width: 1px;
+        height: 24px;
+        background: #f1f5f9;
+      }
+      [data-theme="dark"] .wh-sep { background: rgba(255, 255, 255, 0.12); }
       .wh-count {
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: var(--card-surface);
-        font-size: 12.5px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 18px;
         font-weight: 700;
-        color: var(--ink-2);
+        letter-spacing: -0.01em;
+        line-height: 26px;
       }
-      .wh-chip.liked .wh-count {
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
+      .wh-roll-win {
+        display: inline-block;
+        height: 26px;
+        overflow: hidden;
+      }
+      .wh-roll-strip {
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+      }
+      .wh-roll-strip span {
+        height: 26px;
+        line-height: 26px;
+      }
+      .wh-nine {
         color: var(--accent);
       }
     `,
@@ -3755,35 +5298,35 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       const wrap = document.getElementById('whWrap');
       const chip = document.getElementById('whChip');
       const heart = document.getElementById('whHeart');
-      const textEl = document.getElementById('whText');
-      const countEl = document.getElementById('whCount');
+      const strip = document.getElementById('whStrip');
       const canvas = document.getElementById('whFx');
       const ctx = canvas.getContext('2d');
 
+      const S = 120;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = 110 * dpr;
-      canvas.height = 110 * dpr;
+      canvas.width = S * dpr;
+      canvas.height = S * dpr;
       ctx.scale(dpr, dpr);
 
-      const idle = FORMA.createIdleController(wrap, 2300);
-      const heartSpring = new FORMA.Spring(1, { stiffness: 380, damping: 14 });
+      const idle = FORMA.createIdleController(wrap, 2400);
+      const heartSpring = new FORMA.Spring(1, { stiffness: 360, damping: 14 });
+      const rollSpring = new FORMA.Spring(0, { stiffness: 260, damping: 22 });
       let liked = false;
       let sparkAge = 2;
-      let lastCycle = -1;
+      let lastPhase = 0;
 
       function toggle(next) {
         liked = next;
         chip.classList.toggle('liked', liked);
-        textEl.textContent = liked ? 'Saved to Wishlist' : 'Save to Wishlist';
-        countEl.textContent = liked ? '129' : '128';
-        heartSpring.stiffness = Number(FORMA.params.bounceStiffness) || 380;
+        heartSpring.stiffness = Number(FORMA.params.bounceStiffness) || 360;
+        rollSpring.set(liked ? 1 : 0);
         if (liked) {
-          heartSpring.snap(0.65);
+          heartSpring.snap(0.7);
           heartSpring.set(1);
-          heartSpring.impulse(7.5);
+          heartSpring.impulse(7.2);
           sparkAge = 0;
         } else {
-          heartSpring.impulse(-2.5);
+          heartSpring.impulse(-2.2);
         }
       }
 
@@ -3792,45 +5335,54 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const cyc = Math.floor(t / 1.9) % 2;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            toggle(cyc === 1);
+          const cyc = t % 4.6;
+          const phase = cyc >= 1.12 && cyc < 3.65 ? 1 : 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            toggle(phase === 1);
           }
         }
 
         const sc = heartSpring.step(dt);
+        const rv = rollSpring.step(dt);
         heart.style.transform = 'scale(' + sc.toFixed(3) + ')';
+        strip.style.transform = 'translate3d(0, ' + (-rv * 26).toFixed(2) + 'px, 0)';
 
-        ctx.clearRect(0, 0, 110, 110);
-        if (sparkAge < 0.72) {
+        ctx.clearRect(0, 0, S, S);
+        if (sparkAge < 0.65) {
           sparkAge += dt;
-          const p = FORMA.clamp(sparkAge / 0.72, 0, 1);
-          const ease = 1 - Math.pow(1 - p, 3);
-          const rad = Number(FORMA.params.sparkRadius) || 30;
-          const accent = String(FORMA.params.accent || '#ff3b30');
+          const p = FORMA.clamp(sparkAge / 0.65, 0, 1);
+          const ease = 1 - Math.pow(1 - p, 2.6);
+          const rad = Number(FORMA.params.sparkRadius) || 26;
+          const accent = String(FORMA.params.accent || '#2563eb');
+          const cx = S * 0.5;
+          const cy = S * 0.5;
 
-          // Shockwave ring
           ctx.beginPath();
-          ctx.arc(55, 55, 8 + ease * (rad * 0.9), 0, Math.PI * 2);
+          ctx.arc(cx, cy, 8 + ease * rad * 0.78, 0, Math.PI * 2);
           ctx.strokeStyle = accent;
-          ctx.globalAlpha = (1 - p) * 0.55;
-          ctx.lineWidth = 2 * (1 - p * 0.7);
+          ctx.globalAlpha = (1 - p) * 0.45;
+          ctx.lineWidth = 1.6 * (1 - p * 0.5);
           ctx.stroke();
 
-          // 10 crisp radial sparks
           for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-            const r1 = 10 + ease * rad * 0.72;
-            const r2 = 14 + ease * rad * 1.12;
+            const a = (i / 10) * Math.PI * 2 - Math.PI * 0.5;
+            const r1 = 9 + ease * rad * 0.55;
+            const r2 = 13 + ease * rad * 1.05;
             ctx.beginPath();
-            ctx.moveTo(55 + Math.cos(a) * r1, 55 + Math.sin(a) * r1);
-            ctx.lineTo(55 + Math.cos(a) * r2, 55 + Math.sin(a) * r2);
-            ctx.strokeStyle = i % 2 === 0 ? accent : '#ff9500';
+            ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+            ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+            ctx.strokeStyle = i % 2 === 0 ? accent : '#38bdf8';
             ctx.globalAlpha = (1 - p) * 0.9;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.7;
             ctx.lineCap = 'round';
             ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a + 0.3) * (r2 + 2), cy + Math.sin(a + 0.3) * (r2 + 2), 1.3 * (1 - p * 0.4), 0, Math.PI * 2);
+            ctx.fillStyle = '#60a5fa';
+            ctx.globalAlpha = (1 - p) * 0.75;
+            ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
@@ -3845,59 +5397,49 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '加入购物袋形变按钮',
     titleEn: 'Add-to-Bag Morph Stepper',
-    summaryZh: '点击 Add to Bag 胶囊无缝弹变形变为 - 1 + 数量步进器，同步更新小计并在归零时优雅收折复原。',
-    summaryEn: 'Add to Bag pill seamlessly morphing into a tactile - 1 + quantity stepper and folding back when decremented to zero.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '曜石黑 Add to Bag 胶囊点击后无缝弹变为纯白玻璃步进条，中央发光钴蓝数量胶囊支持平滑增减。',
+    summaryEn: 'Obsidian Add to Bag pill seamlessly morphing into a crisp white stepper pill with a luminous cobalt center count badge.',
+    tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
       { key: 'unitPrice', labelZh: '商品单价', labelEn: 'Unit Price', type: 'range', defaultValue: 39, min: 12, max: 199, step: 1, unit: '$' },
-      { key: 'morphStiffness', labelZh: '形变刚度', labelEn: 'Morph Stiffness', type: 'range', defaultValue: 280, min: 160, max: 420, step: 20 },
-      { key: 'accent', labelZh: '按钮主色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'morphStiffness', labelZh: '形变刚度', labelEn: 'Morph Stiffness', type: 'range', defaultValue: 260, min: 150, max: 420, step: 20 },
+      { key: 'accent', labelZh: '数量胶囊色', labelEn: 'Badge Color', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
-      <div class="ab-card" id="abCard">
-        <div class="ab-info">
-          <div class="ab-name">MagSafe Woven Case</div>
-          <div class="ab-price tabular" id="abPrice">$39.00 · In Stock</div>
-        </div>
-        <div class="ab-morph" id="abMorph">
-          <button class="ab-add" id="abAdd" type="button">Add to Bag</button>
-          <div class="ab-step" id="abStep">
-            <button class="ab-sbtn" id="abMinus" type="button">−</button>
-            <span class="ab-qty tabular" id="abQty">1</span>
-            <button class="ab-sbtn" id="abPlus" type="button">+</button>
-          </div>
+      <div class="ab-morph" id="abMorph">
+        <button class="ab-add" id="abAdd" type="button">
+          <svg viewBox="0 0 18 18" width="17" height="17" fill="none">
+            <path d="M4.2 6.5h9.6l-.8 7.8a1.5 1.5 0 0 1-1.5 1.3H6.5A1.5 1.5 0 0 1 5 14.3l-.8-7.8Z" fill="currentColor"/>
+            <path d="M6.8 6.5V5.2a2.2 2.2 0 0 1 4.4 0v1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span>Add to Bag</span>
+        </button>
+        <div class="ab-step" id="abStep">
+          <button class="ab-sbtn" id="abMinus" type="button" aria-label="Decrease">−</button>
+          <span class="ab-qty tabular" id="abQty">1</span>
+          <button class="ab-sbtn" id="abPlus" type="button" aria-label="Increase">+</button>
         </div>
       </div>
     `,
     css: `
-      .ab-card {
-        width: 404px;
-        padding: 18px 20px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      [data-theme="dark"] .ab-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .ab-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-      .ab-price { margin-top: 3px; font-size: 12px; color: var(--ink-2); }
       .ab-morph {
         position: relative;
-        height: 42px;
-        width: 132px;
+        height: 60px;
+        width: 212px;
         border-radius: 999px;
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
         overflow: hidden;
-        background: var(--accent);
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 28%, transparent);
-        will-change: width;
+        will-change: transform;
+        transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+      }
+      .ab-morph.active {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.06)), 0 2px 8px rgba(15, 23, 42, 0.03);
       }
       .ab-add, .ab-step {
         position: absolute;
@@ -3911,59 +5453,75 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         border: 0;
         background: transparent;
         color: #ffffff;
-        font-size: 13px;
-        font-weight: 700;
+        font-size: 15.5px;
+        font-weight: 600;
+        gap: 9px;
         cursor: pointer;
         white-space: nowrap;
       }
       .ab-step {
         justify-content: space-between;
-        padding: 4px;
-        color: #ffffff;
+        padding: 0 9px;
         pointer-events: none;
       }
       .ab-step.active { pointer-events: auto; }
       .ab-sbtn {
-        width: 34px;
-        height: 34px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         border: 0;
-        background: rgba(255, 255, 255, 0.22);
-        color: #ffffff;
-        font-size: 17px;
-        font-weight: 700;
+        background: transparent;
+        color: #475569;
+        font-size: 21px;
+        font-weight: 600;
         cursor: pointer;
-        transition: transform 120ms ease, background 150ms ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 120ms ease, color 150ms ease, background 150ms ease;
       }
-      .ab-sbtn:active { transform: scale(0.9); }
-      .ab-qty { font-size: 15px; font-weight: 700; }
+      .ab-sbtn:hover { background: #f1f5f9; color: #0f172a; }
+      .ab-sbtn:active { transform: scale(0.88); }
+      .ab-qty {
+        min-width: 62px;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #38bdf8 0%, color-mix(in srgb, var(--accent) 82%, #3b82f6) 52%, var(--accent) 100%);
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 46%, transparent);
+        will-change: transform;
+      }
     `,
     js: `
-      const card = document.getElementById('abCard');
       const morph = document.getElementById('abMorph');
       const addBtn = document.getElementById('abAdd');
       const stepBox = document.getElementById('abStep');
       const minusBtn = document.getElementById('abMinus');
       const plusBtn = document.getElementById('abPlus');
       const qtyEl = document.getElementById('abQty');
-      const priceEl = document.getElementById('abPrice');
 
-      const idle = FORMA.createIdleController(card, 2400);
-      const morphSpring = new FORMA.Spring(0, { stiffness: 280, damping: 24 });
+      const idle = FORMA.createIdleController(morph, 2400);
+      const morphSpring = new FORMA.Spring(0, { stiffness: 260, damping: 23 });
       const qtyPop = new FORMA.Spring(1, { stiffness: 420, damping: 18 });
       let qty = 0;
+      let lastPhase = 0;
 
       function setQty(next) {
         qty = FORMA.clamp(next, 0, 9);
-        morphSpring.stiffness = Number(FORMA.params.morphStiffness) || 280;
+        morphSpring.stiffness = Number(FORMA.params.morphStiffness) || 260;
         morphSpring.set(qty > 0 ? 1 : 0);
+        morph.classList.toggle('active', qty > 0);
         stepBox.classList.toggle('active', qty > 0);
         if (qty > 0) {
           qtyEl.textContent = String(qty);
-          qtyPop.impulse(3.2);
+          qtyPop.impulse(3.0);
         }
-        const unit = Number(FORMA.params.unitPrice) || 39;
-        priceEl.textContent = qty > 0 ? ('$' + (unit * qty).toFixed(2) + ' · ' + qty + ' in bag') : ('$' + unit.toFixed(2) + ' · In Stock');
       }
 
       addBtn.addEventListener('click', () => { idle.markInput(); setQty(1); });
@@ -3973,26 +5531,28 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       FORMA.onUpdate(() => setQty(qty));
       setQty(0);
 
-      const seq = [0, 1, 2, 3, 1, 0];
-      let lastStep = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const idx = Math.floor((t + 0.9) / 1.35) % seq.length;
-          if (idx !== lastStep) {
-            lastStep = idx;
-            setQty(seq[idx]);
+          const cyc = t % 4.8;
+          let phase = 0;
+          if (cyc < 0.95) phase = 0;
+          else if (cyc < 2.55) phase = 1;
+          else if (cyc < 3.85) phase = 2;
+          else phase = 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setQty(phase);
           }
         }
         const m = FORMA.clamp(morphSpring.step(dt), 0, 1);
         const qp = qtyPop.step(dt);
-        morph.style.width = (128 + m * 14).toFixed(2) + 'px';
         addBtn.style.opacity = (1 - m).toFixed(3);
-        addBtn.style.transform = 'scale(' + (1 - m * 0.16).toFixed(3) + ')';
+        addBtn.style.transform = 'scale(' + (1 - m * 0.14).toFixed(3) + ')';
         addBtn.style.pointerEvents = m < 0.5 ? 'auto' : 'none';
         stepBox.style.opacity = m.toFixed(3);
-        stepBox.style.transform = 'scale(' + (0.84 + m * 0.16).toFixed(3) + ')';
-        qtyEl.style.transform = 'scale(' + qp.toFixed(3) + ')';
+        stepBox.style.transform = 'scale(' + (0.86 + m * 0.14).toFixed(3) + ')';
+        qtyEl.style.transform = 'scale(' + FORMA.clamp(qp, 0.85, 1.2).toFixed(3) + ')';
       });
     `,
   },
@@ -4004,71 +5564,48 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '尺码磁吸矩阵选择条',
     titleEn: 'Apparel Size Matrix Pill',
-    summaryZh: 'XS / S / M / L / XL 尺码选择器，选中态以阻尼弹簧滑行贴合，并标注缺货尺码斜线与胸围尺码提示。',
-    summaryEn: 'XS / S / M / L / XL apparel size selector with spring-gliding active pill, sold-out strike, and live fit readout.',
-    tags: ['微交互', '弹簧动画', '交互'],
+    summaryZh: '暗黑悬浮 XS / S / M / L / XL 五格尺码矩阵条，发光钴蓝胶囊弹性滑行贴合，XL 带缺货斜线标识。',
+    summaryEn: 'Dark obsidian XS / S / M / L / XL segmented matrix pill with a glowing blue spring-gliding active tile and slashed sold-out XL.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'glideStiffness', labelZh: '滑行刚度', labelEn: 'Glide Stiffness', type: 'range', defaultValue: 340, min: 180, max: 520, step: 20 },
+      { key: 'glideStiffness', labelZh: '滑行刚度', labelEn: 'Glide Stiffness', type: 'range', defaultValue: 300, min: 160, max: 480, step: 20 },
       { key: 'soldOutXL', labelZh: 'XL 缺货态', labelEn: 'XL Sold Out', type: 'toggle', defaultValue: true },
-      { key: 'accent', labelZh: '选中胶囊色', labelEn: 'Active Color', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '选中胶囊色', labelEn: 'Active Color', type: 'color', defaultValue: '#3b82f6' },
     ],
     html: `
-      <div class="sm-card" id="smCard">
-        <div class="sm-head">
-          <span class="sm-title">Select Size</span>
-          <span class="sm-fit mono" id="smFit">M · Chest 104 cm</span>
-        </div>
-        <div class="sm-bar" id="smBar">
-          <div class="sm-active" id="smActive"></div>
-          <button class="sm-btn" data-i="0" type="button">XS</button>
-          <button class="sm-btn" data-i="1" type="button">S</button>
-          <button class="sm-btn active" data-i="2" type="button">M</button>
-          <button class="sm-btn" data-i="3" type="button">L</button>
-          <button class="sm-btn sold" data-i="4" type="button">XL</button>
-        </div>
+      <div class="sm-bar" id="smBar">
+        <div class="sm-active" id="smActive"></div>
+        <button class="sm-btn" data-i="0" type="button">XS</button>
+        <button class="sm-btn active" data-i="1" type="button">S</button>
+        <button class="sm-btn" data-i="2" type="button">M</button>
+        <button class="sm-btn" data-i="3" type="button">L</button>
+        <button class="sm-btn sold" data-i="4" type="button">XL</button>
       </div>
     `,
     css: `
-      .sm-card {
-        width: 394px;
-        padding: 20px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.07);
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      [data-theme="dark"] .sm-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .sm-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .sm-title { font-size: 14.5px; font-weight: 700; }
-      .sm-fit { font-size: 11.5px; color: var(--ink-2); }
       .sm-bar {
         position: relative;
+        width: 342px;
+        max-width: 92vw;
+        height: 58px;
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        padding: 4px;
+        padding: 6px;
         border-radius: 16px;
-        background: var(--card-surface);
-        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #131825 0%, #0b0f18 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
       }
       .sm-active {
         position: absolute;
-        top: 4px;
-        left: 4px;
-        height: calc(100% - 8px);
-        border-radius: 12px;
-        background: var(--accent);
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent);
+        top: 6px;
+        left: 6px;
+        height: calc(100% - 12px);
+        border-radius: 11px;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 72%, #93c5fd), var(--accent));
+        box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 68%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
         will-change: transform;
       }
       .sm-btn {
@@ -4076,48 +5613,41 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         z-index: 2;
         border: 0;
         background: transparent;
-        padding: 11px 0;
         font-size: 13px;
         font-weight: 700;
-        color: var(--ink-2);
+        letter-spacing: 0.03em;
+        color: #64748b;
         cursor: pointer;
+        border-radius: 11px;
         transition: color 180ms ease;
       }
       .sm-btn.active { color: #ffffff; }
       .sm-btn.sold {
-        color: var(--ink-3);
-        opacity: 0.55;
+        color: #334155;
         cursor: not-allowed;
+        border: 1px solid rgba(148, 163, 184, 0.09);
+        background: rgba(255, 255, 255, 0.02);
       }
       .sm-btn.sold::after {
         content: "";
         position: absolute;
-        left: 22%;
-        right: 22%;
+        left: 16%;
+        right: 16%;
         top: 50%;
-        height: 1.5px;
-        background: currentColor;
-        transform: rotate(-18deg);
+        height: 1px;
+        background: rgba(148, 163, 184, 0.25);
+        transform: rotate(-28deg);
       }
     `,
     js: `
-      const card = document.getElementById('smCard');
       const bar = document.getElementById('smBar');
       const pill = document.getElementById('smActive');
-      const fitEl = document.getElementById('smFit');
       const btns = Array.from(bar.querySelectorAll('.sm-btn'));
-      const fits = [
-        'XS · Chest 92 cm',
-        'S · Chest 98 cm',
-        'M · Chest 104 cm',
-        'L · Chest 110 cm',
-        'XL · Chest 116 cm'
-      ];
 
-      const idle = FORMA.createIdleController(card, 2300);
-      const slide = new FORMA.Spring(2, { stiffness: 340, damping: 24 });
-      let activeIdx = 2;
-      let lastCycle = -1;
+      const idle = FORMA.createIdleController(bar, 2400);
+      const slide = new FORMA.Spring(1, { stiffness: 300, damping: 24 });
+      let activeIdx = 1;
+      let lastPhase = 1;
 
       function syncSold() {
         const sold = Boolean(FORMA.params.soldOutXL);
@@ -4128,31 +5658,36 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       function select(idx) {
         if (idx === 4 && Boolean(FORMA.params.soldOutXL)) return;
         activeIdx = idx;
-        slide.stiffness = Number(FORMA.params.glideStiffness) || 340;
+        slide.stiffness = Number(FORMA.params.glideStiffness) || 300;
         slide.set(idx);
         btns.forEach((b, i) => b.classList.toggle('active', i === idx));
-        fitEl.textContent = fits[idx];
       }
 
       btns.forEach((b, i) => b.addEventListener('click', () => { idle.markInput(); select(i); }));
       FORMA.onUpdate(syncSold);
       syncSold();
-      select(2);
+      select(1);
+      slide.snap(1);
 
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const maxCount = Boolean(FORMA.params.soldOutXL) ? 4 : 5;
-          const cyc = Math.floor(t / 1.4) % maxCount;
-          if (cyc !== lastCycle) {
-            lastCycle = cyc;
-            select(cyc);
+          const cyc = t % 4.8;
+          let phase = 1;
+          if (cyc < 1.0) phase = 1;
+          else if (cyc < 2.55) phase = 2;
+          else if (cyc < 3.8) phase = 3;
+          else phase = 0;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            select(phase);
           }
         }
         const sv = slide.step(dt);
-        const w = (bar.clientWidth - 8) / 5;
+        const w = (bar.clientWidth - 12) / 5;
+        const stretch = 1 + Math.min(0.14, Math.abs(slide.velocity) * 0.014);
         pill.style.width = w.toFixed(2) + 'px';
-        pill.style.transform = 'translate3d(' + (sv * w).toFixed(2) + 'px, 0, 0)';
+        pill.style.transform = 'translate3d(' + (sv * w).toFixed(2) + 'px, 0, 0) scaleX(' + stretch.toFixed(3) + ')';
       });
     `,
   },
@@ -4164,89 +5699,89 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '阻尼数字步进数量框',
     titleEn: 'Damped Quantity Roller Box',
-    summaryZh: '精密阻尼数量选择器，加减按钮驱动中央视窗数字呈真实滚筒式上下平滑翻滚，带柔焦上下遮罩。',
-    summaryEn: 'Tactile - / + counter featuring a vertical spring-damped drum-rolling digit transition window.',
+    summaryZh: '极简纯白胶囊数量滚轮框，加减圆钮触发蓝色点亮反馈并驱动双位补零数字呈垂直滚筒式平滑翻滚。',
+    summaryEn: 'Compact white pill quantity stepper with luminous blue +/- feedback and a recessed vertical drum-rolling 02 -> 03 -> 04 window.',
     tags: ['微交互', '弹簧动画', '交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     params: [
-      { key: 'rollStiffness', labelZh: '滚筒刚度', labelEn: 'Roll Stiffness', type: 'range', defaultValue: 250, min: 140, max: 420, step: 20 },
-      { key: 'unitPrice', labelZh: '单品价格', labelEn: 'Unit Price', type: 'range', defaultValue: 24, min: 5, max: 120, step: 1, unit: '$' },
-      { key: 'accent', labelZh: '按钮强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'rollStiffness', labelZh: '滚筒刚度', labelEn: 'Roll Stiffness', type: 'range', defaultValue: 220, min: 130, max: 400, step: 20 },
+      { key: 'unitPrice', labelZh: '初始数量', labelEn: 'Base Qty', type: 'range', defaultValue: 2, min: 1, max: 20, step: 1 },
+      { key: 'accent', labelZh: '按钮高亮色', labelEn: 'Accent', type: 'color', defaultValue: '#2563eb' },
     ],
     html: `
-      <div class="qr-wrap" id="qrWrap">
-        <div class="qr-box">
-          <button class="qr-btn" id="qrDec" type="button" aria-label="Decrease">−</button>
-          <div class="qr-window tabular" id="qrWin">
-            <div class="qr-col"><div class="qr-strip" id="qrTens"></div></div>
-            <div class="qr-col"><div class="qr-strip" id="qrOnes"></div></div>
-          </div>
-          <button class="qr-btn qr-plus" id="qrInc" type="button" aria-label="Increase">+</button>
+      <div class="qr-box" id="qrWrap">
+        <button class="qr-btn" id="qrDec" type="button" aria-label="Decrease">−</button>
+        <div class="qr-window tabular">
+          <div class="qr-col"><div class="qr-strip" id="qrTens"></div></div>
+          <div class="qr-col"><div class="qr-strip" id="qrOnes"></div></div>
         </div>
-        <div class="qr-sub tabular" id="qrSub">Subtotal · $144.00</div>
+        <button class="qr-btn" id="qrInc" type="button" aria-label="Increase">+</button>
       </div>
     `,
     css: `
-      .qr-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-      }
       .qr-box {
         display: inline-flex;
         align-items: center;
-        gap: 16px;
-        padding: 12px 16px;
-        border-radius: 26px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        gap: 14px;
+        padding: 8px;
+        border-radius: 999px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.03);
       }
       [data-theme="dark"] .qr-box {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
       }
       .qr-btn {
-        width: 48px;
-        height: 48px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: var(--card-surface);
-        color: var(--ink);
-        font-size: 22px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 20px;
         font-weight: 600;
         cursor: pointer;
-        transition: transform 120ms ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 120ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
       }
-      .qr-btn:active { transform: scale(0.93); }
-      .qr-plus {
-        background: var(--accent);
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+      .qr-btn:active { transform: scale(0.9); }
+      .qr-btn.lit {
+        background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+        border-color: color-mix(in srgb, var(--accent) 55%, #93c5fd);
+        color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
       }
       .qr-window {
         display: inline-flex;
-        height: 54px;
-        padding: 0 8px;
-        border-radius: 14px;
-        background: var(--card-surface);
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        width: 78px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #eef2f6;
         overflow: hidden;
-        mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+        mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
       }
-      .qr-col { width: 26px; height: 54px; overflow: hidden; }
+      [data-theme="dark"] .qr-window {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+      .qr-col { width: 16px; height: 44px; overflow: hidden; }
       .qr-strip { display: flex; flex-direction: column; will-change: transform; }
       .qr-cell {
-        height: 54px;
-        line-height: 54px;
+        height: 44px;
+        line-height: 44px;
         text-align: center;
-        font-size: 34px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
+        font-size: 23px;
+        font-weight: 700;
+        color: var(--ink, #0f172a);
       }
-      .qr-sub { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
     `,
     js: `
       const wrap = document.getElementById('qrWrap');
@@ -4254,7 +5789,6 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       const onesEl = document.getElementById('qrOnes');
       const decBtn = document.getElementById('qrDec');
       const incBtn = document.getElementById('qrInc');
-      const subEl = document.getElementById('qrSub');
 
       function fillStrip(el) {
         for (let d = 0; d <= 9; d++) {
@@ -4267,42 +5801,60 @@ export const MOTION_GROUP_11: ComponentItem[] = [
       fillStrip(tensEl);
       fillStrip(onesEl);
 
-      const idle = FORMA.createIdleController(wrap, 2300);
-      const spT = new FORMA.Spring(0, { stiffness: 250, damping: 24 });
-      const spO = new FORMA.Spring(6, { stiffness: 250, damping: 24 });
-      let val = 6;
+      const idle = FORMA.createIdleController(wrap, 2400);
+      let val = Math.round(Number(FORMA.params.unitPrice) || 2);
+      const spT = new FORMA.Spring(Math.floor(val / 10), { stiffness: 220, damping: 22 });
+      const spO = new FORMA.Spring(val % 10, { stiffness: 220, damping: 22 });
+      let litDir = 1;
+      let litTimer = 0.7;
 
-      function setVal(next) {
+      function setVal(next, dir) {
         val = FORMA.clamp(next, 1, 99);
-        const st = Number(FORMA.params.rollStiffness) || 250;
+        const st = Number(FORMA.params.rollStiffness) || 220;
         spT.stiffness = st;
         spO.stiffness = st;
         spT.set(Math.floor(val / 10));
         spO.set(val % 10);
-        const unit = Number(FORMA.params.unitPrice) || 24;
-        subEl.textContent = 'Subtotal · $' + (val * unit).toFixed(2);
+        if (dir !== 0) {
+          litDir = dir;
+          litTimer = 0.65;
+        }
       }
 
-      decBtn.addEventListener('click', () => { idle.markInput(); setVal(val - 1); });
-      incBtn.addEventListener('click', () => { idle.markInput(); setVal(val + 1); });
-      FORMA.onUpdate(() => setVal(val));
-      setVal(6);
-      spT.snap(0);
-      spO.snap(6);
+      decBtn.addEventListener('click', () => { idle.markInput(); setVal(val - 1, -1); });
+      incBtn.addEventListener('click', () => { idle.markInput(); setVal(val + 1, 1); });
+      FORMA.onUpdate(({ reason }) => {
+        if (reason === 'reset') val = Math.round(Number(FORMA.params.unitPrice) || 2);
+        setVal(val, 0);
+      });
+      setVal(val, 0);
+      spT.snap(Math.floor(val / 10));
+      spO.snap(val % 10);
 
-      const seq = [6, 7, 8, 12, 11, 9, 6];
-      let lastIdx = 0;
+      let lastPhase = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         if (idle.idle) {
-          const idx = Math.floor((t + 0.85) / 1.3) % seq.length;
-          if (idx !== lastIdx) {
-            lastIdx = idx;
-            setVal(seq[idx]);
+          const cyc = t % 4.8;
+          let phase = 0;
+          if (cyc < 1.0) phase = 0;
+          else if (cyc < 2.65) phase = 1;
+          else if (cyc < 3.85) phase = 2;
+          else phase = 3;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            const base = Math.round(Number(FORMA.params.unitPrice) || 2);
+            if (phase === 0) setVal(base, -1);
+            else if (phase === 1) setVal(base + 1, 1);
+            else if (phase === 2) setVal(base + 2, 1);
+            else setVal(base, -1);
           }
         }
-        tensEl.style.transform = 'translate3d(0, ' + (-spT.step(dt) * 54).toFixed(2) + 'px, 0)';
-        onesEl.style.transform = 'translate3d(0, ' + (-spO.step(dt) * 54).toFixed(2) + 'px, 0)';
+        if (litTimer > 0) litTimer = Math.max(0, litTimer - dt);
+        incBtn.classList.toggle('lit', litTimer > 0.04 && litDir > 0);
+        decBtn.classList.toggle('lit', litTimer > 0.04 && litDir < 0);
+        tensEl.style.transform = 'translate3d(0, ' + (-spT.step(dt) * 44).toFixed(2) + 'px, 0)';
+        onesEl.style.transform = 'translate3d(0, ' + (-spO.step(dt) * 44).toFixed(2) + 'px, 0)';
       });
     `,
   },
@@ -4314,52 +5866,55 @@ export const MOTION_GROUP_11: ComponentItem[] = [
     group: 'finance-ecom',
     titleZh: '限量名额递减进度胶囊',
     titleEn: 'Limited Slot Countdown Bar',
-    summaryZh: '限量抢购名额稀缺进度胶囊，剩余席位平滑递减并伴随温润光带扫过与一键锁定名额反馈。',
-    summaryEn: 'Scarcity progress pill smoothly decrementing remaining drop slots with subtle shimmer sweep and instant claim feedback.',
-    tags: ['微交互', '弹簧动画', '卡片', '交互'],
+    summaryZh: '暗黑限量通行证名额稀缺进度胶囊，发光冰蓝进度条随剩余名额滚动递减并伴随斜向流光扫过。',
+    summaryEn: 'Dark obsidian Founding Pass scarcity pill decrementing rolling remaining slots with a glowing cobalt-cyan progress bar and diagonal sheen.',
+    tags: ['微交互', '暗黑质感', '弹簧动画', '卡片', '交互'],
     dateAdded: '2026-12-16',
-    defaultStageTheme: 'light',
+    defaultStageTheme: 'dark',
     params: [
-      { key: 'totalSlots', labelZh: '总名额数', labelEn: 'Total Slots', type: 'range', defaultValue: 50, min: 20, max: 100, step: 10 },
+      { key: 'totalSlots', labelZh: '总名额数', labelEn: 'Total Slots', type: 'range', defaultValue: 100, min: 50, max: 200, step: 10 },
       { key: 'pulseSpeed', labelZh: '节奏速率', labelEn: 'Pulse Speed', type: 'range', defaultValue: 1.0, min: 0.5, max: 2.2, step: 0.1, unit: 'x' },
-      { key: 'accent', labelZh: '稀缺警示色', labelEn: 'Accent', type: 'color', defaultValue: '#ff9500' },
+      { key: 'accent', labelZh: '光带色调', labelEn: 'Accent', type: 'color', defaultValue: '#38bdf8' },
     ],
     html: `
       <div class="fd-card" id="fdCard">
         <div class="fd-top">
           <div class="fd-badge">
             <span class="fd-dot" id="fdDot"></span>
-            <span>FOUNDERS BATCH</span>
+            <span>Founding Pass</span>
           </div>
-          <div class="fd-left tabular" id="fdLeft">14 / 50 left</div>
+          <div class="fd-left tabular">
+            <span class="fd-roll-box">
+              <span class="fd-col"><span class="fd-strip" id="fdT"></span></span>
+              <span class="fd-col"><span class="fd-strip" id="fdO"></span></span>
+            </span>
+            <span class="fd-of" id="fdOf">/ 100 left</span>
+          </div>
         </div>
         <div class="fd-track">
           <div class="fd-fill" id="fdFill">
             <div class="fd-sheen" id="fdSheen"></div>
           </div>
         </div>
-        <div class="fd-foot">
-          <span class="fd-timer mono" id="fdTimer">Closes in 04:19</span>
-          <button class="fd-btn" id="fdBtn" type="button">Claim Spot</button>
-        </div>
       </div>
     `,
     css: `
       .fd-card {
-        width: 406px;
-        padding: 18px 22px;
-        border-radius: 24px;
-        background: var(--card-bg);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+        width: 332px;
+        max-width: 92vw;
+        padding: 16px 20px 18px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #111623 0%, #090c14 100%);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         display: flex;
         flex-direction: column;
-        gap: 13px;
+        gap: 12px;
+        color: #f8fafc;
+        cursor: pointer;
+        user-select: none;
       }
-      [data-theme="dark"] .fd-card {
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      }
-      .fd-top, .fd-foot {
+      .fd-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -4368,36 +5923,54 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        font-size: 11px;
+        font-size: 11.5px;
         font-weight: 700;
-        letter-spacing: 0.1em;
-        color: var(--ink-2);
+        color: #e2e8f0;
       }
       .fd-dot {
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
         background: var(--accent);
-        will-change: transform, opacity;
+        box-shadow: 0 0 9px var(--accent);
+        will-change: transform;
       }
       .fd-left {
-        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        color: #64748b;
+      }
+      .fd-roll-box {
+        display: inline-flex;
+        height: 16px;
+        overflow: hidden;
+        color: #f8fafc;
         font-weight: 700;
-        color: var(--accent);
+      }
+      .fd-col { width: 7.5px; height: 16px; overflow: hidden; }
+      .fd-strip { display: flex; flex-direction: column; will-change: transform; }
+      .fd-cell {
+        height: 16px;
+        line-height: 16px;
+        font-size: 11.5px;
+        text-align: center;
       }
       .fd-track {
-        height: 12px;
+        height: 9px;
         border-radius: 999px;
-        background: var(--card-surface);
+        background: rgba(255, 255, 255, 0.08);
         overflow: hidden;
-        border: 1px solid var(--line);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
       }
       .fd-fill {
         position: relative;
         height: 100%;
-        width: 72%;
+        width: 81%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--accent), #ff3b30);
+        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, var(--accent) 100%);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
         overflow: hidden;
         will-change: width;
       }
@@ -4405,89 +5978,85 @@ export const MOTION_GROUP_11: ComponentItem[] = [
         position: absolute;
         top: 0;
         bottom: 0;
-        width: 60px;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+        width: 54px;
+        background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
         will-change: transform;
       }
-      .fd-timer { font-size: 11.5px; color: var(--ink-3); }
-      .fd-btn {
-        border: 0;
-        border-radius: 999px;
-        padding: 7px 14px;
-        background: var(--ink);
-        color: var(--card-bg);
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: transform 130ms ease, background 180ms ease;
-      }
-      .fd-btn:active { transform: scale(0.95); }
-      .fd-btn.ok { background: var(--apple-green); color: #ffffff; }
     `,
     js: `
       const card = document.getElementById('fdCard');
       const dot = document.getElementById('fdDot');
-      const leftEl = document.getElementById('fdLeft');
+      const tStrip = document.getElementById('fdT');
+      const oStrip = document.getElementById('fdO');
+      const ofEl = document.getElementById('fdOf');
       const fillEl = document.getElementById('fdFill');
       const sheenEl = document.getElementById('fdSheen');
-      const timerEl = document.getElementById('fdTimer');
-      const btn = document.getElementById('fdBtn');
 
-      const idle = FORMA.createIdleController(card, 2600);
-      const fillSpring = new FORMA.Spring(0.72, { stiffness: 180, damping: 24 });
-      let remaining = 14;
-      let lastTick = -1;
+      function makeCells(el) {
+        for (let d = 0; d <= 9; d++) {
+          const c = document.createElement('span');
+          c.className = 'fd-cell';
+          c.textContent = String(d);
+          el.appendChild(c);
+        }
+      }
+      makeCells(tStrip);
+      makeCells(oStrip);
 
-      function sync() {
-        const total = Math.max(10, Number(FORMA.params.totalSlots) || 50);
-        remaining = FORMA.clamp(remaining, 2, total - 1);
+      const idle = FORMA.createIdleController(card, 2400);
+      const fillSpring = new FORMA.Spring(0.81, { stiffness: 160, damping: 24 });
+      const spT = new FORMA.Spring(1, { stiffness: 200, damping: 22 });
+      const spO = new FORMA.Spring(9, { stiffness: 200, damping: 22 });
+      let remaining = 19;
+      let lastPhase = 0;
+
+      function setRemaining(next) {
+        const total = Math.max(20, Number(FORMA.params.totalSlots) || 100);
+        remaining = FORMA.clamp(next, 2, Math.min(99, total - 1));
         fillSpring.set((total - remaining) / total);
-        leftEl.textContent = remaining + ' / ' + total + ' left';
+        spT.set(Math.floor(remaining / 10));
+        spO.set(remaining % 10);
+        ofEl.textContent = '/ ' + total + ' left';
       }
 
-      btn.addEventListener('click', () => {
+      card.addEventListener('click', () => {
         idle.markInput();
-        const total = Math.max(10, Number(FORMA.params.totalSlots) || 50);
-        remaining = remaining <= 3 ? Math.round(total * 0.34) : remaining - 1;
-        sync();
-        btn.textContent = 'Reserved ✓';
-        btn.classList.add('ok');
-        setTimeout(() => {
-          btn.textContent = 'Claim Spot';
-          btn.classList.remove('ok');
-        }, 900);
+        setRemaining(remaining <= 6 ? 19 : remaining - 1);
       });
 
-      FORMA.onUpdate(sync);
-      sync();
+      FORMA.onUpdate(() => setRemaining(remaining));
+      setRemaining(19);
+      spT.snap(1);
+      spO.snap(9);
 
+      const seq = [19, 18, 17, 12];
       FORMA.createLoop(({ dt, elapsed }) => {
         const t = Math.max(0, elapsed);
         const spd = Number(FORMA.params.pulseSpeed) || 1.0;
-        const total = Math.max(10, Number(FORMA.params.totalSlots) || 50);
 
         if (idle.idle) {
-          const tick = Math.floor(t * spd * 0.55);
-          if (tick !== lastTick) {
-            lastTick = tick;
-            remaining = remaining <= 4 ? Math.round(total * 0.36) : remaining - 1;
-            sync();
+          const cyc = (t * spd) % 4.6;
+          let phase = 0;
+          if (cyc < 0.85) phase = 0;
+          else if (cyc < 1.85) phase = 1;
+          else if (cyc < 2.55) phase = 2;
+          else phase = 3;
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            setRemaining(seq[phase]);
           }
         }
 
-        const f = FORMA.clamp(fillSpring.step(dt), 0.1, 0.98);
+        const f = FORMA.clamp(fillSpring.step(dt), 0.15, 0.96);
         fillEl.style.width = (f * 100).toFixed(2) + '%';
+        tStrip.style.transform = 'translate3d(0, ' + (-spT.step(dt) * 16).toFixed(2) + 'px, 0)';
+        oStrip.style.transform = 'translate3d(0, ' + (-spO.step(dt) * 16).toFixed(2) + 'px, 0)';
 
-        const sx = ((t * 140 * spd) % 420) - 70;
+        const sx = (((t * 145 * spd) + 120) % 340) - 60;
         sheenEl.style.transform = 'translate3d(' + sx.toFixed(1) + 'px, 0, 0)';
 
-        const pulse = 0.85 + Math.sin(t * 4.2 * spd) * 0.25;
+        const pulse = 0.85 + Math.sin(t * 3.8 * spd) * 0.22;
         dot.style.transform = 'scale(' + pulse.toFixed(3) + ')';
-
-        const secLeft = Math.max(0, 259 - Math.floor(t) % 240);
-        const mm = String(Math.floor(secLeft / 60)).padStart(2, '0');
-        const ss = String(secLeft % 60).padStart(2, '0');
-        timerEl.textContent = 'Closes in ' + mm + ':' + ss;
       });
     `,
   },

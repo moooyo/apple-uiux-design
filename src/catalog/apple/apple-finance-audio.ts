@@ -8,237 +8,255 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃小费计算卡',
     titleEn: 'Apple Pay Tip Calculator Card',
-    summaryZh: '磨砂账单分摊卡搭配磁吸小费比例滚轮（10%–25%），实时滚动等宽总额与人均金额。',
-    summaryEn: 'Frosted bill-splitting card with magnetic tip-percentage wheel (10%–25%) and live rolling tabular total.',
+    summaryZh: '纯白液态玻璃 Apple Pay 账单总计卡搭配悬浮分段小费滑块（15%–25%），实时滚动等宽总额与分色标签。',
+    summaryEn: 'Crystal liquid-glass Apple Pay total card with floating magnetic tip pill selector (15%–25%) and rolling tabular digits.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'Apple Pay'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'bill', labelZh: '账单金额', labelEn: 'Bill Amount', type: 'range', defaultValue: 84, min: 20, max: 300, step: 2, unit: '$' },
-      { key: 'split', labelZh: '分摊人数', labelEn: 'Split Ways', type: 'range', defaultValue: 2, min: 1, max: 6, step: 1 },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'bill', labelZh: '账单金额', labelEn: 'Subtotal', type: 'range', defaultValue: 40, min: 10, max: 300, step: 5, unit: '$' },
+      { key: 'split', labelZh: '分摊人数', labelEn: 'Split Ways', type: 'range', defaultValue: 1, min: 1, max: 6, step: 1 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.028, min: 0.012, max: 0.06, step: 0.002 },
     ],
-    html: `<canvas id="cv" class="glass-cv"></canvas>`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
-      .glass-cv { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
     `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
-      const tips = [10, 12, 15, 18, 20, 22, 25];
-      const idxSpring = new FORMA.Spring(3, { stiffness: 260, damping: 24 });
-      const totalSpring = new FORMA.Spring(99.12, { stiffness: 200, damping: 22 });
-      const eachSpring = new FORMA.Spring(49.56, { stiffness: 200, damping: 22 });
+      const tiers = [
+        { pct: 15, tag: 'Standard', color: '#5856d6', glow: '#7c7aff', bgLight: 'rgba(88,86,214,0.12)', bgDark: 'rgba(124,122,255,0.22)' },
+        { pct: 18, tag: 'Good',     color: '#007aff', glow: '#38bdf8', bgLight: 'rgba(0,122,255,0.12)', bgDark: 'rgba(10,132,255,0.22)' },
+        { pct: 20, tag: 'Popular',  color: '#007aff', glow: '#2997ff', bgLight: 'rgba(0,122,255,0.13)', bgDark: 'rgba(10,132,255,0.24)' },
+        { pct: 25, tag: 'Generous', color: '#248a3d', glow: '#34c759', bgLight: 'rgba(52,199,89,0.14)', bgDark: 'rgba(48,209,88,0.22)' },
+      ];
+      const cycleOrder = [2, 0, 1, 3];
+      let cyclePos = 0;
+      let sel = 2;
+
+      const idxSpring = new FORMA.Spring(2, { stiffness: 270, damping: 23 });
+      const totalSpring = new FORMA.Spring(48, { stiffness: 210, damping: 24 });
+      const tipSpring = new FORMA.Spring(8, { stiffness: 210, damping: 24 });
       let dragging = false;
-      let startX = 0;
-      let startIdx = 3;
+      let lastAuto = -0.45;
 
-      function getBill() { return Number(FORMA.params.bill) || 84; }
-      function getSplit() { return Math.max(1, Math.round(Number(FORMA.params.split) || 2)); }
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.66);
+        const cx = w * 0.5, cy = h * 0.5;
+        const cardW = 340 * sc, cardH = 148 * sc;
+        const barW = 340 * sc, barH = 56 * sc;
+        const gap = 22 * sc;
+        const totalH = cardH + gap + barH;
+        const cardY = cy - totalH * 0.5 + cardH * 0.5;
+        const barY = cardY + cardH * 0.5 + gap + barH * 0.5;
+        return { sc, cx, cy, cardW, cardH, cardY, barW, barH, barY };
+      }
 
-      function setTargetIndex(i) {
-        const clamped = FORMA.clamp(i, 0, tips.length - 1);
-        idxSpring.set(clamped);
+      function pickFromX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const left = L.cx - L.barW * 0.5;
+        const t = FORMA.clamp((clientX - rect.left - left) / L.barW, 0, 0.999);
+        sel = Math.floor(t * tiers.length);
+        idxSpring.set(sel);
+        idle.markInput();
       }
 
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
-        startX = e.clientX;
-        startIdx = idxSpring.target;
         canvas.setPointerCapture(e.pointerId);
-        idle.markInput();
+        pickFromX(e.clientX);
       });
-
       canvas.addEventListener('pointermove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        if (dragging) {
-          const dx = e.clientX - startX;
-          setTargetIndex(startIdx - dx / 44);
-        } else if (e.pointerType === 'mouse') {
-          const nx = FORMA.clamp((e.clientX - rect.left) / rect.width, 0, 1);
-          const wheelLeft = 0.16, wheelRight = 0.84;
-          if (nx >= wheelLeft && nx <= wheelRight && e.clientY - rect.top > rect.height * 0.56) {
-            const t = (nx - wheelLeft) / (wheelRight - wheelLeft);
-            setTargetIndex(Math.round(t * (tips.length - 1)));
-          }
-        }
+        if (dragging) pickFromX(e.clientX);
       });
-
-      window.addEventListener('pointerup', () => {
-        if (dragging) {
-          dragging = false;
-          setTargetIndex(Math.round(idxSpring.target));
-        }
-      });
-
-      canvas.addEventListener('click', (e) => {
-        if (Math.abs(e.clientX - startX) < 6) {
-          const next = (Math.round(idxSpring.target) + 1) % tips.length;
-          setTargetIndex(next);
-          idle.markInput();
-        }
-      });
-
+      window.addEventListener('pointerup', () => { dragging = false; });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && !dragging) {
-          const wave = (Math.sin(elapsed * 0.85) * 0.5 + 0.5) * (tips.length - 1);
-          const snapped = FORMA.magneticSnap(wave, [0, 1, 2, 3, 4, 5, 6], 0.32, 0.82);
-          idxSpring.set(snapped);
+        if (idle.idle && !dragging && elapsed - lastAuto > 1.25) {
+          lastAuto = elapsed;
+          cyclePos = (cyclePos + 1) % cycleOrder.length;
+          sel = cycleOrder[cyclePos];
+          idxSpring.set(sel);
         }
 
         const idx = idxSpring.step(dt);
-        const low = Math.floor(FORMA.clamp(idx, 0, tips.length - 1));
-        const high = Math.min(tips.length - 1, low + 1);
-        const frac = idx - low;
-        const tipPct = FORMA.lerp(tips[low], tips[high], frac);
-        const bill = getBill();
-        const split = getSplit();
-        const tipAmt = bill * (tipPct / 100);
-        const total = bill + tipAmt;
-        const each = total / split;
+        const bill = Number(FORMA.params.bill) || 40;
+        const split = Math.max(1, Math.round(Number(FORMA.params.split) || 1));
+        const activeIdx = Math.round(FORMA.clamp(idx, 0, tiers.length - 1));
+        const tier = tiers[activeIdx];
 
-        totalSpring.set(total);
-        eachSpring.set(each);
+        const tipTarget = bill * (tier.pct / 100);
+        const totalTarget = (bill + tipTarget) / split;
+        tipSpring.set(tipTarget);
+        totalSpring.set(totalTarget);
+        const dispTip = tipSpring.step(dt);
         const dispTotal = totalSpring.step(dt);
-        const dispEach = eachSpring.step(dt);
 
-        const cardW = Math.min(392, w * 0.84);
-        const cardH = Math.min(256, h * 0.82);
-        const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const wheelY = top + cardH * 0.76;
-        const wheelW = cardW - 44;
+        const L = getLayout(w, h);
+        const { sc, cx, cardW, cardH, cardY, barW, barH, barY } = L;
+        const segW = barW / tiers.length;
+        const barL = cx - barW * 0.5;
+        const lensX = barL + segW * (idx + 0.5);
+        const breathe = Math.sin(elapsed * 2.2) * 0.04;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          const bgGrad = ctx.createLinearGradient(0, 0, bw, bh);
-          if (dark) {
-            bgGrad.addColorStop(0, '#07080d');
-            bgGrad.addColorStop(1, '#10141f');
-          } else {
-            bgGrad.addColorStop(0, '#eef1f6');
-            bgGrad.addColorStop(1, '#e5e9f2');
-          }
-          ctx.fillStyle = bgGrad;
+          ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Subtle ambient radial glow behind card
-          const glow = ctx.createRadialGradient(cx, cy - 30, 12, cx, cy, cardW * 0.75);
-          glow.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)');
-          glow.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = glow;
+          // Subtle crisp sky glow inside card area for bevel optical richness
+          const g = ctx.createRadialGradient(cx, cardY, 10 * sc, cx, cardY, cardW * 0.62);
+          g.addColorStop(0, dark ? tier.glow + '22' : tier.glow + '14');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
 
-          // Main frosted card
+          // Bottom segmented pill track (baked so WebGL2 glass pill refracts its borders)
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.10)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 12;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.06)';
+          ctx.shadowBlur = 18 * sc;
+          ctx.shadowOffsetY = 6 * sc;
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.fillStyle = dark ? 'rgba(24,25,30,0.92)' : 'rgba(255,255,255,0.92)';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.055)' : '#f5f6fa';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Header row
-          ctx.fillStyle = dark ? '#0a84ff' : '#007aff';
-          ctx.beginPath();
-          ctx.roundRect(left + 22, top + 20, 68, 22, 11);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('Apple Pay', left + 56, top + 31.5);
-
-          ctx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
-          ctx.font = '500 12px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'right';
-          ctx.fillText('Bill $' + bill.toFixed(0) + '  ·  Split ' + split + '×', left + cardW - 22, top + 31.5);
-
-          // Main total & per person
-          ctx.textAlign = 'left';
-          ctx.fillStyle = dark ? '#8e8e93' : '#86868b';
-          ctx.font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('TOTAL WITH TIP', left + 24, top + 68);
-
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 34px "SF Pro Display", -apple-system, sans-serif';
-          ctx.fillText('$' + dispTotal.toFixed(2), left + 22, top + 100);
-
-          ctx.textAlign = 'right';
-          ctx.fillStyle = dark ? '#30d158' : '#248a3d';
-          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('+$' + tipAmt.toFixed(2) + ' (' + Math.round(tipPct) + '%)', left + cardW - 22, top + 84);
-          ctx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
-          ctx.font = '600 14px "SF Pro Display", -apple-system, sans-serif';
-          ctx.fillText('$' + dispEach.toFixed(2) + ' / ea', left + cardW - 22, top + 106);
-
-          // Divider
-          ctx.beginPath();
-          ctx.moveTo(left + 22, top + 132);
-          ctx.lineTo(left + cardW - 22, top + 132);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
-          ctx.stroke();
-
-          // Tip wheel track
-          const trackLeft = cx - wheelW * 0.5;
-          ctx.beginPath();
-          ctx.roundRect(trackLeft, wheelY - 24, wheelW, 48, 24);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(118,118,128,0.09)';
-          ctx.fill();
-
-          // Ticks & percentages
-          const stepPx = (wheelW - 56) / (tips.length - 1);
-          for (let i = 0; i < tips.length; i++) {
-            const x = trackLeft + 28 + i * stepPx;
+          // Inactive option labels baked on track so glass lens refracts them smoothly
+          tiers.forEach((t, i) => {
+            const ox = barL + segW * (i + 0.5);
             const dist = Math.abs(i - idx);
-            const active = Math.max(0, 1 - dist);
-            ctx.fillStyle = active > 0.45
-              ? (dark ? '#ffffff' : '#007aff')
-              : (dark ? 'rgba(245,245,247,0.48)' : 'rgba(17,17,17,0.45)');
-            ctx.font = (active > 0.45 ? '700 14px' : '500 12px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+            if (dist < 0.42) return;
+            ctx.fillStyle = dark ? 'rgba(245,245,247,0.52)' : '#52525b';
+            ctx.font = '600 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(tips[i] + '%', x, wheelY - 2);
-
-            ctx.fillStyle = active > 0.45
-              ? (dark ? '#0a84ff' : '#007aff')
-              : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.16)');
-            ctx.fillRect(x - 0.75, wheelY + 12, 1.5, active > 0.45 ? 7 : 4);
-          }
+            ctx.fillText(t.pct + '%', ox, barY + 0.5 * sc);
+          });
         });
 
-        const stepPx = (wheelW - 56) / (tips.length - 1);
-        const lensX = (cx - wheelW * 0.5) + 28 + idx * stepPx;
-        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.03, 0.24);
-
+        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.022, 0.22);
         surface.render(
-          [{ x: lensX, y: wheelY, w: 62, h: 42, r: 21, stretchX: stretch, circle: false }],
+          [
+            { x: cx, y: cardY, w: cardW, h: cardH, r: 28 * sc, circle: false },
+            { x: lensX, y: barY, w: segW - 10 * sc, h: barH - 10 * sc, r: (barH - 10 * sc) * 0.5, stretchX: stretch, circle: false },
+          ],
           {
             time: elapsed,
             dark,
-            refract: Number(FORMA.params.refract) || 0.048,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.14 : 0.12,
-            accent: dark ? '#0a84ff' : '#007aff',
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.028,
+            refract: Number(FORMA.params.refract) || 0.028,
+            dispersion: 0.0038,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.18 : 0.64,
+            accent: tier.color,
+            glowColor: tier.glow,
+            glowStrength: 0.30 + breathe,
           }
         );
+
+        // Crisp foreground typography & icons (zero bevel distortion)
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const cL = cx - cardW * 0.5;
+        const cT = cardY - cardH * 0.5;
+
+        // Top-left card glyph + APPLE PAY · TOTAL
+        const iconX = cL + 22 * sc;
+        const iconY = cT + 27 * sc;
+        fgCtx.strokeStyle = dark ? '#a1a1a6' : '#86868b';
+        fgCtx.lineWidth = 1.4 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(iconX, iconY - 6 * sc, 16 * sc, 12 * sc, 2.5 * sc);
+        fgCtx.stroke();
+        fgCtx.beginPath();
+        fgCtx.moveTo(iconX, iconY - 2 * sc);
+        fgCtx.lineTo(iconX + 16 * sc, iconY - 2 * sc);
+        fgCtx.stroke();
+
+        fgCtx.fillStyle = dark ? '#a1a1a6' : '#71717a';
+        fgCtx.font = '600 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(split > 1 ? 'APPLE PAY · PER PERSON' : 'APPLE PAY · TOTAL', iconX + 23 * sc, iconY + 0.5 * sc);
+
+        // Top-right badge pill (e.g., 20% · Popular)
+        const badgeText = tier.pct + '% · ' + tier.tag;
+        fgCtx.font = '600 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        const bwText = fgCtx.measureText(badgeText).width;
+        const bpW = bwText + 18 * sc, bpH = 22 * sc;
+        const bpX = cL + cardW - 20 * sc - bpW;
+        const bpY = iconY - bpH * 0.5;
+        fgCtx.beginPath();
+        fgCtx.roundRect(bpX, bpY, bpW, bpH, bpH * 0.5);
+        fgCtx.fillStyle = dark ? tier.bgDark : tier.bgLight;
+        fgCtx.fill();
+        fgCtx.fillStyle = dark ? tier.glow : tier.color;
+        fgCtx.textAlign = 'center';
+        fgCtx.fillText(badgeText, bpX + bpW * 0.5, iconY + 0.5 * sc);
+
+        // Center large crisp tabular total
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.font = '700 ' + (42 * sc) + 'px "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('$' + dispTotal.toFixed(2), cx, cardY + 2 * sc);
+
+        // Bottom subtotal & colored tip readout
+        const subY = cT + cardH - 25 * sc;
+        const leftStr = 'Subtotal $' + bill.toFixed(0) + (split > 1 ? ' (' + split + '×)' : '') + '  ·  Tip ';
+        const rightStr = '$' + dispTip.toFixed(2);
+        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        const w1 = fgCtx.measureText(leftStr).width;
+        fgCtx.font = '700 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        const w2 = fgCtx.measureText(rightStr).width;
+        const startX = cx - (w1 + w2) * 0.5;
+
+        fgCtx.textAlign = 'left';
+        fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
+        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText(leftStr, startX, subY);
+        fgCtx.fillStyle = dark ? tier.glow : tier.color;
+        fgCtx.font = '700 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText(rightStr, startX + w1, subY);
+
+        // Active percentage inside floating glass thumb pill
+        const activeOx = barL + segW * (activeIdx + 0.5);
+        fgCtx.fillStyle = dark ? tier.glow : tier.color;
+        fgCtx.font = '700 ' + (15 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(tier.pct + '%', activeOx, barY + 0.5 * sc);
+
+        fgCtx.restore();
       });
     `,
   },
@@ -250,223 +268,324 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃股市行情卡',
     titleEn: 'Stock Ticker Card',
-    summaryZh: '迷你液态玻璃走势卡（AAPL），支持指针滑动光学探针查价与苹果绿/红涨跌胶囊。',
-    summaryEn: 'Mini frosted glass sparkline card (AAPL) with scrubbable price probe and Apple-green/red delta pill.',
+    summaryZh: '悬浮液态玻璃股市行情卡（AAPL），支持 1D/1W/1M/1Y 滑动玻璃时间胶囊、平滑曲线变形与红绿环境光晕。',
+    summaryEn: 'Floating frosted stock card (AAPL) with sliding glass timeframe pill (1D/1W/1M/1Y), morphing sparkline & reactive aura.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
       { key: 'volatility', labelZh: '波动幅度', labelEn: 'Volatility', type: 'range', defaultValue: 1.0, min: 0.4, max: 1.8, step: 0.1 },
-      { key: 'refract', labelZh: '透镜折射', labelEn: 'Lens Refraction', type: 'range', defaultValue: 0.046, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'refract', labelZh: '透镜折射', labelEn: 'Lens Refraction', type: 'range', defaultValue: 0.028, min: 0.012, max: 0.06, step: 0.002 },
     ],
-    html: `<canvas id="cv" class="stock-cv"></canvas>`,
-    css: `.stock-cv { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2200);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
-      const baseSeries = [
-        221.4, 222.1, 221.8, 223.0, 224.2, 223.5, 222.9, 224.8,
-        225.6, 224.9, 226.4, 227.1, 226.2, 225.4, 226.9, 228.1,
-        227.6, 229.2, 228.5, 230.4, 229.8, 231.2, 230.7, 232.1,
-        231.5, 233.0, 232.4, 231.8, 233.6, 234.4
+      const ranges = [
+        {
+          label: '1D', price: 226.18, delta: 1.98, pct: 0.88,
+          pts: [0.36, 0.40, 0.38, 0.44, 0.46, 0.49, 0.47, 0.55, 0.58, 0.56, 0.62, 0.65, 0.68, 0.72, 0.76],
+        },
+        {
+          label: '1W', price: 221.87, delta: -3.55, pct: -1.58,
+          pts: [0.76, 0.74, 0.68, 0.64, 0.66, 0.56, 0.52, 0.55, 0.44, 0.41, 0.36, 0.39, 0.31, 0.27, 0.30],
+        },
+        {
+          label: '1M', price: 228.45, delta: 5.38, pct: 2.41,
+          pts: [0.28, 0.34, 0.31, 0.42, 0.48, 0.45, 0.52, 0.59, 0.57, 0.64, 0.69, 0.67, 0.74, 0.80, 0.85],
+        },
+        {
+          label: '1Y', price: 234.90, delta: 36.92, pct: 18.64,
+          pts: [0.18, 0.24, 0.29, 0.26, 0.36, 0.44, 0.49, 0.46, 0.58, 0.63, 0.70, 0.68, 0.77, 0.84, 0.90],
+        },
       ];
-      const probeSpring = new FORMA.Spring(0.72, { stiffness: 240, damping: 24 });
 
-      function sampleSeries(t, vol) {
-        const f = FORMA.clamp(t, 0, 1) * (baseSeries.length - 1);
-        const i = Math.floor(f);
-        const j = Math.min(baseSeries.length - 1, i + 1);
-        const raw = FORMA.lerp(baseSeries[i], baseSeries[j], f - i);
-        const base = baseSeries[0];
-        return base + (raw - base) * vol;
+      let sel = 0;
+      const tabSpring = new FORMA.Spring(0, { stiffness: 260, damping: 23 });
+      const priceSpring = new FORMA.Spring(ranges[0].price, { stiffness: 190, damping: 22 });
+      const pctSpring = new FORMA.Spring(ranges[0].pct, { stiffness: 190, damping: 22 });
+      const deltaSpring = new FORMA.Spring(ranges[0].delta, { stiffness: 190, damping: 22 });
+      const ptSprings = ranges[0].pts.map((v) => new FORMA.Spring(v, { stiffness: 165, damping: 20 }));
+      let scrubT = -1;
+      let lastAuto = -0.45;
+
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const cardW = 342 * sc, cardH = 216 * sc;
+        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
+        const barW = cardW - 36 * sc, barH = 34 * sc;
+        const barL = cx - barW * 0.5, barY = top + cardH - 30 * sc;
+        const chartL = left + 22 * sc, chartR = left + cardW - 22 * sc;
+        const chartT = top + 78 * sc, chartB = barY - 26 * sc;
+        return { sc, cx, cy, cardW, cardH, left, top, barW, barH, barL, barY, chartL, chartR, chartT, chartB };
       }
 
-      function handlePointer(e) {
+      function selectTab(i) {
+        sel = FORMA.clamp(i, 0, ranges.length - 1);
+        tabSpring.set(sel);
+        priceSpring.set(ranges[sel].price);
+        pctSpring.set(ranges[sel].pct);
+        deltaSpring.set(ranges[sel].delta);
+        ranges[sel].pts.forEach((v, idx) => ptSprings[idx].set(v));
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
-        const cardW = Math.min(392, rect.width * 0.84);
-        const left = (rect.width - cardW) * 0.5 + 24;
-        const chartW = cardW - 48;
-        const t = FORMA.clamp((e.clientX - rect.left - left) / chartW, 0, 1);
-        probeSpring.set(t);
+        const L = getLayout(rect.width, rect.height);
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
         idle.markInput();
-      }
-
-      canvas.addEventListener('pointerdown', handlePointer);
-      canvas.addEventListener('pointermove', (e) => {
-        if (e.buttons > 0 || e.pointerType === 'mouse') handlePointer(e);
+        if (y >= L.barY - L.barH * 0.8) {
+          const i = Math.floor(FORMA.clamp((x - L.barL) / L.barW, 0, 0.999) * ranges.length);
+          scrubT = -1;
+          selectTab(i);
+        } else {
+          scrubT = FORMA.clamp((x - L.chartL) / (L.chartR - L.chartL), 0, 1);
+        }
       });
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.buttons > 0 && scrubT >= 0) {
+          const rect = canvas.getBoundingClientRect();
+          const L = getLayout(rect.width, rect.height);
+          scrubT = FORMA.clamp((e.clientX - rect.left - L.chartL) / (L.chartR - L.chartL), 0, 1);
+          idle.markInput();
+        }
+      });
+      window.addEventListener('pointerup', () => { scrubT = -1; });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
         const vol = Number(FORMA.params.volatility) || 1.0;
 
-        if (idle.idle) {
-          probeSpring.set(0.5 + Math.sin(elapsed * 0.95) * 0.42);
+        if (idle.idle && scrubT < 0 && elapsed - lastAuto > 1.25) {
+          lastAuto = elapsed;
+          selectTab((sel + 1) % ranges.length);
         }
-        const t = FORMA.clamp(probeSpring.step(dt), 0, 1);
-        const price = sampleSeries(t, vol);
-        const openPrice = baseSeries[0];
-        const delta = price - openPrice;
-        const deltaPct = (delta / openPrice) * 100;
-        const up = delta >= 0;
-        const sigColor = up ? (dark ? '#30d158' : '#28cd41') : (dark ? '#ff453a' : '#ff3b30');
 
-        const cardW = Math.min(396, w * 0.84);
-        const cardH = Math.min(252, h * 0.82);
-        const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const chartL = left + 24, chartR = left + cardW - 24;
-        const chartT = top + 112, chartB = top + cardH - 36;
-        const chartW = chartR - chartL, chartH = chartB - chartT;
-
-        const vals = baseSeries.map((v) => openPrice + (v - openPrice) * vol);
-        const minV = Math.min(...vals) - 1.5;
-        const maxV = Math.max(...vals) + 1.5;
-        const yFor = (v) => chartB - ((v - minV) / (maxV - minV)) * chartH;
-
-        const probeX = chartL + t * chartW;
-        const probeY = yFor(price);
-
-        surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070a' : '#f0f2f6';
-          ctx.fillRect(0, 0, bw, bh);
-
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 12;
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.fillStyle = dark ? '#141519' : '#ffffff';
-          ctx.fill();
-          ctx.restore();
-
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          // Symbol & company
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 20px "SF Pro Display", -apple-system, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillText('AAPL', left + 24, top + 40);
-
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '500 12px -apple-system, sans-serif';
-          ctx.fillText('Apple Inc. · NASDAQ', left + 24, top + 57);
-
-          // Price & Delta Pill
-          ctx.textAlign = 'right';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 26px "SF Pro Display", -apple-system, sans-serif';
-          ctx.fillText('$' + price.toFixed(2), left + cardW - 24, top + 42);
-
-          const pillW = 78, pillH = 22;
-          ctx.beginPath();
-          ctx.roundRect(left + cardW - 24 - pillW, top + 50, pillW, pillH, 11);
-          ctx.fillStyle = up
-            ? (dark ? 'rgba(48,209,88,0.18)' : 'rgba(40,205,65,0.14)')
-            : (dark ? 'rgba(255,69,58,0.18)' : 'rgba(255,59,48,0.14)');
-          ctx.fill();
-          ctx.fillStyle = sigColor;
-          ctx.font = '700 11px "SF Mono", ui-monospace, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText((up ? '+' : '') + deltaPct.toFixed(2) + '%', left + cardW - 24 - pillW * 0.5, top + 61.5);
-
-          // Baseline dotted
-          const baseY = yFor(openPrice);
-          ctx.save();
-          ctx.setLineDash([3, 4]);
-          ctx.beginPath();
-          ctx.moveTo(chartL, baseY);
-          ctx.lineTo(chartR, baseY);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.13)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.restore();
-
-          // Area fill
-          const areaGrad = ctx.createLinearGradient(0, chartT, 0, chartB);
-          areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.28)' : 'rgba(255,59,48,0.26)');
-          areaGrad.addColorStop(1, 'rgba(52,199,89,0.0)');
-          ctx.beginPath();
-          for (let i = 0; i < vals.length; i++) {
-            const x = chartL + (i / (vals.length - 1)) * chartW;
-            const y = yFor(vals[i]);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.lineTo(chartR, chartB);
-          ctx.lineTo(chartL, chartB);
-          ctx.closePath();
-          ctx.fillStyle = areaGrad;
-          ctx.fill();
-
-          // Sparkline stroke
-          ctx.beginPath();
-          for (let i = 0; i < vals.length; i++) {
-            const x = chartL + (i / (vals.length - 1)) * chartW;
-            const y = yFor(vals[i]);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = sigColor;
-          ctx.lineWidth = 2.4;
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-
-          // Probe vertical hairline & dot
-          ctx.beginPath();
-          ctx.moveTo(probeX, chartT - 8);
-          ctx.lineTo(probeX, chartB);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.26)' : 'rgba(0,0,0,0.18)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(probeX, probeY, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = sigColor;
-          ctx.fill();
-          ctx.strokeStyle = dark ? '#141519' : '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          // Time axis labels
-          ctx.fillStyle = dark ? '#6e6e73' : '#86868b';
-          ctx.font = '500 10px "SF Mono", ui-monospace, monospace';
-          ctx.textAlign = 'left';
-          ctx.fillText('09:30', chartL, chartB + 16);
-          ctx.textAlign = 'center';
-          const mins = Math.round(t * 390);
-          const hh = 9 + Math.floor((30 + mins) / 60);
-          const mm = (30 + mins) % 60;
-          ctx.fillText(String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), probeX, chartB + 16);
-          ctx.textAlign = 'right';
-          ctx.fillText('16:00', chartR, chartB + 16);
+        const tabPos = tabSpring.step(dt);
+        const curPrice = priceSpring.step(dt);
+        const curPct = pctSpring.step(dt);
+        const curDelta = deltaSpring.step(dt);
+        const pts = ptSprings.map((s, i) => {
+          const base = s.step(dt);
+          const wave = Math.sin(elapsed * 2.1 + i * 0.45) * 0.012;
+          return FORMA.clamp(0.5 + (base - 0.5) * vol + wave, 0.1, 0.94);
         });
 
+        const up = curPct >= 0;
+        const sigColor = up ? (dark ? '#30d158' : '#24b445') : (dark ? '#ff453a' : '#ef4444');
+        const glowHex = up ? '#34c759' : '#ff3b30';
+
+        const L = getLayout(w, h);
+        const { sc, cx, cy, cardW, cardH, left, top, barW, barH, barL, barY, chartL, chartR, chartT, chartB } = L;
+        const chartW = chartR - chartL, chartH = chartB - chartT;
+        const segW = barW / ranges.length;
+        const lensX = barL + segW * (tabPos + 0.5);
+
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Subtle inner tint wash inside card footprint
+          const g = ctx.createRadialGradient(cx, cy - 10 * sc, 8 * sc, cx, cy, cardW * 0.65);
+          g.addColorStop(0, glowHex + (dark ? '26' : '16'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
+        });
+
+        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.025, 0.22);
         surface.render(
-          [{ x: probeX, y: probeY, r: 28, circle: true }],
+          [
+            { x: cx, y: cy, w: cardW, h: cardH, r: 28 * sc, circle: false },
+            { x: lensX, y: barY, w: segW - 8 * sc, h: barH - 6 * sc, r: (barH - 6 * sc) * 0.5, stretchX: stretch, circle: false },
+          ],
           {
             time: elapsed,
             dark,
-            refract: Number(FORMA.params.refract) || 0.046,
-            dispersion: 0.008,
-            tintAlpha: dark ? 0.1 : 0.09,
+            glassDark: false,
+            smoothK: 0.001,
+            bevelWidth: 0.026,
+            refract: Number(FORMA.params.refract) || 0.028,
+            dispersion: 0.0036,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.20 : 0.70,
             accent: sigColor,
+            glowColor: glowHex,
+            glowStrength: 0.36,
           }
         );
+
+        // Crisp foreground layer
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Subtle soft-tinted top-right wash inside card
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(left + 2, top + 2, cardW - 4, cardH - 4, 26 * sc);
+        fgCtx.clip();
+        const tintG = fgCtx.createLinearGradient(left, top, left, chartB);
+        tintG.addColorStop(0, up ? (dark ? 'rgba(48,209,88,0.10)' : 'rgba(52,199,89,0.08)') : (dark ? 'rgba(255,69,58,0.10)' : 'rgba(255,59,48,0.08)'));
+        tintG.addColorStop(1, 'rgba(0,0,0,0)');
+        fgCtx.fillStyle = tintG;
+        fgCtx.fillRect(left, top, cardW, cardH);
+        fgCtx.restore();
+
+        // Header: AAPL Apple Inc.
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'alphabetic';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.font = '700 ' + (14 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('AAPL', left + 22 * sc, top + 31 * sc);
+        const symW = fgCtx.measureText('AAPL').width;
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
+        fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('Apple Inc.', left + 22 * sc + symW + 6 * sc, top + 31 * sc);
+
+        // Price readout
+        const dispPrice = scrubT >= 0
+          ? curPrice + (pts[Math.round(scrubT * (pts.length - 1))] - pts[pts.length - 1]) * 12
+          : curPrice;
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.font = '700 ' + (27 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.fillText('$' + dispPrice.toFixed(2), left + 22 * sc, top + 60 * sc);
+
+        // Top-right delta pill
+        const pctStr = (up ? '▲ +' : '▼ ') + curPct.toFixed(2) + '%';
+        fgCtx.font = '700 ' + (11 * sc) + 'px "SF Mono", ui-monospace, monospace';
+        const pillTextW = fgCtx.measureText(pctStr).width;
+        const pW = pillTextW + 18 * sc, pH = 22 * sc;
+        const pX = left + cardW - 22 * sc - pW;
+        const pY = top + 18 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(pX, pY, pW, pH, pH * 0.5);
+        fgCtx.fillStyle = up
+          ? (dark ? 'rgba(48,209,88,0.20)' : 'rgba(52,199,89,0.16)')
+          : (dark ? 'rgba(255,69,58,0.20)' : 'rgba(255,59,48,0.15)');
+        fgCtx.fill();
+        fgCtx.fillStyle = sigColor;
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(pctStr, pX + pW * 0.5, pY + pH * 0.5 + 0.5 * sc);
+
+        // Dollar delta below pill
+        fgCtx.textAlign = 'right';
+        fgCtx.textBaseline = 'alphabetic';
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
+        fgCtx.font = '600 ' + (10.5 * sc) + 'px "SF Mono", ui-monospace, monospace';
+        fgCtx.fillText((curDelta >= 0 ? '+$' : '-$') + Math.abs(curDelta).toFixed(2), left + cardW - 24 * sc, pY + pH + 14 * sc);
+
+        // Sparkline coordinates
+        const coords = pts.map((v, i) => ({
+          x: chartL + (i / (pts.length - 1)) * chartW,
+          y: chartB - v * chartH,
+        }));
+
+        // Area fill under smooth curve
+        const areaGrad = fgCtx.createLinearGradient(0, chartT, 0, chartB);
+        areaGrad.addColorStop(0, up ? 'rgba(52,199,89,0.24)' : 'rgba(255,59,48,0.22)');
+        areaGrad.addColorStop(1, 'rgba(52,199,89,0.0)');
+        fgCtx.beginPath();
+        fgCtx.moveTo(coords[0].x, coords[0].y);
+        for (let i = 0; i < coords.length - 1; i++) {
+          const mx = (coords[i].x + coords[i + 1].x) * 0.5;
+          const my = (coords[i].y + coords[i + 1].y) * 0.5;
+          fgCtx.quadraticCurveTo(coords[i].x, coords[i].y, mx, my);
+        }
+        fgCtx.lineTo(coords[coords.length - 1].x, coords[coords.length - 1].y);
+        fgCtx.lineTo(chartR, chartB);
+        fgCtx.lineTo(chartL, chartB);
+        fgCtx.closePath();
+        fgCtx.fillStyle = areaGrad;
+        fgCtx.fill();
+
+        // Smooth sparkline stroke
+        fgCtx.beginPath();
+        fgCtx.moveTo(coords[0].x, coords[0].y);
+        for (let i = 0; i < coords.length - 1; i++) {
+          const mx = (coords[i].x + coords[i + 1].x) * 0.5;
+          const my = (coords[i].y + coords[i + 1].y) * 0.5;
+          fgCtx.quadraticCurveTo(coords[i].x, coords[i].y, mx, my);
+        }
+        fgCtx.lineTo(coords[coords.length - 1].x, coords[coords.length - 1].y);
+        fgCtx.strokeStyle = sigColor;
+        fgCtx.lineWidth = 2.4 * sc;
+        fgCtx.lineCap = 'round';
+        fgCtx.lineJoin = 'round';
+        fgCtx.stroke();
+
+        // Live endpoint dot (or scrub probe dot)
+        const activePt = scrubT >= 0
+          ? coords[Math.round(scrubT * (coords.length - 1))]
+          : coords[coords.length - 1];
+        if (scrubT >= 0) {
+          fgCtx.beginPath();
+          fgCtx.moveTo(activePt.x, chartT);
+          fgCtx.lineTo(activePt.x, chartB);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)';
+          fgCtx.lineWidth = 1;
+          fgCtx.stroke();
+        }
+        fgCtx.beginPath();
+        fgCtx.arc(activePt.x, activePt.y, 7 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = up ? 'rgba(52,199,89,0.24)' : 'rgba(255,59,48,0.24)';
+        fgCtx.fill();
+        fgCtx.beginPath();
+        fgCtx.arc(activePt.x, activePt.y, 3.2 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = sigColor;
+        fgCtx.fill();
+
+        // Segmented timeframe track border & labels
+        fgCtx.beginPath();
+        fgCtx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(118,118,128,0.07)';
+        fgCtx.fill();
+
+        // Crisp highlight pill frame around sliding WebGL2 lens
+        const pillW = segW - 8 * sc, pillH = barH - 6 * sc;
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.10)';
+        fgCtx.shadowBlur = 10 * sc;
+        fgCtx.shadowOffsetY = 3 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(lensX - pillW * 0.5, barY - pillH * 0.5, pillW, pillH, pillH * 0.5);
+        fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.88)';
+        fgCtx.fill();
+        fgCtx.restore();
+
+        ranges.forEach((r, i) => {
+          const rx = barL + segW * (i + 0.5);
+          const isActive = Math.abs(i - tabPos) < 0.45;
+          fgCtx.fillStyle = isActive
+            ? (dark ? '#ffffff' : '#111114')
+            : (dark ? 'rgba(245,245,247,0.45)' : '#71717a');
+          fgCtx.font = (isActive ? '700 ' : '600 ') + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(r.label, rx, barY + 0.5 * sc);
+        });
+
+        fgCtx.restore();
       });
     `,
   },
@@ -478,192 +597,218 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃双币翻转汇率卡',
     titleEn: 'Dual-Currency Flip Card',
-    summaryZh: '玻璃质感双币实时换算卡（USD ⇄ JPY/CNY），支持 180° 翻转互换与等宽数字顺滑滚动。',
-    summaryEn: 'Glass FX converter swapping USD <-> JPY/CNY with 180° swap spin and rolling tabular digits.',
+    summaryZh: '双层悬浮液态玻璃币种胶囊（USD ⇄ EUR/JPY/CNY），配有中央圆形光学互换镜与 180° 空间对调动效。',
+    summaryEn: 'Twin stacked liquid-glass currency capsules (USD ⇄ EUR/JPY/CNY) with center circular optical swap lens & 180° flip.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'amount', labelZh: '输入金额', labelEn: 'Amount', type: 'range', defaultValue: 420, min: 50, max: 2000, step: 10 },
+      { key: 'amount', labelZh: '输入金额', labelEn: 'Amount', type: 'range', defaultValue: 100, min: 20, max: 2000, step: 10 },
       {
         key: 'pair',
         labelZh: '目标币种',
         labelEn: 'Target Pair',
         type: 'select',
-        defaultValue: 'JPY',
+        defaultValue: 'EUR',
         options: [
+          { value: 'EUR', labelZh: '欧元 EUR', labelEn: 'EUR' },
           { value: 'JPY', labelZh: '日元 JPY', labelEn: 'JPY' },
           { value: 'CNY', labelZh: '人民币 CNY', labelEn: 'CNY' },
-          { value: 'EUR', labelZh: '欧元 EUR', labelEn: 'EUR' },
         ],
       },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.028, min: 0.012, max: 0.06, step: 0.002 },
     ],
-    html: `<canvas id="cv" class="fx-cv"></canvas>`,
-    css: `.fx-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2500);
 
-      const rates = { JPY: 152.4, CNY: 7.24, EUR: 0.92 };
-      const symbols = { USD: '$', JPY: '¥', CNY: '¥', EUR: '€' };
-      const names = { USD: 'US Dollar', JPY: 'Japanese Yen', CNY: 'Chinese Yuan', EUR: 'Euro' };
+      const meta = {
+        USD: { sym: '$', name: 'US Dollar', bgLight: '#dbeeff', bgDark: 'rgba(10,132,255,0.25)', col: '#007aff', colDark: '#38bdf8' },
+        EUR: { sym: '€', name: 'Euro',      bgLight: '#e3e4ff', bgDark: 'rgba(94,92,230,0.28)',  col: '#5856d6', colDark: '#818cf8' },
+        JPY: { sym: '¥', name: 'Japanese Yen', bgLight: '#ffedd5', bgDark: 'rgba(255,159,10,0.25)', col: '#ea580c', colDark: '#fb923c' },
+        CNY: { sym: '¥', name: 'Chinese Yuan', bgLight: '#fee2e2', bgDark: 'rgba(255,69,58,0.25)',  col: '#e11d48', colDark: '#fb7185' },
+      };
+      const rates = { EUR: 0.924, JPY: 152.4, CNY: 7.24 };
 
       let flipped = false;
-      const flipSpring = new FORMA.Spring(0, { stiffness: 220, damping: 20 });
-      const topValSpring = new FORMA.Spring(420, { stiffness: 180, damping: 22 });
-      const botValSpring = new FORMA.Spring(64008, { stiffness: 180, damping: 22 });
-      let lastAutoSwap = 0;
+      const flipSpring = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
+      const amtSpring = new FORMA.Spring(100, { stiffness: 180, damping: 22 });
+      let lastAuto = -0.95;
 
-      function triggerFlip() {
+      canvas.addEventListener('pointerdown', () => {
         flipped = !flipped;
         flipSpring.set(flipped ? 1 : 0);
         idle.markInput();
-      }
-
-      canvas.addEventListener('click', triggerFlip);
-      canvas.addEventListener('pointerdown', () => idle.markInput());
+      });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && elapsed - lastAutoSwap > 2.4) {
-          lastAutoSwap = elapsed;
+        if (idle.idle && elapsed - lastAuto > 1.45) {
+          lastAuto = elapsed;
           flipped = !flipped;
           flipSpring.set(flipped ? 1 : 0);
         }
 
         const f = flipSpring.step(dt);
-        const pair = String(FORMA.params.pair || 'JPY');
-        const rate = rates[pair] || 152.4;
-        const baseAmt = Number(FORMA.params.amount) || 420;
+        const pair = String(FORMA.params.pair || 'EUR');
+        const rate = rates[pair] || 0.924;
+        const targetAmt = Number(FORMA.params.amount) || 100;
+        amtSpring.set(targetAmt);
+        const baseAmt = amtSpring.step(dt);
 
-        const topCode = f < 0.5 ? 'USD' : pair;
-        const botCode = f < 0.5 ? pair : 'USD';
-        const targetTop = f < 0.5 ? baseAmt : baseAmt * rate;
-        const targetBot = f < 0.5 ? baseAmt * rate : baseAmt;
-
-        topValSpring.set(targetTop);
-        botValSpring.set(targetBot);
-        const vTop = topValSpring.step(dt);
-        const vBot = botValSpring.step(dt);
-
-        const cardW = Math.min(388, w * 0.84);
-        const rowH = 92;
-        const gap = 14;
+        const sc = Math.min(w / 560, h / 350, 1.64);
         const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5;
-        const topY = cy - rowH - gap * 0.5;
-        const botY = cy + gap * 0.5;
-        const swapOffset = Math.sin(f * Math.PI) * 14;
+        const cardW = 342 * sc, rowH = 74 * sc, gap = 16 * sc;
+        const slotTop = cy - (rowH + gap) * 0.5;
+        const slotBot = cy + (rowH + gap) * 0.5;
+
+        const floatShift = Math.sin(elapsed * 2.2) * 1.4 * sc;
+        const usdY = FORMA.lerp(slotTop, slotBot, f) + floatShift;
+        const pairY = FORMA.lerp(slotBot, slotTop, f) - floatShift;
+        const swapPulse = Math.sin(FORMA.clamp(f, 0, 1) * Math.PI);
+        const orbR = (23 + swapPulse * 3.5 + Math.sin(elapsed * 2.6) * 0.6) * sc;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070b' : '#eff2f7';
+          ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Decorative ambient gradient
-          const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 220);
-          g.addColorStop(0, dark ? 'rgba(56,189,248,0.18)' : 'rgba(2,132,199,0.11)');
+          // Soft azure/indigo studio light behind twin pills
+          const g = ctx.createRadialGradient(cx, cy, 12 * sc, cx, cy, cardW * 0.65);
+          g.addColorStop(0, dark ? 'rgba(56,189,248,0.18)' : 'rgba(59,130,246,0.11)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, bw, bh);
-
-          function drawRow(y, code, val, badgeCol) {
-            ctx.save();
-            ctx.shadowColor = dark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.08)';
-            ctx.shadowBlur = 22;
-            ctx.shadowOffsetY = 8;
-            ctx.beginPath();
-            ctx.roundRect(left, y, cardW, rowH, 22);
-            ctx.fillStyle = dark ? '#15171d' : '#ffffff';
-            ctx.fill();
-            ctx.restore();
-
-            ctx.beginPath();
-            ctx.roundRect(left, y, cardW, rowH, 22);
-            ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            // Currency badge
-            ctx.beginPath();
-            ctx.arc(left + 36, y + rowH * 0.5, 18, 0, Math.PI * 2);
-            ctx.fillStyle = badgeCol;
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '700 14px -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(symbols[code] || '$', left + 36, y + rowH * 0.5 + 1);
-
-            ctx.textAlign = 'left';
-            ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-            ctx.font = '700 16px -apple-system, sans-serif';
-            ctx.fillText(code, left + 64, y + rowH * 0.5 - 8);
-            ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-            ctx.font = '500 11px -apple-system, sans-serif';
-            ctx.fillText(names[code] || code, left + 64, y + rowH * 0.5 + 10);
-
-            // Amount
-            ctx.textAlign = 'right';
-            ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-            ctx.font = '700 26px "SF Pro Display", -apple-system, sans-serif';
-            const decimals = code === 'JPY' ? 0 : 2;
-            const formatted = val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-            ctx.fillText((symbols[code] || '') + formatted, left + cardW - 22, y + rowH * 0.5 + 1);
-          }
-
-          drawRow(topY + swapOffset, topCode, vTop, topCode === 'USD' ? '#007aff' : '#ff9500');
-          drawRow(botY - swapOffset, botCode, vBot, botCode === 'USD' ? '#007aff' : '#ff9500');
-
-          // Swap icon glyph at center (will be refracted by circular glass lens)
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(f * Math.PI);
-          ctx.strokeStyle = dark ? '#38bdf8' : '#007aff';
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          // Up-down arrows
-          ctx.beginPath();
-          ctx.moveTo(-5, -8); ctx.lineTo(-5, 8);
-          ctx.moveTo(-9, -4); ctx.lineTo(-5, -8); ctx.lineTo(-1, -4);
-          ctx.moveTo(5, 8); ctx.lineTo(5, -8);
-          ctx.moveTo(1, 4); ctx.lineTo(5, 8); ctx.lineTo(9, 4);
-          ctx.stroke();
-          ctx.restore();
-
-          // Live FX rate caption
-          ctx.textAlign = 'center';
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '500 11px "SF Mono", ui-monospace, monospace';
-          ctx.fillText('1 USD = ' + rate.toFixed(2) + ' ' + pair + '  ·  Tap to Flip', cx, botY + rowH + 22);
         });
-
-        const sweepX = cx + Math.sin(elapsed * 1.1) * (cardW * 0.34);
-        const sweepY = f < 0.5 ? (topY + rowH * 0.5) : (botY + rowH * 0.5);
 
         surface.render(
           [
-            { x: cx, y: cy, r: 24 + Math.sin(f * Math.PI) * 5, circle: true },
-            { x: sweepX, y: sweepY, w: 72, h: 36, r: 18, circle: false },
+            { x: cx, y: usdY, w: cardW, h: rowH, r: rowH * 0.42, circle: false },
+            { x: cx, y: pairY, w: cardW, h: rowH, r: rowH * 0.42, circle: false },
+            { x: cx, y: cy, r: orbR, circle: true },
           ],
           {
             time: elapsed,
             dark,
-            smoothK: 0.045,
-            refract: Number(FORMA.params.refract) || 0.048,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.14 : 0.15,
-            accent: '#0284c7',
+            glassDark: false,
+            smoothK: 0.008,
+            bevelWidth: 0.026,
+            refract: Number(FORMA.params.refract) || 0.028,
+            dispersion: 0.0038,
+            blurRadius: 2.2,
+            tintAlpha: dark ? 0.20 : 0.68,
+            accent: '#007aff',
+            glowColor: f > 0.5 ? '#6366f1' : '#3b82f6',
+            glowStrength: 0.28 + swapPulse * 0.14,
           }
         );
+
+        // Crisp foreground typography & badges
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        function drawRowContent(y, code, val, subRight, depthScale) {
+          const m = meta[code] || meta.USD;
+          const left = cx - cardW * 0.5;
+          fgCtx.save();
+          fgCtx.translate(cx, y);
+          fgCtx.scale(depthScale, depthScale);
+          fgCtx.translate(-cx, -y);
+
+          // Circular currency symbol badge
+          const bx = left + 36 * sc;
+          fgCtx.beginPath();
+          fgCtx.arc(bx, y, 18 * sc, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? m.bgDark : m.bgLight;
+          fgCtx.fill();
+          fgCtx.fillStyle = dark ? m.colDark : m.col;
+          fgCtx.font = '700 ' + (15 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(m.sym, bx, y + 0.5 * sc);
+
+          // Code + name
+          fgCtx.textAlign = 'left';
+          fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+          fgCtx.font = '700 ' + (15.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillText(code, left + 65 * sc, y - 8 * sc);
+          fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
+          fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillText(m.name, left + 65 * sc, y + 10 * sc);
+
+          // Right-aligned tabular amount + subtitle
+          const dec = code === 'JPY' ? 0 : 2;
+          const formatted = val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+          fgCtx.textAlign = 'right';
+          fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+          fgCtx.font = '700 ' + (21 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+          fgCtx.fillText(m.sym + formatted, left + cardW - 24 * sc, y - 7 * sc);
+          fgCtx.fillStyle = dark ? '#8e8e93' : '#86868b';
+          fgCtx.font = '500 ' + (10.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillText(subRight, left + cardW - 24 * sc, y + 12 * sc);
+
+          fgCtx.restore();
+        }
+
+        const usdScale = 1 + swapPulse * 0.025;
+        const pairScale = 1 - swapPulse * 0.02;
+        const rateStr = '1 USD = ' + (pair === 'JPY' ? rate.toFixed(1) : rate.toFixed(3)) + ' ' + pair;
+        drawRowContent(pairY, pair, baseAmt * rate, rateStr, pairScale);
+        drawRowContent(usdY, 'USD', baseAmt, f > 0.5 ? 'Converted' : 'You Send', usdScale);
+
+        // Center circular glass swap button rim & crisp rotating ↑↓ icon
+        fgCtx.save();
+        fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.12)';
+        fgCtx.shadowBlur = 14 * sc;
+        fgCtx.shadowOffsetY = 4 * sc;
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, orbR - 1, 0, Math.PI * 2);
+        fgCtx.fillStyle = dark ? 'rgba(34,36,44,0.88)' : 'rgba(255,255,255,0.92)';
+        fgCtx.fill();
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.arc(cx, cy, orbR - 1, 0, Math.PI * 2);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)';
+        fgCtx.lineWidth = 1.5;
+        fgCtx.stroke();
+
+        fgCtx.save();
+        fgCtx.translate(cx, cy);
+        fgCtx.rotate(f * Math.PI);
+        fgCtx.strokeStyle = dark ? '#38bdf8' : '#007aff';
+        fgCtx.lineWidth = 2.1 * sc;
+        fgCtx.lineCap = 'round';
+        fgCtx.lineJoin = 'round';
+        const s = sc;
+        fgCtx.beginPath();
+        fgCtx.moveTo(-4.2 * s, 6.5 * s); fgCtx.lineTo(-4.2 * s, -6.5 * s);
+        fgCtx.moveTo(-7.8 * s, -3.0 * s); fgCtx.lineTo(-4.2 * s, -6.5 * s); fgCtx.lineTo(-0.6 * s, -3.0 * s);
+        fgCtx.moveTo(4.2 * s, -6.5 * s); fgCtx.lineTo(4.2 * s, 6.5 * s);
+        fgCtx.moveTo(0.6 * s, 3.0 * s); fgCtx.lineTo(4.2 * s, 6.5 * s); fgCtx.lineTo(7.8 * s, 3.0 * s);
+        fgCtx.stroke();
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -675,202 +820,237 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃月度预算三环仪表',
     titleEn: 'Monthly Budget Three-Ring Meter',
-    summaryZh: '三层同心磨砂预算圆环，悬停或自动轮播高亮消费分类与剩余额度。',
-    summaryEn: 'Three concentric frosted budget rings highlighting category spend on hover/cycle.',
-    tags: ['液态玻璃', '苹果风'],
+    summaryZh: '悬浮圆形液态玻璃三环预算表盘搭配底部磁吸分类胶囊，分色光晕与圆环高亮随类别切换流畅跃迁。',
+    summaryEn: 'Floating circular liquid-glass three-ring budget dial with sliding category pill & reactive category aura.',
+    tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
-      { key: 'dining', labelZh: '餐饮占比', labelEn: 'Dining %', type: 'range', defaultValue: 78, min: 15, max: 100, step: 1, unit: '%' },
-      { key: 'travel', labelZh: '出行占比', labelEn: 'Travel %', type: 'range', defaultValue: 62, min: 15, max: 100, step: 1, unit: '%' },
-      { key: 'tech', labelZh: '数码占比', labelEn: 'Tech %', type: 'range', defaultValue: 46, min: 15, max: 100, step: 1, unit: '%' },
+      { key: 'dining', labelZh: '餐饮占比', labelEn: 'Dining %', type: 'range', defaultValue: 80, min: 15, max: 100, step: 1, unit: '%' },
+      { key: 'travel', labelZh: '出行占比', labelEn: 'Travel %', type: 'range', defaultValue: 80, min: 15, max: 100, step: 1, unit: '%' },
+      { key: 'tech', labelZh: '数码占比', labelEn: 'Tech %', type: 'range', defaultValue: 58, min: 15, max: 100, step: 1, unit: '%' },
     ],
-    html: `
-      <div class="br-card" id="card">
-        <div class="br-left">
-          <canvas id="ringsCv" width="200" height="200"></canvas>
-          <div class="br-center">
-            <span class="br-pct tabular" id="pctText">78%</span>
-            <span class="br-cat" id="catText">Dining</span>
-          </div>
-        </div>
-        <div class="br-right" id="legend"></div>
-      </div>
-    `,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
-      .br-card {
-        width: min(410px, 88vw);
-        height: min(232px, 76vh);
-        border-radius: 26px;
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.6);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 18px 22px;
-        gap: 16px;
-      }
-      [data-theme="dark"] .br-card {
-        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      }
-      .br-left {
-        position: relative;
-        width: 176px;
-        height: 176px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      #ringsCv { width: 176px; height: 176px; display: block; }
-      .br-center {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-      }
-      .br-pct { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.1; }
-      .br-cat { font-size: 11px; font-weight: 600; color: var(--ink-2); margin-top: 2px; }
-      .br-right {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .br-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 9px 12px;
-        border-radius: 14px;
-        border: 1px solid transparent;
-        background: transparent;
-        cursor: pointer;
-        transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
-      }
-      .br-row.active {
-        background: rgba(120, 120, 128, 0.12);
-        border-color: var(--line-strong);
-        transform: translateX(-3px);
-      }
-      .br-row-l { display: flex; align-items: center; gap: 9px; }
-      .br-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-      .br-name { font-size: 13px; font-weight: 600; color: var(--ink); }
-      .br-sub { font-size: 11px; color: var(--ink-2); }
-      .br-amt { font-size: 13px; font-weight: 700; color: var(--ink); }
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
     `,
     js: `
-      const cv = document.getElementById('ringsCv');
-      const ctx = cv.getContext('2d');
-      const pctText = document.getElementById('pctText');
-      const catText = document.getElementById('catText');
-      const legend = document.getElementById('legend');
-      const card = document.getElementById('card');
-      const idle = FORMA.createIdleController(card, 2600);
+      const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
-      const categories = [
-        { key: 'dining', name: 'Dining', budget: 600, color: '#ff3b30', colorDark: '#ff453a', r: 74 },
-        { key: 'travel', name: 'Travel', budget: 480, color: '#007aff', colorDark: '#0a84ff', r: 57 },
-        { key: 'tech', name: 'Tech', budget: 850, color: '#34c759', colorDark: '#30d158', r: 40 },
+      const cats = [
+        { key: 'dining', name: 'Dining', budget: 600, color: '#ff9500', colorDark: '#ff9f0a', rFrac: 0.80 },
+        { key: 'travel', name: 'Travel', budget: 800, color: '#007aff', colorDark: '#0a84ff', rFrac: 0.68 },
+        { key: 'tech',   name: 'Tech',   budget: 650, color: '#34c759', colorDark: '#30d158', rFrac: 0.56 },
       ];
 
-      let activeIdx = 0;
-      const springs = categories.map((c) => new FORMA.Spring(0, { stiffness: 150, damping: 20 }));
-      const scaleSprings = categories.map((_, i) => new FORMA.Spring(i === 0 ? 1 : 0, { stiffness: 220, damping: 22 }));
-      const rows = [];
+      let activeIdx = 1;
+      const tabSpring = new FORMA.Spring(1, { stiffness: 250, damping: 23 });
+      const spentSpring = new FORMA.Spring(640, { stiffness: 180, damping: 22 });
+      const budgetSpring = new FORMA.Spring(800, { stiffness: 180, damping: 22 });
+      const ringSprings = cats.map((c) => new FORMA.Spring(Number(FORMA.params[c.key]) || 70, { stiffness: 145, damping: 20 }));
+      const hlSprings = cats.map((_, i) => new FORMA.Spring(i === 1 ? 1 : 0, { stiffness: 220, damping: 22 }));
+      let lastAuto = -0.45;
 
-      categories.forEach((c, i) => {
-        const row = document.createElement('div');
-        row.className = 'br-row' + (i === 0 ? ' active' : '');
-        row.innerHTML =
-          '<div class="br-row-l"><span class="br-dot" style="background:' + c.color + '"></span>' +
-          '<div><div class="br-name">' + c.name + '</div><div class="br-sub tabular" data-sub></div></div></div>' +
-          '<div class="br-amt tabular" data-amt></div>';
-        row.addEventListener('pointerenter', () => { activeIdx = i; idle.markInput(); });
-        row.addEventListener('click', () => { activeIdx = i; idle.markInput(); });
-        legend.appendChild(row);
-        rows.push(row);
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const dialR = 104 * sc;
+        const dialY = cy - 30 * sc;
+        const barW = 294 * sc, barH = 44 * sc;
+        const barY = dialY + dialR + 36 * sc;
+        return { sc, cx, cy, dialR, dialY, barW, barH, barY };
+      }
+
+      function selectCat(i) {
+        activeIdx = FORMA.clamp(i, 0, cats.length - 1);
+        tabSpring.set(activeIdx);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const barL = L.cx - L.barW * 0.5;
+        if (e.clientY - rect.top > L.dialY + L.dialR * 0.85) {
+          const i = Math.floor(FORMA.clamp((e.clientX - rect.left - barL) / L.barW, 0, 0.999) * cats.length);
+          selectCat(i);
+        } else {
+          selectCat((activeIdx + 1) % cats.length);
+        }
+        idle.markInput();
       });
+      window.addEventListener('resize', () => surface.resize());
+      FORMA.onUpdate(() => {});
 
-      let lastCycle = 0;
       FORMA.createLoop(({ dt, elapsed }) => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const size = 176;
-        if (cv.width !== size * dpr) { cv.width = size * dpr; cv.height = size * dpr; }
+        surface.resize();
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && elapsed - lastCycle > 1.9) {
-          lastCycle = elapsed;
-          activeIdx = (activeIdx + 1) % categories.length;
+        if (idle.idle && elapsed - lastAuto > 1.25) {
+          lastAuto = elapsed;
+          selectCat((activeIdx + 1) % cats.length);
         }
 
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, size, size);
+        const tabPos = tabSpring.step(dt);
+        const activeCat = cats[activeIdx];
+        const activePct = Number(FORMA.params[activeCat.key]) || 70;
+        spentSpring.set((activePct / 100) * activeCat.budget);
+        budgetSpring.set(activeCat.budget);
+        const dispSpent = spentSpring.step(dt);
+        const dispBudget = budgetSpring.step(dt);
 
-        const cx = size * 0.5, cy = size * 0.5;
-        const breathe = Math.sin(elapsed * 2.1) * 1.4;
+        const L = getLayout(w, h);
+        const { sc, cx, dialR, dialY, barW, barH, barY } = L;
+        const barL = cx - barW * 0.5;
+        const segW = barW / cats.length;
+        const lensX = barL + segW * (tabPos + 0.5);
 
-        categories.forEach((c, i) => {
-          const targetPct = Number(FORMA.params[c.key]) || 50;
-          springs[i].set(targetPct + (i === activeIdx ? breathe : 0));
-          scaleSprings[i].set(i === activeIdx ? 1 : 0);
-          const pct = FORMA.clamp(springs[i].step(dt), 0, 100);
-          const hl = scaleSprings[i].step(dt);
-          const col = dark ? c.colorDark : c.color;
-          const lw = 11.5 + hl * 2.5;
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillRect(0, 0, bw, bh);
 
-          // Track
+          // Soft ambient color wash matching active category
+          const g = ctx.createRadialGradient(cx, dialY, 16 * sc, cx, dialY, dialR * 2.1);
+          g.addColorStop(0, activeCat.color + (dark ? '30' : '1d'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Bottom segmented pill track
+          ctx.save();
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.06)';
+          ctx.shadowBlur = 16 * sc;
+          ctx.shadowOffsetY = 5 * sc;
           ctx.beginPath();
-          ctx.arc(cx, cy, c.r, 0, Math.PI * 2);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
-          ctx.lineWidth = lw;
-          ctx.stroke();
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : '#f2f3f7';
+          ctx.fill();
+          ctx.restore();
+        });
+
+        const stretch = 1 + Math.min(Math.abs(tabSpring.velocity) * 0.025, 0.22);
+        surface.render(
+          [
+            { x: cx, y: dialY, r: dialR, circle: true },
+            { x: lensX, y: barY, w: segW - 8 * sc, h: barH - 8 * sc, r: (barH - 8 * sc) * 0.5, stretchX: stretch, circle: false },
+          ],
+          {
+            time: elapsed,
+            dark,
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.026,
+            refract: 0.026,
+            dispersion: 0.0036,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.22 : 0.72,
+            accent: activeCat.color,
+            glowColor: activeCat.color,
+            glowStrength: 0.38,
+          }
+        );
+
+        // Foreground concentric precision rings & crisp labels
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const breathe = Math.sin(elapsed * 2.2) * 1.2;
+        cats.forEach((c, i) => {
+          const targetPct = Number(FORMA.params[c.key]) || 60;
+          ringSprings[i].set(targetPct + (i === activeIdx ? breathe : 0));
+          hlSprings[i].set(i === activeIdx ? 1 : 0);
+          const pct = FORMA.clamp(ringSprings[i].step(dt), 4, 100);
+          const hl = hlSprings[i].step(dt);
+          const r = dialR * c.rFrac;
+          const lw = (7.2 + hl * 1.8) * sc;
+          const col = dark ? c.colorDark : c.color;
+
+          // Recessed track ring
+          fgCtx.beginPath();
+          fgCtx.arc(cx, dialY, r, 0, Math.PI * 2);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+          fgCtx.lineWidth = lw;
+          fgCtx.stroke();
 
           // Active arc
           const startA = -Math.PI * 0.5;
           const endA = startA + (pct / 100) * Math.PI * 2;
-          ctx.save();
-          if (hl > 0.2) {
-            ctx.shadowColor = col;
-            ctx.shadowBlur = 12 * hl;
+          fgCtx.save();
+          if (hl > 0.15) {
+            fgCtx.shadowColor = col;
+            fgCtx.shadowBlur = 12 * sc * hl;
           }
-          ctx.beginPath();
-          ctx.arc(cx, cy, c.r, startA, endA);
-          ctx.strokeStyle = col;
-          ctx.globalAlpha = 0.48 + hl * 0.52;
-          ctx.lineWidth = lw;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-          ctx.restore();
-
-          // End cap specular dot
-          const ex = cx + Math.cos(endA) * c.r;
-          const ey = cy + Math.sin(endA) * c.r;
-          ctx.beginPath();
-          ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          ctx.fill();
-
-          // Update row DOM
-          const spent = Math.round((targetPct / 100) * c.budget);
-          rows[i].classList.toggle('active', i === activeIdx);
-          rows[i].querySelector('[data-sub]').textContent = Math.round(targetPct) + '% of $' + c.budget;
-          rows[i].querySelector('[data-amt]').textContent = '$' + spent;
+          fgCtx.beginPath();
+          fgCtx.arc(cx, dialY, r, startA, endA);
+          fgCtx.strokeStyle = col;
+          fgCtx.globalAlpha = 0.34 + hl * 0.66;
+          fgCtx.lineWidth = lw;
+          fgCtx.lineCap = 'round';
+          fgCtx.stroke();
+          fgCtx.restore();
         });
 
-        ctx.restore();
-        const activeCat = categories[activeIdx];
-        const activePct = Math.round(Number(FORMA.params[activeCat.key]) || 50);
-        pctText.textContent = activePct + '%';
-        catText.textContent = activeCat.name;
+        // Center dial readout
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.font = '700 ' + (23 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.fillText('$' + Math.round(dispSpent), cx, dialY - 12 * sc);
+
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
+        fgCtx.font = '500 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('/ $' + Math.round(dispBudget), cx, dialY + 8 * sc);
+
+        const activeCol = dark ? activeCat.colorDark : activeCat.color;
+        fgCtx.font = '600 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        const catW = fgCtx.measureText(activeCat.name).width;
+        const dotX = cx - catW * 0.5 - 6 * sc;
+        fgCtx.beginPath();
+        fgCtx.arc(dotX, dialY + 25 * sc, 2.8 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = activeCol;
+        fgCtx.fill();
+        fgCtx.fillStyle = activeCol;
+        fgCtx.textAlign = 'left';
+        fgCtx.fillText(activeCat.name, dotX + 6 * sc, dialY + 25.5 * sc);
+
+        // Bottom pill track hairline + labels
+        fgCtx.beginPath();
+        fgCtx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+        fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.06)';
+        fgCtx.lineWidth = 1;
+        fgCtx.stroke();
+
+        cats.forEach((c, i) => {
+          const rx = barL + segW * (i + 0.5);
+          const isActive = Math.abs(i - tabPos) < 0.45;
+          const col = dark ? c.colorDark : c.color;
+          fgCtx.font = (isActive ? '700 ' : '500 ') + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          const tw = fgCtx.measureText(c.name).width;
+          const totalW = tw + 11 * sc;
+          const sx = rx - totalW * 0.5;
+          fgCtx.beginPath();
+          fgCtx.arc(sx + 3 * sc, barY, 3 * sc, 0, Math.PI * 2);
+          fgCtx.fillStyle = col;
+          fgCtx.fill();
+          fgCtx.fillStyle = isActive ? (dark ? '#ffffff' : '#111114') : (dark ? '#8e8e93' : '#71717a');
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(c.name, sx + 10 * sc, barY + 0.5 * sc);
+        });
+
+        fgCtx.restore();
       });
     `,
   },
@@ -882,169 +1062,314 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果零钱液态玻璃金额步进与发送胶囊',
     titleEn: 'Apple Cash Amount Stepper & Send Pill',
-    summaryZh: 'Apple Cash 交互式金额步进器搭配等宽滚动数字，点击后液态融合形变为已发送确认胶囊。',
-    summaryEn: 'Interactive $ stepper with rolling digits and morphing Pay/Sent confirmation glass pill.',
+    summaryZh: '极简 Apple Cash 液态玻璃步进卡片，配备机械垂直翻滚金额数字、圆玻步进键与黑曜石高光发送胶囊。',
+    summaryEn: 'Minimalist Apple Cash liquid-glass card with vertical rolling odometer amount, frosted circular steppers & obsidian sheen send pill.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'Apple Pay'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'step', labelZh: '步进面额', labelEn: 'Step Increment', type: 'range', defaultValue: 10, min: 5, max: 50, step: 5, unit: '$' },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'step', labelZh: '步进面额', labelEn: 'Step Increment', type: 'range', defaultValue: 5, min: 1, max: 25, step: 1, unit: '$' },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.028, min: 0.012, max: 0.06, step: 0.002 },
+      { key: 'accent', labelZh: '确认强调色', labelEn: 'Confirm Color', type: 'color', defaultValue: '#34c759' },
     ],
-    html: `<canvas id="cv" class="cash-cv"></canvas>`,
-    css: `.cash-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2800);
+      const idle = FORMA.createIdleController(canvas, 2600);
 
-      let amount = 120;
+      let amount = 25;
       let sent = false;
-      const amtSpring = new FORMA.Spring(120, { stiffness: 220, damping: 22 });
-      const morphSpring = new FORMA.Spring(0, { stiffness: 190, damping: 20 });
-      const pulseSpring = new FORMA.Spring(0, { stiffness: 320, damping: 18 });
-      let lastAuto = 0;
-      let phase = 0;
+      const amtSpring = new FORMA.Spring(25, { stiffness: 170, damping: 21 });
+      const minusScale = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
+      const plusScale = new FORMA.Spring(1, { stiffness: 360, damping: 18 });
+      const sendSpring = new FORMA.Spring(0, { stiffness: 210, damping: 22 });
+      let sheenT = -1;
+      let lastAuto = -0.45;
+      let autoPhase = 0;
+      const autoSeq = [25, 34, 38, 50];
 
-      canvas.addEventListener('click', (e) => {
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const cardW = 304 * sc, cardH = 172 * sc;
+        const stepY = cy - 6 * sc;
+        const btnOff = 98 * sc, btnR = 20 * sc;
+        const pillW = cardW - 44 * sc, pillH = 40 * sc;
+        const pillY = cy + cardH * 0.5 - 32 * sc;
+        return { sc, cx, cy, cardW, cardH, stepY, btnOff, btnR, pillW, pillH, pillY };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const step = Number(FORMA.params.step) || 10;
+        const L = getLayout(rect.width, rect.height);
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const step = Number(FORMA.params.step) || 5;
         idle.markInput();
-        if (y < rect.height * 0.56) {
-          sent = false;
-          morphSpring.set(0);
-          if (x < rect.width * 0.5) amount = Math.max(10, amount - step);
-          else amount = Math.min(990, amount + step);
-          amtSpring.set(amount);
-          pulseSpring.impulse(12);
-        } else {
+
+        if (y > L.pillY - L.pillH * 0.6) {
           sent = !sent;
-          morphSpring.set(sent ? 1 : 0);
+          sendSpring.set(sent ? 1 : 0);
+          sheenT = 0;
+        } else if (x < L.cx) {
+          sent = false; sendSpring.set(0);
+          amount = Math.max(5, amount - step);
+          amtSpring.set(amount);
+          minusScale.impulse(-3.2);
+        } else {
+          sent = false; sendSpring.set(0);
+          amount = Math.min(995, amount + step);
+          amtSpring.set(amount);
+          plusScale.impulse(-3.2);
         }
       });
-
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
+        const confirmCol = String(FORMA.params.accent || '#34c759');
 
-        if (idle.idle && elapsed - lastAuto > 1.7) {
+        if (idle.idle && elapsed - lastAuto > 1.05) {
           lastAuto = elapsed;
-          phase = (phase + 1) % 4;
-          const step = Number(FORMA.params.step) || 10;
-          if (phase === 0) { sent = false; morphSpring.set(0); amount = 120; amtSpring.set(amount); }
-          else if (phase === 1) { amount += step; amtSpring.set(amount); pulseSpring.impulse(10); }
-          else if (phase === 2) { sent = true; morphSpring.set(1); }
-          else { sent = false; morphSpring.set(0); }
+          autoPhase = (autoPhase + 1) % 6;
+          if (autoPhase < autoSeq.length) {
+            sent = false;
+            sendSpring.set(0);
+            amount = autoSeq[autoPhase];
+            amtSpring.set(amount);
+            if (autoPhase > 0) plusScale.impulse(-2.8);
+          } else if (autoPhase === 4) {
+            sheenT = 0;
+            sent = true;
+            sendSpring.set(1);
+          } else {
+            sent = false;
+            sendSpring.set(0);
+            amount = 25;
+            amtSpring.set(amount);
+          }
         }
 
-        const curAmt = amtSpring.step(dt);
-        const m = morphSpring.step(dt);
-        const pulse = pulseSpring.step(dt);
+        if (sheenT >= 0) {
+          sheenT += dt * 1.45;
+          if (sheenT > 1.4) sheenT = -1;
+        }
 
-        const cx = w * 0.5, cy = h * 0.5;
-        const cardW = Math.min(360, w * 0.82);
-        const cardH = Math.min(238, h * 0.80);
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const stepY = top + 96;
-        const pillY = top + cardH - 52;
-        const pillW = FORMA.lerp(220, 152, m);
+        const curAmt = Math.max(0, amtSpring.step(dt));
+        const mSc = minusScale.step(dt);
+        const pSc = plusScale.step(dt);
+        const sM = sendSpring.step(dt);
+
+        const L = getLayout(w, h);
+        const { sc, cx, cy, cardW, cardH, stepY, btnOff, btnR, pillW, pillH, pillY } = L;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#050609' : '#eff2f7';
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
-
-          // Card base
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 12;
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.fillStyle = dark ? '#14151a' : '#ffffff';
-          ctx.fill();
-          ctx.restore();
-
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          // Apple Cash header
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '600 12px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('Apple Cash  ·  To Maya Lin', cx, top + 30);
-
-          // Minus & Plus circles
-          const btnOff = 114;
-          [-1, 1].forEach((dir) => {
-            const bx = cx + dir * btnOff;
-            ctx.beginPath();
-            ctx.arc(bx, stepY, 20, 0, Math.PI * 2);
-            ctx.fillStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(120,120,128,0.11)';
-            ctx.fill();
-            ctx.strokeStyle = dark ? '#f5f5f7' : '#111111';
-            ctx.lineWidth = 2.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(bx - 6, stepY); ctx.lineTo(bx + 6, stepY);
-            if (dir > 0) { ctx.moveTo(bx, stepY - 6); ctx.lineTo(bx, stepY + 6); }
-            ctx.stroke();
-          });
-
-          // Rolling dollar amount
-          ctx.save();
-          const sc = 1 + Math.abs(pulse) * 0.012;
-          ctx.translate(cx, stepY);
-          ctx.scale(sc, sc);
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 44px "SF Pro Display", -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('$' + Math.round(curAmt), 0, 2);
-          ctx.restore();
-
-          // Pill background
-          const pillCol = m > 0.5 ? (dark ? '#30d158' : '#28cd41') : accent;
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, pillY - 23, pillW, 46, 23);
-          ctx.fillStyle = pillCol;
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 15px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(m > 0.5 ? '✓  Sent $' + Math.round(curAmt) : 'Send with Apple Cash', cx, pillY + 1);
         });
 
-        const dropProgress = Math.sin(m * Math.PI);
-        const lenses = [
-          { x: cx, y: pillY, w: pillW + 8, h: 50, r: 25, stretchX: 1 + dropProgress * 0.14, circle: false },
-          { x: cx + Math.sin(elapsed * 1.4) * 54 * (1 - m), y: FORMA.lerp(stepY, pillY, m), r: 16 + dropProgress * 8, circle: true },
-        ];
+        surface.render(
+          [
+            { x: cx, y: cy, w: cardW, h: cardH, r: 28 * sc, circle: false },
+            { x: cx - btnOff, y: stepY, r: btnR * FORMA.clamp(mSc, 0.85, 1.12), circle: true },
+            { x: cx + btnOff, y: stepY, r: btnR * FORMA.clamp(pSc, 0.85, 1.12), circle: true },
+          ],
+          {
+            time: elapsed,
+            dark,
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.026,
+            refract: Number(FORMA.params.refract) || 0.028,
+            dispersion: 0.0035,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.22 : 0.72,
+            accent: sM > 0.5 ? confirmCol : '#64748b',
+            glowColor: sM > 0.5 ? confirmCol : '#94a3b8',
+            glowStrength: 0.28 + sM * 0.22,
+          }
+        );
 
-        surface.render(lenses, {
-          time: elapsed,
-          dark,
-          smoothK: 0.055,
-          refract: Number(FORMA.params.refract) || 0.048,
-          dispersion: 0.009,
-          tintAlpha: dark ? 0.14 : 0.13,
-          accent: m > 0.5 ? '#34c759' : accent,
+        // Foreground crisp UI
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        const top = cy - cardH * 0.5;
+
+        // Top Apple Cash badge + label (turns emerald green when Sent)
+        const headY = top + 25 * sc;
+        fgCtx.fillStyle = sM > 0.5 ? confirmCol : (dark ? '#f5f5f7' : '#18181b');
+        fgCtx.beginPath();
+        fgCtx.roundRect(cx - 44 * sc, headY - 6.5 * sc, 15 * sc, 12 * sc, 3 * sc);
+        fgCtx.fill();
+        fgCtx.fillStyle = sM > 0.5 ? '#ffffff' : (dark ? '#111114' : '#ffffff');
+        fgCtx.font = '700 ' + (7.5 * sc) + 'px -apple-system, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('$', cx - 36.5 * sc, headY - 0.2 * sc);
+
+        fgCtx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
+        fgCtx.font = '600 ' + (11 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'left';
+        fgCtx.fillText('Apple Cash', cx - 24 * sc, headY);
+
+        // Circular − / + buttons with crisp subtle inner glass shell
+        [[-1, mSc], [1, pSc]].forEach(([dir, bs]) => {
+          const bx = cx + dir * btnOff;
+          const r = btnR * FORMA.clamp(bs, 0.85, 1.12);
+          fgCtx.save();
+          fgCtx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
+          fgCtx.shadowBlur = 10 * sc;
+          fgCtx.shadowOffsetY = 3 * sc;
+          fgCtx.beginPath();
+          fgCtx.arc(bx, stepY, r, 0, Math.PI * 2);
+          fgCtx.fillStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.88)';
+          fgCtx.fill();
+          fgCtx.restore();
+
+          fgCtx.beginPath();
+          fgCtx.arc(bx, stepY, r, 0, Math.PI * 2);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.07)';
+          fgCtx.lineWidth = 1;
+          fgCtx.stroke();
+
+          fgCtx.strokeStyle = dark ? '#f5f5f7' : '#27272a';
+          fgCtx.lineWidth = 2.1 * sc;
+          fgCtx.lineCap = 'round';
+          fgCtx.beginPath();
+          fgCtx.moveTo(bx - 5.5 * sc, stepY); fgCtx.lineTo(bx + 5.5 * sc, stepY);
+          if (dir > 0) {
+            fgCtx.moveTo(bx, stepY - 5.5 * sc); fgCtx.lineTo(bx, stepY + 5.5 * sc);
+          }
+          fgCtx.stroke();
         });
+
+        // True vertical mechanical odometer digits for amount
+        const floorVal = Math.floor(curAmt);
+        const frac = curAmt - floorVal;
+        const s0 = String(floorVal);
+        const s1 = String(floorVal + 1);
+        const maxLen = Math.max(s0.length, s1.length);
+        const p0 = s0.padStart(maxLen, ' ');
+        const p1 = s1.padStart(maxLen, ' ');
+
+        const digitW = 22 * sc;
+        const reelH = 44 * sc;
+        const totalNumW = maxLen * digitW;
+        const startNumX = cx - totalNumW * 0.5 + 8 * sc;
+
+        // Subtle muted $ prefix
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#9ca3af';
+        fgCtx.font = '600 ' + (23 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.textAlign = 'right';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText('$', startNumX - 4 * sc, stepY - 2 * sc);
+
+        // Clipped digit reels
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.rect(startNumX - 4 * sc, stepY - reelH * 0.5, totalNumW + 8 * sc, reelH);
+        fgCtx.clip();
+
+        fgCtx.font = '700 ' + (38 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+
+        for (let i = 0; i < maxLen; i++) {
+          const dx = startNumX + (i + 0.5) * digitW;
+          const c0 = p0[i], c1 = p1[i];
+          if (c0 === c1) {
+            fgCtx.fillText(c0, dx, stepY + 1 * sc);
+          } else {
+            const off = frac * reelH;
+            fgCtx.globalAlpha = 1 - frac * 0.65;
+            fgCtx.fillText(c0, dx, stepY + 1 * sc - off);
+            fgCtx.globalAlpha = 0.35 + frac * 0.65;
+            fgCtx.fillText(c1, dx, stepY + 1 * sc + reelH - off);
+            fgCtx.globalAlpha = 1;
+          }
+        }
+        fgCtx.restore();
+
+        // Bottom Obsidian Hardware Glass Action Pill
+        const pL = cx - pillW * 0.5, pT = pillY - pillH * 0.5;
+        fgCtx.save();
+        fgCtx.shadowColor = sM > 0.5 ? (confirmCol + '55') : 'rgba(0,0,0,0.28)';
+        fgCtx.shadowBlur = 16 * sc;
+        fgCtx.shadowOffsetY = 6 * sc;
+        fgCtx.beginPath();
+        fgCtx.roundRect(pL, pT, pillW, pillH, pillH * 0.5);
+        if (sM > 0.5) {
+          const gBtn = fgCtx.createLinearGradient(0, pT, 0, pT + pillH);
+          gBtn.addColorStop(0, '#34d366');
+          gBtn.addColorStop(1, '#1fa647');
+          fgCtx.fillStyle = gBtn;
+        } else {
+          const gBtn = fgCtx.createLinearGradient(0, pT, 0, pT + pillH);
+          gBtn.addColorStop(0, '#2c2e35');
+          gBtn.addColorStop(0.45, '#17181d');
+          gBtn.addColorStop(1, '#0b0c10');
+          fgCtx.fillStyle = gBtn;
+        }
+        fgCtx.fill();
+        fgCtx.restore();
+
+        // Top specular rim + animated liquid metallic sheen sweep inside obsidian pill
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.roundRect(pL, pT, pillW, pillH, pillH * 0.5);
+        fgCtx.clip();
+
+        if (sheenT >= 0) {
+          const sx = pL + (sheenT - 0.2) * pillW;
+          const sg = fgCtx.createLinearGradient(sx - 55 * sc, pT, sx + 55 * sc, pT + pillH);
+          sg.addColorStop(0, 'rgba(255,255,255,0)');
+          sg.addColorStop(0.5, 'rgba(255,255,255,0.34)');
+          sg.addColorStop(1, 'rgba(255,255,255,0)');
+          fgCtx.fillStyle = sg;
+          fgCtx.fillRect(pL, pT, pillW, pillH);
+        }
+
+        // Crisp top specular highlight line
+        const rimG = fgCtx.createLinearGradient(0, pT, 0, pT + 14 * sc);
+        rimG.addColorStop(0, 'rgba(255,255,255,0.32)');
+        rimG.addColorStop(1, 'rgba(255,255,255,0)');
+        fgCtx.fillStyle = rimG;
+        fgCtx.fillRect(pL, pT, pillW, 12 * sc);
+        fgCtx.restore();
+
+        fgCtx.beginPath();
+        fgCtx.roundRect(pL + 0.5, pT + 0.5, pillW - 1, pillH - 1, pillH * 0.5);
+        fgCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+        fgCtx.lineWidth = 1;
+        fgCtx.stroke();
+
+        // Action pill label
+        fgCtx.fillStyle = '#ffffff';
+        fgCtx.font = '600 ' + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(sM > 0.5 ? '✓  Sent $' + Math.round(curAmt) : 'Send $' + Math.round(curAmt), cx, pillY + 0.5 * sc);
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1056,40 +1381,63 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果提醒事项优先级旗标选择器',
     titleEn: 'Reminders Priority Flag Selector',
-    summaryZh: '磨砂分段优先级选择器（None / ! / !! / !!!），配备分色物理折射液态玻璃滑块弹跳。',
-    summaryEn: 'Frosted segmented flag bar (None / ! / !! / !!!) with color-coded refractive glass lens bounce.',
+    summaryZh: '悬浮液态玻璃分段旗标栏（None / ! / !! / !!!）搭配底部旗标状态胶囊与分色漫射环境光晕。',
+    summaryEn: 'Floating liquid-glass priority bar (None / ! / !! / !!!) paired with a live colored flag pill & reactive ambient aura.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 310, min: 150, max: 460, step: 10 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.06, step: 0.002 },
+      { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 290, min: 150, max: 460, step: 10 },
     ],
-    html: `<canvas id="cv" class="flag-cv"></canvas>`,
-    css: `.flag-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
       const idle = FORMA.createIdleController(canvas, 2400);
 
       const opts = [
-        { label: 'None', name: 'Standard', color: '#8e8e93' },
-        { label: '!', name: 'Low Priority', color: '#007aff' },
-        { label: '!!', name: 'Medium Priority', color: '#ff9500' },
-        { label: '!!!', name: 'High Priority', color: '#ff3b30' },
+        { label: 'None', name: 'No Priority',     color: '#71717a', glow: '#94a3b8' },
+        { label: '!',    name: 'Low Priority',    color: '#007aff', glow: '#3b82f6' },
+        { label: '!!',   name: 'Medium Priority', color: '#ff9500', glow: '#f59e0b' },
+        { label: '!!!',  name: 'High Priority',   color: '#ff3b30', glow: '#ef4444' },
       ];
-      let sel = 2;
-      const posSpring = new FORMA.Spring(2, { stiffness: 310, damping: 22 });
-      let lastAuto = 0;
+      const seq = [3, 1, 2, 0];
+      let seqIdx = 0;
+      let sel = 3;
+      const posSpring = new FORMA.Spring(3, { stiffness: 290, damping: 22 });
+      const badgePop = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
+      let lastAuto = -0.45;
+
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const barW = 368 * sc, barH = 66 * sc;
+        const barY = cy - 26 * sc;
+        const pillW = 192 * sc, pillH = 44 * sc;
+        const pillY = barY + barH * 0.5 + 38 * sc;
+        return { sc, cx, cy, barW, barH, barY, pillW, pillH, pillY };
+      }
 
       function pickFromEvent(e) {
         const rect = canvas.getBoundingClientRect();
-        const barW = Math.min(364, rect.width * 0.8);
-        const left = (rect.width - barW) * 0.5;
-        const idx = Math.floor(FORMA.clamp((e.clientX - rect.left - left) / barW, 0, 0.999) * opts.length);
-        sel = idx;
-        posSpring.set(sel);
+        const L = getLayout(rect.width, rect.height);
+        const barL = L.cx - L.barW * 0.5;
+        const idx = Math.floor(FORMA.clamp((e.clientX - rect.left - barL) / L.barW, 0, 0.999) * opts.length);
+        if (idx !== sel) {
+          sel = idx;
+          posSpring.set(sel);
+          badgePop.impulse(1.8);
+        }
         idle.markInput();
       }
 
@@ -1097,110 +1445,147 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0) pickFromEvent(e); });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(({ params }) => {
-        posSpring.stiffness = Number(params.stiffness) || 310;
+        posSpring.stiffness = Number(params.stiffness) || 290;
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && elapsed - lastAuto > 1.55) {
+        if (idle.idle && elapsed - lastAuto > 1.2) {
           lastAuto = elapsed;
-          sel = (sel + 1) % opts.length;
+          seqIdx = (seqIdx + 1) % seq.length;
+          sel = seq[seqIdx];
           posSpring.set(sel);
+          badgePop.impulse(1.6);
         }
 
         const p = posSpring.step(dt);
-        const active = opts[Math.round(FORMA.clamp(p, 0, 3))];
+        const bPop = FORMA.clamp(badgePop.step(dt), 0.92, 1.12);
+        const activeIdx = Math.round(FORMA.clamp(p, 0, 3));
+        const active = opts[activeIdx];
 
-        const cardW = Math.min(404, w * 0.86);
-        const cardH = Math.min(182, h * 0.62);
-        const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const barW = cardW - 40;
-        const barH = 54;
+        const L = getLayout(w, h);
+        const { sc, cx, cy, barW, barH, barY, pillW, pillH, pillY } = L;
         const barL = cx - barW * 0.5;
-        const barY = top + cardH - 52;
         const segW = barW / opts.length;
+        const lensX = barL + segW * (p + 0.5);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070a' : '#f1f3f8';
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Card
+          // Rich reactive colored ambient aura radiating softly behind the pills
+          const g = ctx.createRadialGradient(cx, cy - 6 * sc, 16 * sc, cx, cy, barW * 0.68);
+          g.addColorStop(0, active.glow + (dark ? '34' : '22'));
+          g.addColorStop(0.55, active.glow + (dark ? '14' : '0c'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Track container glass base
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 26;
-          ctx.shadowOffsetY = 10;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.46)' : 'rgba(15,23,42,0.08)';
+          ctx.shadowBlur = 22 * sc;
+          ctx.shadowOffsetY = 8 * sc;
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.fillStyle = dark ? '#14151a' : '#ffffff';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.72)';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 24);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.95)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          // Reminder task preview
-          ctx.beginPath();
-          ctx.arc(left + 32, top + 40, 9, 0, Math.PI * 2);
-          ctx.strokeStyle = active.color;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '600 15px -apple-system, sans-serif';
-          ctx.fillText('Finalize Liquid Glass Spec', left + 52, top + 34);
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '500 12px -apple-system, sans-serif';
-          ctx.fillText('Today · 16:00  ·  ' + active.name, left + 52, top + 53);
-
-          // Priority badge pill top right
-          ctx.beginPath();
-          ctx.roundRect(left + cardW - 64, top + 28, 42, 24, 12);
-          ctx.fillStyle = active.color + '24';
-          ctx.fill();
-          ctx.fillStyle = active.color;
-          ctx.font = '700 12px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(active.label === 'None' ? '—' : active.label, left + cardW - 43, top + 40.5);
-
-          // Segmented track
-          ctx.beginPath();
-          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, 18);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(118,118,128,0.11)';
-          ctx.fill();
-
+          // Inactive labels baked so sliding lens refracts them
           opts.forEach((o, i) => {
+            if (Math.abs(i - p) < 0.42) return;
             const ox = barL + segW * (i + 0.5);
-            const isSel = Math.abs(i - p) < 0.45;
-            ctx.fillStyle = isSel ? o.color : (dark ? 'rgba(245,245,247,0.52)' : 'rgba(17,17,17,0.48)');
-            ctx.font = (isSel ? '700 15px' : '600 13px') + ' -apple-system, sans-serif';
+            ctx.fillStyle = dark ? 'rgba(245,245,247,0.48)' : '#71717a';
+            ctx.font = (i === 0 ? '600 ' + (14 * sc) : '700 ' + (20 * sc)) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(o.label, ox, barY + 1);
+            ctx.fillText(o.label, ox, barY + 1 * sc);
           });
         });
 
-        const lensX = barL + segW * (p + 0.5);
-        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.025, 0.25);
-
+        const stretch = 1 + Math.min(Math.abs(posSpring.velocity) * 0.025, 0.24);
         surface.render(
-          [{ x: lensX, y: barY, w: segW - 6, h: barH - 8, r: 14, stretchX: stretch, circle: false }],
+          [
+            { x: lensX, y: barY, w: segW - 12 * sc, h: barH - 12 * sc, r: (barH - 12 * sc) * 0.5, stretchX: stretch, circle: false },
+            { x: cx, y: pillY, w: pillW * bPop, h: pillH * bPop, r: pillH * 0.5 * bPop, circle: false },
+          ],
           {
             time: elapsed,
             dark,
-            refract: Number(FORMA.params.refract) || 0.048,
-            dispersion: 0.01,
-            tintAlpha: dark ? 0.14 : 0.13,
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.028,
+            refract: Number(FORMA.params.refract) || 0.03,
+            dispersion: 0.0042,
+            blurRadius: 2.0,
+            tintAlpha: dark ? 0.22 : 0.72,
             accent: active.color,
+            glowColor: active.glow,
+            glowStrength: 0.55,
           }
         );
+
+        // Foreground active label & bottom flag status pill content
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Active symbol inside floating lens
+        const activeOx = barL + segW * (activeIdx + 0.5);
+        fgCtx.fillStyle = active.color;
+        fgCtx.font = (activeIdx === 0 ? '700 ' + (14.5 * sc) : '700 ' + (21 * sc)) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(active.label, activeOx, barY + 1 * sc);
+
+        // Bottom pill flag icon + priority name
+        fgCtx.save();
+        fgCtx.translate(cx, pillY);
+        fgCtx.scale(bPop, bPop);
+        fgCtx.font = '600 ' + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        const tw = fgCtx.measureText(active.name).width;
+        const totalW = tw + 22 * sc;
+        const fx = -totalW * 0.5;
+
+        // Crisp SF-style flag glyph
+        fgCtx.strokeStyle = active.color;
+        fgCtx.fillStyle = active.color;
+        fgCtx.lineWidth = 1.8 * sc;
+        fgCtx.lineCap = 'round';
+        fgCtx.beginPath();
+        fgCtx.moveTo(fx + 2 * sc, -6.5 * sc);
+        fgCtx.lineTo(fx + 2 * sc, 7.2 * sc);
+        fgCtx.stroke();
+
+        fgCtx.beginPath();
+        fgCtx.moveTo(fx + 2.5 * sc, -6.2 * sc);
+        fgCtx.lineTo(fx + 12.5 * sc, -6.2 * sc);
+        fgCtx.lineTo(fx + 10.5 * sc, -2.0 * sc);
+        fgCtx.lineTo(fx + 12.5 * sc, 2.2 * sc);
+        fgCtx.lineTo(fx + 2.5 * sc, 2.2 * sc);
+        fgCtx.closePath();
+        fgCtx.fill();
+
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#18181b';
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(active.name, fx + 20 * sc, 0.5 * sc);
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1212,154 +1597,254 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃标签气泡群',
     titleEn: 'Tag Filter Bubble Cluster',
-    summaryZh: '有机排布的多选磨砂玻璃标签气泡群，点击触发弹簧缩放与激活态折射高光填充。',
-    summaryEn: 'Organic multi-select frosted pill cluster with spring scale & active refractive glass fill.',
-    tags: ['液态玻璃', '苹果风'],
+    summaryZh: '悬浮磨砂托盘内的 2×2 液态玻璃标签气泡，支持多选切换、冰蓝折射激活态与圆形数量徽章。',
+    summaryEn: '2×2 floating liquid-glass tag bubble cluster inside a frosted tray with ice-blue refractive selection & count badges.',
+    tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
       { key: 'stiffness', labelZh: '弹簧刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 290, min: 150, max: 450, step: 10 },
       { key: 'accent', labelZh: '激活强调色', labelEn: 'Active Accent', type: 'color', defaultValue: '#007aff' },
     ],
-    html: `
-      <div class="tb-wrap" id="wrap">
-        <div class="tb-head">
-          <span class="tb-title">Filter Topics</span>
-          <span class="tb-count tabular" id="cnt">3 selected</span>
-        </div>
-        <div class="tb-grid" id="grid"></div>
-      </div>
-    `,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
-      .tb-wrap {
-        width: min(426px, 90vw);
-        padding: 20px 22px 22px;
-        border-radius: 26px;
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(20px) saturate(160%);
-        -webkit-backdrop-filter: blur(20px) saturate(160%);
-        box-shadow: 0 18px 42px rgba(15,23,42,0.09), inset 0 1px 0 rgba(255,255,255,0.65);
-      }
-      [data-theme="dark"] .tb-wrap {
-        box-shadow: 0 22px 46px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      }
-      .tb-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 14px;
-      }
-      .tb-title { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
-      .tb-count { font-size: 12px; font-weight: 600; color: var(--accent); }
-      .tb-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 9px;
-      }
-      .tb-pill {
-        position: relative;
-        padding: 9px 14px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ink);
-        background: rgba(120, 120, 128, 0.10);
-        border: 1px solid var(--line);
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        will-change: transform;
-        transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-      }
-      .tb-pill.on {
-        background: var(--accent);
-        color: #ffffff;
-        border-color: rgba(255,255,255,0.45);
-        box-shadow: 0 8px 20px -4px rgba(0, 122, 255, 0.42), inset 0 1.5px 1px rgba(255,255,255,0.55);
-      }
-      .tb-check {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 9px;
-        background: rgba(255,255,255,0.24);
-        opacity: 0;
-        transform: scale(0.4);
-        transition: opacity 180ms ease, transform 220ms cubic-bezier(0.34,1.56,0.64,1);
-      }
-      .tb-pill.on .tb-check { opacity: 1; transform: scale(1); }
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
     `,
     js: `
-      const wrap = document.getElementById('wrap');
-      const grid = document.getElementById('grid');
-      const cnt = document.getElementById('cnt');
-      const idle = FORMA.createIdleController(wrap, 2400);
+      const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
       const tags = [
-        { label: 'Liquid Glass', on: true },
-        { label: 'Spatial UI', on: true },
-        { label: 'SwiftUI', on: false },
-        { label: '60fps Springs', on: true },
-        { label: 'SF Pro', on: false },
-        { label: 'Haptics', on: false },
-        { label: 'Metal Shader', on: false },
-        { label: 'VisionOS', on: false },
+        { label: '#Design', count: 12, on: true,  wBase: 144, col: '#007aff', colDark: '#60a5fa' },
+        { label: '#Swift',  count: 8,  on: false, wBase: 122, col: '#af52de', colDark: '#c084fc' },
+        { label: '#Optics', count: 15, on: false, wBase: 142, col: '#007aff', colDark: '#38bdf8' },
+        { label: '#Audio',  count: 6,  on: false, wBase: 124, col: '#28cd41', colDark: '#4ade80' },
       ];
 
-      const els = [];
-      const springs = [];
+      const onSprings = tags.map((t) => new FORMA.Spring(t.on ? 1 : 0, { stiffness: 260, damping: 22 }));
+      const popSprings = tags.map(() => new FORMA.Spring(1, { stiffness: 320, damping: 18 }));
+      let lastAuto = -0.45;
+      let autoStep = 0;
+      const autoSeq = [1, 2, 3, 1, 2, 3];
 
-      function updateCount() {
-        const n = tags.filter((t) => t.on).length;
-        cnt.textContent = n + ' selected';
+      function getPillRects(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const pH = 48 * sc;
+        const gapX = 16 * sc, gapY = 14 * sc;
+        const trayW = 342 * sc, trayH = 146 * sc;
+
+        const w0 = (tags[0].wBase + (tags[0].on ? 14 : 0)) * sc;
+        const w1 = (tags[1].wBase + (tags[1].on ? 14 : 0)) * sc;
+        const row0W = w0 + gapX + w1;
+        const row0L = cx - row0W * 0.5;
+        const row0Y = cy - (pH + gapY) * 0.5;
+
+        const w2 = (tags[2].wBase + (tags[2].on ? 14 : 0)) * sc;
+        const w3 = (tags[3].wBase + (tags[3].on ? 14 : 0)) * sc;
+        const row1W = w2 + gapX + w3;
+        const row1L = cx - row1W * 0.5;
+        const row1Y = cy + (pH + gapY) * 0.5;
+
+        const pills = [
+          { x: row0L + w0 * 0.5, y: row0Y, w: w0, h: pH },
+          { x: row0L + w0 + gapX + w1 * 0.5, y: row0Y, w: w1, h: pH },
+          { x: row1L + w2 * 0.5, y: row1Y, w: w2, h: pH },
+          { x: row1L + w2 + gapX + w3 * 0.5, y: row1Y, w: w3, h: pH },
+        ];
+        return { sc, cx, cy, trayW, trayH, pills };
       }
 
       function toggleTag(i) {
         tags[i].on = !tags[i].on;
-        els[i].classList.toggle('on', tags[i].on);
-        springs[i].impulse(tags[i].on ? 2.6 : -2.2);
-        updateCount();
+        onSprings[i].set(tags[i].on ? 1 : 0);
+        popSprings[i].impulse(tags[i].on ? 2.4 : -1.8);
       }
 
-      tags.forEach((t, i) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'tb-pill' + (t.on ? ' on' : '');
-        el.innerHTML = '<span>' + t.label + '</span><span class="tb-check">✓</span>';
-        el.addEventListener('click', () => {
-          toggleTag(i);
-          idle.markInput();
-        });
-        grid.appendChild(el);
-        els.push(el);
-        springs.push(new FORMA.Spring(1, { stiffness: 290, damping: 18 }));
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const L = getPillRects(rect.width, rect.height);
+        for (let i = 0; i < L.pills.length; i++) {
+          const p = L.pills[i];
+          if (Math.abs(x - p.x) <= p.w * 0.52 && Math.abs(y - p.y) <= p.h * 0.55) {
+            toggleTag(i);
+            idle.markInput();
+            return;
+          }
+        }
       });
-      updateCount();
-
+      window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(({ params }) => {
         const k = Number(params.stiffness) || 290;
-        springs.forEach((s) => { s.stiffness = k; });
+        popSprings.forEach((s) => { s.stiffness = k; });
       });
 
-      let lastAuto = 0;
-      let cursor = 2;
       FORMA.createLoop(({ dt, elapsed }) => {
-        if (idle.idle && elapsed - lastAuto > 1.25) {
+        surface.resize();
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
+        const dark = FORMA.theme === 'dark';
+        const accent = String(FORMA.params.accent || '#007aff');
+
+        if (idle.idle && elapsed - lastAuto > 1.1) {
           lastAuto = elapsed;
-          toggleTag(cursor % tags.length);
-          cursor++;
+          toggleTag(autoSeq[autoStep % autoSeq.length]);
+          autoStep++;
         }
-        for (let i = 0; i < els.length; i++) {
-          const s = springs[i].step(dt);
-          const floatY = Math.sin(elapsed * 2.0 + i * 0.85) * 2.4;
-          els[i].style.transform = 'translate3d(0,' + floatY.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
-        }
+
+        const L = getPillRects(w, h);
+        const { sc, cx, cy, trayW, trayH, pills } = L;
+        const onVals = onSprings.map((s) => FORMA.clamp(s.step(dt), 0, 1));
+        const popVals = popSprings.map((s) => FORMA.clamp(s.step(dt), 0.88, 1.14));
+
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#040406' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Soft frosted tray shell behind the 2x2 glass tag cluster
+          ctx.save();
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.05)';
+          ctx.shadowBlur = 24 * sc;
+          ctx.shadowOffsetY = 8 * sc;
+          ctx.beginPath();
+          ctx.roundRect(cx - trayW * 0.5, cy - trayH * 0.5, trayW, trayH, 28 * sc);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : '#f4f6fa';
+          ctx.fill();
+          ctx.restore();
+
+          // Local signature color glow directly beneath each selected pill
+          pills.forEach((p, i) => {
+            if (onVals[i] <= 0.02) return;
+            const tCol = i === 0 ? accent : tags[i].col;
+            const g = ctx.createRadialGradient(p.x, p.y, 4 * sc, p.x, p.y, p.w * 0.72);
+            g.addColorStop(0, tCol + (dark ? '44' : '2c'));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.save();
+            ctx.globalAlpha = onVals[i];
+            ctx.fillStyle = g;
+            ctx.fillRect(p.x - p.w, p.y - p.h * 1.4, p.w * 2, p.h * 2.8);
+            ctx.restore();
+          });
+        });
+
+        const lenses = pills.map((p, i) => {
+          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.8 * sc;
+          return {
+            x: p.x,
+            y: p.y + floatY,
+            w: p.w * popVals[i],
+            h: p.h * popVals[i],
+            r: (p.h * popVals[i]) * 0.5,
+            circle: false,
+          };
+        });
+
+        surface.render(lenses, {
+          time: elapsed,
+          dark,
+          glassDark: false,
+          smoothK: 0.004,
+          bevelWidth: 0.028,
+          refract: 0.026,
+          dispersion: 0.0036,
+          blurRadius: 1.8,
+          tintAlpha: dark ? 0.22 : 0.70,
+          accent,
+          glowColor: accent,
+          glowStrength: 0.28,
+        });
+
+        // Foreground active icy tint, checkmarks, labels & count badges
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        pills.forEach((p, i) => {
+          const onT = onVals[i];
+          const scP = popVals[i];
+          const floatY = Math.sin(elapsed * 2.0 + i * 1.15) * 1.8 * sc;
+          const pw = p.w * scP, ph = p.h * scP;
+          const px = p.x, py = p.y + floatY;
+          const tCol = i === 0 ? accent : tags[i].col;
+          const tColDark = tags[i].colDark;
+
+          // Active signature glass fill wash & rim
+          if (onT > 0.02) {
+            fgCtx.save();
+            fgCtx.globalAlpha = onT;
+            fgCtx.beginPath();
+            fgCtx.roundRect(px - pw * 0.5, py - ph * 0.5, pw, ph, ph * 0.5);
+            fgCtx.fillStyle = tCol + (dark ? '38' : '1f');
+            fgCtx.fill();
+            fgCtx.strokeStyle = tCol + (dark ? '85' : '58');
+            fgCtx.lineWidth = 1.2 * sc;
+            fgCtx.stroke();
+            fgCtx.restore();
+          }
+
+          const leftEdge = px - pw * 0.5;
+          const checkSlot = onT * 20 * sc;
+
+          // Colored circular checkmark icon when selected
+          if (onT > 0.05) {
+            const cxDot = leftEdge + 20 * sc;
+            fgCtx.save();
+            fgCtx.globalAlpha = onT;
+            fgCtx.translate(cxDot, py);
+            fgCtx.scale(onT, onT);
+            fgCtx.beginPath();
+            fgCtx.arc(0, 0, 8 * sc, 0, Math.PI * 2);
+            fgCtx.fillStyle = tCol;
+            fgCtx.fill();
+
+            fgCtx.strokeStyle = '#ffffff';
+            fgCtx.lineWidth = 1.8 * sc;
+            fgCtx.lineCap = 'round';
+            fgCtx.lineJoin = 'round';
+            fgCtx.beginPath();
+            fgCtx.moveTo(-3.2 * sc, 0.2 * sc);
+            fgCtx.lineTo(-0.8 * sc, 2.8 * sc);
+            fgCtx.lineTo(3.6 * sc, -2.5 * sc);
+            fgCtx.stroke();
+            fgCtx.restore();
+          }
+
+          // Tag text
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.font = '600 ' + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.fillStyle = onT > 0.5
+            ? (dark ? tColDark : tCol)
+            : (dark ? '#e5e5ea' : '#27272a');
+          fgCtx.fillText(tags[i].label, leftEdge + 16 * sc + checkSlot, py + 0.5 * sc);
+
+          // Right-side tiny count pill
+          const cntX = px + pw * 0.5 - 20 * sc;
+          fgCtx.beginPath();
+          fgCtx.arc(cntX, py, 11 * sc, 0, Math.PI * 2);
+          fgCtx.fillStyle = onT > 0.5
+            ? (tCol + (dark ? '38' : '24'))
+            : (dark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.06)');
+          fgCtx.fill();
+          fgCtx.fillStyle = onT > 0.5
+            ? (dark ? tColDark : tCol)
+            : (dark ? '#a1a1a6' : '#71717a');
+          fgCtx.font = '700 ' + (10 * sc) + 'px "SF Mono", ui-monospace, monospace';
+          fgCtx.textAlign = 'center';
+          fgCtx.fillText(String(tags[i].count), cntX, py + 0.5 * sc);
+        });
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1371,165 +1856,210 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果播客倍速磁吸液态拨盘',
     titleEn: 'Podcast Magnetic Speed Dial',
-    summaryZh: '横向精密刻度尺（0.5×–3.0×），带磁吸档位吸附与中央 WebGL2 凸面玻璃放大镜窗口。',
-    summaryEn: 'Horizontal tick ruler (0.5×–3.0×) with magnetic snap ticks and magnified center WebGL2 glass window.',
+    summaryZh: '悬浮液态玻璃倍速读数胶囊搭配底部五档磁吸刻度轨道（0.75×–2.0×）与 WebGL2 凸面光学放大滑块。',
+    summaryEn: 'Floating speed badge pill paired with a 5-detent magnetic tick rail (0.75×–2.0×) and WebGL2 magnifying glass lens.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', '光学透镜'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '透镜放大折射', labelEn: 'Lens Refraction', type: 'range', defaultValue: 0.056, min: 0.02, max: 0.09, step: 0.002 },
-      { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.01, min: 0.002, max: 0.02, step: 0.001 },
+      { key: 'refract', labelZh: '透镜放大折射', labelEn: 'Lens Refraction', type: 'range', defaultValue: 0.036, min: 0.015, max: 0.07, step: 0.002 },
+      { key: 'dispersion', labelZh: '色散强度', labelEn: 'Dispersion', type: 'range', defaultValue: 0.005, min: 0.001, max: 0.014, step: 0.001 },
     ],
-    html: `<canvas id="cv" class="pod-cv"></canvas>`,
-    css: `.pod-cv { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: ew-resize; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2200);
+      const idle = FORMA.createIdleController(canvas, 2400);
 
-      const detents = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
-      const speedSpring = new FORMA.Spring(1.25, { stiffness: 220, damping: 24 });
+      const detents = [
+        { val: 0.75, label: '0.75×', color: '#0284c7', glow: '#38bdf8' },
+        { val: 1.0,  label: '1.0×',  color: '#007aff', glow: '#3b82f6' },
+        { val: 1.25, label: '1.25×', color: '#4f46e5', glow: '#6366f1' },
+        { val: 1.5,  label: '1.5×',  color: '#7c3aed', glow: '#8b5cf6' },
+        { val: 2.0,  label: '2.0×',  color: '#9333ea', glow: '#a855f7' },
+      ];
+      const seq = [1, 3, 2, 4, 0];
+      let seqPos = 0;
+      let sel = 1;
+      const idxSpring = new FORMA.Spring(1, { stiffness: 250, damping: 23 });
       let dragging = false;
-      let startX = 0;
-      let startVal = 1.25;
+      let lastAuto = -0.45;
+
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const badgeW = 166 * sc, badgeH = 42 * sc;
+        const badgeY = cy - 46 * sc;
+        const barW = 374 * sc, barH = 66 * sc;
+        const barY = cy + 26 * sc;
+        return { sc, cx, cy, badgeW, badgeH, badgeY, barW, barH, barY };
+      }
+
+      function pickFromX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const barL = L.cx - L.barW * 0.5 + 28 * L.sc;
+        const span = L.barW - 56 * L.sc;
+        const t = FORMA.clamp((clientX - rect.left - barL) / span, 0, 1);
+        sel = Math.round(t * (detents.length - 1));
+        idxSpring.set(sel);
+        idle.markInput();
+      }
 
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
-        startX = e.clientX;
-        startVal = speedSpring.target;
         canvas.setPointerCapture(e.pointerId);
-        idle.markInput();
+        pickFromX(e.clientX);
       });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const raw = FORMA.clamp(startVal - dx / 130, 0.5, 3.0);
-        speedSpring.set(FORMA.magneticSnap(raw, detents, 0.08, 0.65));
-        idle.markInput();
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (dragging) {
-          dragging = false;
-          const snapped = Math.round(speedSpring.target * 20) / 20;
-          speedSpring.set(FORMA.magneticSnap(snapped, detents, 0.12, 1.0));
-        }
-      });
-
-      canvas.addEventListener('click', (e) => {
-        if (Math.abs(e.clientX - startX) < 5) {
-          let next = detents.find((d) => d > speedSpring.target + 0.04) || detents[0];
-          speedSpring.set(next);
-          idle.markInput();
-        }
-      });
-
+      canvas.addEventListener('pointermove', (e) => { if (dragging) pickFromX(e.clientX); });
+      window.addEventListener('pointerup', () => { dragging = false; });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
 
-        if (idle.idle && !dragging) {
-          const wave = 1.5 + Math.sin(elapsed * 0.72) * 0.95;
-          speedSpring.set(FORMA.magneticSnap(wave, detents, 0.15, 0.78));
+        if (idle.idle && !dragging && elapsed - lastAuto > 1.2) {
+          lastAuto = elapsed;
+          seqPos = (seqPos + 1) % seq.length;
+          sel = seq[seqPos];
+          idxSpring.set(sel);
         }
 
-        const spd = speedSpring.step(dt);
-        const cx = w * 0.5, cy = h * 0.5;
-        const cardW = Math.min(416, w * 0.88);
-        const cardH = Math.min(206, h * 0.68);
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const rulerY = top + cardH * 0.66;
+        const idx = idxSpring.step(dt);
+        const activeIdx = Math.round(FORMA.clamp(idx, 0, detents.length - 1));
+        const active = detents[activeIdx];
+
+        const L = getLayout(w, h);
+        const { sc, cx, badgeW, badgeH, badgeY, barW, barH, barY } = L;
+        const barL = cx - barW * 0.5;
+        const padX = 36 * sc;
+        const span = barW - padX * 2;
+        const xFor = (i) => barL + padX + (i / (detents.length - 1)) * span;
+        const lensX = barL + padX + (idx / (detents.length - 1)) * span;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070b' : '#f0f1f6';
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
 
+          // Soft ambient color aura
+          const g = ctx.createRadialGradient(cx, barY - 12 * sc, 16 * sc, cx, barY, barW * 0.68);
+          g.addColorStop(0, active.glow + (dark ? '34' : '22'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
+
+          // Bottom ruler glass track
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 12;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.08)';
+          ctx.shadowBlur = 22 * sc;
+          ctx.shadowOffsetY = 8 * sc;
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.fillStyle = dark ? '#14141a' : '#ffffff';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.78)';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
+          ctx.roundRect(barL, barY - barH * 0.5, barW, barH, barH * 0.5);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.95)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          // Podcast badge + readout
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#af52de';
-          ctx.font = '700 11px -apple-system, sans-serif';
-          ctx.fillText('APPLE PODCASTS · PLAYBACK SPEED', left + 24, top + 34);
-
-          ctx.textAlign = 'right';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 32px "SF Pro Display", -apple-system, sans-serif';
-          ctx.fillText(spd.toFixed(2).replace(/0$/, '') + '×', left + cardW - 24, top + 52);
-
-          ctx.textAlign = 'left';
-          ctx.fillStyle = dark ? '#a1a1a6' : '#6e6e73';
-          ctx.font = '500 13px -apple-system, sans-serif';
-          ctx.fillText('Design Details · Ep. 412', left + 24, top + 56);
-
-          // Ruler clip area
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(left + 16, rulerY - 36, cardW - 32, 72, 16);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.04)' : 'rgba(118,118,128,0.08)';
-          ctx.fill();
-          ctx.clip();
-
-          const pxPerUnit = 150;
-          for (let step = 5; step <= 30; step++) {
-            const val = step / 10;
-            const x = cx + (val - spd) * pxPerUnit;
-            if (x < left || x > left + cardW) continue;
-            const isMajor = step % 5 === 0;
-            const dist = Math.abs(x - cx);
-            const alpha = FORMA.clamp(1 - dist / (cardW * 0.48), 0.12, 1);
-
+          // Precision tick marks along lower half of track (optically refracted by lens!)
+          const totalTicks = 24;
+          for (let t = 0; t <= totalTicks; t++) {
+            const tx = barL + padX + (t / totalTicks) * span;
+            const isMajor = t % 6 === 0;
+            const th = (isMajor ? 10 : 5) * sc;
             ctx.fillStyle = isMajor
-              ? (dark ? 'rgba(255,255,255,' + (0.85 * alpha) + ')' : 'rgba(17,17,17,' + (0.82 * alpha) + ')')
-              : (dark ? 'rgba(255,255,255,' + (0.28 * alpha) + ')' : 'rgba(17,17,17,' + (0.26 * alpha) + ')');
-            const tickH = isMajor ? 24 : 13;
-            ctx.fillRect(x - 0.9, rulerY - tickH * 0.5 - 6, 1.8, tickH);
-
-            if (isMajor) {
-              ctx.font = '600 11px "SF Mono", ui-monospace, monospace';
-              ctx.textAlign = 'center';
-              ctx.fillText(val.toFixed(1) + '×', x, rulerY + 20);
-            }
+              ? (dark ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.28)')
+              : (dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.14)');
+            ctx.fillRect(tx - 0.75 * sc, barY + barH * 0.5 - th - 6 * sc, 1.5 * sc, th);
           }
 
-          // Center purple indicator needle
-          ctx.fillStyle = '#af52de';
-          ctx.fillRect(cx - 1.25, rulerY - 28, 2.5, 56);
-          ctx.restore();
+          // Inactive speed labels on track
+          detents.forEach((d, i) => {
+            if (Math.abs(i - idx) < 0.42) return;
+            const dx = xFor(i);
+            ctx.fillStyle = dark ? 'rgba(245,245,247,0.48)' : '#71717a';
+            ctx.font = '600 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(d.label, dx, barY - 4 * sc);
+          });
         });
 
-        const stretch = 1 + Math.min(Math.abs(speedSpring.velocity) * 0.05, 0.18);
+        const stretch = 1 + Math.min(Math.abs(idxSpring.velocity) * 0.025, 0.22);
         surface.render(
-          [{ x: cx, y: rulerY, w: 74, h: 66, r: 22, stretchX: stretch, circle: false }],
+          [
+            { x: cx, y: badgeY, w: badgeW, h: badgeH, r: badgeH * 0.5, circle: false },
+            { x: lensX, y: barY, w: 78 * sc, h: barH - 8 * sc, r: (barH - 8 * sc) * 0.5, stretchX: stretch, circle: false },
+          ],
           {
             time: elapsed,
             dark,
-            refract: Number(FORMA.params.refract) || 0.056,
-            dispersion: Number(FORMA.params.dispersion) || 0.01,
-            tintAlpha: dark ? 0.12 : 0.10,
-            accent: '#af52de',
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.028,
+            refract: Number(FORMA.params.refract) || 0.036,
+            dispersion: Number(FORMA.params.dispersion) || 0.005,
+            blurRadius: 1.8,
+            tintAlpha: dark ? 0.20 : 0.66,
+            accent: active.color,
+            glowColor: active.glow,
+            glowStrength: 0.36,
           }
         );
+
+        // Foreground top badge content + active magnified speed label
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Mini live equalizer bars inside top pill pulsing at active playback speed
+        const eqStartX = cx - 52 * sc;
+        const speedRate = active.val * 5.2;
+        for (let b = 0; b < 4; b++) {
+          const bh = (5 + Math.abs(Math.sin(elapsed * speedRate + b * 1.1)) * 9) * sc;
+          fgCtx.fillStyle = active.color;
+          fgCtx.beginPath();
+          fgCtx.roundRect(eqStartX + b * 4.6 * sc, badgeY - bh * 0.5, 2.5 * sc, bh, 1.5 * sc);
+          fgCtx.fill();
+        }
+
+        // Bold speed figure + subtle 'Speed' caption
+        fgCtx.textAlign = 'left';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.font = '700 ' + (14 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText(active.label, eqStartX + 24 * sc, badgeY + 0.5 * sc);
+        const lw = fgCtx.measureText(active.label).width;
+        fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
+        fgCtx.font = '500 ' + (12 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.fillText('Speed', eqStartX + 24 * sc + lw + 6 * sc, badgeY + 0.5 * sc);
+
+        // Crisp active magnified speed text inside floating thumb lens
+        fgCtx.fillStyle = dark ? active.glow : active.color;
+        fgCtx.font = '700 ' + (14.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.fillText(active.label, xFor(activeIdx), barY - 2 * sc);
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1541,218 +2071,256 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果语音备忘录双柄液态音频裁剪器',
     titleEn: 'Voice Memo Dual-Handle Waveform Trimmer',
-    summaryZh: '高清晰音频波形搭配可拖拽左右磨砂玻璃双柄滑块与实时裁切时长读数。',
-    summaryEn: 'Crisp audio waveform with draggable left/right frosted bracket handles and live selected duration.',
-    tags: ['液态玻璃', '苹果风', '双柄滑块'],
+    summaryZh: '蓝橙渐变高清晰音频波形搭配左右 WebGL2 光学折射双柄滑块与顶部悬浮裁切时长胶囊。',
+    summaryEn: 'Blue-to-amber audio waveform with draggable WebGL2 optical refractive bracket handles & floating range pill.',
+    tags: ['液态玻璃', '苹果风', 'WebGL2', '双柄滑块'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
-      { key: 'accent', labelZh: '波形主色', labelEn: 'Waveform Color', type: 'color', defaultValue: '#ff3b30' },
-      { key: 'bars', labelZh: '波形密度', labelEn: 'Bar Density', type: 'range', defaultValue: 48, min: 28, max: 68, step: 4 },
+      { key: 'bars', labelZh: '波形密度', labelEn: 'Bar Density', type: 'range', defaultValue: 46, min: 28, max: 64, step: 2 },
+      { key: 'refract', labelZh: '双柄折射', labelEn: 'Handle Refraction', type: 'range', defaultValue: 0.038, min: 0.015, max: 0.07, step: 0.002 },
     ],
-    html: `
-      <div class="wm-card" id="card">
-        <div class="wm-head">
-          <div>
-            <div class="wm-title">Studio Voice Note #08</div>
-            <div class="wm-sub">Trim Selection · 48kHz Lossless</div>
-          </div>
-          <div class="wm-dur tabular" id="dur">14.4s</div>
-        </div>
-        <div class="wm-track" id="track">
-          <canvas id="waveCv"></canvas>
-          <div class="wm-sel" id="selBox">
-            <div class="wm-handle wm-l" id="hLeft"><span></span></div>
-            <div class="wm-handle wm-r" id="hRight"><span></span></div>
-          </div>
-          <div class="wm-playhead" id="playhead"></div>
-        </div>
-        <div class="wm-foot tabular">
-          <span id="tStart">00:04.2</span>
-          <span id="tEnd">00:18.6</span>
-        </div>
-      </div>
-    `,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
-      .wm-card {
-        width: min(426px, 90vw);
-        padding: 18px 20px;
-        border-radius: 26px;
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-        box-shadow: 0 18px 42px rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.65);
-      }
-      [data-theme="dark"] .wm-card {
-        box-shadow: 0 22px 46px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      }
-      .wm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-      .wm-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-      .wm-sub { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
-      .wm-dur {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--accent);
-        background: rgba(255, 59, 48, 0.12);
-        padding: 5px 11px;
-        border-radius: 999px;
-      }
-      .wm-track {
-        position: relative;
-        height: 92px;
-        border-radius: 16px;
-        background: rgba(120,120,128,0.08);
-        overflow: hidden;
-        touch-action: none;
-        cursor: ew-resize;
-      }
-      #waveCv { width: 100%; height: 100%; display: block; }
-      .wm-sel {
-        position: absolute;
-        top: 0; bottom: 0;
-        border-top: 2.5px solid var(--accent);
-        border-bottom: 2.5px solid var(--accent);
-        background: rgba(255, 59, 48, 0.08);
-        pointer-events: none;
-      }
-      .wm-handle {
-        position: absolute;
-        top: -2px; bottom: -2px;
-        width: 18px;
-        background: rgba(255,255,255,0.82);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1.5px solid var(--accent);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: auto;
-        cursor: ew-resize;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.14);
-      }
-      [data-theme="dark"] .wm-handle { background: rgba(44,44,48,0.88); }
-      .wm-l { left: -2px; border-radius: 10px 4px 4px 10px; }
-      .wm-r { right: -2px; border-radius: 4px 10px 10px 4px; }
-      .wm-handle span { width: 2.5px; height: 22px; border-radius: 2px; background: var(--accent); }
-      .wm-playhead {
-        position: absolute;
-        top: 4px; bottom: 4px;
-        width: 2px;
-        border-radius: 2px;
-        background: var(--ink);
-        pointer-events: none;
-        box-shadow: 0 0 8px rgba(0,0,0,0.25);
-      }
-      .wm-foot {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 10px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--ink-2);
-      }
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: ew-resize; touch-action: none; }
+      .lg-fg { pointer-events: none; }
     `,
     js: `
-      const track = document.getElementById('track');
-      const cv = document.getElementById('waveCv');
-      const ctx = cv.getContext('2d');
-      const selBox = document.getElementById('selBox');
-      const hLeft = document.getElementById('hLeft');
-      const hRight = document.getElementById('hRight');
-      const playhead = document.getElementById('playhead');
-      const durEl = document.getElementById('dur');
-      const tStartEl = document.getElementById('tStart');
-      const tEndEl = document.getElementById('tEnd');
-      const idle = FORMA.createIdleController(track, 2400);
+      const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
-      const totalSec = 24.0;
-      const leftSpring = new FORMA.Spring(0.18, { stiffness: 260, damping: 24 });
-      const rightSpring = new FORMA.Spring(0.78, { stiffness: 260, damping: 24 });
+      const totalSec = 24;
+      const leftSpring = new FORMA.Spring(4 / 24, { stiffness: 240, damping: 24 });
+      const rightSpring = new FORMA.Spring(18 / 24, { stiffness: 240, damping: 24 });
       let dragMode = null;
-      let playPos = 0.18;
+      let playPos = 0.45;
+      let lastAuto = -0.45;
+      let autoIdx = 0;
+      const presets = [[4/24, 18/24], [2/24, 22/24], [4/24, 20/24], [6/24, 19/24]];
 
-      function fmtTime(s) {
-        const sec = Math.floor(s);
-        const tenths = Math.floor((s - sec) * 10);
-        return '00:' + String(sec).padStart(2, '0') + '.' + tenths;
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return '0:' + String(s).padStart(2, '0');
       }
 
-      function onDown(mode, e) {
-        dragMode = mode;
-        track.setPointerCapture(e.pointerId);
-        idle.markInput();
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const pillW = 166 * sc, pillH = 42 * sc;
+        const pillY = cy - 92 * sc;
+        const cardW = 412 * sc, cardH = 148 * sc;
+        const cardY = cy + 28 * sc;
+        const waveL = cx - cardW * 0.5 + 28 * sc;
+        const waveR = cx + cardW * 0.5 - 28 * sc;
+        const waveY = cardY - 6 * sc;
+        const waveH = 82 * sc;
+        return { sc, cx, cy, pillW, pillH, pillY, cardW, cardH, cardY, waveL, waveR, waveY, waveH };
       }
-      hLeft.addEventListener('pointerdown', (e) => { e.stopPropagation(); onDown('left', e); });
-      hRight.addEventListener('pointerdown', (e) => { e.stopPropagation(); onDown('right', e); });
-      track.addEventListener('pointerdown', (e) => {
-        const rect = track.getBoundingClientRect();
-        const t = FORMA.clamp((e.clientX - rect.left) / rect.width, 0, 1);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const t = FORMA.clamp((e.clientX - rect.left - L.waveL) / (L.waveR - L.waveL), 0.04, 0.96);
         const dL = Math.abs(t - leftSpring.value);
         const dR = Math.abs(t - rightSpring.value);
-        onDown(dL < dR ? 'left' : 'right', e);
+        dragMode = dL < dR ? 'left' : 'right';
+        canvas.setPointerCapture(e.pointerId);
+        idle.markInput();
       });
-
-      track.addEventListener('pointermove', (e) => {
+      canvas.addEventListener('pointermove', (e) => {
         if (!dragMode) return;
-        const rect = track.getBoundingClientRect();
-        const t = FORMA.clamp((e.clientX - rect.left) / rect.width, 0.02, 0.98);
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const t = FORMA.clamp((e.clientX - rect.left - L.waveL) / (L.waveR - L.waveL), 0.04, 0.96);
         if (dragMode === 'left') leftSpring.set(Math.min(t, rightSpring.target - 0.16));
         else rightSpring.set(Math.max(t, leftSpring.target + 0.16));
         idle.markInput();
       });
       window.addEventListener('pointerup', () => { dragMode = null; });
+      window.addEventListener('resize', () => surface.resize());
+      FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const rect = track.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, Math.round(rect.width));
-        const h = Math.max(1, Math.round(rect.height));
-        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-
-        if (idle.idle && !dragMode) {
-          leftSpring.set(0.18 + Math.sin(elapsed * 0.7) * 0.08);
-          rightSpring.set(0.78 + Math.cos(elapsed * 0.62) * 0.09);
+        surface.resize();
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
         }
+        const dark = FORMA.theme === 'dark';
+
+        if (idle.idle && !dragMode && elapsed - lastAuto > 1.2) {
+          lastAuto = elapsed;
+          autoIdx = (autoIdx + 1) % presets.length;
+          leftSpring.set(presets[autoIdx][0]);
+          rightSpring.set(presets[autoIdx][1]);
+        }
+
         const l = leftSpring.step(dt);
         const r = rightSpring.step(dt);
-
-        playPos += dt * 0.16;
+        playPos += dt * 0.18;
         if (playPos < l || playPos > r) playPos = l;
 
-        selBox.style.left = (l * 100).toFixed(2) + '%';
-        selBox.style.width = ((r - l) * 100).toFixed(2) + '%';
-        playhead.style.left = (playPos * 100).toFixed(2) + '%';
+        const L = getLayout(w, h);
+        const { sc, cx, pillW, pillH, pillY, cardW, cardH, cardY, waveL, waveR, waveY, waveH } = L;
+        const waveW = waveR - waveL;
+        const lx = waveL + l * waveW;
+        const rx = waveL + r * waveW;
+        const px = waveL + playPos * waveW;
+        const bars = Math.round(Number(FORMA.params.bars) || 46);
 
-        const sSec = l * totalSec;
-        const eSec = r * totalSec;
-        durEl.textContent = (eSec - sSec).toFixed(1) + 's';
-        tStartEl.textContent = fmtTime(sSec);
-        tEndEl.textContent = fmtTime(eSec);
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#040406' : '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
 
-        const accent = String(FORMA.params.accent || '#ff3b30');
-        const dark = FORMA.theme === 'dark';
-        const bars = Math.round(Number(FORMA.params.bars) || 48);
+          // Dual-tone subtle ambient aura (blue left, amber right)
+          const gL = ctx.createRadialGradient(lx, cardY, 8 * sc, lx, cardY, 150 * sc);
+          gL.addColorStop(0, dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)');
+          gL.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gL;
+          ctx.fillRect(0, 0, bw, bh);
 
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
+          const gR = ctx.createRadialGradient(rx, cardY, 8 * sc, rx, cardY, 150 * sc);
+          gR.addColorStop(0, dark ? 'rgba(255,159,10,0.22)' : 'rgba(255,149,0,0.12)');
+          gR.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gR;
+          ctx.fillRect(0, 0, bw, bh);
 
-        const step = w / bars;
-        for (let i = 0; i < bars; i++) {
-          const u = (i + 0.5) / bars;
-          const env = 0.25 + 0.75 * Math.abs(Math.sin(i * 0.42) * Math.cos(i * 0.17) + Math.sin(i * 0.91) * 0.32);
-          const live = u >= l && u <= r ? 1 + Math.sin(elapsed * 5 + i * 0.6) * 0.08 : 0.85;
-          const bh = FORMA.clamp(env * live * (h * 0.72), 6, h * 0.78);
-          const x = i * step + step * 0.5;
-          const inSel = u >= l && u <= r;
-          ctx.fillStyle = inSel ? accent : (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)');
+          // Main frosted waveform card base
+          ctx.save();
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.08)';
+          ctx.shadowBlur = 26 * sc;
+          ctx.shadowOffsetY = 10 * sc;
           ctx.beginPath();
-          ctx.roundRect(x - 1.7, (h - bh) * 0.5, 3.4, bh, 2);
+          ctx.roundRect(cx - cardW * 0.5, cardY - cardH * 0.5, cardW, cardH, 26 * sc);
+          ctx.fillStyle = dark ? '#121318' : '#ffffff';
           ctx.fill();
-        }
-        ctx.restore();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.roundRect(cx - cardW * 0.5, cardY - cardH * 0.5, cardW, cardH, 26 * sc);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Horizontal top & bottom blue->amber selection bracket rails
+          const railGrad = ctx.createLinearGradient(lx, 0, rx, 0);
+          railGrad.addColorStop(0, '#007aff');
+          railGrad.addColorStop(0.55, '#3b9eff');
+          railGrad.addColorStop(1, '#ff9500');
+          ctx.strokeStyle = railGrad;
+          ctx.lineWidth = 1.6 * sc;
+          ctx.beginPath();
+          ctx.moveTo(lx, waveY - waveH * 0.5); ctx.lineTo(rx, waveY - waveH * 0.5);
+          ctx.moveTo(lx, waveY + waveH * 0.5); ctx.lineTo(rx, waveY + waveH * 0.5);
+          ctx.stroke();
+
+          // Audio waveform bars (baked so the WebGL2 glass handles genuinely refract the blue & amber bars!)
+          const step = waveW / bars;
+          const barGrad = ctx.createLinearGradient(lx, 0, rx, 0);
+          barGrad.addColorStop(0, '#007aff');
+          barGrad.addColorStop(0.42, '#0ea5e9');
+          barGrad.addColorStop(0.72, '#64a88e');
+          barGrad.addColorStop(1, '#f59e0b');
+
+          for (let i = 0; i < bars; i++) {
+            const u = (i + 0.5) / bars;
+            const centerEnv = Math.sin(u * Math.PI);
+            const pattern = 0.24 + 0.76 * Math.abs(Math.sin(i * 0.48) * Math.cos(i * 0.21) + Math.sin(i * 1.12) * 0.28);
+            const inSel = u >= l - 0.01 && u <= r + 0.01;
+            const pulse = inSel ? 1 + Math.sin(elapsed * 4.2 + i * 0.5) * 0.06 : 0.85;
+            const bhBar = FORMA.clamp((0.18 + centerEnv * 0.82) * pattern * pulse * (waveH * 0.82), 5 * sc, waveH * 0.84);
+            const bx = waveL + i * step + step * 0.5;
+            ctx.fillStyle = inSel ? barGrad : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(142,142,147,0.34)');
+            ctx.beginPath();
+            ctx.roundRect(bx - 1.6 * sc, waveY - bhBar * 0.5, 3.2 * sc, bhBar, 1.8 * sc);
+            ctx.fill();
+          }
+
+          // Playhead vertical line
+          ctx.fillStyle = dark ? '#f5f5f7' : '#18181b';
+          ctx.fillRect(px - 0.9 * sc, waveY - waveH * 0.5, 1.8 * sc, waveH);
+          ctx.beginPath();
+          ctx.arc(px, waveY - waveH * 0.5, 3.2 * sc, 0, Math.PI * 2);
+          ctx.fillStyle = '#007aff';
+          ctx.fill();
+
+          // Bottom time axis labels
+          const axisY = cardY + cardH * 0.5 - 16 * sc;
+          ctx.fillStyle = dark ? '#6e6e73' : '#9ca3af';
+          ctx.font = '500 ' + (10 * sc) + 'px "SF Mono", ui-monospace, monospace';
+          ctx.textBaseline = 'middle';
+          ['0:00', '0:06', '0:12', '0:18', '0:24'].forEach((lbl, idx) => {
+            const tx = waveL + (idx / 4) * waveW;
+            ctx.textAlign = idx === 0 ? 'left' : idx === 4 ? 'right' : 'center';
+            ctx.fillText(lbl, tx, axisY);
+          });
+        });
+
+        const handleW = 24 * sc, handleH = waveH + 14 * sc;
+        surface.render(
+          [
+            { x: cx, y: pillY, w: pillW, h: pillH, r: pillH * 0.5, circle: false },
+            { x: lx, y: waveY, w: handleW, h: handleH, r: handleW * 0.5, circle: false },
+            { x: rx, y: waveY, w: handleW, h: handleH, r: handleW * 0.5, circle: false },
+          ],
+          {
+            time: elapsed,
+            dark,
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.032,
+            refract: Number(FORMA.params.refract) || 0.038,
+            dispersion: 0.0055,
+            blurRadius: 1.4,
+            tintAlpha: dark ? 0.14 : 0.28,
+            accent: '#007aff',
+            glowColor: '#38bdf8',
+            glowStrength: 0.24,
+          }
+        );
+
+        // Foreground: top time-range pill typography + left/right colored handle grip bars
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Top pill content: • 0:04 — 0:18 •
+        const rangeStr = fmtMMSS(l * totalSec) + ' — ' + fmtMMSS(r * totalSec);
+        fgCtx.font = '700 ' + (14 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        const rw = fgCtx.measureText(rangeStr).width;
+        fgCtx.fillStyle = dark ? '#f5f5f7' : '#111114';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillText(rangeStr, cx, pillY + 0.5 * sc);
+
+        fgCtx.beginPath();
+        fgCtx.arc(cx - rw * 0.5 - 12 * sc, pillY, 3.4 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = '#007aff';
+        fgCtx.fill();
+
+        fgCtx.beginPath();
+        fgCtx.arc(cx + rw * 0.5 + 12 * sc, pillY, 3.4 * sc, 0, Math.PI * 2);
+        fgCtx.fillStyle = '#ff9500';
+        fgCtx.fill();
+
+        // Crisp grip bars inside left (blue) & right (orange) glass handles
+        fgCtx.fillStyle = '#007aff';
+        fgCtx.beginPath();
+        fgCtx.roundRect(lx - 1.5 * sc, waveY - 12 * sc, 3 * sc, 24 * sc, 1.5 * sc);
+        fgCtx.fill();
+
+        fgCtx.fillStyle = '#ff9500';
+        fgCtx.beginPath();
+        fgCtx.roundRect(rx - 1.5 * sc, waveY - 12 * sc, 3 * sc, 24 * sc, 1.5 * sc);
+        fgCtx.fill();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1764,12 +2332,12 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '空间音频五段液态玻璃均衡器推子',
     titleEn: 'Spatial Audio 5-Band EQ Faders',
-    summaryZh: '五段垂直磨砂均衡器推子，由实时插值频响曲线平滑串联，支持拖拽与预设切换。',
-    summaryEn: 'Five vertical frosted fader channels connected by a live interpolated frequency response curve.',
-    tags: ['液态玻璃', '苹果风'],
+    summaryZh: '极简磨砂玻璃五段均衡器，配备发光平滑频响曲线与五颗 WebGL2 水滴状光学折射玻璃推子珠。',
+    summaryEn: 'Minimalist frosted 5-band EQ card with glowing spline response curve and five WebGL2 liquid-droplet refractive knobs.',
+    tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
-    usesWebGL: false,
+    usesWebGL: true,
     params: [
       {
         key: 'preset',
@@ -1783,66 +2351,50 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
           { value: 'bass', labelZh: '深沉低频', labelEn: 'Deep Bass' },
         ],
       },
-      { key: 'accent', labelZh: '曲线强调色', labelEn: 'Curve Accent', type: 'color', defaultValue: '#007aff' },
+      { key: 'accent', labelZh: '曲线强调色', labelEn: 'Curve Accent', type: 'color', defaultValue: '#00a8ff' },
     ],
-    html: `
-      <div class="eq-card" id="card">
-        <div class="eq-top">
-          <span class="eq-title">Spatial Audio EQ</span>
-          <span class="eq-badge" id="presetBadge">Spatial</span>
-        </div>
-        <div class="eq-stage" id="eqStage">
-          <canvas id="eqCv"></canvas>
-        </div>
-      </div>
-    `,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
     css: `
-      .eq-card {
-        width: min(416px, 88vw);
-        height: min(246px, 80vh);
-        padding: 16px 20px 14px;
-        border-radius: 26px;
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-        box-shadow: 0 18px 42px rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.65);
-        display: flex;
-        flex-direction: column;
-      }
-      [data-theme="dark"] .eq-card {
-        box-shadow: 0 22px 46px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      }
-      .eq-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-      .eq-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-      .eq-badge {
-        font-size: 11px; font-weight: 600; color: var(--accent);
-        background: rgba(0,122,255,0.12); padding: 4px 10px; border-radius: 999px;
-      }
-      .eq-stage { flex: 1; position: relative; touch-action: none; cursor: ns-resize; }
-      #eqCv { width: 100%; height: 100%; display: block; }
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: ns-resize; touch-action: none; }
+      .lg-fg { pointer-events: none; }
     `,
     js: `
-      const eqStage = document.getElementById('eqStage');
-      const cv = document.getElementById('eqCv');
-      const ctx = cv.getContext('2d');
-      const presetBadge = document.getElementById('presetBadge');
-      const idle = FORMA.createIdleController(eqStage, 2400);
+      const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
+      const surface = new FORMA.LiquidGlassSurface(canvas);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
-      const freqs = ['60Hz', '230Hz', '910Hz', '3.6k', '14k'];
+      const freqs = ['60Hz', '250Hz', '1kHz', '4kHz', '16kHz'];
       const presets = {
-        spatial: [0.68, 0.48, 0.56, 0.78, 0.72],
-        vocal: [0.36, 0.54, 0.82, 0.74, 0.52],
-        bass: [0.88, 0.76, 0.48, 0.52, 0.62],
+        spatial: [0.76, 0.56, 0.34, 0.70, 0.80],
+        flat:    [0.56, 0.46, 0.54, 0.60, 0.52],
+        vocal:   [0.36, 0.58, 0.82, 0.72, 0.48],
+        bass:    [0.86, 0.74, 0.44, 0.54, 0.68],
       };
+      const cycleKeys = ['spatial', 'flat', 'bass', 'vocal'];
+      let cycleIdx = 0;
 
-      const springs = presets.spatial.map((v) => new FORMA.Spring(v, { stiffness: 220, damping: 20 }));
+      const springs = presets.spatial.map((v) => new FORMA.Spring(v, { stiffness: 190, damping: 19 }));
       let activeBand = -1;
+      let lastAuto = -0.45;
+
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.64);
+        const cx = w * 0.5, cy = h * 0.5;
+        const cardW = 382 * sc, cardH = 228 * sc;
+        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
+        const padX = 52 * sc, padT = 32 * sc, padB = 54 * sc;
+        const trackT = top + padT, trackB = top + cardH - padB;
+        const trackH = trackB - trackT;
+        return { sc, cx, cy, cardW, cardH, left, top, padX, trackT, trackB, trackH };
+      }
 
       function applyPreset(name) {
-        const vals = presets[name] || presets.spatial;
-        vals.forEach((v, i) => springs[i].set(v));
-        presetBadge.textContent = name === 'vocal' ? 'Vocal' : name === 'bass' ? 'Deep Bass' : 'Spatial';
+        const arr = presets[name] || presets.spatial;
+        arr.forEach((v, i) => springs[i].set(v));
       }
 
       FORMA.onUpdate(({ params }) => {
@@ -1850,143 +2402,207 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       });
 
       function updateFromPointer(e) {
-        const rect = eqStage.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const band = activeBand >= 0 ? activeBand : FORMA.clamp(Math.floor((x / rect.width) * 5), 0, 4);
-        const padT = 18, padB = 34;
-        const v = FORMA.clamp(1 - (y - padT) / (rect.height - padT - padB), 0.06, 0.94);
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const span = L.cardW - L.padX * 2;
+        const band = activeBand >= 0 ? activeBand : FORMA.clamp(Math.round(((x - (L.left + L.padX)) / span) * 4), 0, 4);
+        const v = FORMA.clamp(1 - (y - L.trackT) / L.trackH, 0.08, 0.94);
         springs[band].set(v);
         idle.markInput();
       }
 
-      eqStage.addEventListener('pointerdown', (e) => {
-        const rect = eqStage.getBoundingClientRect();
-        activeBand = FORMA.clamp(Math.floor(((e.clientX - rect.left) / rect.width) * 5), 0, 4);
-        eqStage.setPointerCapture(e.pointerId);
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const L = getLayout(rect.width, rect.height);
+        const span = L.cardW - L.padX * 2;
+        activeBand = FORMA.clamp(Math.round(((e.clientX - rect.left - (L.left + L.padX)) / span) * 4), 0, 4);
+        canvas.setPointerCapture(e.pointerId);
         updateFromPointer(e);
       });
-      eqStage.addEventListener('pointermove', (e) => {
-        if (activeBand >= 0) updateFromPointer(e);
-      });
+      canvas.addEventListener('pointermove', (e) => { if (activeBand >= 0) updateFromPointer(e); });
       window.addEventListener('pointerup', () => { activeBand = -1; });
+      window.addEventListener('resize', () => surface.resize());
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        const rect = eqStage.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, Math.round(rect.width));
-        const h = Math.max(1, Math.round(rect.height));
-        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-
+        surface.resize();
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#007aff');
-        const presetName = String(FORMA.params.preset || 'spatial');
-        const base = presets[presetName] || presets.spatial;
+        const accent = String(FORMA.params.accent || '#00a8ff');
 
-        if (idle.idle && activeBand < 0) {
-          for (let i = 0; i < 5; i++) {
-            const mod = Math.sin(elapsed * 1.45 + i * 0.9) * 0.14;
-            springs[i].set(FORMA.clamp(base[i] + mod, 0.14, 0.9));
-          }
+        if (idle.idle && activeBand < 0 && elapsed - lastAuto > 1.25) {
+          lastAuto = elapsed;
+          cycleIdx = (cycleIdx + 1) % cycleKeys.length;
+          applyPreset(cycleKeys[cycleIdx]);
         }
 
-        const vals = springs.map((s) => s.step(dt));
-        const padT = 18, padB = 34;
-        const trackH = h - padT - padB;
+        const L = getLayout(w, h);
+        const { sc, cx, cy, cardW, cardH, left, top, padX, trackT, trackB, trackH } = L;
+        const span = cardW - padX * 2;
+        const vals = springs.map((s, i) => {
+          const base = s.step(dt);
+          const wave = activeBand < 0 ? Math.sin(elapsed * 2.2 + i * 0.85) * 0.025 : 0;
+          return FORMA.clamp(base + wave, 0.08, 0.94);
+        });
         const pts = vals.map((v, i) => ({
-          x: ((i + 0.5) / 5) * w,
-          y: padT + (1 - v) * trackH,
+          x: left + padX + (i / 4) * span,
+          y: trackT + (1 - v) * trackH,
           v,
         }));
 
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
+        surface.bakeBackground((ctx, bw, bh) => {
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
+          ctx.fillRect(0, 0, bw, bh);
 
-        // 0dB reference line
-        const zeroY = padT + trackH * 0.5;
-        ctx.save();
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        ctx.moveTo(12, zeroY);
-        ctx.lineTo(w - 12, zeroY);
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
-        ctx.stroke();
-        ctx.restore();
+          // Soft icy blue ambient glow behind EQ card
+          const g = ctx.createRadialGradient(cx, cy, 16 * sc, cx, cy, cardW * 0.68);
+          g.addColorStop(0, accent + (dark ? '26' : '16'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
 
-        // Smooth interpolated frequency curve
-        ctx.beginPath();
-        ctx.moveTo(0, pts[0].y);
-        for (let i = 0; i < pts.length; i++) {
-          const p0 = pts[i];
-          const p1 = pts[Math.min(pts.length - 1, i + 1)];
-          const mx = (p0.x + p1.x) * 0.5;
-          ctx.bezierCurveTo(mx, p0.y, mx, p1.y, p1.x, p1.y);
-        }
-        ctx.lineTo(w, pts[pts.length - 1].y);
-
-        // Fill under curve
-        const fillGrad = ctx.createLinearGradient(0, padT, 0, padT + trackH);
-        fillGrad.addColorStop(0, accent + '44');
-        fillGrad.addColorStop(1, accent + '00');
-        ctx.save();
-        ctx.lineTo(w, padT + trackH);
-        ctx.lineTo(0, padT + trackH);
-        ctx.closePath();
-        ctx.fillStyle = fillGrad;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        // Fader channels & frosted glass thumbs
-        pts.forEach((p, i) => {
-          // Vertical track
-          ctx.beginPath();
-          ctx.roundRect(p.x - 3, padT, 6, trackH, 3);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
-          ctx.fill();
-
-          // Filled lower segment
-          ctx.beginPath();
-          ctx.roundRect(p.x - 3, p.y, 6, padT + trackH - p.y, 3);
-          ctx.fillStyle = accent;
-          ctx.fill();
-
-          // Frosted thumb pill
+          // Frosted white EQ card
           ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.18)';
-          ctx.shadowBlur = 10;
-          ctx.shadowOffsetY = 3;
+          ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.09)';
+          ctx.shadowBlur = 28 * sc;
+          ctx.shadowOffsetY = 12 * sc;
           ctx.beginPath();
-          ctx.roundRect(p.x - 14, p.y - 8, 28, 16, 8);
-          ctx.fillStyle = dark ? 'rgba(46,48,56,0.92)' : 'rgba(255,255,255,0.95)';
+          ctx.roundRect(left, top, cardW, cardH, 28 * sc);
+          ctx.fillStyle = dark ? '#12141a' : '#ffffff';
           ctx.fill();
           ctx.restore();
 
           ctx.beginPath();
-          ctx.roundRect(p.x - 14, p.y - 8, 28, 16, 8);
-          ctx.strokeStyle = activeBand === i ? accent : (dark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.12)');
-          ctx.lineWidth = activeBand === i ? 1.8 : 1;
+          ctx.roundRect(left, top, cardW, cardH, 28 * sc);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.95)';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
 
-          // Center grip line
-          ctx.fillStyle = accent;
-          ctx.fillRect(p.x - 5, p.y - 1, 10, 2);
+          // 0dB dashed center line
+          const midY = trackT + trackH * 0.5;
+          ctx.save();
+          ctx.setLineDash([3 * sc, 4 * sc]);
+          ctx.beginPath();
+          ctx.moveTo(left + 22 * sc, midY);
+          ctx.lineTo(left + cardW - 22 * sc, midY);
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.09)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
 
-          // dB & freq labels
-          const db = Math.round((p.v - 0.5) * 24);
-          ctx.font = '600 10px "SF Mono", ui-monospace, monospace';
+          // 5 recessed vertical fader channels
+          pts.forEach((p) => {
+            ctx.beginPath();
+            ctx.roundRect(p.x - 4 * sc, trackT, 8 * sc, trackH, 4 * sc);
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
+            ctx.fill();
+          });
+
+          // Smooth glowing frequency response spline + vertical area wash
+          const startX = left + 16 * sc, endX = left + cardW - 16 * sc;
+          const curvePath = () => {
+            ctx.beginPath();
+            ctx.moveTo(startX, pts[0].y + 8 * sc);
+            ctx.quadraticCurveTo((startX + pts[0].x) * 0.5, pts[0].y + 4 * sc, pts[0].x, pts[0].y);
+            for (let i = 0; i < pts.length - 1; i++) {
+              const p0 = pts[i], p1 = pts[i + 1];
+              const mx = (p0.x + p1.x) * 0.5;
+              ctx.bezierCurveTo(mx, p0.y, mx, p1.y, p1.x, p1.y);
+            }
+            ctx.quadraticCurveTo((pts[4].x + endX) * 0.5, pts[4].y + 4 * sc, endX, pts[4].y + 10 * sc);
+          };
+
+          // Area wash under curve
+          ctx.save();
+          curvePath();
+          ctx.lineTo(endX, trackB);
+          ctx.lineTo(startX, trackB);
+          ctx.closePath();
+          const fillG = ctx.createLinearGradient(0, trackT, 0, trackB);
+          fillG.addColorStop(0, accent + (dark ? '30' : '22'));
+          fillG.addColorStop(1, accent + '00');
+          ctx.fillStyle = fillG;
+          ctx.fill();
+          ctx.restore();
+
+          // Outer glow stroke + crisp inner highlight stroke
+          ctx.save();
+          ctx.shadowColor = accent;
+          ctx.shadowBlur = 14 * sc;
+          curvePath();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3.2 * sc;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+
+          curvePath();
+          ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+          ctx.lineWidth = 1.1 * sc;
+          ctx.stroke();
+
+          // Bottom frequency labels
+          ctx.fillStyle = dark ? '#8e8e93' : '#71717a';
+          ctx.font = '600 ' + (11.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.fillText(freqs[i], p.x, h - 14);
-          ctx.fillStyle = dark ? '#d1d1d6' : '#3a3a3c';
-          ctx.fillText((db >= 0 ? '+' : '') + db + 'dB', p.x, h - 2);
+          ctx.textBaseline = 'middle';
+          pts.forEach((p, i) => {
+            ctx.fillText(freqs[i], p.x, top + cardH - 24 * sc);
+          });
         });
 
-        ctx.restore();
+        // 5 luminous WebGL2 circular liquid-glass droplet knobs
+        const knobR = 16.5 * sc;
+        const lenses = pts.map((p, i) => ({
+          x: p.x,
+          y: p.y,
+          r: activeBand === i ? knobR * 1.12 : knobR,
+          circle: true,
+        }));
+
+        surface.render(lenses, {
+          time: elapsed,
+          dark,
+          glassDark: false,
+          smoothK: 0.002,
+          bevelWidth: 0.030,
+          refract: 0.034,
+          dispersion: 0.0045,
+          blurRadius: 1.2,
+          tintAlpha: dark ? 0.16 : 0.28,
+          accent,
+          glowColor: accent,
+          glowStrength: 0.35,
+        });
+
+        // Crisp luminous inner cyan ring & top catchlight on each droplet knob
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        pts.forEach((p, i) => {
+          const r = activeBand === i ? knobR * 1.12 : knobR;
+          const gOrb = fgCtx.createRadialGradient(p.x - 4 * sc, p.y - 5 * sc, 1 * sc, p.x, p.y, r);
+          gOrb.addColorStop(0, 'rgba(255,255,255,0.92)');
+          gOrb.addColorStop(0.38, 'rgba(125,211,252,0.52)');
+          gOrb.addColorStop(0.78, accent + '66');
+          gOrb.addColorStop(1, 'rgba(255,255,255,0.85)');
+          fgCtx.beginPath();
+          fgCtx.arc(p.x, p.y, r * 0.86, 0, Math.PI * 2);
+          fgCtx.fillStyle = gOrb;
+          fgCtx.fill();
+
+          // Tiny overhead specular catchlight
+          fgCtx.beginPath();
+          fgCtx.ellipse(p.x - 3 * sc, p.y - 6 * sc, 5 * sc, 2.6 * sc, -0.35, 0, Math.PI * 2);
+          fgCtx.fillStyle = 'rgba(255,255,255,0.88)';
+          fgCtx.fill();
+        });
+
+        fgCtx.restore();
       });
     `,
   },
@@ -1998,50 +2614,69 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '苹果液态玻璃流体步骤管线',
     titleEn: 'Fluid Stepper Pipeline',
-    summaryZh: '4 节点进度管线通过 WebGL2 SDF 融球液态桥流畅连接，随步骤推进产生水滴拉伸与融合。',
-    summaryEn: '4-step progress nodes connected by WebGL2 SDF metaball liquid bridges flowing smoothly as steps advance.',
+    summaryZh: '悬浮四节点流程管线（Cart / Ship / Pay / Done），配备发光蓝玻球、WebGL2 融球液态桥与滑行蓝底线。',
+    summaryEn: 'Floating 4-step pipeline (Cart / Ship / Pay / Done) with glowing blue glass orbs, WebGL2 SDF liquid bridge & sliding indicator.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'SDF 融合'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'smoothK', labelZh: '融合黏度', labelEn: 'Metaball Fusion', type: 'range', defaultValue: 0.056, min: 0.02, max: 0.09, step: 0.002 },
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
+      { key: 'smoothK', labelZh: '融合黏度', labelEn: 'Metaball Fusion', type: 'range', defaultValue: 0.036, min: 0.012, max: 0.075, step: 0.002 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.06, step: 0.002 },
       { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
     ],
-    html: `<canvas id="cv" class="step-cv"></canvas>`,
-    css: `.step-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2400);
+      const idle = FORMA.createIdleController(canvas, 2500);
 
-      const steps = ['Draft', 'Review', 'Verify', 'Ship'];
-      let targetStep = 1;
-      const headSpring = new FORMA.Spring(1, { stiffness: 150, damping: 18 });
-      const tailSpring = new FORMA.Spring(1, { stiffness: 95, damping: 16 });
-      let lastAuto = 0;
+      const steps = ['Cart', 'Ship', 'Pay', 'Done'];
+      let targetStep = 2;
+      const headSpring = new FORMA.Spring(2, { stiffness: 170, damping: 19 });
+      const tailSpring = new FORMA.Spring(2, { stiffness: 105, damping: 17 });
+      let lastAuto = -0.45;
 
-      canvas.addEventListener('click', (e) => {
+      function getLayout(w, h) {
+        const sc = Math.min(w / 560, h / 350, 1.66);
+        const cx = w * 0.5, cy = h * 0.5;
+        const span = 342 * sc;
+        const lineL = cx - span * 0.5;
+        const nodeY = cy - 12 * sc;
+        const xFor = (i) => lineL + (i / (steps.length - 1)) * span;
+        return { sc, cx, cy, span, lineL, nodeY, xFor };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
         const rect = canvas.getBoundingClientRect();
-        const pad = Math.max(58, rect.width * 0.16);
-        const t = FORMA.clamp((e.clientX - rect.left - pad) / (rect.width - pad * 2), 0, 1);
+        const L = getLayout(rect.width, rect.height);
+        const t = FORMA.clamp((e.clientX - rect.left - L.lineL) / L.span, 0, 1);
         targetStep = Math.round(t * (steps.length - 1));
         headSpring.set(targetStep);
         tailSpring.set(targetStep);
         idle.markInput();
       });
-
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
 
-        if (idle.idle && elapsed - lastAuto > 1.55) {
+        if (idle.idle && elapsed - lastAuto > 1.15) {
           lastAuto = elapsed;
           targetStep = (targetStep + 1) % steps.length;
           headSpring.set(targetStep);
@@ -2050,92 +2685,141 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
 
         const head = headSpring.step(dt);
         const tail = tailSpring.step(dt);
+        const activeIdx = Math.round(FORMA.clamp(head, 0, steps.length - 1));
 
-        const cardW = Math.min(424, w * 0.88);
-        const cardH = Math.min(184, h * 0.62);
-        const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const lineL = left + 52, lineR = left + cardW - 52;
-        const nodeY = cy - 4;
-        const xFor = (i) => lineL + (i / (steps.length - 1)) * (lineR - lineL);
+        const L = getLayout(w, h);
+        const { sc, lineL, span, nodeY, xFor } = L;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070a' : '#f1f3f8';
+          ctx.fillStyle = dark ? '#040406' : '#ffffff';
           ctx.fillRect(0, 0, bw, bh);
 
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 26;
-          ctx.shadowOffsetY = 10;
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.fillStyle = dark ? '#14151b' : '#ffffff';
-          ctx.fill();
-          ctx.restore();
+          // Crisp soft ambient blue halo under active step
+          const hx = xFor(head);
+          const g = ctx.createRadialGradient(hx, nodeY, 6 * sc, hx, nodeY, 96 * sc);
+          g.addColorStop(0, accent + (dark ? '34' : '1d'));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, bw, bh);
 
+          // Recessed background rail
           ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
-          ctx.stroke();
-
-          // Title
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '600 11px -apple-system, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('RELEASE PIPELINE', left + 24, top + 28);
-          ctx.textAlign = 'right';
-          ctx.fillStyle = accent;
-          ctx.fillText('Step ' + (Math.round(head) + 1) + ' of 4', left + cardW - 24, top + 28);
-
-          // Connecting rail
-          ctx.beginPath();
-          ctx.roundRect(lineL, nodeY - 3, lineR - lineL, 6, 3);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)';
+          ctx.roundRect(lineL, nodeY - 4 * sc, span, 8 * sc, 4 * sc);
+          ctx.fillStyle = dark ? 'rgba(255,255,255,0.10)' : '#e8eaef';
           ctx.fill();
 
+          // Vivid blue liquid progress bar
           const fillW = Math.max(0, xFor(head) - lineL);
-          ctx.beginPath();
-          ctx.roundRect(lineL, nodeY - 3, fillW, 6, 3);
-          ctx.fillStyle = accent;
-          ctx.fill();
-
-          // Step nodes & labels
-          steps.forEach((name, i) => {
-            const nx = xFor(i);
-            const passed = head >= i - 0.18;
+          if (fillW > 0.5) {
+            const barG = ctx.createLinearGradient(lineL, 0, lineL + fillW, 0);
+            barG.addColorStop(0, accent);
+            barG.addColorStop(1, '#38bdf8');
             ctx.beginPath();
-            ctx.arc(nx, nodeY, 15, 0, Math.PI * 2);
-            ctx.fillStyle = passed ? accent : (dark ? '#23242b' : '#e8eaf0');
+            ctx.roundRect(lineL, nodeY - 4 * sc, fillW, 8 * sc, 4 * sc);
+            ctx.fillStyle = barG;
             ctx.fill();
+          }
 
-            ctx.fillStyle = passed ? '#ffffff' : (dark ? '#8e8e93' : '#6e6e73');
-            ctx.font = '700 12px "SF Mono", ui-monospace, monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(passed && i < Math.round(head) ? '✓' : String(i + 1), nx, nodeY + 0.5);
-
-            ctx.fillStyle = Math.abs(head - i) < 0.45 ? (dark ? '#f5f5f7' : '#111111') : (dark ? '#6e6e73' : '#86868b');
-            ctx.font = (Math.abs(head - i) < 0.45 ? '700 12px' : '500 11px') + ' -apple-system, sans-serif';
-            ctx.fillText(name, nx, nodeY + 34);
+          // Orb base colors baked underneath WebGL2 glass domes
+          steps.forEach((_, i) => {
+            const nx = xFor(i);
+            const passed = head >= i - 0.2;
+            const isCur = Math.abs(head - i) < 0.45;
+            const r = (isCur ? 27 : 23.5) * sc;
+            if (passed) {
+              const og = ctx.createRadialGradient(nx - 6 * sc, nodeY - 7 * sc, 2 * sc, nx, nodeY, r);
+              og.addColorStop(0, '#5ac8fa');
+              og.addColorStop(0.45, accent);
+              og.addColorStop(1, '#0056d6');
+              ctx.beginPath();
+              ctx.arc(nx, nodeY, r, 0, Math.PI * 2);
+              ctx.fillStyle = og;
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(nx, nodeY, r, 0, Math.PI * 2);
+              ctx.fillStyle = dark ? '#1d1f26' : '#f8f9fb';
+              ctx.fill();
+            }
           });
         });
 
-        const lenses = [
-          { x: xFor(head), y: nodeY, r: 23, circle: true },
-          { x: xFor(tail), y: nodeY, r: 17, circle: true },
-          { x: xFor((head + tail) * 0.5), y: nodeY, r: 14 + Math.min(Math.abs(head - tail) * 10, 8), circle: true },
-        ];
+        // 4 node orbs + 1 traveling metaball liquid droplet bridging between tail and head
+        const lenses = steps.map((_, i) => {
+          const isCur = Math.abs(head - i) < 0.45;
+          return { x: xFor(i), y: nodeY, r: (isCur ? 28 : 24) * sc, circle: true };
+        });
+        const distHT = Math.abs(head - tail);
+        if (distHT > 0.04) {
+          lenses.push({
+            x: xFor((head + tail) * 0.5),
+            y: nodeY,
+            r: (11 + Math.min(distHT * 10, 7)) * sc,
+            circle: true,
+          });
+        }
 
         surface.render(lenses, {
           time: elapsed,
           dark,
-          smoothK: Number(FORMA.params.smoothK) || 0.056,
-          refract: Number(FORMA.params.refract) || 0.048,
-          dispersion: 0.009,
-          tintAlpha: dark ? 0.13 : 0.12,
+          glassDark: false,
+          smoothK: Number(FORMA.params.smoothK) || 0.036,
+          bevelWidth: 0.028,
+          refract: Number(FORMA.params.refract) || 0.03,
+          dispersion: 0.004,
+          blurRadius: 1.0,
+          tintAlpha: dark ? 0.12 : 0.18,
           accent,
+          glowColor: accent,
+          glowStrength: 0.22,
         });
+
+        // Crisp foreground checkmarks, numbers, labels & sliding blue active underline
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        steps.forEach((name, i) => {
+          const nx = xFor(i);
+          const passed = head >= i - 0.2;
+          const isCur = i === activeIdx;
+
+          if (passed) {
+            // Crisp white checkmark
+            fgCtx.strokeStyle = '#ffffff';
+            fgCtx.lineWidth = 2.6 * sc;
+            fgCtx.lineCap = 'round';
+            fgCtx.lineJoin = 'round';
+            fgCtx.beginPath();
+            fgCtx.moveTo(nx - 6.5 * sc, nodeY + 0.5 * sc);
+            fgCtx.lineTo(nx - 1.5 * sc, nodeY + 5.5 * sc);
+            fgCtx.lineTo(nx + 7.2 * sc, nodeY - 5.2 * sc);
+            fgCtx.stroke();
+          } else {
+            fgCtx.fillStyle = dark ? '#8e8e93' : '#71717a';
+            fgCtx.font = '600 ' + (14 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+            fgCtx.textAlign = 'center';
+            fgCtx.textBaseline = 'middle';
+            fgCtx.fillText(String(i + 1), nx, nodeY + 0.5 * sc);
+          }
+
+          fgCtx.fillStyle = isCur
+            ? (dark ? '#38bdf8' : accent)
+            : (dark ? '#8e8e93' : '#71717a');
+          fgCtx.font = (isCur ? '700 ' : '500 ') + (13.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText(name, nx, nodeY + 42 * sc);
+        });
+
+        // Sliding crisp blue underline bar beneath active label
+        const ux = xFor(head);
+        fgCtx.beginPath();
+        fgCtx.roundRect(ux - 22 * sc, nodeY + 56 * sc, 44 * sc, 3.2 * sc, 1.6 * sc);
+        fgCtx.fillStyle = dark ? '#38bdf8' : accent;
+        fgCtx.fill();
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2147,8 +2831,8 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: 'iOS 液态玻璃邮件磁吸左滑',
     titleEn: 'Mail Magnetic Left-Swipe',
-    summaryZh: '邮件列表项支持弹性左滑，依次展露磨砂归档、标旗与删除胶囊，带阻尼回弹与阈值吸附。',
-    summaryEn: 'Mail row revealing frosted Archive / Flag / Trash pills with elastic threshold snap and smooth bounce-back.',
+    summaryZh: '悬浮白玻邮件胶囊弹性左滑，顺次弹现橙色旗标与蓝色归档圆形气泡，深滑融合为蓝玻归档确认胶囊。',
+    summaryEn: 'Floating frosted mail pill revealing staggered orange Flag & blue Archive circles, morphing into a blue Archive confirmation pill on deep swipe.',
     tags: ['液态玻璃', '苹果风', 'iOS 交互'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
@@ -2158,151 +2842,213 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       { key: 'stiffness', labelZh: '回弹刚度', labelEn: 'Spring Stiffness', type: 'range', defaultValue: 260, min: 140, max: 420, step: 10 },
     ],
     html: `
-      <div class="ms-shell" id="shell">
-        <div class="ms-actions" id="actions">
-          <button class="ms-act ms-arch" data-act="Archived"><span>Archive</span></button>
-          <button class="ms-act ms-flag" data-act="Flagged"><span>Flag</span></button>
-          <button class="ms-act ms-del" data-act="Trashed"><span>Trash</span></button>
-        </div>
-        <div class="ms-row" id="row">
-          <div class="ms-unread" id="dot"></div>
-          <div class="ms-avatar">AD</div>
-          <div class="ms-body">
-            <div class="ms-top">
-              <span class="ms-sender">Apple Design Team</span>
-              <span class="ms-time tabular">09:41</span>
+      <div class="ms-stage" id="msStage">
+        <div class="ms-cluster" id="cluster">
+          <div class="ms-card" id="card">
+            <div class="ms-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+                <polyline points="4 7 12 13 20 7"></polyline>
+              </svg>
             </div>
-            <div class="ms-subj">Liquid Glass Optical Spec v2.4</div>
-            <div class="ms-prev" id="status">Updated refraction bevels and specular rim curves…</div>
+            <div class="ms-meta">
+              <div class="ms-title">Design Review</div>
+              <div class="ms-sub" id="subText">Ready to ship</div>
+            </div>
+          </div>
+
+          <div class="ms-tray" id="tray">
+            <button type="button" class="ms-orb ms-flag" id="btnFlag" aria-label="Flag">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M5 4a1 1 0 0 1 1 1v14a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1zm2 1h11l-2.2 4.5L18 14H7V5z"/>
+              </svg>
+            </button>
+            <button type="button" class="ms-orb ms-arch" id="btnArch" aria-label="Archive">
+              <svg class="ms-arch-ico" id="archIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+                <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+                <line x1="10" y1="12" x2="14" y2="12"></line>
+              </svg>
+              <span class="ms-arch-lbl" id="archLbl">✓ Archive</span>
+            </button>
           </div>
         </div>
       </div>
     `,
     css: `
-      .ms-shell {
-        position: relative;
-        width: min(426px, 90vw);
-        height: 106px;
-        border-radius: 24px;
-        overflow: hidden;
-        background: rgba(120,120,128,0.10);
-        border: 1px solid var(--line);
-        box-shadow: 0 18px 42px rgba(15,23,42,0.10);
+      .ms-stage {
+        width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+        background: #f6f7fa;
         touch-action: none;
       }
-      [data-theme="dark"] .ms-shell { box-shadow: 0 20px 44px rgba(0,0,0,0.45); }
-      .ms-actions {
-        position: absolute;
-        inset: 8px 8px 8px auto;
-        display: flex;
-        align-items: stretch;
-        gap: 6px;
-      }
-      .ms-act {
-        width: 62px;
-        border: 1px solid rgba(255,255,255,0.35);
-        border-radius: 16px;
-        color: #ffffff;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
+      [data-theme="dark"] .ms-stage { background: #040406; }
+      .ms-cluster {
+        position: relative;
+        width: min(560px, 90vw);
+        height: 94px;
         display: flex;
         align-items: center;
         justify-content: center;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        will-change: transform, opacity;
       }
-      .ms-arch { background: rgba(0, 122, 255, 0.90); }
-      .ms-flag { background: rgba(255, 149, 0, 0.90); }
-      .ms-del  { background: rgba(255, 59, 48, 0.90); }
-      .ms-row {
+      .ms-card {
+        position: relative;
+        z-index: 2;
+        width: clamp(270px, 44vw, 396px);
+        height: clamp(72px, 12vh, 88px);
+        border-radius: 26px;
+        padding: 0 24px 0 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(248,250,254,0.90));
+        border: 1.5px solid rgba(255,255,255,0.98);
+        box-shadow: 0 18px 40px rgba(15,23,42,0.10), 0 2px 6px rgba(15,23,42,0.05), inset 0 1.5px 1px #ffffff;
+        cursor: grab;
+        will-change: transform;
+      }
+      .ms-card:active { cursor: grabbing; }
+      [data-theme="dark"] .ms-card {
+        background: linear-gradient(180deg, rgba(34,36,44,0.92), rgba(22,24,30,0.88));
+        border-color: rgba(255,255,255,0.15);
+        box-shadow: 0 18px 38px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.16);
+      }
+      .ms-icon {
+        width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+        background: linear-gradient(145deg, #38bdf8, #007aff);
+        color: #ffffff;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 6px 14px rgba(0,122,255,0.28), inset 0 1px 1px rgba(255,255,255,0.45);
+      }
+      .ms-icon svg { width: 22px; height: 22px; }
+      .ms-meta { min-width: 0; }
+      .ms-title { font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; line-height: 1.25; }
+      .ms-sub { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-top: 2px; }
+      .ms-tray {
         position: absolute;
-        inset: 0;
-        background: var(--glass-bg);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-        border-radius: 23px;
-        padding: 16px 18px 16px 14px;
+        right: calc(50% - clamp(135px, 22vw, 198px));
+        top: 50%;
+        transform: translateY(-50%);
         display: flex;
         align-items: center;
         gap: 12px;
-        cursor: grab;
-        will-change: transform;
-        box-shadow: 0 4px 18px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.65);
+        z-index: 1;
+        pointer-events: auto;
       }
-      .ms-row:active { cursor: grabbing; }
-      .ms-unread { width: 8px; height: 8px; border-radius: 50%; background: var(--apple-blue); flex-shrink: 0; }
-      .ms-avatar {
-        width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-        background: linear-gradient(135deg, #007aff, #5ac8fa);
-        color: #fff; font-weight: 700; font-size: 14px;
-        display: flex; align-items: center; justify-content: center;
+      .ms-orb {
+        height: 52px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(255,255,255,0.52);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        will-change: transform, opacity, width;
+        overflow: hidden;
       }
-      .ms-body { flex: 1; min-width: 0; }
-      .ms-top { display: flex; justify-content: space-between; align-items: baseline; }
-      .ms-sender { font-size: 14px; font-weight: 700; color: var(--ink); }
-      .ms-time { font-size: 11px; color: var(--ink-3); }
-      .ms-subj { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .ms-prev { font-size: 12px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ms-flag {
+        width: 52px;
+        background: linear-gradient(145deg, #ffb340, #ff9500);
+        box-shadow: 0 12px 26px rgba(255,149,0,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
+      }
+      .ms-flag svg { width: 20px; height: 20px; }
+      .ms-arch {
+        width: 52px;
+        background: linear-gradient(145deg, #38bdf8, #007aff);
+        box-shadow: 0 12px 26px rgba(0,122,255,0.34), inset 0 1.5px 1px rgba(255,255,255,0.5);
+        font-size: 14.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .ms-arch-ico { width: 20px; height: 20px; flex-shrink: 0; }
+      .ms-arch-lbl { display: none; padding: 0 18px; }
     `,
     js: `
-      const shell = document.getElementById('shell');
-      const row = document.getElementById('row');
-      const status = document.getElementById('status');
-      const dot = document.getElementById('dot');
-      const actBtns = Array.from(shell.querySelectorAll('.ms-act'));
-      const idle = FORMA.createIdleController(shell, 2500);
+      const stageEl = document.getElementById('msStage');
+      const card = document.getElementById('card');
+      const subText = document.getElementById('subText');
+      const btnFlag = document.getElementById('btnFlag');
+      const btnArch = document.getElementById('btnArch');
+      const archIco = document.getElementById('archIco');
+      const archLbl = document.getElementById('archLbl');
+      const idle = FORMA.createIdleController(stageEl, 2400);
 
-      const OPEN_X = -210;
-      const xSpring = new FORMA.Spring(0, { stiffness: 260, damping: 24 });
+      const SWIPE_HALF = -84;
+      const SWIPE_DEEP = -112;
+      const xSpring = new FORMA.Spring(0, { stiffness: 260, damping: 23 });
+      const morphSpring = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
+
       let dragging = false;
       let startX = 0;
       let baseX = 0;
-      let lastAuto = 0;
-      let autoOpen = false;
+      let archived = false;
+      let lastAuto = -0.55;
+      let phase = 0;
 
-      row.addEventListener('pointerdown', (e) => {
+      card.addEventListener('pointerdown', (e) => {
         dragging = true;
         startX = e.clientX;
         baseX = xSpring.value;
-        row.setPointerCapture(e.pointerId);
+        card.setPointerCapture(e.pointerId);
         idle.markInput();
       });
 
-      row.addEventListener('pointermove', (e) => {
+      card.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const dx = e.clientX - startX;
         let raw = baseX + dx;
         const resist = Number(FORMA.params.resistance) || 0.55;
-        if (raw > 0) raw = FORMA.rubberBand(raw, 80, resist);
-        if (raw < OPEN_X) raw = OPEN_X + FORMA.rubberBand(raw - OPEN_X, 90, resist);
+        if (raw > 0) raw = FORMA.rubberBand(raw, 50, resist);
+        if (raw < SWIPE_DEEP) raw = SWIPE_DEEP + FORMA.rubberBand(raw - SWIPE_DEEP, 60, resist);
         xSpring.snap(raw);
+        morphSpring.set(raw < SWIPE_HALF - 16 ? 1 : 0);
         idle.markInput();
       });
 
       window.addEventListener('pointerup', () => {
         if (!dragging) return;
         dragging = false;
-        xSpring.set(xSpring.value < OPEN_X * 0.42 ? OPEN_X : 0);
+        if (xSpring.value < SWIPE_HALF - 16) {
+          archived = true;
+          xSpring.set(SWIPE_DEEP);
+          morphSpring.set(1);
+        } else if (xSpring.value < -30) {
+          archived = false;
+          xSpring.set(SWIPE_HALF);
+          morphSpring.set(0);
+        } else {
+          archived = false;
+          xSpring.set(0);
+          morphSpring.set(0);
+        }
       });
 
-      row.addEventListener('click', (e) => {
-        if (Math.abs(e.clientX - startX) < 5) {
-          xSpring.set(xSpring.target < -40 ? 0 : OPEN_X);
+      card.addEventListener('click', (e) => {
+        if (Math.abs(e.clientX - startX) < 6) {
+          phase = (phase + 1) % 3;
+          if (phase === 0) { xSpring.set(0); morphSpring.set(0); }
+          else if (phase === 1) { xSpring.set(SWIPE_HALF); morphSpring.set(0); }
+          else { xSpring.set(SWIPE_DEEP); morphSpring.set(1); }
           idle.markInput();
         }
       });
 
-      actBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const act = btn.getAttribute('data-act');
-          status.textContent = act + ' · Tap row to reset swipe';
-          if (act === 'Archived') dot.style.opacity = '0';
-          else dot.style.opacity = '1';
-          xSpring.set(0);
-          idle.markInput();
-        });
+      btnFlag.addEventListener('click', () => {
+        subText.textContent = 'Flagged · Ready to ship';
+        xSpring.set(0);
+        morphSpring.set(0);
+        idle.markInput();
+      });
+
+      btnArch.addEventListener('click', () => {
+        archived = !archived;
+        subText.textContent = archived ? 'Archived · Tap to undo' : 'Ready to ship';
+        xSpring.set(archived ? SWIPE_DEEP : 0);
+        morphSpring.set(archived ? 1 : 0);
+        idle.markInput();
       });
 
       FORMA.onUpdate(({ params }) => {
@@ -2310,20 +3056,42 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
       });
 
       FORMA.createLoop(({ dt, elapsed }) => {
-        if (idle.idle && !dragging && elapsed - lastAuto > 2.0) {
+        if (idle.idle && !dragging && elapsed - lastAuto > 1.1) {
           lastAuto = elapsed;
-          autoOpen = !autoOpen;
-          xSpring.set(autoOpen ? OPEN_X : 0);
+          phase = (phase + 1) % 4;
+          if (phase === 0) {
+            subText.textContent = 'Ready to ship';
+            xSpring.set(0); morphSpring.set(0);
+          } else if (phase === 1 || phase === 2) {
+            subText.textContent = 'Ready to ship';
+            xSpring.set(SWIPE_HALF); morphSpring.set(0);
+          } else {
+            xSpring.set(SWIPE_DEEP); morphSpring.set(1);
+          }
         }
+
         const x = dragging ? xSpring.value : xSpring.step(dt);
-        row.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
-        const reveal = FORMA.clamp(-x / Math.abs(OPEN_X), 0, 1.15);
-        actBtns.forEach((btn, i) => {
-          const stagger = FORMA.clamp((reveal - i * 0.12) / 0.72, 0, 1.1);
-          const sc = 0.72 + stagger * 0.28;
-          btn.style.opacity = String(FORMA.clamp(stagger * 1.2, 0, 1));
-          btn.style.transform = 'scale(' + sc.toFixed(3) + ')';
-        });
+        const m = FORMA.clamp(morphSpring.step(dt), 0, 1);
+
+        card.style.transform = 'translate3d(' + x.toFixed(2) + 'px, 0, 0)';
+
+        const reveal = FORMA.clamp(-x / Math.abs(SWIPE_HALF), 0, 1.3);
+
+        const flagVis = FORMA.clamp((reveal - 0.08) / 0.62, 0, 1) * (1 - m);
+        btnFlag.style.opacity = flagVis.toFixed(3);
+        btnFlag.style.width = (52 * (1 - m * 0.98)).toFixed(1) + 'px';
+        btnFlag.style.marginRight = (-12 * m).toFixed(1) + 'px';
+        btnFlag.style.transform = 'translate3d(' + (34 + (1 - reveal) * 22).toFixed(1) + 'px,0,0) scale(' + (0.55 + flagVis * 0.45).toFixed(3) + ')';
+
+        const archVis = FORMA.clamp((reveal - 0.20) / 0.60, 0, 1);
+        const archW = FORMA.lerp(52, 128, m);
+        btnArch.style.opacity = archVis.toFixed(3);
+        btnArch.style.width = archW.toFixed(1) + 'px';
+        btnArch.style.transform = 'translate3d(' + (34 + (1 - reveal) * 30).toFixed(1) + 'px,0,0) scale(' + (0.55 + archVis * 0.45).toFixed(3) + ')';
+
+        const showLbl = m > 0.45;
+        archIco.style.display = showLbl ? 'none' : 'block';
+        archLbl.style.display = showLbl ? 'inline' : 'none';
       });
     `,
   },
@@ -2335,161 +3103,325 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: 'iOS 液态玻璃文件上传水滴管线',
     titleEn: 'File Upload Droplet Pipeline',
-    summaryZh: '连续液态水滴从文件图标脱离并经由 WebGL2 SDF 融球算法汇入上传进度胶囊。',
-    summaryEn: 'Continuous liquid droplets detaching and merging into a progress capsule via WebGL2 SDF smooth-min fusion.',
+    summaryZh: '悬浮白玻 Upload 胶囊平滑变形为圆形液态玻璃球，内置波动蓝玻水位、外环进度弧与 0%–100% 实时百分比。',
+    summaryEn: 'Floating Upload glass pill morphing into a circular liquid-glass orb filling with animated blue wave water & progress ring.',
     tags: ['液态玻璃', '苹果风', 'WebGL2', 'SDF 融合'],
     isNew: true,
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'smoothK', labelZh: '水滴融合黏度', labelEn: 'Droplet Fusion', type: 'range', defaultValue: 0.06, min: 0.02, max: 0.095, step: 0.002 },
-      { key: 'flowRate', labelZh: '传输流速', labelEn: 'Flow Rate', type: 'range', defaultValue: 1.1, min: 0.4, max: 2.2, step: 0.1 },
+      { key: 'flowRate', labelZh: '传输流速', labelEn: 'Flow Rate', type: 'range', defaultValue: 1.0, min: 0.4, max: 2.2, step: 0.1 },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.034, min: 0.015, max: 0.065, step: 0.002 },
       { key: 'accent', labelZh: '主强调色', labelEn: 'Accent', type: 'color', defaultValue: '#007aff' },
     ],
-    html: `<canvas id="cv" class="up-cv"></canvas>`,
-    css: `.up-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2400);
+      const idle = FORMA.createIdleController(canvas, 3200);
 
-      let progress = 0.42;
-      const progSpring = new FORMA.Spring(0.42, { stiffness: 120, damping: 18 });
-      const drops = [0.0, 0.34, 0.68];
+      // State: 'idle' -> 'uploading' -> 'done' -> 'idle'
+      let mode = 'idle';
+      let progress = 0;
+      let stateTimer = 0;
+      const orbSpring = new FORMA.Spring(0, { stiffness: 195, damping: 20 });
+      const doneSpring = new FORMA.Spring(0, { stiffness: 200, damping: 21 });
+      const progSpring = new FORMA.Spring(0, { stiffness: 140, damping: 20 });
+
+      function startUpload() {
+        mode = 'uploading';
+        progress = 0;
+        stateTimer = 0;
+        orbSpring.set(1);
+        doneSpring.set(0);
+        progSpring.snap(0);
+      }
+
+      function finishUpload() {
+        mode = 'done';
+        progress = 1;
+        stateTimer = 0;
+        progSpring.set(1);
+        orbSpring.set(0);
+        doneSpring.set(1);
+      }
 
       canvas.addEventListener('click', () => {
-        progress = progress >= 0.95 ? 0.15 : Math.min(1, progress + 0.14);
-        progSpring.set(progress);
+        if (mode === 'idle') startUpload();
+        else if (mode === 'uploading') finishUpload();
+        else {
+          mode = 'idle';
+          orbSpring.set(0);
+          doneSpring.set(0);
+          progSpring.set(0);
+          progress = 0;
+          stateTimer = 0;
+        }
         idle.markInput();
       });
-
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
         const accent = String(FORMA.params.accent || '#007aff');
-        const rate = Number(FORMA.params.flowRate) || 1.1;
+        const rate = Number(FORMA.params.flowRate) || 1.0;
 
-        for (let i = 0; i < drops.length; i++) {
-          drops[i] += dt * 0.46 * rate;
-          if (drops[i] >= 1) {
-            drops[i] -= 1;
-            progress = progress >= 0.98 ? 0.14 : Math.min(1, progress + 0.06);
-            progSpring.set(progress);
+        stateTimer += dt;
+        if (mode === 'idle') {
+          if (idle.idle && stateTimer > 0.55) startUpload();
+        } else if (mode === 'uploading') {
+          progress = Math.min(1, progress + dt * 0.72 * rate);
+          progSpring.set(progress);
+          if (progress >= 1) finishUpload();
+        } else if (mode === 'done') {
+          if (idle.idle && stateTimer > 1.5) {
+            mode = 'idle';
+            orbSpring.set(0);
+            doneSpring.set(0);
+            progSpring.set(0);
+            progress = 0;
+            stateTimer = 0;
           }
         }
-        const p = progSpring.step(dt);
 
-        const cardW = Math.min(420, w * 0.88);
-        const cardH = Math.min(176, h * 0.60);
+        const mOrb = FORMA.clamp(orbSpring.step(dt), 0, 1);
+        const mDone = FORMA.clamp(doneSpring.step(dt), 0, 1);
+        const p = FORMA.clamp(progSpring.step(dt), 0, 1);
+
+        const sc = Math.min(w / 560, h / 350, 1.60);
         const cx = w * 0.5, cy = h * 0.5;
-        const left = cx - cardW * 0.5, top = cy - cardH * 0.5;
-        const pipeY = cy + 16;
-        const srcX = left + 52;
-        const capL = left + 166;
-        const capR = left + cardW - 28;
-        const capW = capR - capL;
-        const fillW = Math.max(46, capW * p);
+        const shiftX = -mDone * 34 * sc;
+        const mainX = cx + shiftX;
+        const curW = FORMA.lerp(208, 128, mOrb) * sc;
+        const curH = FORMA.lerp(62, 128, mOrb) * sc;
+        const curR = curH * 0.5;
+        const orbR = 64 * sc;
+
+        // Detached circular open/replay droplet budding off on the right when Uploaded!
+        const budR = 26 * sc * mDone;
+        const budX = mainX + curW * 0.5 + FORMA.lerp(0, 42 * sc, mDone);
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070b' : '#f0f2f7';
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.09)';
-          ctx.shadowBlur = 26;
-          ctx.shadowOffsetY = 10;
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.fillStyle = dark ? '#14151b' : '#ffffff';
-          ctx.fill();
-          ctx.restore();
+          // Soft reactive ambient glow (blue while uploading, mint green when uploaded)
+          if (mOrb > 0.04 || mDone > 0.04) {
+            const glowHex = mDone > 0.4 ? '#34c759' : accent;
+            const g = ctx.createRadialGradient(cx, cy, 10 * sc, cx, cy, 138 * sc);
+            g.addColorStop(0, glowHex + (dark ? '34' : '1f'));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.save();
+            ctx.globalAlpha = Math.max(mOrb * (0.35 + p * 0.65), mDone * 0.8);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, bw, bh);
+            ctx.restore();
+          }
 
-          ctx.beginPath();
-          ctx.roundRect(left, top, cardW, cardH, 26);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.07)';
-          ctx.stroke();
+          // Rising animated translucent liquid wave inside the circular orb
+          if (mOrb > 0.25 && p > 0.005) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(mainX, cy, orbR - 3 * sc, 0, Math.PI * 2);
+            ctx.clip();
 
-          // Header
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-          ctx.font = '700 14px -apple-system, sans-serif';
-          ctx.fillText('Keynote_Launch_2026.key', left + 24, top + 34);
-          ctx.fillStyle = dark ? '#8e8e93' : '#6e6e73';
-          ctx.font = '500 11px -apple-system, sans-serif';
-          ctx.fillText('iCloud Drive · 184 MB · Tap to boost', left + 24, top + 53);
+            const waterTop = cy + orbR - p * (orbR * 2.02);
+            const waveAmp = (1 - Math.abs(p - 0.5) * 1.6) * 7 * sc + 1.5 * sc;
 
-          ctx.textAlign = 'right';
-          ctx.fillStyle = accent;
-          ctx.font = '700 18px "SF Mono", ui-monospace, monospace';
-          ctx.fillText(Math.round(p * 100) + '%', left + cardW - 24, top + 40);
+            ctx.beginPath();
+            ctx.moveTo(mainX - orbR, cy + orbR + 10);
+            for (let x = -orbR; x <= orbR; x += 4) {
+              const wy = waterTop + Math.sin(x * 0.055 + elapsed * 4.4) * waveAmp;
+              ctx.lineTo(mainX + x, wy);
+            }
+            ctx.lineTo(mainX + orbR, cy + orbR + 10);
+            ctx.closePath();
+            const wg1 = ctx.createLinearGradient(0, waterTop - 10, 0, cy + orbR);
+            wg1.addColorStop(0, '#7dd3fc');
+            wg1.addColorStop(0.55, '#38bdf8');
+            wg1.addColorStop(1, accent);
+            ctx.fillStyle = wg1;
+            ctx.fill();
 
-          // Source badge
-          ctx.beginPath();
-          ctx.arc(srcX, pipeY, 22, 0, Math.PI * 2);
-          ctx.fillStyle = accent + '22';
-          ctx.fill();
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(srcX, pipeY + 7); ctx.lineTo(srcX, pipeY - 7);
-          ctx.moveTo(srcX - 5, pipeY - 2); ctx.lineTo(srcX, pipeY - 7); ctx.lineTo(srcX + 5, pipeY - 2);
-          ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(mainX - orbR, cy + orbR + 10);
+            for (let x = -orbR; x <= orbR; x += 4) {
+              const wy = waterTop + 2 * sc + Math.cos(x * 0.06 - elapsed * 3.4) * (waveAmp * 0.7);
+              ctx.lineTo(mainX + x, wy);
+            }
+            ctx.lineTo(mainX + orbR, cy + orbR + 10);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.fill();
 
-          // Dotted stream guide
-          ctx.save();
-          ctx.setLineDash([3, 5]);
-          ctx.beginPath();
-          ctx.moveTo(srcX + 24, pipeY);
-          ctx.lineTo(capL - 6, pipeY);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.restore();
-
-          // Capsule track & active liquid fill
-          ctx.beginPath();
-          ctx.roundRect(capL, pipeY - 21, capW, 42, 21);
-          ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(118,118,128,0.11)';
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.roundRect(capL, pipeY - 21, fillW, 42, 21);
-          ctx.fillStyle = accent;
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 12px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(p > 0.94 ? 'Uploaded' : 'Syncing…', capL + fillW * 0.5, pipeY + 0.5);
+            for (let b = 0; b < 4; b++) {
+              const bu = (elapsed * 0.7 + b * 0.27) % 1;
+              const bx = mainX + Math.sin(b * 2.4 + elapsed * 2) * (orbR * 0.48);
+              const by = FORMA.lerp(cy + orbR, waterTop + 6 * sc, bu);
+              if (by > waterTop + 4 * sc) {
+                ctx.beginPath();
+                ctx.arc(bx, by, (2.2 + (b % 2) * 1.4) * sc, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.fill();
+              }
+            }
+            ctx.restore();
+          }
         });
 
+        const isOrb = mOrb > 0.96;
         const lenses = [
-          { x: srcX, y: pipeY, r: 22, circle: true },
-          { x: capL + fillW * 0.5, y: pipeY, w: fillW + 4, h: 44, r: 22, circle: false },
+          isOrb
+            ? { x: mainX, y: cy, r: orbR, circle: true }
+            : { x: mainX, y: cy, w: curW, h: curH, r: curR, circle: false },
         ];
-        for (let i = 0; i < drops.length; i++) {
-          const u = drops[i];
-          const ease = u * u * (3 - 2 * u);
-          const dx = FORMA.lerp(srcX + 10, capL + 16, ease);
-          const dr = 11 + Math.sin(u * Math.PI) * 3;
-          lenses.push({ x: dx, y: pipeY, r: dr, circle: true });
+        if (mDone > 0.08) {
+          lenses.push({ x: budX, y: cy, r: Math.max(4, budR), circle: true });
         }
 
         surface.render(lenses, {
           time: elapsed,
           dark,
-          smoothK: Number(FORMA.params.smoothK) || 0.06,
-          refract: 0.048,
-          dispersion: 0.009,
-          tintAlpha: dark ? 0.14 : 0.13,
-          accent,
+          glassDark: false,
+          smoothK: 0.016,
+          bevelWidth: 0.030,
+          refract: Number(FORMA.params.refract) || 0.034,
+          dispersion: 0.0044,
+          blurRadius: 1.5,
+          tintAlpha: dark ? 0.16 : FORMA.lerp(0.68, 0.24, mOrb),
+          accent: mDone > 0.45 ? '#34c759' : accent,
+          glowColor: mDone > 0.45 ? '#34c759' : (p > 0.85 ? '#38bdf8' : accent),
+          glowStrength: 0.16 + mOrb * (0.18 + p * 0.28) + mDone * 0.30,
         });
+
+        // Foreground: '↑ Upload' pill OR circular progress orb OR '✓ Uploaded' + detached '↗' circle
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // 1) Idle '↑ Upload' label
+        const idleAlpha = FORMA.clamp(1 - mOrb * 1.9 - mDone * 1.9, 0, 1);
+        if (idleAlpha > 0.02) {
+          fgCtx.save();
+          fgCtx.globalAlpha = idleAlpha;
+          const ax = mainX - 34 * sc;
+          fgCtx.strokeStyle = dark ? '#38bdf8' : accent;
+          fgCtx.lineWidth = 2.4 * sc;
+          fgCtx.lineCap = 'round';
+          fgCtx.lineJoin = 'round';
+          fgCtx.beginPath();
+          fgCtx.moveTo(ax, cy + 7 * sc); fgCtx.lineTo(ax, cy - 7 * sc);
+          fgCtx.moveTo(ax - 5 * sc, cy - 2 * sc); fgCtx.lineTo(ax, cy - 7 * sc); fgCtx.lineTo(ax + 5 * sc, cy - 2 * sc);
+          fgCtx.stroke();
+
+          fgCtx.fillStyle = dark ? '#f5f5f7' : '#18181b';
+          fgCtx.font = '600 ' + (17 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText('Upload', ax + 14 * sc, cy + 0.5 * sc);
+          fgCtx.restore();
+        }
+
+        // 2) Uploading circular progress ring & crisp % readout
+        if (mOrb > 0.35) {
+          const alpha = FORMA.clamp((mOrb - 0.35) / 0.65, 0, 1);
+          fgCtx.save();
+          fgCtx.globalAlpha = alpha;
+
+          const ringR = orbR - 2.5 * sc;
+          fgCtx.beginPath();
+          fgCtx.arc(mainX, cy, ringR, 0, Math.PI * 2);
+          fgCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)';
+          fgCtx.lineWidth = 3.2 * sc;
+          fgCtx.stroke();
+
+          if (p > 0.004) {
+            const startA = -Math.PI * 0.5;
+            const endA = startA + p * Math.PI * 2;
+            fgCtx.beginPath();
+            fgCtx.arc(mainX, cy, ringR, startA, endA);
+            fgCtx.strokeStyle = p > 0.96 ? '#0ea5e9' : accent;
+            fgCtx.lineWidth = 3.6 * sc;
+            fgCtx.lineCap = 'round';
+            fgCtx.stroke();
+          }
+
+          const pctInt = Math.round(p * 100);
+          fgCtx.fillStyle = p > 0.52 ? '#ffffff' : (dark ? '#f5f5f7' : '#18181b');
+          fgCtx.font = '700 ' + (21 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+          fgCtx.textAlign = 'center';
+          fgCtx.textBaseline = 'middle';
+          if (p > 0.52) {
+            fgCtx.shadowColor = 'rgba(0,60,140,0.28)';
+            fgCtx.shadowBlur = 6 * sc;
+          }
+          fgCtx.fillText(pctInt + '%', mainX, cy + 1 * sc);
+          fgCtx.restore();
+        }
+
+        // 3) Completed mint-green '✓ Uploaded' pill + detached circular '↗' action orb
+        if (mDone > 0.25) {
+          const alpha = FORMA.clamp((mDone - 0.25) / 0.75, 0, 1);
+          fgCtx.save();
+          fgCtx.globalAlpha = alpha;
+
+          // Subtle mint tint inside main pill
+          fgCtx.beginPath();
+          fgCtx.roundRect(mainX - curW * 0.5, cy - curH * 0.5, curW, curH, curR);
+          fgCtx.fillStyle = dark ? 'rgba(48,209,88,0.18)' : 'rgba(52,199,89,0.12)';
+          fgCtx.fill();
+          fgCtx.strokeStyle = dark ? 'rgba(48,209,88,0.42)' : 'rgba(52,199,89,0.34)';
+          fgCtx.lineWidth = 1.2 * sc;
+          fgCtx.stroke();
+
+          // Green checkmark + 'Uploaded'
+          const gx = mainX - 46 * sc;
+          fgCtx.strokeStyle = dark ? '#30d158' : '#248a3d';
+          fgCtx.lineWidth = 2.4 * sc;
+          fgCtx.lineCap = 'round';
+          fgCtx.lineJoin = 'round';
+          fgCtx.beginPath();
+          fgCtx.moveTo(gx - 5 * sc, cy + 0.5 * sc);
+          fgCtx.lineTo(gx - 1 * sc, cy + 4.8 * sc);
+          fgCtx.lineTo(gx + 6 * sc, cy - 4.5 * sc);
+          fgCtx.stroke();
+
+          fgCtx.fillStyle = dark ? '#4ade80' : '#1f7a36';
+          fgCtx.font = '700 ' + (16.5 * sc) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          fgCtx.textAlign = 'left';
+          fgCtx.textBaseline = 'middle';
+          fgCtx.fillText('Uploaded', gx + 14 * sc, cy + 0.5 * sc);
+
+          // Detached circular '↗' glyph
+          fgCtx.strokeStyle = dark ? '#38bdf8' : accent;
+          fgCtx.lineWidth = 2.1 * sc;
+          fgCtx.beginPath();
+          fgCtx.moveTo(budX - 4.5 * sc, cy + 4.5 * sc);
+          fgCtx.lineTo(budX + 4.5 * sc, cy - 4.5 * sc);
+          fgCtx.moveTo(budX - 2.5 * sc, cy - 4.5 * sc);
+          fgCtx.lineTo(budX + 4.5 * sc, cy - 4.5 * sc);
+          fgCtx.lineTo(budX + 4.5 * sc, cy + 2.5 * sc);
+          fgCtx.stroke();
+
+          fgCtx.restore();
+        }
+
+        fgCtx.restore();
       });
     `,
   },
@@ -2501,199 +3433,257 @@ export const APPLE_FINANCE_AUDIO: ComponentItem[] = [
     group: 'apple-finance-audio',
     titleZh: '液态玻璃心动点赞计数器',
     titleEn: 'Heart Like Odometer Counter',
-    summaryZh: '磨砂液态玻璃点赞胶囊，点击触发心形微粒爆发与机械垂直翻滚里程表数字。',
-    summaryEn: 'Frosted glass pill with bursting heart micro-particles and mechanical vertical rolling odometer digits.',
+    summaryZh: '极简白玻点赞胶囊，触发心动时涌现玫瑰粉液态光晕、微粒烟花迸发与机械垂直翻滚里程表数字。',
+    summaryEn: 'Minimalist liquid-glass like pill bursting with rose-pink ambient aura, micro-particles & vertical rolling odometer digits.',
     tags: ['液态玻璃', '苹果风', 'WebGL2'],
     dateAdded: '2026-12-16',
     defaultStageTheme: 'light',
     usesWebGL: true,
     params: [
-      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.048, min: 0.02, max: 0.08, step: 0.002 },
-      { key: 'accent', labelZh: '心动配色', labelEn: 'Heart Color', type: 'color', defaultValue: '#ff3b30' },
+      { key: 'refract', labelZh: '折射强度', labelEn: 'Refraction', type: 'range', defaultValue: 0.03, min: 0.012, max: 0.06, step: 0.002 },
+      { key: 'accent', labelZh: '心动配色', labelEn: 'Heart Color', type: 'color', defaultValue: '#ff2d55' },
     ],
-    html: `<canvas id="cv" class="like-cv"></canvas>`,
-    css: `.like-cv { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }`,
+    html: `<div class="lg-wrap"><canvas id="cv" class="lg-cv"></canvas><canvas id="fg" class="lg-fg"></canvas></div>`,
+    css: `
+      .lg-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .lg-cv, .lg-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .lg-cv { cursor: pointer; touch-action: none; }
+      .lg-fg { pointer-events: none; }
+    `,
     js: `
       const canvas = document.getElementById('cv');
+      const fg = document.getElementById('fg');
+      const fgCtx = fg.getContext('2d');
       const surface = new FORMA.LiquidGlassSurface(canvas);
-      const idle = FORMA.createIdleController(canvas, 2200);
+      const idle = FORMA.createIdleController(canvas, 2600);
 
-      let count = 1284;
-      let liked = true;
-      const numSpring = new FORMA.Spring(count, { stiffness: 180, damping: 20 });
-      const heartSpring = new FORMA.Spring(1, { stiffness: 360, damping: 14 });
+      let count = 128;
+      let liked = false;
+      const numSpring = new FORMA.Spring(128, { stiffness: 175, damping: 20 });
+      const likeSpring = new FORMA.Spring(0, { stiffness: 240, damping: 22 });
+      const heartSpring = new FORMA.Spring(1, { stiffness: 380, damping: 14 });
+      const pillSpring = new FORMA.Spring(1, { stiffness: 320, damping: 18 });
       const particles = [];
-      let lastAuto = 0;
+      let lastAuto = -0.35;
 
-      function spawnBurst(cx, cy, accent) {
-        for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-          const spd = 75 + Math.random() * 85;
+      function spawnBurst(cx, cy, pillW, pillH, accent, sc) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const rx = Math.cos(a) * (pillW * 0.54);
+          const ry = Math.sin(a) * (pillH * 0.54);
+          const spd = (48 + Math.random() * 52) * sc;
           particles.push({
-            x: cx, y: cy,
+            x: cx + rx,
+            y: cy + ry,
             vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd - 18,
+            vy: Math.sin(a) * spd - 6 * sc,
             life: 1,
-            size: 3 + Math.random() * 3.5,
-            color: i % 3 === 0 ? '#ff9500' : accent,
+            size: (2.2 + Math.random() * 2.0) * sc,
+            color: i % 3 === 0 ? '#ff6b8b' : accent,
           });
         }
       }
 
-      function triggerLike() {
-        liked = true;
-        count += 1;
+      function toggleLike() {
+        const w = surface.width || 540, h = surface.height || 350;
+        const sc = Math.min(w / 560, h / 350, 1.52);
+        const accent = String(FORMA.params.accent || '#ff2d55');
+        liked = !liked;
+        count = liked ? 129 : 128;
         numSpring.set(count);
-        heartSpring.impulse(6.8);
-        spawnBurst(surface.width * 0.5 - 64, surface.height * 0.5, String(FORMA.params.accent || '#ff3b30'));
-        idle.markInput();
+        likeSpring.set(liked ? 1 : 0);
+        pillSpring.impulse(liked ? 1.4 : -1.0);
+        if (liked) {
+          heartSpring.impulse(7.2);
+          spawnBurst(w * 0.5, h * 0.5, 198 * sc, 76 * sc, accent, sc);
+        } else {
+          heartSpring.impulse(-3.0);
+        }
       }
 
-      canvas.addEventListener('click', triggerLike);
+      canvas.addEventListener('click', () => {
+        toggleLike();
+        idle.markInput();
+      });
       window.addEventListener('resize', () => surface.resize());
       FORMA.onUpdate(() => {});
 
-      function drawHeart(ctx, x, y, size) {
+      function traceHeart(ctx, x, y, size) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(size, size);
         ctx.beginPath();
-        ctx.moveTo(0, 0.32);
-        ctx.bezierCurveTo(-0.55, -0.05, -0.62, -0.58, -0.25, -0.58);
-        ctx.bezierCurveTo(-0.08, -0.58, 0, -0.42, 0, -0.34);
-        ctx.bezierCurveTo(0, -0.42, 0.08, -0.58, 0.25, -0.58);
-        ctx.bezierCurveTo(0.62, -0.58, 0.55, -0.05, 0, 0.32);
+        ctx.moveTo(0, 0.36);
+        ctx.bezierCurveTo(-0.56, -0.02, -0.64, -0.56, -0.26, -0.56);
+        ctx.bezierCurveTo(-0.08, -0.56, 0, -0.40, 0, -0.30);
+        ctx.bezierCurveTo(0, -0.40, 0.08, -0.56, 0.26, -0.56);
+        ctx.bezierCurveTo(0.64, -0.56, 0.56, -0.02, 0, 0.36);
         ctx.closePath();
-        ctx.fill();
         ctx.restore();
       }
 
       FORMA.createLoop(({ dt, elapsed }) => {
         surface.resize();
-        const w = surface.width, h = surface.height;
+        const w = surface.width, h = surface.height, dpr = surface.dpr;
+        if (fg.width !== canvas.width || fg.height !== canvas.height) {
+          fg.width = canvas.width; fg.height = canvas.height;
+        }
         const dark = FORMA.theme === 'dark';
-        const accent = String(FORMA.params.accent || '#ff3b30');
+        const accent = String(FORMA.params.accent || '#ff2d55');
 
-        if (idle.idle && elapsed - lastAuto > 1.45) {
+        if (idle.idle && elapsed - lastAuto > 1.35) {
           lastAuto = elapsed;
-          count += 1;
-          numSpring.set(count);
-          heartSpring.impulse(6.0);
-          spawnBurst(w * 0.5 - 64, h * 0.5, accent);
+          toggleLike();
         }
 
         const val = numSpring.step(dt);
-        const hScale = heartSpring.step(dt);
+        const lk = FORMA.clamp(likeSpring.step(dt), 0, 1);
+        const hSc = FORMA.clamp(heartSpring.step(dt), 0.72, 1.48);
+        const pSc = FORMA.clamp(pillSpring.step(dt), 0.94, 1.08);
 
         for (let i = particles.length - 1; i >= 0; i--) {
           const pt = particles[i];
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
-          pt.vy += 120 * dt;
-          pt.life -= dt * 1.45;
+          pt.vx *= Math.pow(0.28, dt);
+          pt.vy *= Math.pow(0.28, dt);
+          pt.life -= dt * 1.35;
           if (pt.life <= 0) particles.splice(i, 1);
         }
 
+        const sc = Math.min(w / 560, h / 350, 1.52);
         const cx = w * 0.5, cy = h * 0.5;
-        const pillW = 224, pillH = 78;
+        const pillW = 198 * sc * pSc;
+        const pillH = 76 * sc * pSc;
 
         surface.bakeBackground((ctx, bw, bh) => {
-          ctx.fillStyle = dark ? '#06070a' : '#f2f3f8';
+          ctx.fillStyle = dark ? '#040406' : '#f6f7fa';
           ctx.fillRect(0, 0, bw, bh);
 
-          // Soft ambient halo
-          const g = ctx.createRadialGradient(cx - 50, cy, 8, cx, cy, 175);
-          g.addColorStop(0, accent + (dark ? '38' : '22'));
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, bw, bh);
-
-          // Burst particles
-          for (const pt of particles) {
+          // Crisp tight rose ambient halo radiating smoothly when liked
+          if (lk > 0.01) {
+            const g = ctx.createRadialGradient(cx, cy, 12 * sc, cx, cy, 128 * sc);
+            g.addColorStop(0, accent + (dark ? '38' : '24'));
+            g.addColorStop(0.55, accent + (dark ? '12' : '0b'));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.save();
-            ctx.globalAlpha = FORMA.clamp(pt.life, 0, 1);
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.globalAlpha = lk;
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, bw, bh);
             ctx.restore();
           }
-
-          // Pill base
-          ctx.save();
-          ctx.shadowColor = dark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.11)';
-          ctx.shadowBlur = 28;
-          ctx.shadowOffsetY = 12;
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.fillStyle = dark ? '#16171d' : '#ffffff';
-          ctx.fill();
-          ctx.restore();
-
-          ctx.beginPath();
-          ctx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
-          ctx.stroke();
-
-          // Heart icon
-          ctx.fillStyle = liked ? accent : (dark ? '#6e6e73' : '#aeaeb2');
-          drawHeart(ctx, cx - 64, cy + 4, 28 * FORMA.clamp(hScale, 0.75, 1.45));
-
-          // Mechanical rolling odometer digits
-          const floorVal = Math.floor(val);
-          const frac = val - floorVal;
-          const strCur = String(floorVal).padStart(4, '0');
-          const strNext = String(floorVal + 1).padStart(4, '0');
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(cx - 28, cy - 22, 124, 44, 10);
-          ctx.clip();
-
-          ctx.font = '700 32px "SF Mono", "SF Pro Display", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-
-          for (let d = 0; d < 4; d++) {
-            const dx = cx - 8 + d * 24 + (d >= 1 ? 7 : 0);
-            if (d === 1) {
-              ctx.fillStyle = dark ? '#6e6e73' : '#86868b';
-              ctx.fillText(',', cx + 6, cy + 3);
-              ctx.fillStyle = dark ? '#f5f5f7' : '#111111';
-            }
-            const c0 = strCur[d], c1 = strNext[d];
-            if (c0 === c1) {
-              ctx.fillText(c0, dx, cy + 1);
-            } else {
-              const offset = frac * 38;
-              ctx.fillText(c0, dx, cy + 1 - offset);
-              ctx.fillText(c1, dx, cy + 1 + 38 - offset);
-            }
-          }
-          ctx.restore();
-
-          ctx.fillStyle = dark ? '#6e6e73' : '#86868b';
-          ctx.font = '500 11px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('Tap pill to send heart', cx, cy + pillH * 0.5 + 24);
         });
 
         surface.render(
-          [
-            { x: cx + 26, y: cy, w: 122, h: 52, r: 26, circle: false },
-            { x: cx - 64, y: cy, r: 24 * FORMA.clamp(hScale, 0.85, 1.25), circle: true },
-          ],
+          [{ x: cx, y: cy, w: pillW, h: pillH, r: pillH * 0.5, circle: false }],
           {
             time: elapsed,
             dark,
-            smoothK: 0.036,
-            refract: Number(FORMA.params.refract) || 0.048,
-            dispersion: 0.009,
-            tintAlpha: dark ? 0.12 : 0.11,
-            accent,
+            glassDark: false,
+            smoothK: 0.002,
+            bevelWidth: 0.030,
+            refract: Number(FORMA.params.refract) || 0.03,
+            dispersion: 0.004,
+            blurRadius: 1.8,
+            tintAlpha: dark ? 0.22 : 0.72,
+            accent: lk > 0.4 ? accent : '#94a3b8',
+            glowColor: accent,
+            glowStrength: lk * 0.40,
           }
         );
+
+        // Foreground: blush tint, radial burst particles, heart glyph & mechanical vertical odometer
+        fgCtx.save();
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.clearRect(0, 0, w, h);
+
+        // Delicate rose blush inside pill when liked
+        if (lk > 0.02) {
+          fgCtx.save();
+          fgCtx.globalAlpha = lk;
+          fgCtx.beginPath();
+          fgCtx.roundRect(cx - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillH * 0.5);
+          fgCtx.fillStyle = dark ? 'rgba(255,45,85,0.20)' : 'rgba(255,45,85,0.10)';
+          fgCtx.fill();
+          fgCtx.strokeStyle = dark ? 'rgba(255,45,85,0.45)' : 'rgba(255,45,85,0.32)';
+          fgCtx.lineWidth = 1.2 * sc;
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        // Radial burst micro-particles outside pill
+        for (const pt of particles) {
+          fgCtx.save();
+          fgCtx.globalAlpha = FORMA.clamp(pt.life, 0, 1);
+          fgCtx.fillStyle = pt.color;
+          fgCtx.beginPath();
+          fgCtx.arc(pt.x, pt.y, pt.size * (0.4 + pt.life * 0.6), 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+
+        // Heart icon (smooth crossfade between crisp outline & solid rose heart)
+        const hx = cx - 44 * sc, hy = cy + 3 * sc;
+        const heartSize = 23 * sc * hSc;
+        if (lk < 0.98) {
+          fgCtx.save();
+          fgCtx.globalAlpha = 1 - lk;
+          traceHeart(fgCtx, hx, hy, heartSize);
+          fgCtx.strokeStyle = dark ? '#a1a1a6' : '#52525b';
+          fgCtx.lineWidth = 2.1 * sc;
+          fgCtx.lineJoin = 'round';
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+        if (lk > 0.02) {
+          fgCtx.save();
+          fgCtx.globalAlpha = lk;
+          traceHeart(fgCtx, hx, hy, heartSize);
+          fgCtx.fillStyle = accent;
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+
+        // Mechanical vertical rolling odometer digits
+        const floorVal = Math.floor(val);
+        const frac = val - floorVal;
+        const str0 = String(floorVal);
+        const str1 = String(floorVal + 1);
+        const maxLen = Math.max(str0.length, str1.length);
+        const s0 = str0.padStart(maxLen, ' ');
+        const s1 = str1.padStart(maxLen, ' ');
+
+        const digitW = 16.5 * sc;
+        const reelH = 34 * sc;
+        const startX = cx - 8 * sc;
+
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.rect(startX - 4 * sc, cy - reelH * 0.5, maxLen * digitW + 10 * sc, reelH);
+        fgCtx.clip();
+
+        fgCtx.font = '700 ' + (25 * sc) + 'px "SF Pro Display", -apple-system, sans-serif';
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.fillStyle = lk > 0.5 ? accent : (dark ? '#f5f5f7' : '#18181b');
+
+        for (let d = 0; d < maxLen; d++) {
+          const dx = startX + (d + 0.5) * digitW;
+          const c0 = s0[d], c1 = s1[d];
+          if (c0 === c1) {
+            fgCtx.fillText(c0, dx, cy + 1 * sc);
+          } else {
+            const off = frac * reelH;
+            fgCtx.globalAlpha = 1 - frac * 0.65;
+            fgCtx.fillText(c0, dx, cy + 1 * sc - off);
+            fgCtx.globalAlpha = 0.35 + frac * 0.65;
+            fgCtx.fillText(c1, dx, cy + 1 * sc + reelH - off);
+            fgCtx.globalAlpha = 1;
+          }
+        }
+        fgCtx.restore();
+
+        fgCtx.restore();
       });
     `,
   },

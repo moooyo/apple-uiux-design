@@ -26,16 +26,17 @@ html, body {
   transition: background-color 220ms cubic-bezier(0.4, 0, 0.2, 1), color 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 :root, [data-theme="light"] {
-  --stage-bg: #f5f5f7;
+  --stage-bg: #ffffff;
+  --stage-gallery: #f6f7fa;
   --card-bg: #ffffff;
   --card-surface: #f2f2f7;
   --ink: #111111;
   --ink-2: #6e6e73;
   --ink-3: #86868b;
-  --line: rgba(0, 0, 0, 0.09);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --glass-bg: rgba(255, 255, 255, 0.68);
-  --glass-border: rgba(255, 255, 255, 0.85);
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.14);
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.92);
   --accent: #0284c7;
   --apple-blue: #007aff;
   --apple-green: #34c759;
@@ -43,8 +44,9 @@ html, body {
   --apple-amber: #ff9500;
 }
 [data-theme="dark"] {
-  --stage-bg: #050507;
-  --card-bg: #141416;
+  --stage-bg: #040406;
+  --stage-gallery: #07070a;
+  --card-bg: #111114;
   --card-surface: #1c1c1e;
   --ink: #f5f5f7;
   --ink-2: #a1a1a6;

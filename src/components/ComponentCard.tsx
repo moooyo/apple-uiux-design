@@ -141,14 +141,14 @@ export const ComponentCard: React.FC<ComponentCardProps> = ({ item, className = 
           {shouldRenderSandbox && (
             <div
               className={[
-                'absolute inset-0 transition-opacity duration-300',
+                'pointer-events-none absolute inset-0 transition-opacity duration-300',
                 showSandboxOpaque ? 'opacity-100' : 'opacity-0',
               ].join(' ')}
             >
               <SandboxFrame
                 item={item}
                 stageTheme={item.defaultStageTheme}
-                interactive={isHovered}
+                interactive={false}
                 className="w-full h-full"
               />
             </div>
