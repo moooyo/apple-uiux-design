@@ -180,6 +180,27 @@ export function buildStandaloneHtml(
   }).replace(/<\/script/gi, '<\\/script');
 
   const webglScript = item.usesWebGL ? `<script>${LIQUID_GLASS_RUNTIME_JS}</script>` : '';
+  const webPageBaseCss =
+    item.section === 'web'
+      ? `
+html, body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: block;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+`
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="${resolvedTheme}">
@@ -187,7 +208,7 @@ export function buildStandaloneHtml(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${item.titleEn} — Forma Studio</title>
-  <style>${SANDBOX_BASE_CSS}\n${item.css}</style>
+  <style>${SANDBOX_BASE_CSS}${webPageBaseCss}\n${item.css}</style>
 </head>
 <body data-theme="${resolvedTheme}">
   <div id="stage">${item.html}</div>
@@ -269,7 +290,7 @@ export function buildAiPromptBundle(
 
 ## 设计目标
 - **组件定位**：${item.summaryZh}
-- **所属分类**：${item.section === 'apple' ? 'Apple UI · 液态玻璃' : '60fps UI 动效与微交互'} (${item.tags.join(' · ')})
+- **所属分类**：${item.section === 'apple' ? 'Apple UI · 液态玻璃' : item.section === 'web' ? '旗舰官网整页 · 交互体验' : '60fps UI 动效与微交互'} (${item.tags.join(' · ')})
 - **视觉材质**：${stageTheme === 'dark' ? 'OLED 黑曜石暗黑舞台 (#050507)，+4% 亮度阶梯与 1px 顶光描边' : 'Apple Gallery 纯白/浅灰光学舞台 (#F5F5F7 / #FFFFFF) 与 1px 极细半透明轮廓'}${item.usesWebGL ? '，单 Pass WebGL2 SDF 物理折射液态玻璃' : ''}
 - **当前实时调参配置**：
 \`\`\`json
@@ -291,7 +312,7 @@ ${standalone}
 
 ## Design Intent
 - **Overview**: ${item.summaryEn}
-- **Category**: ${item.section === 'apple' ? 'Apple UI · Liquid Glass' : '60fps UI Motion'} (${item.tags.join(' · ')})
+- **Category**: ${item.section === 'apple' ? 'Apple UI · Liquid Glass' : item.section === 'web' ? 'Flagship Web Page' : '60fps UI Motion'} (${item.tags.join(' · ')})
 - **Material Stage**: ${stageTheme === 'dark' ? 'OLED Obsidian hardware stage (#050507) with +4% luminance steps & 1px top-lit hairlines' : 'Apple-Gallery crisp white optical stage (#F5F5F7 / #FFFFFF) with 1px translucent rings'}${item.usesWebGL ? ' + single-pass WebGL2 SDF Liquid Glass refraction' : ''}
 - **Active Tuned Parameters**:
 \`\`\`json

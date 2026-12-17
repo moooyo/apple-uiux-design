@@ -12,7 +12,7 @@ import ts from 'typescript';
 const ROOT = process.cwd();
 const CATALOG_DIR = path.join(ROOT, 'src/catalog');
 const OUT_FILE = path.join(CATALOG_DIR, 'metadata.generated.ts');
-const FOLDERS = ['apple', 'apps', 'motion'];
+const FOLDERS = ['apple', 'apps', 'motion', 'web'];
 
 async function loadTsModule(absPath) {
   const raw = fs.readFileSync(absPath, 'utf8');

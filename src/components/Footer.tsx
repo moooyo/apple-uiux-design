@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ALL_CATALOG_ITEMS, APPLE_COMPONENTS, APP_SUITES, MOTION_COMPONENTS } from '../catalog';
+import { ALL_CATALOG_ITEMS, APPLE_COMPONENTS, APP_SUITES, MOTION_COMPONENTS, WEB_COMPONENTS } from '../catalog';
 import { useApp } from '../context/AppContext';
 import { FormaWordmark } from './Navbar';
 
@@ -111,6 +111,18 @@ export const Footer: React.FC = () => {
                   {lang === 'zh' ? 'App & 小程序套系' : 'App Suites'}
                   <span className="ml-1.5 tabular-nums text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
                     ({APP_SUITES.length})
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/zh/library?section=web"
+                  className="transition-colors hover:text-[var(--ink)]"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  {lang === 'zh' ? '旗舰官网整页' : 'Flagship Web Pages'}
+                  <span className="ml-1.5 tabular-nums text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                    ({WEB_COMPONENTS.length})
                   </span>
                 </Link>
               </li>

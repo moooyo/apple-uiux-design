@@ -8271,5 +8271,81 @@ export const CATALOG_META: CatalogMeta[] = [
     "dateAdded": "2026-12-16",
     "defaultStageTheme": "dark",
     "moduleKey": "./motion/group15-lifestyle-iot.ts"
+  },
+  {
+    "slug": "web-aether-lab",
+    "section": "web",
+    "group": "web-flagship",
+    "titleZh": "AETHER · 前沿 AI 实验室旗舰官网",
+    "titleEn": "AETHER · Frontier AI Lab Flagship",
+    "summaryZh": "空间光学画布四段式前沿 AI 实验室整页，内置 60fps 实时流动光学丝带画布、三模态实时遥测 Bento、动态基准柱状图、流式 API 终端演练场与按量/批处理定价切换。",
+    "summaryEn": "Spatial optical canvas 4-section frontier AI lab flagship featuring 60fps live optical ribbon waves, modality-synced telemetry Bento, animated benchmarks, streaming API playground, and Standard/Batch pricing.",
+    "tags": [
+      "旗舰官网",
+      "AI 实验室",
+      "光学丝带",
+      "流式 API"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "dark",
+    "moduleKey": "./web/web-aether-lab.ts",
+    "isNew": true
+  },
+  {
+    "slug": "web-atelier-k",
+    "section": "web",
+    "group": "web-flagship",
+    "titleZh": "Atelier · 空间器物旗舰官网",
+    "titleEn": "Atelier · Spatial Objects Flagship",
+    "summaryZh": "Apple × Flos 画廊极简风格旗舰整页，内置实时可调光乳白玻璃台灯、色温反射光墙、熄灯全站暗夜切换及三款雕塑感生活器物画廊。",
+    "summaryEn": "Apple × Flos gallery minimalism flagship page featuring a live dimming frosted opal lamp, dynamic Kelvin bounce light, full-page Off night mode flip, and a 3-object sculptural collection.",
+    "tags": [
+      "旗舰官网",
+      "极简画廊",
+      "光影交互",
+      "暗夜切换"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "light",
+    "moduleKey": "./web/web-atelier-k.ts",
+    "isNew": true
+  },
+  {
+    "slug": "web-forma-os",
+    "section": "web",
+    "group": "web-flagship",
+    "titleZh": "Forma · 本地优先效率软件旗舰官网",
+    "titleEn": "Forma · Local-First Software Flagship",
+    "summaryZh": "纯白原生 macOS 质感四段式软件官网，首屏内嵌可真实操作的桌面工作区（视图切换、任务勾选/新增、⌘K 命令面板）、触感 Bento 矩阵、三步工作流与年/月订阅计费切换。",
+    "summaryEn": "Crisp light 4-section software flagship with a working macOS Hero workspace (views, live tasks, embedded ⌘K command palette), tactile Bento grid, 3-step interactive workflow, and Yearly/Monthly pricing.",
+    "tags": [
+      "旗舰官网",
+      "效率软件",
+      "实时工作台",
+      "命令面板"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "light",
+    "moduleKey": "./web/web-forma-os.ts",
+    "isNew": true
+  },
+  {
+    "slug": "web-vektor-gt",
+    "section": "web",
+    "group": "web-flagship",
+    "titleZh": "VEKTOR · 800V 电动 GT 旗舰官网",
+    "titleEn": "VEKTOR · Electric GT Flagship",
+    "summaryZh": "黑曜石暗房四段式电动超跑旗舰整页，涵盖液态银 GT 轿跑、驾驶模式与车漆双向联动、三大微距工艺特写、800V 底盘透视与实时选配预订器。",
+    "summaryEn": "Obsidian darkroom 4-section electric GT flagship featuring a liquid-silver fastback coupe, live drive modes and bi-directional paint swatches, 3 macro plates, 800V chassis cutaway, and interactive configurator.",
+    "tags": [
+      "旗舰官网",
+      "汽车暗房",
+      "800V 选配",
+      "深空美学"
+    ],
+    "dateAdded": "2026-12-17",
+    "defaultStageTheme": "dark",
+    "moduleKey": "./web/web-vektor-gt.ts",
+    "isNew": true
   }
 ];

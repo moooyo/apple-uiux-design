@@ -1,4 +1,4 @@
-export type ComponentSection = 'motion' | 'apple' | 'app';
+export type ComponentSection = 'motion' | 'apple' | 'app' | 'web';
 
 export type StageTheme = 'light' | 'dark';
 

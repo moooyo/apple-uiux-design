@@ -3,7 +3,7 @@ import type { AnyCatalogItem, CatalogMeta, ComponentSection } from '../engine/ty
 import { isAppSuite, isAppSuiteMeta } from '../engine/types';
 import { CATALOG_META } from './metadata.generated';
 
-const catalogLoaders = import.meta.glob('./{apple,apps,motion}/*.ts') as Record<
+const catalogLoaders = import.meta.glob('./{apple,apps,motion,web}/*.ts') as Record<
   string,
   () => Promise<Record<string, unknown>>
 >;
@@ -11,6 +11,7 @@ const catalogLoaders = import.meta.glob('./{apple,apps,motion}/*.ts') as Record<
 export const ALL_CATALOG_ITEMS: CatalogMeta[] = CATALOG_META;
 export const APPLE_COMPONENTS: CatalogMeta[] = CATALOG_META.filter((i) => i.section === 'apple');
 export const APP_SUITES: CatalogMeta[] = CATALOG_META.filter((i) => i.section === 'app');
+export const WEB_COMPONENTS: CatalogMeta[] = CATALOG_META.filter((i) => i.section === 'web');
 export const MOTION_COMPONENTS: CatalogMeta[] = CATALOG_META.filter((i) => i.section === 'motion');
 
 export const ITEM_META_BY_SLUG: Record<string, CatalogMeta> = Object.fromEntries(
@@ -27,7 +28,9 @@ export function getTagCounts(section: ComponentSection): { tag: string; count: n
       ? APPLE_COMPONENTS
       : section === 'app'
         ? APP_SUITES
-        : MOTION_COMPONENTS;
+        : section === 'web'
+          ? WEB_COMPONENTS
+          : MOTION_COMPONENTS;
   const counts = new Map<string, number>();
   for (const item of items) {
     for (const tag of item.tags) {

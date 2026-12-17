@@ -558,9 +558,17 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
               <div
                 className="relative rounded-[20px] overflow-hidden border border-[var(--hairline-strong)] transition-colors duration-200"
                 style={{
-                  width: fullscreen ? 'min(1200px, calc(100vw - 48px))' : 'min(920px, calc(100vw - 490px))',
+                  width: fullscreen
+                    ? 'min(1280px, calc(100vw - 48px))'
+                    : item.section === 'web'
+                      ? 'min(1180px, calc(100vw - 468px))'
+                      : 'min(920px, calc(100vw - 490px))',
                   minWidth: 'min(340px, calc(100vw - 32px))',
-                  height: fullscreen ? 'calc(100vh - 116px)' : 'min(640px, calc(100vh - 130px))',
+                  height: fullscreen
+                    ? 'calc(100vh - 116px)'
+                    : item.section === 'web'
+                      ? 'calc(100vh - 116px)'
+                      : 'min(640px, calc(100vh - 130px))',
                   boxShadow: 'var(--shadow-studio)',
                   backgroundColor: stageTheme === 'dark' ? '#050507' : '#f5f5f7',
                 }}
@@ -627,9 +635,13 @@ const ComponentWorkbench: React.FC<{ item: ComponentItem }> = ({ item }) => {
                     ? lang === 'zh'
                       ? 'Apple UI · 液态玻璃'
                       : 'Apple UI · Liquid Glass'
-                    : lang === 'zh'
-                      ? '60fps 动效'
-                      : '60fps Motion'}
+                    : item.section === 'web'
+                      ? lang === 'zh'
+                        ? '旗舰官网 · 整页'
+                        : 'Flagship Web Page'
+                      : lang === 'zh'
+                        ? '60fps 动效'
+                        : '60fps Motion'}
                 </span>
                 {item.usesWebGL && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-code font-medium bg-[var(--accent-soft)] text-[var(--accent)]">

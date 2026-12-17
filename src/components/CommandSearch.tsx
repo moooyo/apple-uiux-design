@@ -179,12 +179,14 @@ export const CommandSearch: React.FC = () => {
   const sectionDotColor = (section: CatalogMeta['section']) => {
     if (section === 'apple') return 'var(--accent-apple)';
     if (section === 'app') return 'var(--accent-green)';
+    if (section === 'web') return '#6155f5';
     return 'var(--accent)';
   };
 
   const sectionLabel = (section: CatalogMeta['section']) => {
     if (section === 'apple') return 'Apple UI';
     if (section === 'app') return lang === 'zh' ? 'App 套系' : 'App Suite';
+    if (section === 'web') return lang === 'zh' ? '旗舰官网' : 'Web Flagship';
     return lang === 'zh' ? '动效' : 'Motion';
   };
 

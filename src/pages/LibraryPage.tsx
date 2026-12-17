@@ -24,6 +24,7 @@ import {
   APPLE_COMPONENTS,
   APP_SUITES,
   MOTION_COMPONENTS,
+  WEB_COMPONENTS,
   getNewItems,
   getTagCounts,
 } from '../catalog';
@@ -51,7 +52,10 @@ export const LibraryPage: React.FC = () => {
   // Derive filter state from URL search params for deep linking & clean history
   const sectionParam = searchParams.get('section');
   const activeSection: SectionFilter =
-    sectionParam === 'motion' || sectionParam === 'apple' || sectionParam === 'app'
+    sectionParam === 'motion' ||
+    sectionParam === 'apple' ||
+    sectionParam === 'app' ||
+    sectionParam === 'web'
       ? sectionParam
       : 'all';
   const activeTag = searchParams.get('tag') || null;
@@ -65,6 +69,7 @@ export const LibraryPage: React.FC = () => {
     motion: true,
     apple: true,
     app: false,
+    web: true,
   });
   const [visibleLimit, setVisibleLimit] = useState(BATCH_SIZE);
 
@@ -74,6 +79,7 @@ export const LibraryPage: React.FC = () => {
   const motionTags = useMemo(() => getTagCounts('motion'), []);
   const appleTags = useMemo(() => getTagCounts('apple'), []);
   const appTags = useMemo(() => getTagCounts('app'), []);
+  const webTags = useMemo(() => getTagCounts('web'), []);
   const newItemsCount = useMemo(() => getNewItems().length, []);
 
   // Reset pagination batch when filters change
@@ -131,11 +137,19 @@ export const LibraryPage: React.FC = () => {
 
   const groupedSections = useMemo(() => {
     if (!isGroupedView) return [];
+    const web = filteredItems.filter((i) => i.section === 'web');
     const apple = filteredItems.filter((i) => i.section === 'apple');
     const app = filteredItems.filter((i) => i.section === 'app');
     const motion = filteredItems.filter((i) => i.section === 'motion');
 
     const raw = [
+      {
+        section: 'web' as ComponentSection,
+        titleZh: '旗舰官网 · 整页交互',
+        titleEn: 'Flagship Web Pages',
+        dotColor: 'var(--apple-indigo, #6155f5)',
+        allItems: web,
+      },
       {
         section: 'apple' as ComponentSection,
         titleZh: 'Apple UI · 液态玻璃',
@@ -213,6 +227,9 @@ export const LibraryPage: React.FC = () => {
     if (activeSection === 'app') {
       return lang === 'zh' ? 'App & 小程序' : 'App Suites';
     }
+    if (activeSection === 'web') {
+      return lang === 'zh' ? '旗舰官网' : 'Web Flagships';
+    }
     if (onlyNew) {
       return lang === 'zh' ? '本周上新' : 'New This Week';
     }
@@ -227,6 +244,14 @@ export const LibraryPage: React.FC = () => {
     dotColor: string;
     tags: { tag: string; count: number }[];
   }[] = [
+    {
+      section: 'web',
+      labelZh: '旗舰官网',
+      labelEn: 'Web Flagships',
+      count: WEB_COMPONENTS.length,
+      dotColor: '#6155f5',
+      tags: webTags,
+    },
     {
       section: 'motion',
       labelZh: '动效与交互',
@@ -705,6 +730,7 @@ export const LibraryPage: React.FC = () => {
               {(
                 [
                   { id: 'all', zh: '全部', en: 'All', count: ALL_CATALOG_ITEMS.length },
+                  { id: 'web', zh: '旗舰官网', en: 'Web Flagships', count: WEB_COMPONENTS.length },
                   { id: 'motion', zh: '动效与交互', en: 'Motion', count: MOTION_COMPONENTS.length },
                   { id: 'apple', zh: 'Apple UI', en: 'Apple UI', count: APPLE_COMPONENTS.length },
                   { id: 'app', zh: 'App & 小程序', en: 'App Suites', count: APP_SUITES.length },

@@ -95,7 +95,9 @@ const HeroMosaicTile: React.FC<HeroMosaicTileProps> = ({ item }) => {
                     ? 'var(--apple-blue)'
                     : item.section === 'app'
                       ? 'var(--apple-green)'
-                      : 'var(--accent)',
+                      : item.section === 'web'
+                        ? '#6155f5'
+                        : 'var(--accent)',
               }}
             />
             <span
